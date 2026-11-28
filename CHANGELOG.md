@@ -59,6 +59,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `BinaryKnapsackBlock/BSPar.txt` also runs the BranchAndXSolver whose tree
+  is explored by the branch-and-bound of PBeFS (`intTreeExplorer`):
+  sequentially, on 4 workers by each of its schemes and after a race of 4
+  strategies, and on 16 workers by 7 of the schemes with the incremental
+  greedy relaxation, as its 16th to 34th Solver; the rows of PBeFS, and the
+  `BSPar-bx-astar-*.txt`, name the scheme by `strPBeFSScheme`
+
+- `SingleFlowDCRBlock/BSPar-BX.txt` also runs the BranchAndXSolver whose
+  tree is explored by the branch-and-bound of PBeFS on 4 workers, with one
+  shared queue and by work stealing (`BXCfg-pbefs.txt`), held by
+  `batches/batch-instances-bx` to the same contract as the other one
+
+- `UCBlock/BSPar-DP-BX.txt` also runs the BranchAndXSolver that explores
+  the tree best-estimate by the pseudocosts of the
+  `LagrangianDualRelaxationSolver` (`BXLDCfg-DP-est.txt`,
+  `InnerBSCfg-BX-LD-DP-est.txt`, `LDRSCfg-DP-est.txt`)
+
 - `-b` of `TSSB_test` solves the Benders form of
   `TwoStageStochasticBlock::get_Benders_form()`, and the copy of it that the
   tester kept in `benders_form.cpp` is gone
@@ -472,22 +489,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   defect of the `InvestmentFunction` that is printed and does not fail the
   battery; it runs where `investmentblock_solver`, `sddp_solver`, Python and
   `ncgen` are, with the configurations `InvestmentBlock/*-sddp*.txt`
-
-- `BinaryKnapsackBlock/BSPar.txt` also runs the BranchAndXSolver whose tree
-  is explored best-first by the branch-and-bound of PBeFS on 4 workers by
-  synchronous rounds, by the SelfSplit and by work stealing; the rows of
-  PBeFS, and the `BSPar-bx-astar-*.txt`, name its scheme by
-  `strPBeFSScheme`
-
-- `SingleFlowDCRBlock/BSPar-BX.txt` also runs the BranchAndXSolver whose
-  tree is explored by the branch-and-bound of PBeFS on 4 workers, with one
-  shared queue and by work stealing (`BXCfg-pbefs.txt`), held by
-  `batches/batch-instances-bx` to the same contract as the other one
-
-- `UCBlock/BSPar-DP-BX.txt` also runs the BranchAndXSolver that explores
-  the tree best-estimate by the pseudocosts of the
-  `LagrangianDualRelaxationSolver` (`BXLDCfg-DP-est.txt`,
-  `InnerBSCfg-BX-LD-DP-est.txt`, `LDRSCfg-DP-est.txt`)
 - `SingleFlowDCRBlock/batches-multiflow/batch` also runs the
   `LagrangianDualSolver` whose flows are solved by the
   `SingleFlowDCRBendersSolver` with `intReuseCuts` 1
