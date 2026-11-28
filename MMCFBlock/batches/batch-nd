@@ -7,8 +7,11 @@
 # and 5 commodities (data-nd), in the monolithic formulation (BPar-ND.txt,
 # BSPar-ND.txt) against the Benders one (BPar-ND-Ben.txt,
 # BSPar-ND-Ben.txt), whose cuts come from a LagrangianDualSolver of the
-# MMCFBlock (LDBSCfg-ND.txt), the two formulations of NDForm.txt, and the cuts
-# at random y against the cost of the flow there
+# MMCFBlock (LDBSCfg-ND.txt), and the separable one (BPar-ND-Sep.txt,
+# BSPar-ND-Sep.txt), whose Lagrangian Dual four LagrangianDualSolver solve
+# with the relaxed constraints scaled in four ways, the three formulations
+# of NDForm.txt, and the cuts at random y against the cost of the flow
+# there
 
 # shared CLI/run helpers - - - - - - - - - - - - - - - - - - - - - - - - - -
 source "$(dirname "$0")/../../batch_common.sh"
@@ -23,5 +26,8 @@ for k in 3 5; do
            -e $k
 
 done
+
+# the budget, with which p33-k3 has the arcs of its optimal design only
+run_test "$MMCFND_test" "${DATADIR}/p33-k3.dat" -F NDForm.txt -t s -k 4 -r 0
 
 # the end - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

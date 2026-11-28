@@ -1,0 +1,51 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - BPar-ND-Sep.txt - - - - - - - - - - - - - - - -
+#
+# A txt description of a BlockConfig for MMCFNetworkDesignBlock in the
+# separable formulation: one sub-Block per arc and one with the design
+# Variable, the flow conservation and copy constraints in the father [see
+# nd_test.cpp].
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockConfig # exact type of the Configuration object
+
+1  # the BlockConfig is a "differential" one
+
+2  # version of the BlockConfig format
+# the Configuration for the structure, i.e., the tree of sub-Block
+
+*  # [none]
+# static_constraints
+
+*  # [none]
+# dynamic_constraints
+
+*  # [none]
+# static_variables
+
+SimpleConfiguration<int>
+2  # 2 = separable (formulation)
+# dynamic_variables
+
+*  # [none]
+# objective
+
+*  # [none]
+# is_feasible
+
+*  # [none]
+# is_optimal
+
+*  # [none]
+# solution
+
+*  # [none]
+# extra
+
+*  # [none]
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END BPar-ND-Sep.txt - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
