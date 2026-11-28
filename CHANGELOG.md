@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `BSPar.txt` of `BinaryKnapsackBlock` cross-checks also the
+  `BranchAndXSolver` whose incremental greedy relaxation gives the bounds of
+  the children (`InnerBSCfg-bound.txt`, `GRCfg-bound.txt`), with the lazy
+  protocol and with the dives by quotient (`dblPlungeQuot`), as its 35th and
+  36th Solver
+
 - the suite `CSPBlock`, which cross-checks the `FlatZincCSPSolver` running
   CP-SAT, Gecode and Chuffed through MiniZinc on the RCPSP of PSPLIB j30,
   graphs of the DIMACS colouring benchmark, Golomb rulers and quasigroup
