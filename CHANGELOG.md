@@ -105,6 +105,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- the UCBlock test takes the Solver of the UCBlock as a `Solver`, and asks
+  for the dual solution only of a `CDASolver`, where it cast whatever
+  `Solver` the configuration attaches to a `CDASolver`
+
 - the tests run by `load_solve_test()` (e.g., those of
   `GeneralizedAssignmentBlock`) make their Solver log at the verbosity of
   `-v`, as the other tests do, which they did not
