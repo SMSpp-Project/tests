@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- the suite `GeneralizedAssignmentBlock` cross-checks also a
+  `PrimalProximalHeur` that solves the restricted problem of the fixing
+  penalties (`PPHCfg-pen.txt`, `PenRecBSCfg.txt`), as the 7th Solver of
+  `BSPar.txt`
+
 - the suite `CSPBlock`, which cross-checks the `FlatZincCSPSolver` running
   CP-SAT, Gecode and Chuffed through MiniZinc on the RCPSP of PSPLIB j30,
   graphs of the DIMACS colouring benchmark, Golomb rulers and quasigroup

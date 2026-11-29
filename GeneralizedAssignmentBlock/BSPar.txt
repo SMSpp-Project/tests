@@ -1,7 +1,7 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - BSPar.txt - - - - - - - - - - - - - - - - -
 #
-# BlockSolverConfig for a GeneralizedAssignmentBlock, registering the six
+# BlockSolverConfig for a GeneralizedAssignmentBlock, registering the seven
 # Solver to be cross-checked:
 #
 #   - :MILPSolver            the abstract representation of the whole tree
@@ -19,6 +19,9 @@
 #                            recovery (PPHCfg.txt)
 #   - BranchAndXSolver       the Lagrangian dual of the nodes, the same
 #                            heuristic at each of them (BXCfg.txt)
+#   - PrimalProximalHeur     the same heuristic, which also solves the
+#                            restricted problem of the fixing penalties
+#                            (PPHCfg-pen.txt)
 #
 # The problem being an integer one, the Lagrangian dual is a relaxation of it
 # and the battery declares it so (-R ,r,r).
@@ -30,7 +33,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one
 
-6  # number of (the names of) Solver in this BlockSolverConfig
+7  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 GRBMILPSolver         # name of 1st Solver
@@ -42,8 +45,9 @@ LagrangianDualSolver  # name of 3rd Solver
 RepairGeneralizedAssignmentSolver  # name of 4th Solver
 PrimalProximalHeur    # name of 5th Solver
 BranchAndXSolver      # name of 6th Solver
+PrimalProximalHeur    # name of 7th Solver
 
-6  # number of ComputeConfig in this BlockSolverConfig
+7  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 *MILPCfg.txt          # ComputeConfig of the :MILPSolver
@@ -54,6 +58,8 @@ BranchAndXSolver      # name of 6th Solver
                       # RepairGeneralizedAssignmentSolver
 *PPHCfg.txt           # ComputeConfig of the PrimalProximalHeur
 *BXCfg.txt            # ComputeConfig of the BranchAndXSolver
+*PPHCfg-pen.txt       # ComputeConfig of the PrimalProximalHeur with the
+                      # restricted problem of the penalties
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - END BSPar.txt - - - - - - - - - - - - - - - -

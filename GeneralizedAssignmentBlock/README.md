@@ -44,7 +44,12 @@ they answer is cross-checked:
   same recovery at every node (`intHeurFreq` 1) and the branching by fixing
   the jobs of each agent in its `BinaryKnapsackBlock`, within 10 nodes
   (`BXCfg.txt`, `InnerBSCfg-LD.txt`, `LDRSCfg.txt`); a build without
-  `BranchAndXSolver` leaves it out of the cross-check.
+  `BranchAndXSolver` leaves it out of the cross-check;
+
+- the same `PrimalProximalHeur`, which after the Lagrangian dual also
+  solves the restricted problem of the fixing penalties, the 40% of the
+  binaries of smallest penalty at 1 kept free and the others fixed, by the
+  `:MILPSolver` of `PenRecBSCfg.txt` (`PPHCfg-pen.txt`).
 
 The usage of the executable is the following:
 
