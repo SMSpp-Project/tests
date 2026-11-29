@@ -27,7 +27,14 @@ and what they answer is cross-checked:
 - the same `LagrangianDualSolver` with a `SubGradSolver` as the inner
   `Solver` (`LDCfg-SG.txt`), i.e., the deflected subgradient method of the
   Volume algorithm, which is also a relaxation and is held to the same
-  bound; a build without `SubGradSolver` leaves it out of the cross-check.
+  bound; a build without `SubGradSolver` leaves it out of the cross-check;
+
+- the `BranchAndXSolver` whose nodes are solved by the
+  `LagrangianDualRelaxationSolver` on the Lagrangian dual of `LDCfg.txt`
+  (`BXCfg.txt` and `BXBSCfg.txt`), depth-first and within the same time
+  limit as the `:MILPSolver`, the bounds of the branching becoming dual
+  pairs of the `LagBFunction`: it solves the problem itself, and the
+  interval it gives has to meet that of the `:MILPSolver`.
 
 The usage of the executable is the following:
 
@@ -39,4 +46,5 @@ all). The instances are those of the module, in `data/txt` of
 MultiKnapsackAssignBlock, which CMake downloads from the GitLab Package
 Registry of the module (the fixture `extract_mkab_txt`).
 
-The battery `batches/batch` runs the tester on each of the 12 instances.
+The battery `batches/batch` runs the tester on each of the 12 instances,
+or on the 6 with 50 items when `$CI` is set.
