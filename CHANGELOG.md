@@ -21,6 +21,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   cross-checked with that of the `:MILPSolver`; with `$CI` set the battery
   runs the 6 instances with 50 items
 
+- `ECNBCfg.txt` in the suites `TwoStageStochasticBlock`,
+  `MultiStageStochasticBlock` and `UCBlock`, the `BlockConfig` of the
+  `ECNetworkBlock` with the tolerance of `is_feasible()` (`1e-6`, relative)
+  as that of the `PolyhedralFunctionBlock`, which `InnerBCfg.txt` maps by
+  classname: the `ECNetworkBlock` of the energy community instances had none,
+  i.e., the tolerance 0
+
 - the suite `CSPBlock`, which cross-checks the `FlatZincCSPSolver` running
   CP-SAT, Gecode and Chuffed through MiniZinc on the RCPSP of PSPLIB j30,
   graphs of the DIMACS colouring benchmark, Golomb rulers and quasigroup
@@ -78,6 +85,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Lagrangian duals and `MultiStageStochasticBlock` are too
 
 ### Changed
+
+- `InnerBCfg-PTDF.txt` and `InnerBCfg-CYCLE.txt` of
+  `TwoStageStochasticBlock`, `MultiStageStochasticBlock` and `UCBlock`, and
+  `InnerBCfg-SOCP.txt` of `UCBlock`, are `InnerBCfg.txt` with the classes
+  that differ overridden, as those of `InvestmentBlock`
 
 - `-b` of `TSSB_test` solves the Benders form of
   `TwoStageStochasticBlock::get_Benders_form()`, and the copy of it that the
