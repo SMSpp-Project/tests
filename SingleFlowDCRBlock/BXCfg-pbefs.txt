@@ -3,7 +3,7 @@
 #
 # The ComputeConfig of the BranchAndXSolver of BXCfg.txt whose tree is
 # explored depth-first by the branch-and-bound of PBeFS on 4 workers, by the
-# scheme that strPBeFSScheme names (shared by default), each worker having
+# scheme that strPBeFSScheme names (stealing by default), each worker having
 # its own SFDCRBRelaxationSolver, which keeps the arcs closed by the
 # branchings to itself; BSPar-BX.txt names the scheme of each of its rows.
 #
