@@ -9,11 +9,171 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- the suite `CSPBlock`, which cross-checks the `FlatZincCSPSolver` running
+  CP-SAT, Gecode and Chuffed through MiniZinc on the RCPSP of PSPLIB j30,
+  graphs of the DIMACS colouring benchmark, Golomb rulers and quasigroup
+  completion problems, against their known optima, and runs
+  `cspblock_solver` of the tools on its example
+
+- the suite `GeneralizedAssignmentBlock`, which cross-checks on the
+  OR-Library instances of types A, B, C and D a `:MILPSolver` on the whole
+  tree and the Lagrangian dual of the assignment constraints, solved by a
+  `BundleSolver` and by a `SubGradSolver`, with free multipliers
+
+- the batches of the UCBlock suite solve the instances also with the
+  balance rows of the networks in the `UCBlock` [see
+  `UCBlock/InnerBCfg-balance.txt` and `UCBlock/UCBCfg-balance.txt`]:
+  `batch-pypsa`, `batch-conversion` and `batch-ec` as the 4th formulation of
+  `InnerBForm-DCN.txt` (the 3rd of `InnerBForm-DCN-CI.txt`), `batch-ac` as
+  the 2nd of `InnerBForm-AC.txt`, each copy compared with the others
+
+- the Benders decomposition of the `HQPDistBlock` in the convex regime in
+  `batch-generated` of `HQPBlock`, as the 4th `HQPSolver` of
+  `HQPDistBSCfg-bds.txt`: a `BundleSolver` with the trust region as the
+  master, the phase one of DAQP to `1e-10` and the `Objective` of each level
+  at value about 1, held to `3e-4` on the values of the levels and to
+  `3e-3` on `x`
+
+- the Lagrangian dual of the consensus rows of the `HQPDistBlock` in
+  `batch-generated` of `HQPBlock`, as the 5th `HQPSolver` of
+  `HQPDistBSCfg.txt`: a `LagrangianDualSolver` with a `BundleSolver` to
+  `1e-9` relative and DAQP with the rows held to `1e-10` on each sub-Block,
+  held to `5e-5` on the values of the levels
+
+- the bit 256 of `-k` of `MILPSolver_ObjectiveWeight_test`, which issues
+  the changes of the coefficients of a round in a channel of each root, and
+  the two settings of `batch-weight` that use it (`-k 463` and `-k 491`)
+
+- `batch-man0euvre` of `TwoStageStochasticBlock` and of `InvestmentBlock`:
+  the instances of the EDF case Man0euVRE as the workflow of
+  SPSUnipi/RESILIENT-instances hands them to SMS++, for the Benders
+  decomposition and with the `InvestmentBlock` outside, against the optimum
+  of PyPSA + HiGHS, run by CTest
+
+- the cases d12_s21, d12_s52 and d12_s105 of Man0euVRE in both
+  `batch-man0euvre`, with the configurations of the runs of
+  SPSUnipi/RESILIENT-instances among the compared ones: the
+  `BendersDecompositionSolver` with GUROBI and with HiGHS on 32 threads
+  (`BSPar-BDS-2S-par.txt`) and the `ParallelBundleSolver` of the
+  `InvestmentBlock` with the inner Block solved by GUROBI
+  (`InnerBForm-par.txt`); d12_s21 runs with the others, the two largest
+  cases in a test of their own labelled `berlin`, which reads the archive
+  `man0euvre` of `UCBlock` and which the CI leaves out
+
+- `batch-pypsa-invest` and `batch-pypsa-modular` of
+  `TwoStageStochasticBlock` are run by CTest, the first where
+  `BendersDecompositionSolver` is in the build, the second where the
+  Lagrangian duals and `MultiStageStochasticBlock` are too
+
 - `InvestmentBlock`: `batches-sddp/batch` also solves the hydro-thermal
   SDDPBlock again with its scenarios changed by 1 %, 5 % and 20 %: the cuts
   moved (`SDDPSCfg-sddp-warm.txt`) must reach the lower bound of the cuts
   removed (`SDDPSCfg-sddp.txt`) in no more iterations, and the cuts kept
   (`SDDPSCfg-sddp-keep.txt`), whose bound need not be valid, are shown
+
+### Changed
+
+- `-b` of `TSSB_test` solves the Benders form of
+  `TwoStageStochasticBlock::get_Benders_form()`, and the copy of it that the
+  tester kept in `benders_form.cpp` is gone
+
+- the suites keep the modules they link and copy the DLLs as the modules do
+  [see `SMSppModule.cmake` of SMS++], with no test on the system or on the
+  compiler; CMake 3.24 or later is needed
+
+- the batteries and the scripts that write the data are run by the `bash`
+  that `SMSpp_BASH` finds, with the testers named by `$<TARGET_FILE>`, on
+  every system, those that ran only on Unix included
+
+- the DLLs of Torch are copied next to the benchmarks of the machine-learning
+  bundle wherever Torch has any
+
+- the tests of UCBlock name their temporary directories by
+  `std::random_device` instead of `getpid()`, and the tests of UCBlock and
+  MMCFBlock no longer include `unistd.h`, so that they build with every
+  compiler; mnetgen uses its own copy of the generator of `drand48()` on
+  every system, not only on Windows, which gives the same instances as the
+  one of glibc
+
+- the defaults of the variables of Open MPI and UCX that are not set yet
+  are set by `putenv()`, which POSIX and the C library of Windows both
+  have, instead of `setenv()` and `_putenv_s()`
+
+- `CFL_test` solves the R3Block through the `R3BSolver` of the
+  BlockSolverConfig of the original Block, one per Solver of the R3Block
+  [see `R3BSCfg-*.txt`], each compared with the other Solver in the same
+  run, instead of making the R3Block and an `UpdateSolver` in the code; the
+  formulation of `-F` is the original Block only, the `MCFBSCfg*.txt` are
+  in the `R3BSCfg-MCF*.txt`, and the ComputeConfig of the :MILPSolver of
+  `batch-cuts` is `MILPCfg-cuts.txt`
+
+- a Solver of a BlockSolverConfig is left out of a battery also when a
+  Solver that it needs is not in the build, looked for recursively in the
+  inner Solver of a LagrangianDualSolver, in the master of a BundleSolver
+  and in the R3Block of an R3BSolver
+
+### Removed
+
+- `cmake/FindCPLEX.cmake`, the one of the core being used
+
+### Fixed
+
+- the UCBlock test takes the Solver of the UCBlock as a `Solver`, and asks
+  for the dual solution only of a `CDASolver`, where it cast whatever
+  `Solver` the configuration attaches to a `CDASolver`
+
+- the tests run by `load_solve_test()` (e.g., those of
+  `GeneralizedAssignmentBlock`) make their Solver log at the verbosity of
+  `-v`, as the other tests do, which they did not
+
+- the cross-check holds a Solver that returns `kOK` to the larger of its
+  `dblRelAcc` and of its `dblAbsAcc` relative to its bounds, as the gap it
+  may leave is: a Solver that closes integer costs with `dblAbsAcc` just
+  below 1, which ends with the bound less than 1 below the incumbent,
+  failed the cross-check
+
+- `CFL_test` prints the time of the `compute()` of each `Solver`, which it
+  gave as 0
+
+- `mnetgen` includes `<exception>` and `<typeinfo>`, which libc++ does not
+  bring in through the other headers.
+
+- the `MOSEKMILPSolver` of the integer batteries of
+  `MILPSolver_QuadFunction_test` (`MOSEKCfg-I.txt`) uses four threads,
+  since with one per core its branch and bound ran out of memory on
+  QPLib_10005 and QPLib_3980 on a machine with many cores
+
+- `MILPSolver_QuadFunction_test` stops reading `available_instances.txt`
+  at the end of the file, where it looped forever when the file was not in
+  the current directory or had no `END`
+
+- the Lagrangian dual of the Benders subproblems under a MILP master
+  (`BDSSCfg-LDrec.txt`) is the recursive one of `LDrecCfg.txt`, rather than
+  that of `LDCfg.txt`, which on the larger thermal instances ran out of
+  iterations and stopped the `BendersDecompositionSolver` below the bound;
+  under a convex master the subproblems keep that of `LDCfg.txt`
+  (`BDSSCfg-LDrec-CVX.txt`), whose cuts take it to the optimum, and the
+  master of the cutting-plane method of Kelley moves to
+  `BSPar-BDS-2S-CVX-LD.txt`, as the Solver of a `BlockSolverConfig` run on
+  the same Benders form share the `LagrangianDualSolver` of its subproblems
+
+- `SingleFlowDCRBlock`: the tester checks that the solution of a Solver that
+  does not solve a relaxation meets the deadline up to the tolerances that
+  govern it, read from the Solver (feasibility, convergence of the barrier
+  on the conic rows, integrality) and carried over the rows of the
+  formulation, or 1e-9 if it declares none, saying by how much it does not
+  and with which tolerance; and that it costs at least each lower bound
+  less the gaps that its Solver declares and the most that violations
+  within the declared tolerances can save on the cost of the solution
+- `SingleFlowDCRBlock`: `garr/Garr200112_8`, `garr/Garr200912_1`,
+  `topo/Garr201001_8` and `topo/Garr201112_1` join `socp-unstable.txt`,
+  Gurobi giving on them a lower bound above the cost of the exactly
+  feasible solution of the `SingleFlowDCRBendersSolver` by more than its
+  gap; the README and the batteries count 106 instances there
+
+## [0.9.0] - 2026-11-16
+
+### Added
 
 - `InvestmentBlock`: `batches-sddp/batch` solves the hydro-thermal SDDPBlock
   that `gen_sddp_initud.py` writes and solves it again with its demand
@@ -77,6 +237,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `HQPBlock`: `MOSEKCfg-trots.txt` and `InnerBSCfg-mosek-trots.txt` are now
+  `MOSEKCfg-tol8.txt` and `InnerBSCfg-mosek-tol8.txt`, MOSEK with the
+  tolerances `1e-8` of its interior point, which also `HQPBSCfg-quad.txt`
+  and `InnerBSCfg-mosek-cuts.txt` use, since with the `1e-10` of
+  `MOSEKCfg.txt` MOSEK stalls (`MSK_RES_TRM_STALL`) on the next levels of
+  the hierarchies with quadratic or conic hard rows, which have almost no
+  interior
 - `HQPBlock`: in CI `batch-radial` runs only the steps of the control
   horizon 3, since on the two of the horizon 10 the dense inner Solvers
   took the nightly job beyond its time; `HQPStageSolver` solves those in
@@ -90,6 +257,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- the testers use `smspp_terminate()` of the core, with which each aborts
+  with a message when `std::terminate()` is called with no exception, e.g.,
+  by the destructor of a `std::thread` that can still be joined, where
+  rethrowing the null exception crashed
 - `SingleFlowDCRBlock`: Gurobi runs on 4 threads rather than 1 in
   `GRBCfg.txt`, with which it gave a bound above the optimum on
   `topo/Garr201112_1` and failed on `topo/Globenet_8` in the SOCP
@@ -2210,7 +2381,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - First test release.
 
-[Unreleased]: https://gitlab.com/smspp/tests/-/compare/0.8.1...develop
+[Unreleased]: https://gitlab.com/smspp/tests/-/compare/0.9.0...develop
+[0.9.0]: https://gitlab.com/smspp/tests/-/compare/0.8.1...0.9.0
 [0.8.1]: https://gitlab.com/smspp/tests/-/compare/0.8.0...0.8.1
 [0.8.0]: https://gitlab.com/smspp/tests/-/compare/0.7.0...0.8.0
 [0.7.0]: https://gitlab.com/smspp/tests/-/compare/0.6.0...0.7.0

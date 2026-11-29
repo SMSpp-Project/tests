@@ -95,7 +95,7 @@ strMPBSolverCfg               MPBCfg.txt
 # BlockSolverConfig for the LagBFunctions
 str_LagBF_BSCfg         LPBSCfg-K-DP.txt
 #                      this is for the Knapsack relaxation, using
-#                      DPBinaryKnapsackSolver
+#                      CoreDPBinaryKnapsackSolver
 # BlockSolverConfig for the LagBFunctions
 #str_LagBF_BSCfg        LPBSCfg-K-CX.txt
 #                      this is for the Knapsack relaxation, using a

@@ -31,7 +31,6 @@
 #include <list>
 #include <map>
 #include <numeric>
-#include <typeinfo>
 
 #include <SMSTypedefs.h>
 
@@ -55,19 +54,20 @@
  * MPI_Init(). Where Open MPI / UCX are installed but no usable transport is
  * available (no IB, missing UCX vfs.sock, ...), their runtime can hang on
  * startup spinning on futex / X11 sockets, so TCP-only defaults are
- * pre-seeded here, before main(), with setenv( ... , 0 ): the third
- * argument is "overwrite = false", hence whoever has exported UCX_TLS /
- * OMPI_MCA_* already, as on a cluster with a real fabric, keeps control. */
+ * pre-seeded here, before main(), for the variables that are not set yet,
+ * hence whoever has exported UCX_TLS / OMPI_MCA_* already, as on a cluster
+ * with a real fabric, keeps control. */
 
 namespace {
 
 void set_default_env( const char * name , const char * value ) {
-#ifdef _WIN32
- if( std::getenv( name ) == nullptr )
-  _putenv_s( name , value );
-#else
- setenv( name , value , 0 );
-#endif
+ if( std::getenv( name ) )
+  return;
+ // putenv(), which POSIX and the C library of Windows have under this
+ // name, keeps the string itself, which hence lives as long as the process
+ static auto & entries = * new std::list< std::string >;
+ entries.push_back( std::string( name ) + "=" + value );
+ putenv( entries.back().data() );
 }
 
 struct SmsppMpiSafeEnvInit {
@@ -122,25 +122,6 @@ std::string error_token( int status )
  else                                      what += " (status " +
                                             std::to_string( status ) + ")";
  return( what );
- }
-
-/*--------------------------------------------------------------------------*/
-// print the exception that reached std::terminate(), then abort
-
-void smspp_terminate( void )
-{
- std::cerr << "Uncaught exception in executing SMS++:\n";
- try {
-  std::rethrow_exception( std::current_exception() );
-  }
- catch( const std::exception & e ) {
-  std::cerr << "\tException type: " << typeid( e ).name() << "\n";
-  std::cerr << "\tException message: " << e.what() << "\n";
-  }
- catch( ... ) {
-  std::cerr << "\tUnknown exception" << std::endl;
-  }
- std::abort();  // or exit( 1 )
  }
 
 /*--------------------------------------------------------------------------*/
@@ -307,6 +288,60 @@ std::vector< NamedSolver > named_solvers;
 }  // end( anonymous namespace )
 
 /*--------------------------------------------------------------------------*/
+/* Whether the Solver that a Solver configured by @p cc needs are all in this
+ * build: the inner Solver of a LagrangianDualSolver, those of the master of
+ * a BundleSolver and those of the R3Block of an R3BSolver, recursively, the
+ * name of those missing being appended to @p name. */
+
+static bool needs_there( const ComputeConfig * cc , std::string & name )
+{
+ if( ! cc )
+  return( true );
+
+ bool there = true;
+
+ // a BlockSolverConfig is there if its Solver and those they need are
+ const auto bsc_there = [ & ]( const BlockSolverConfig * bsc ) {
+  for( Block::Index i = 0 ; i < bsc->num_ComputeConfig() ; ++i ) {
+   const auto & n = bsc->get_SolverName( i );
+   if( ! Solver::has_Solver( n ) ) {
+    name += " with " + n;
+    there = false;
+    }
+   else
+    if( ! needs_there( bsc->get_SolverConfig( i ) , name ) )
+     there = false;
+   }
+  };
+
+ for( const auto & pair : cc->str_pars ) {
+  // a LagrangianDualSolver needs its inner Solver
+  if( ( pair.first == "str_LDSlv_ISName" ) &&
+      ( ! Solver::has_Solver( pair.second ) ) ) {
+   name += " with " + pair.second;
+   there = false;
+   }
+
+  // a BundleSolver needs the Solver of its master
+  if( pair.first == "strMPBSolverCfg" ) {
+   auto mc = Configuration::deserialize( pair.second );
+   if( auto mbsc = dynamic_cast< BlockSolverConfig * >( mc ) )
+    bsc_there( mbsc );
+   delete mc;
+   }
+  }
+
+ // an R3BSolver needs the Solver of its R3Block
+ if( auto r3 = dynamic_cast< const SimpleConfiguration< std::vector<
+	             Configuration * > > * >( cc->f_extra_Configuration ) )
+  if( r3->f_value.size() > 2 )
+   if( auto ibsc = dynamic_cast< BlockSolverConfig * >( r3->f_value[ 2 ] ) )
+    bsc_there( ibsc );
+
+ return( there );
+ }
+
+/*--------------------------------------------------------------------------*/
 
 Dropped drop_missing_Solvers( BlockSolverConfig * bsc ,
 			      const std::string & fn ,
@@ -328,30 +363,8 @@ Dropped drop_missing_Solvers( BlockSolverConfig * bsc ,
   auto name = bsc->get_SolverName( i );
   bool there = Solver::has_Solver( name );
 
-  // a LagrangianDualSolver is only there if its inner Solver is
   if( there )
-   if( auto cc = bsc->get_SolverConfig( i ) )
-    for( const auto & pair : cc->str_pars )
-     if( ( pair.first == "str_LDSlv_ISName" ) &&
-	 ( ! Solver::has_Solver( pair.second ) ) ) {
-      name += " with " + pair.second;
-      there = false;
-      }
-
-  // a BundleSolver is only there if the Solver of its master are
-  if( there )
-   if( auto cc = bsc->get_SolverConfig( i ) )
-    for( const auto & pair : cc->str_pars )
-     if( pair.first == "strMPBSolverCfg" ) {
-      auto mc = Configuration::deserialize( pair.second );
-      if( auto mbsc = dynamic_cast< BlockSolverConfig * >( mc ) )
-       for( const auto & mn : mbsc->get_SolverNames() )
-	if( ! Solver::has_Solver( mn ) ) {
-	 name += " with " + mn;
-	 there = false;
-	 }
-      delete mc;
-      }
+   there = needs_there( bsc->get_SolverConfig( i ) , name );
 
   if( there )
    continue;
@@ -540,7 +553,7 @@ std::string fmt_obj( double v )
 /*--------------------------------------------------------------------------*/
 // the tolerance Solver k is held to
 
-double eps_of( std::size_t k , Solver * s , double dflt )
+double eps_of( std::size_t k , Solver * s , double dflt , double scale )
 {
  // a single value of -E is the tolerance of every Solver, a list is
  // positional and its empty fields declare nothing
@@ -553,8 +566,30 @@ double eps_of( std::size_t k , Solver * s , double dflt )
  if( ! std::isnan( e ) )
   return( e );
 
- // else the accuracy the Solver was asked for in its ComputeConfig
- return( s ? s->get_dbl_par( Solver::dblRelAcc ) : dflt );
+ // else the accuracy the Solver was asked for in its ComputeConfig, the
+ // absolute one made relative to the values it is about, as the comparisons
+ // of cross_check() are
+ if( ! s )
+  return( dflt );
+ e = s->get_dbl_par( Solver::dblRelAcc );
+ const double abs_acc = s->get_dbl_par( Solver::dblAbsAcc );
+ if( std::isfinite( abs_acc ) && ( ! std::isnan( scale ) ) )
+  e = std::max( e , abs_acc / std::max( 1.0 , scale ) );
+ return( e );
+ }
+
+/*--------------------------------------------------------------------------*/
+// the size of the values of a reading, as cross_check() takes it: the
+// largest absolute value of its finite bounds, at least 1
+
+static double scale_of( double lb , double ub )
+{
+ double s = 1;
+ if( std::isfinite( lb ) )
+  s = std::max( s , std::abs( lb ) );
+ if( std::isfinite( ub ) )
+  s = std::max( s , std::abs( ub ) );
+ return( s );
  }
 
 /*--------------------------------------------------------------------------*/
@@ -584,9 +619,11 @@ bool is_relaxation( std::size_t k )
 
 SolverReading read_bounds( Solver * s , std::size_t k )
 {
- return( SolverReading{ get_obj_value( s , ObjGetter::LowerBound ) ,
-                        get_obj_value( s , ObjGetter::UpperBound ) ,
-                        eps_of( k , s ) } );
+ const double lb = get_obj_value( s , ObjGetter::LowerBound );
+ const double ub = get_obj_value( s , ObjGetter::UpperBound );
+ return( SolverReading{ lb , ub , eps_of( k , s , std::numeric_limits<
+                                          double >::quiet_NaN() ,
+                                          scale_of( lb , ub ) ) } );
  }
 
 /*--------------------------------------------------------------------------*/
@@ -1441,6 +1478,7 @@ int load_solve_test( int argc , char ** argv , const std::string & desc ,
    clean();
    return( 77 );
    }
+  apply_solver_verbosity( block );  // -v drives Solver::intLogVerb
   }
 
  const bool ok = SolveFormulations( blocks , forms.names , read_bounds ,

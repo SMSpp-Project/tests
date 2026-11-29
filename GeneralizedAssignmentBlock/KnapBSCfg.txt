@@ -1,29 +1,27 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - InnerBSCfg-mosek-trots.txt  - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - KnapBSCfg.txt - - - - - - - - - - - - - - - -
 #
-# The BlockSolverConfig of the inner Solver of the HQPSolver of
-# HQPBSCfg-trots.txt with MOSEK: that of InnerBSCfg-mosek.txt with the
-# ComputeConfig of MOSEKCfg-trots.txt.
+# BlockSolverConfig of a BinaryKnapsackBlock, the sub-Block of a
+# GeneralizedAssignmentBlock for an agent, a minimization knapsack, solved
+# by the CoreDPBinaryKnapsackSolver with its default parameters.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 BlockSolverConfig     # exact type of the Configuration object
 
-1  # the BlockSolverConfig is a "differential" one: values are being set
+1  # the BlockSolverConfig is a "differential" one
 
 1  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
-MOSEKMILPSolver  # name of 1st Solver
+CoreDPBinaryKnapsackSolver  # name of 1st Solver
 
-1  # number of ComputeConfig in this BlockSolverConfig
+0  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
-*MOSEKCfg-trots.txt
-
-# end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+# [none]
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - END InnerBSCfg-mosek-trots.txt  - - - - - - - - - - -
+# - - - - - - - - - - - - - -  END KnapBSCfg.txt  - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

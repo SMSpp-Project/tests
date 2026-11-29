@@ -62,9 +62,14 @@ formulation of `HQPDistForms.txt`, given with `-F`, a pair of a
 
 - F0, the structure `kConsensus` (`HQPDistBCfg-cons.txt`), with copies in
   the sub-Blocks and consensus rows in the root, and the `HQPSolver` of
-  `HQPDistBSCfg.txt`, each one solving the whole tree, i.e., the
-  centralized hierarchy written that way: DAQP in the three settings and
-  qpOASES in the first one;
+  `HQPDistBSCfg.txt`: DAQP in the three settings and qpOASES in the first
+  one, each solving the whole tree, i.e., the centralized hierarchy written
+  that way, and in the first setting the Lagrangian dual of the consensus
+  rows (`InnerBSCfg-lds.txt`), a `LagrangianDualSolver` (`LDCfg.txt`) whose
+  sub-Blocks are solved by DAQP with the rows held to `1e-10`
+  (`InnerBSCfg-daqp-tol10.txt`, `DAQPCfg-tol10.txt`) and whose dual by a
+  `BundleSolver` with the master of the Benders decomposition below
+  (`BDSMCfg.txt`), left out by a build without them;
 
 - F1, the structure `kBenders` (`HQPDistBCfg-bds.txt`), with the coupling
   rows in the root, a copy in the root of each column of an equality
@@ -76,7 +81,9 @@ formulation of `HQPDistForms.txt`, given with `-F`, a pair of a
   `BendersDecompositionSolver` (`BDSCfg.txt`) whose subproblems are solved
   by DAQP and whose master by Gurobi (`BDSMCfg.txt`), left out by a build
   without it, as it is and with the `Objective` of each level at value
-  about 1 (`intLevelScale`).
+  about 1 (`intLevelScale`), and in the convex regime, whose master is a
+  `BundleSolver` with the trust region (`InnerBSCfg-bds-box.txt`,
+  `BDSMCfg-box.txt`), with the same scale.
 
 The `HQPSolver` of each formulation follow those of the `HQPBlock`, and
 those of the previous formulation, in the positions of `-E`, `-X` and
@@ -145,11 +152,18 @@ The batteries are:
   interior-point inner Solvers are held to `1e-5` on the values rather than
   `1e-6`, since an inequality task satisfied exactly at its level leaves
   them a slack of the order of the square root of their accuracy, the
+  Lagrangian dual to `5e-5` on the values, since it solves the dual of each
+  level to `1e-9` relative and the gap leaves the slacks of the level
+  larger than at the optimum, which makes the next levels easier, the
   Benders decomposition to `1e-5` on the values and `1e-2` on `x` rather
   than `1e-3`, since it stops when no cut is violated by more than `1e-9`
   relative and with the regularization `1e-3` such a gap leaves `x` free by
   about `1e-3` (with the scale of the levels, which makes the gap relative
-  to the level, to `1e-5` on the values and the default on `x`), and in
+  to the level, to `1e-5` on the values and the default on `x`), that in
+  the convex regime to `3e-4` on the values and `3e-3` on `x`, since its
+  bundle closes each level to `1e-7` relative and a level almost flat
+  between the slacks and the regularization leaves the next one an error
+  larger by orders of magnitude, and in
   the run of Model Predictive Control DAQP and qpOASES
   must take fewer iterations than the same ones solving from scratch;
 
@@ -161,12 +175,14 @@ The batteries are:
   the data being checked at the solution of each one
   (`HQPBlock::is_feasible()`, to `1e-6`): the quadratic rows with a
   `QuadFunction` and MOSEK and Gurobi as inner Solvers
-  (`HQPBCfg.txt`, `HQPBSCfg-quad.txt`), and the quadratic rows, or the
+  (`HQPBCfg.txt`, `HQPBSCfg-quad.txt`), MOSEK with the tolerances `1e-8`
+  of `MOSEKCfg-tol8.txt`, which unlike those of `MOSEKCfg.txt` it reaches
+  on levels with almost no interior, and the quadratic rows, or the
   conic ones, as the cuts that the `HQPBlock` separates, of Kelley
   (`HQPBCfg.txt`, conic only) or at the boundary point
   (`HQPBCfg-cuts.txt`), with inner Solvers that solve and separate in a
-  loop (`intRelaxIntVars 2`), MOSEK, DAQP and qpOASES, the active-set ones
-  also with a single inner Solver for all the levels
+  loop (`intRelaxIntVars 2`), MOSEK (again at `1e-8`), DAQP and qpOASES,
+  the active-set ones also with a single inner Solver for all the levels
   (`HQPBSCfg-cuts.txt`);
 
 - `batches/batch-radial`, the instances that HQPBlock distributes in
@@ -187,7 +203,7 @@ The batteries are:
   the case as hard rows, in the directory `TROTS_DIR` (default `trots`);
   `BSPar-trots.txt` gives the `HQPBlock` the `HQPSolver` of
   `HQPBSCfg-trots.txt`, with the slacks fixed up to `1e-3`
-  (`HQPCfg-trots.txt`) and MOSEK (`InnerBSCfg-mosek-trots.txt`) or Gurobi
+  (`HQPCfg-trots.txt`) and MOSEK (`InnerBSCfg-mosek-tol8.txt`) or Gurobi
   (`InnerBSCfg-gurobi.txt`) as inner Solvers, one for each level or one for
   all of them; the weighted sum of the objectives of the case, of which
   the solution of TROTS is the optimum, is also converted
