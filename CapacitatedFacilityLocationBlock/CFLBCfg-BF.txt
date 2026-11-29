@@ -10,7 +10,7 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # BlockConfig for B2 (the R3-copy CFLB): "Benders friendly" formulation
-# (wf has the BenFormBit, i.e. wf == 8).
+# (( wf & 3 ) is 2 or 3).
 #
 # The "extra" field carries the configuration for the hidden
 # BendersBFunction and its inner MCFBlock. BenForm requires it (CFLB throws
@@ -52,7 +52,7 @@ SimpleConfiguration<std::pair<int,double>>
 1 1e-6
 
 # static_variables: SimpleConfiguration< int > with value 3 = BenForm with
-# feasibility cuts (wf & 3 == 3)
+# feasibility cuts (( wf & 3 ) == 3)
 SimpleConfiguration<int>
 3
 

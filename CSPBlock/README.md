@@ -26,4 +26,5 @@ The battery `batches/batch` runs the tester on the instances of a family,
 or of all of them: the RCPSP of PSPLIB j30 (`rcpsp`), graphs of the DIMACS
 colouring benchmark (`colouring`), Golomb rulers (`golomb`) and quasigroup
 completion problems (`qcp`). CTest runs it once per family, where the
-`minizinc` driver is on the PATH.
+`minizinc` driver is on the PATH, and runs also `cspblock_solver` of the
+tools on its example, if the tools are built.

@@ -92,14 +92,17 @@ are modified at random. Note that:
 
 * the MCF R3Block has an unavoidable issue with negative facility costs,
   that should therefore be avoided if one wants to be sure that the optimal
-  values of the continuous relaxation coincide (see `NEGATIVE\_F\_COSTS` in
-  [test.cpp](test.cpp));
+  values of the continuous relaxation coincide: with the +512 bit of `wchg`
+  the random changes never make a facility cost negative;
 
 * Many `MCFSolver` are based on the algorithms of the rather old
   [MCFClass project](https://github.com/frangio68/Min-Cost-Flow-Class), that
   have a questionable habit of requiring well-scaled absolute numerical
   tolerances to work; this may be necessary, again, when testing the
-  `MCFBlock` R3Block (see `SET\_EPS` in [test.cpp](test.cpp), and please
+  `MCFBlock` R3Block, and the same +512 bit sets `dblAbsAcc` of every
+  `Solver` of every R3Block to 1e-12 times the largest demand or fixed cost
+  and its `dblAAccDSol` to 1e-12 times the largest transportation cost or
+  fixed cost per unit of capacity, both at least 1e-12 (and please
   don't complain that this is not `Solver`-independent as it should be: it's
   the `MCFClass` solvers that are not properly implemented).
 
