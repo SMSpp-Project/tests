@@ -83,7 +83,8 @@ than dropping it (bit 3 of `intRstAlg`); in the extended output (`-v`, or
 iterations of its call, which say what the re-optimization is worth. The two
 `LagrangianDualSolver` are not in the same BlockSolverConfig since they cannot
 share the sub-Block, each writing its Lagrangian costs in their
-`Objective`.
+`Objective`. ctest runs the `LDS` regime and, as `batch-box-SHIFT`, the
+`SHIFT` one.
 
 
 ## The copy of the abstract representation

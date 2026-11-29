@@ -70,7 +70,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   through a change of the costs of a sub-Block (bit 3 of `intRstAlg`); the
   ComputeConfig of the `LagrangianDualSolver` is `LDSCfg.txt` for both; the
   extended output gives the iterations of each call, and `-v` the log of the
-  Solver
+  Solver; ctest runs it as `batch-box-SHIFT`
 
 ### Changed
 
