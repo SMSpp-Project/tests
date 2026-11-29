@@ -34,7 +34,13 @@ and what they answer is cross-checked:
   (`BXCfg.txt` and `BXBSCfg.txt`), depth-first and within the same time
   limit as the `:MILPSolver`, the bounds of the branching becoming dual
   pairs of the `LagBFunction`: it solves the problem itself, and the
-  interval it gives has to meet that of the `:MILPSolver`.
+  interval it gives has to meet that of the `:MILPSolver`;
+
+- the same `BranchAndXSolver` with `intDeltaCutOff` in its
+  `LagrangianDualRelaxationSolver` (`BXCfg-delta.txt` and
+  `BXBSCfg-delta.txt`), which fences a node by the change of the costs
+  since its last solve; in a single solve no node is solved twice, and it is
+  held to the same interval.
 
 The usage of the executable is the following:
 

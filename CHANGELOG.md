@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- the `BranchAndXSolver` with `intDeltaCutOff` of its
+  `LagrangianDualRelaxationSolver` in the suite `MultiKnapsackAssignBlock`,
+  as the 5th `Solver` of `BSPar.txt` [see `BXCfg-delta.txt` and
+  `BXBSCfg-delta.txt`]
+
 - the `BranchAndXSolver` on the Lagrangian dual in the suite
   `MultiKnapsackAssignBlock`, as the 4th `Solver` of `BSPar.txt`: its nodes
   are solved by the `LagrangianDualRelaxationSolver` of `BXBSCfg.txt`,
