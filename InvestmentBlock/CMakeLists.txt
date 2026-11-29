@@ -75,22 +75,30 @@ if (TARGET SMS++::InvestmentBlock AND TARGET SMS++::UCBlock AND
         # Remove the source directory prefix to get the batch name
         string(REPLACE "${CMAKE_CURRENT_SOURCE_DIR}/" "" BATCH_NAME
                ${BATCH_FILE})
-        if (UNIX)
-            add_test(NAME IB_test/${BATCH_NAME}
-                     COMMAND bash ${BATCH_FILE}
-                             ${CMAKE_CURRENT_BINARY_DIR}/IB_test
-                     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
-        elseif (WIN32)
-            add_test(NAME IB_test/${BATCH_NAME}
-                     # using Git for Windows that includes Git Bash
-                     COMMAND "C:/Program Files/Git/bin/bash.exe"
-                     "${BATCH_FILE}" "$<TARGET_FILE:IB_test>"
-                     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
-        endif ()
+        add_test(NAME IB_test/${BATCH_NAME}
+                 COMMAND ${SMSpp_BASH}
+                 "${BATCH_FILE}" "$<TARGET_FILE:IB_test>"
+                 WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
         # Make each batch test require the investment_nc4_extracted fixture
         set_tests_properties(IB_test/${BATCH_NAME}
                              PROPERTIES FIXTURES_REQUIRED
                              investment_nc4_extracted)
+        # batch-man0euvre reads its instances from the data of UCBlock; its
+        # two largest cases, in an archive of their own [see the
+        # CMakeLists.txt of UCBlock], are a test apart, labelled berlin alone
+        # [see below]
+        if (BATCH_NAME MATCHES "batch-man0euvre")
+            set_tests_properties(IB_test/${BATCH_NAME}
+                                 PROPERTIES FIXTURES_REQUIRED
+                                 "investment_nc4_extracted;uc_nc4_extracted")
+            add_test(NAME IB_test/${BATCH_NAME}/berlin
+                     COMMAND ${SMSpp_BASH}
+                     "${BATCH_FILE}" "$<TARGET_FILE:IB_test>"
+                     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+            set_tests_properties(IB_test/${BATCH_NAME}/berlin PROPERTIES
+                    FIXTURES_REQUIRED uc_man0euvre_extracted
+                    ENVIRONMENT "MAN0EUVRE_DIR=../../UCBlock/data/man0euvre")
+        endif ()
 
         # batch-stochastic and batch-pypsa run the modular instances a second
         # time with the inner Block solved by the LagrangianDualSolver, which
@@ -110,10 +118,11 @@ if (TARGET SMS++::InvestmentBlock AND TARGET SMS++::UCBlock AND
     # where all of them are
     find_package(Python3 COMPONENTS Interpreter)
     find_program(NCGEN ncgen)
-    if (UNIX AND TARGET investmentblock_solver AND TARGET sddp_solver AND
+    if (TARGET investmentblock_solver AND TARGET sddp_solver AND
         Python3_Interpreter_FOUND AND NCGEN)
         add_test(NAME investmentblock_solver/batches-sddp/batch
-                 COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/batches-sddp/batch
+                 COMMAND ${SMSpp_BASH}
+                         ${CMAKE_CURRENT_SOURCE_DIR}/batches-sddp/batch
                          $<TARGET_FILE:investmentblock_solver>
                          $<TARGET_FILE:sddp_solver>
                          ${Python3_EXECUTABLE}
@@ -124,11 +133,12 @@ if (TARGET SMS++::InvestmentBlock AND TARGET SMS++::UCBlock AND
     # design_converter, which is built in tools/, against the networks of
     # InvestmentBlock written with the design in an InvestmentBlock [see
     # batches-design/batch]: both archives have to be there
-    if (UNIX AND TARGET design_converter)
+    if (TARGET design_converter)
         add_test(NAME IB_test/batches-design/batch
-                 COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/batches-design/batch
+                 COMMAND ${SMSpp_BASH}
+                         ${CMAKE_CURRENT_SOURCE_DIR}/batches-design/batch
                          $<TARGET_FILE:design_converter>
-                         ${CMAKE_CURRENT_BINARY_DIR}/IB_test
+                         $<TARGET_FILE:IB_test>
                  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
         set_tests_properties(IB_test/batches-design/batch PROPERTIES
                              FIXTURES_REQUIRED
@@ -139,5 +149,12 @@ endif ()
 # Tag this directory's tests with their per-module CI labels
 # (the label map lives in cmake/TestLabels.cmake).
 smspp_label_tests()
+
+# The cases of Man0euVRE presented in Berlin are run on demand (ctest -L
+# berlin), neither by the CI nor by the nightly, which leave the label out
+if (TEST IB_test/batches/batch-man0euvre/berlin)
+    set_tests_properties(IB_test/batches/batch-man0euvre/berlin
+                         PROPERTIES LABELS berlin)
+endif ()
 
 # --------------------------------------------------------------------------- #

@@ -75,16 +75,20 @@ if (TARGET SMS++::UCBlock)
              COMMAND UCBlock_test --scale
              WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 
-    # the instances of UCBlock, downloaded and extracted when the tests that
-    # read them are run, not when they are built [see the CMakeLists.txt of the
-    # module]; the lock is shared by the tests that build a target of the data
-    # of the module, which under ctest -j would write the same files at once
-    add_test(NAME extract_uc_nc4
-             COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR}
-                     --target extract_uc_nc4)
-    set_tests_properties(extract_uc_nc4 PROPERTIES
-                         FIXTURES_SETUP uc_nc4_extracted
-                         RESOURCE_LOCK uc_data)
+    # the instances of UCBlock, one archive each, downloaded and extracted
+    # when the tests that read them are run, not when they are built [see the
+    # CMakeLists.txt of the module]; the lock is shared by the tests that build
+    # a target of the data of the module, which under ctest -j would write the
+    # same files at once. The archive man0euvre is read only by the tests
+    # labelled berlin [see tests/TwoStageStochasticBlock], and so is its test
+    foreach (fmt nc4 man0euvre)
+        add_test(NAME extract_uc_${fmt}
+                 COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR}
+                         --target extract_uc_${fmt})
+        set_tests_properties(extract_uc_${fmt} PROPERTIES
+                             FIXTURES_SETUP uc_${fmt}_extracted
+                             RESOURCE_LOCK uc_data)
+    endforeach ()
 
     # Register every batch: each one covers a family of instances (academic,
     # plan4res, energy community, PyPSA, AC OPF) and cross-checks all the
@@ -102,17 +106,10 @@ if (TARGET SMS++::UCBlock)
         if (BATCH_DEFAULT_EXE AND TARGET UCBlock_ML_test)
             set(BATCH_EXE UCBlock_ML_test)
         endif ()
-        if (UNIX)
-            add_test(NAME UCBlock_test/${BATCH_NAME}
-                     COMMAND bash ${BATCH_FILE} $<TARGET_FILE:${BATCH_EXE}>
-                     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
-        elseif (WIN32)
-            add_test(NAME UCBlock_test/${BATCH_NAME}
-                     # using Git for Windows that includes Git Bash
-                     COMMAND "C:/Program Files/Git/bin/bash.exe"
-                             "${BATCH_FILE}" "$<TARGET_FILE:${BATCH_EXE}>"
-                     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
-        endif ()
+        add_test(NAME UCBlock_test/${BATCH_NAME}
+                 COMMAND ${SMSpp_BASH}
+                         "${BATCH_FILE}" "$<TARGET_FILE:${BATCH_EXE}>"
+                 WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
         # Make each batch test require the uc_nc4_extracted fixture
         set_tests_properties(UCBlock_test/${BATCH_NAME}
                              PROPERTIES FIXTURES_REQUIRED uc_nc4_extracted)
@@ -223,10 +220,13 @@ endif ()
                               SMS++::UCBlock)
         target_compile_features(UCBlock_ML_bench PUBLIC cxx_std_20)
 
-        # on Windows the Torch DLLs have to sit next to the executable
-        if (MSVC)
-            find_package(Torch QUIET HINTS ${Torch_ROOT})
-            file(GLOB TORCH_DLLS "${TORCH_INSTALL_PREFIX}/lib/*.dll")
+        # the DLLs of Torch, where it has any, have to sit next to the
+        # executable, and its targets do not name them: they are in lib/
+        # of the prefix whose share/cmake/Torch BundleSolverML found
+        get_filename_component(TORCH_PREFIX "${Torch_DIR}/../../.."
+                               ABSOLUTE)
+        file(GLOB TORCH_DLLS "${TORCH_PREFIX}/lib/*.dll")
+        if (TORCH_DLLS)
             add_custom_command(TARGET UCBlock_ML_bench POST_BUILD
                                COMMAND ${CMAKE_COMMAND} -E copy_if_different
                                        ${TORCH_DLLS}
@@ -251,6 +251,13 @@ if (TEST ${_batch})
                 ScenarioReductionSolver StochasticBlock
                 TwoStageStochasticBlock)
     set_tests_properties(${_batch} PROPERTIES LABELS "${_labels}")
+endif ()
+
+# The archive of the largest cases of Man0euVRE is extracted only for the tests
+# labelled berlin, which neither the CI nor the nightly run, and so it has
+# their label alone [see tests/TwoStageStochasticBlock]
+if (TEST extract_uc_man0euvre)
+    set_tests_properties(extract_uc_man0euvre PROPERTIES LABELS berlin)
 endif ()
 
 # --------------------------------------------------------------------------- #

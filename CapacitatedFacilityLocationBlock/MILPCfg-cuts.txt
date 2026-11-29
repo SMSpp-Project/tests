@@ -1,29 +1,13 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - CFLBSCfg-cuts-R3.txt  - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - MILPCfg-cuts.txt  - - - - - - - - - - - - - - -
 #
-# The BlockSolverConfig of the copy of a CapacitatedFacilityLocationBlock in
-# CFLBForm-cuts.txt: its continuous relaxation solved by a :MILPSolver with
-# the separation of the strong forcing constraints.
+# The ComputeConfig of the :MILPSolver that solves the continuous relaxation
+# of the CapacitatedFacilityLocationBlock of CFLBForm-cuts.txt, both the
+# original Block [see CFLBSCfg-cuts.txt] and its copy [see R3BSCfg-cuts.txt],
+# with the separation of the strong forcing constraints.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-
-BlockSolverConfig     # exact type of the Configuration object
-
-1  # the BlockSolverConfig is a "differential" one
-
-1  # number of (the names of) Solver in this BlockSolverConfig
-# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
-#CPXMILPSolver   # name of Solver
-GRBMILPSolver    # name of Solver
-#SCIPMILPSolver  # name of Solver
-#HiGHSMILPSolver # name of Solver
-
-1  # number of ComputeConfig in this BlockSolverConfig
-
-# now all the ComputeConfig
-# 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# ComputeConfig of the :MILPSolver
 
 ComputeConfig # exact type of the ComputeConfig object
 
@@ -85,9 +69,6 @@ NodeLimit        0 # only do root node
 # pointer to the "extra" Configuration
 *  # [none]
 
-# end of 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
-# end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
-
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - END CFLBSCfg-cuts-R3.txt  - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END MILPCfg-cuts.txt  - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

@@ -271,7 +271,18 @@ the `test` directory of the module itself.
   independent implementation of the null-space approach, hence with all the
   others, on random and degenerate hierarchies built by the tester, on a
   step of Model Predictive Control that changes the data of the same Block,
-  and on the instances that `HQPBlock` distributes.
+  and on the instances that `HQPBlock` distributes; the proton cases of
+  TROTS, the Radiotherapy Optimisation Test Set, are solved by MOSEK and
+  Gurobi as inner Solvers, compared with each other and with the solution
+  of TROTS, by a battery run by hand.
+
+- [`CSPBlock`](CSPBlock), a tester of the `Block` of the constraint
+  satisfaction and optimization problems of constraint programming, loaded
+  from FlatZinc: every `Solver` of the `BlockSolverConfig`, the
+  `FlatZincCSPSolver` running CP-SAT, Gecode and Chuffed through MiniZinc,
+  is cross-checked against the others and against the known optima of the
+  instances that `CSPBlock` distributes (RCPSP of PSPLIB, graph colouring,
+  Golomb rulers and quasigroup completion).
 
 ### Posed on no Block in particular
 
@@ -339,7 +350,7 @@ their default location, it should only be necessary to create the
 `../extlib/makefile-paths` out of the `extlib/makefile-default-paths-*` for
 your OS `*` and edit the relevant bits (commenting out all the rest).
 
-Check the [SMS++ installation wiki](https://gitlab.com/smspp/smspp-project/-/wikis/Customize-the-configuration#location-of-required-libraries)
+Check the [SMS++ installation wiki](https://gitlab.com/smspp/smspp-project/-/wikis/Customize-the-configuration#location-of-external-libraries)
 for further details.
 
 
@@ -398,15 +409,15 @@ conduct, and the process for submitting merge requests to us.
 
 ### Current Lead Authors
 
-- **Antonio Frangioni**  
-  Dipartimento di Informatica  
-  Università di Pisa
-
 - **Enrico Calandrini**  
   Dipartimento di Informatica  
   Universita' di Pisa
 
 - **Rafael Durbano Lobato**  
+  Dipartimento di Informatica  
+  Università di Pisa
+
+- **Antonio Frangioni**  
   Dipartimento di Informatica  
   Università di Pisa
 

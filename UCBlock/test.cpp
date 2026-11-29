@@ -164,8 +164,6 @@
 #include <filesystem>
 #include <random>
 
-#include <unistd.h>
-
 #include "common_utils.h"
 
 #include "PolyhedralFunctionBlock.h"
@@ -482,13 +480,14 @@ static void attach( UCBlock * uc , bool clear = false )
 
 static double solve( UCBlock * uc )
 {
- auto solver = static_cast< CDASolver * >(
-                                    uc->get_registered_solvers().front() );
+ auto solver = uc->get_registered_solvers().front();
  if( solver->compute( false ) != Solver::kOK )
   return( std::numeric_limits< double >::quiet_NaN() );
  solver->get_var_solution();
- if( solver->has_dual_solution() )
-  solver->get_dual_solution();
+ // the dual solution only of a CDASolver, the Solver may be any
+ if( auto cda = dynamic_cast< CDASolver * >( solver ) )
+  if( cda->has_dual_solution() )
+   cda->get_dual_solution();
  return( solver->get_var_value() );
  }
 
@@ -640,7 +639,8 @@ static int test( void )
  std::cout << "solving with " << solver_name << std::endl;
 
  dir = std::filesystem::temp_directory_path() /
-       ( "UCBlock_pollutant_test_" + std::to_string( getpid() ) );
+       ( "UCBlock_pollutant_test_" +
+         std::to_string( std::random_device{}() ) );
  std::filesystem::create_directories( dir );
 
  const std::vector< std::vector< double > > co2_rate = { { 1 , 0.5 , 0 , 0 } };
@@ -779,8 +779,7 @@ static int test( void )
    bsc.apply( uc );
    if( after )
     uc->get_unit_block( 1 )->replicate( 0.25 , eModBlck , eModBlck );
-   auto solver = static_cast< CDASolver * >(
-                                    uc->get_registered_solvers().front() );
+   auto solver = uc->get_registered_solvers().front();
    const auto status = solver->compute( false );
    const auto v = ( ( status == Solver::kOK ) ||
                     ( status == Solver::kLowPrecision ) ) ?
@@ -1202,8 +1201,7 @@ static void attach( Block * b , const std::vector< std::string > & names )
 
 static double solve( Block * b , Index i = 0 )
 {
- auto slv = static_cast< CDASolver * >(
-                     *std::next( b->get_registered_solvers().begin() , i ) );
+ auto slv = *std::next( b->get_registered_solvers().begin() , i );
  if( slv->compute( false ) != Solver::kOK )
   return( std::numeric_limits< double >::quiet_NaN() );
  return( slv->get_var_value() );
@@ -1324,7 +1322,8 @@ static int test( void )
   std::cout << "solving with " << solver_name << std::endl;
 
  dir = std::filesystem::temp_directory_path() /
-       ( "UCBlock_scale_test_" + std::to_string( getpid() ) );
+       ( "UCBlock_scale_test_" +
+         std::to_string( std::random_device{}() ) );
  std::filesystem::create_directories( dir );
 
  const auto thermal = write( "thermal" , false );
