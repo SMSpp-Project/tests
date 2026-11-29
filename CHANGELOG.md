@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- the testers that cross-check several `Solver` through `SolveAll()` and
+  `SolveFormulations()` print, next to the time of each `Solver`, the peak
+  of the resident memory of the process while it computed, in MB, where
+  the system says it (Linux), without changing the verdict
+
 - the suite `CSPBlock`, which cross-checks the `FlatZincCSPSolver` running
   CP-SAT, Gecode and Chuffed through MiniZinc on the RCPSP of PSPLIB j30,
   graphs of the DIMACS colouring benchmark, Golomb rulers and quasigroup
