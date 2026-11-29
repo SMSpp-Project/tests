@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   penalties (`PPHCfg-pen.txt`, `PenRecBSCfg.txt`), as the 7th Solver of
   `BSPar.txt`
 
+- the test of `GeneralizedAssignmentBlock` is labelled also with the core,
+  `BinaryKnapsackBlock`, `BranchAndXSolver` and `SubGradSolver`, which its
+  battery uses, so that their CI runs it
+
 - the suite `CSPBlock`, which cross-checks the `FlatZincCSPSolver` running
   CP-SAT, Gecode and Chuffed through MiniZinc on the RCPSP of PSPLIB j30,
   graphs of the DIMACS colouring benchmark, Golomb rulers and quasigroup
