@@ -362,6 +362,12 @@ if you use CMake); look at the `README.md` in the folder and/or run it for
 instructions. In several cases a (bash) batch is available to run
 a default sequence of tests (this may take a while).
 
+The testers that cross-check several `Solver` print, next to the value each
+of them returns, its running time and, on Linux, the peak of the resident
+memory of the process while it computed (by `/proc/self/status`, the peak
+being brought down to the resident memory before each `Solver`), which
+plays no part in the verdict.
+
 In case you use CMake, you can see all the (bash) batch tests available by
 running:
 
