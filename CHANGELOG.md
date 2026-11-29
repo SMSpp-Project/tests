@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `SMS++/PolyhedralFunction`: `NDOPar.txt` attaches a 4th `BundleSolver`,
+  that of `BSCfg.txt` with the lazy reference of the dual master problem
+  (`dblMPXRefTol` 1e-2), checked against the LP as the other three
+
 - the suite `CSPBlock`, which cross-checks the `FlatZincCSPSolver` running
   CP-SAT, Gecode and Chuffed through MiniZinc on the RCPSP of PSPLIB j30,
   graphs of the DIMACS colouring benchmark, Golomb rulers and quasigroup
