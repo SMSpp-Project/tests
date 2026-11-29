@@ -51,6 +51,17 @@ if (TARGET SMS++::CSPBlock)
             set_tests_properties(${name} PROPERTIES
                                  FIXTURES_REQUIRED csp_fzn_extracted)
         endforeach ()
+
+        # the tool of CSPBlock on its example, read from FlatZinc with its
+        # search and solved with the configuration installed with the tool
+        if (TARGET cspblock_solver)
+            get_target_property(tool cspblock_solver SOURCE_DIR)
+            add_test(NAME CSPBlock_test/cspblock_solver
+                     COMMAND cspblock_solver -c ${tool}/config/
+                             ${tool}/examples/australia.fzn)
+            set_tests_properties(CSPBlock_test/cspblock_solver PROPERTIES
+                                 PASS_REGULAR_EXPRESSION "\\(Success\\)")
+        endif ()
     else ()
         message(STATUS "Skipping the batteries of tests/CSPBlock: minizinc "
                        "not on the PATH")
