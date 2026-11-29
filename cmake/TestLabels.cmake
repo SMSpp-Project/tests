@@ -76,7 +76,8 @@ set(SMSPP_TEST_LABELS_SatellitesBlock
 set(SMSPP_TEST_LABELS_MultiKnapsackAssignBlock
     "BundleSolver;LagrangianDualSolver;MultiKnapsackAssignBlock;MILPSolver")
 set(SMSPP_TEST_LABELS_GeneralizedAssignmentBlock
-    "BundleSolver;LagrangianDualSolver;GeneralizedAssignmentBlock;MILPSolver")
+    "SMS++;BinaryKnapsackBlock;BranchAndXSolver;BundleSolver"
+    "LagrangianDualSolver;GeneralizedAssignmentBlock;MILPSolver;SubGradSolver")
 set(SMSPP_TEST_LABELS_HQPBlock                  "HQPBlock;MILPSolver")
 set(SMSPP_TEST_LABELS_CSPBlock                  "CSPBlock")
 
