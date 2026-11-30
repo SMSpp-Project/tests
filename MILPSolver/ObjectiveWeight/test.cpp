@@ -58,6 +58,12 @@
 
 #include "common_utils.h"
 
+// the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined
+// [see SMSpp_TESTS_IMPORT in CMakeLists.txt of the tests], else from the
+// headers
+#ifdef SMSPP_TESTS_IMPORT
+import smspp;
+#else
 #include "AbstractBlock.h"
 #include "FakeSolver.h"
 #include "FRealObjective.h"
@@ -65,6 +71,7 @@
 #include "LinearFunction.h"
 #include "OneVarConstraint.h"
 #include "QuadFunction.h"
+#endif
 
 /*--------------------------------------------------------------------------*/
 /*-------------------------------- USING -----------------------------------*/

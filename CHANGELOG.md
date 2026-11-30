@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `SMSpp_TESTS_IMPORT` (`OFF` by default, and only with
+  `SMSpp_BUILD_MODULE`): the testers import the C++20 modules of SMS++ and
+  of the modules they test instead of including their headers
+
 - the `BranchAndXSolver` with `intDeltaCutOff` of its
   `LagrangianDualRelaxationSolver` in the suite `MultiKnapsackAssignBlock`,
   as the 5th `Solver` of `BSPar.txt` [see `BXCfg-delta.txt` and

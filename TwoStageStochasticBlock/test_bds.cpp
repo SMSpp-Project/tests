@@ -43,6 +43,15 @@
 #include <iostream>
 #include <netcdf>
 
+// the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined
+// [see SMSpp_TESTS_IMPORT in CMakeLists.txt of the tests], else from the
+// headers
+#ifdef SMSPP_TESTS_IMPORT
+import smspp;
+import smspp.bendersdecompositionsolver;
+import smspp.investmentblock;
+import smspp.twostagestochasticblock;
+#else
 #include "AbstractBlock.h"
 #include "BendersDecompositionSolver.h"
 #include "BlockSolverConfig.h"
@@ -55,6 +64,7 @@
 #include "Objective.h"
 #include "OneVarConstraint.h"
 #include "TwoStageStochasticBlock.h"
+#endif
 
 using namespace SMSpp_di_unipi_it;
 using namespace netCDF;
