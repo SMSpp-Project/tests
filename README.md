@@ -331,7 +331,9 @@ cmake --build .
 With `-DSMSpp_TESTS_IMPORT=ON`, which needs the C++20 modules of SMS++
 (`SMSpp_BUILD_MODULE`, i.e., Clang and Ninja), the testers import the modules
 (`import smspp;`, `import smspp.ucblock;` and so on) instead of including
-the headers, and the suite runs on them as on the others.
+the headers, and the suite runs on them as on the others; the tester of
+`InvestmentBlock`, built with OpenMP as its library, keeps the headers,
+since a module is imported only with the flags it was built with.
 
 ### Build and install with makefiles
 
