@@ -4,23 +4,17 @@
 # The "meta"-BlockConfig of InnerBCfg.txt with the CYCLE formulation of the
 # DCNetworkBlock [see DCNBCfg-CYCLE.txt], for the batteries that solve every
 # instance with a network with each formulation of it [see
-# InnerBForm-DCN.txt]. It is InnerBCfg.txt but for the line of the
-# DCNetworkBlock.
+# InnerBForm-DCN.txt]: InnerBCfg.txt with the line of the DCNetworkBlock
+# overridden.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-# a "meta"-BlockConfig , i.e., a map classname --> its BlockConfig
-SimpleConfiguration<std::map<std::string,Configuration*>>
+*InnerBCfg.txt +
 
-6  # the number of elements in the map
+1  # the number of elements that change
 
-InvestmentBlock         *IBOCfg.txt
-AbstractBlock           *IBOCfg.txt
-ThermalUnitBlock        *TUBCfg.txt
 DCNetworkBlock          *DCNBCfg-CYCLE.txt
-ACNetworkBlock          *ACBCfg.txt
-PolyhedralFunctionBlock *PFBCfg.txt
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - END InnerBCfg-CYCLE.txt - - - - - - - - - - - - - -

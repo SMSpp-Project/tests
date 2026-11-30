@@ -74,8 +74,13 @@ set(SMSPP_TEST_LABELS_SATBlock                  "SATBlock;MILPSolver")
 set(SMSPP_TEST_LABELS_SatellitesBlock
     "BundleSolver;LagrangianDualSolver;SatellitesBlock;MILPSolver")
 set(SMSPP_TEST_LABELS_MultiKnapsackAssignBlock
-    "BundleSolver;LagrangianDualSolver;MultiKnapsackAssignBlock;MILPSolver")
+    "BranchAndXSolver;BundleSolver;LagrangianDualSolver"
+    "MultiKnapsackAssignBlock;MILPSolver")
+set(SMSPP_TEST_LABELS_GeneralizedAssignmentBlock
+    "SMS++;BinaryKnapsackBlock;BranchAndXSolver;BundleSolver"
+    "LagrangianDualSolver;GeneralizedAssignmentBlock;MILPSolver;SubGradSolver")
 set(SMSPP_TEST_LABELS_HQPBlock                  "HQPBlock;MILPSolver")
+set(SMSPP_TEST_LABELS_CSPBlock                  "CSPBlock")
 
 # Attach the labels of the current directory (keyed by its name) to every test
 # it registered, dynamic batch-file test names included, and tell ctest that
