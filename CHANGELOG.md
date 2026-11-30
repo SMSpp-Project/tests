@@ -33,6 +33,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   of the resident memory of the process while it computed, in MB, where
   the system says it (Linux), without changing the verdict
 
+- `SMS++/PolyhedralFunction`: `NDOPar.txt` attaches a 4th `BundleSolver`,
+  that of `BSCfg.txt` with the lazy reference of the dual master problem
+  (`dblMPXRefTol` 1e-2), and a 5th, the 4th with the quadratic term of the
+  master fixed (`intMPFixQuad` 1), checked against the LP as the others
+
+- `SMS++/MasterProblemBlock`: `-r tol` of the tester gives a copy of the
+  dual master problem of the first `Solver` the lazy reference of tolerance
+  tol [see `MasterProblemBlock::set_xref_tol()`], compared with it as the
+  other `Solver` are, and `batch` runs the dual master problems of its
+  shapes, with and without box, linear part and vertical rows, with `-r 1`
+
 - the suite `CSPBlock`, which cross-checks the `FlatZincCSPSolver` running
   CP-SAT, Gecode and Chuffed through MiniZinc on the RCPSP of PSPLIB j30,
   graphs of the DIMACS colouring benchmark, Golomb rulers and quasigroup
