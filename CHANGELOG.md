@@ -9,6 +9,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- the `BranchAndXSolver` with `intDeltaCutOff` of its
+  `LagrangianDualRelaxationSolver` in the suite `MultiKnapsackAssignBlock`,
+  as the 5th `Solver` of `BSPar.txt` [see `BXCfg-delta.txt` and
+  `BXBSCfg-delta.txt`]
+
+- the `BranchAndXSolver` on the Lagrangian dual in the suite
+  `MultiKnapsackAssignBlock`, as the 4th `Solver` of `BSPar.txt`: its nodes
+  are solved by the `LagrangianDualRelaxationSolver` of `BXBSCfg.txt`,
+  depth-first within 60 seconds [see `BXCfg.txt`], and its interval is
+  cross-checked with that of the `:MILPSolver`; with `$CI` set the battery
+  runs the 6 instances with 50 items
+
+- `ECNBCfg.txt` in the suites `TwoStageStochasticBlock`,
+  `MultiStageStochasticBlock` and `UCBlock`, the `BlockConfig` of the
+  `ECNetworkBlock` with the tolerance of `is_feasible()` (`1e-6`, relative)
+  as that of the `PolyhedralFunctionBlock`, which `InnerBCfg.txt` maps by
+  classname: the `ECNetworkBlock` of the energy community instances had none,
+  i.e., the tolerance 0
+
+- the testers that cross-check several `Solver` through `SolveAll()` and
+  `SolveFormulations()` print, next to the time of each `Solver`, the peak
+  of the resident memory of the process while it computed, in MB, where
+  the system says it (Linux), without changing the verdict
+
 - the suite `CSPBlock`, which cross-checks the `FlatZincCSPSolver` running
   CP-SAT, Gecode and Chuffed through MiniZinc on the RCPSP of PSPLIB j30,
   graphs of the DIMACS colouring benchmark, Golomb rulers and quasigroup
@@ -19,6 +43,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   OR-Library instances of types A, B, C and D a `:MILPSolver` on the whole
   tree and the Lagrangian dual of the assignment constraints, solved by a
   `BundleSolver` and by a `SubGradSolver`, with free multipliers
+
+- the batches of the UCBlock suite solve the instances also with the
+  balance rows of the networks in the `UCBlock` [see
+  `UCBlock/InnerBCfg-balance.txt` and `UCBlock/UCBCfg-balance.txt`]:
+  `batch-pypsa`, `batch-conversion` and `batch-ec` as the 4th formulation of
+  `InnerBForm-DCN.txt` (the 3rd of `InnerBForm-DCN-CI.txt`), `batch-ac` as
+  the 2nd of `InnerBForm-AC.txt`, each copy compared with the others
 
 - the Benders decomposition of the `HQPDistBlock` in the convex regime in
   `batch-generated` of `HQPBlock`, as the 4th `HQPSolver` of
@@ -76,6 +107,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the tree best-estimate by the pseudocosts of the
   `LagrangianDualRelaxationSolver` (`BXLDCfg-DP-est.txt`,
   `InnerBSCfg-BX-LD-DP-est.txt`, `LDRSCfg-DP-est.txt`)
+
+- `InnerBCfg-PTDF.txt` and `InnerBCfg-CYCLE.txt` of
+  `TwoStageStochasticBlock`, `MultiStageStochasticBlock` and `UCBlock`, and
+  `InnerBCfg-SOCP.txt` of `UCBlock`, are `InnerBCfg.txt` with the classes
+  that differ overridden, as those of `InvestmentBlock`
 
 - `-b` of `TSSB_test` solves the Benders form of
   `TwoStageStochasticBlock::get_Benders_form()`, and the copy of it that the
