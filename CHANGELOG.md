@@ -91,6 +91,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- the 4th Solver of `BSPar-BX.txt` of `SingleFlowDCRBlock` names the scheme
+  `shared` of PBeFS, and the 5th takes the default, `stealing` as
+  `BranchAndXSolver` now has it, so that the two schemes are still compared
+
 - `BinaryKnapsackBlock/BSPar.txt` also runs the BranchAndXSolver whose tree
   is explored by the branch-and-bound of PBeFS (`intTreeExplorer`):
   sequentially, on 4 workers by each of its schemes and after a race of 4
