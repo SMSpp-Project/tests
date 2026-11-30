@@ -20,7 +20,7 @@ ComputeConfig # exact type of the ComputeConfig object
 
 # now all the integer parameters
 intMPStbl         3 # no stabilization: the cutting-plane master of Kelley
-intMPPrimal       1 # the primal master, the only one intMPStbl 3 has
+intMPPrimal       1 # the primal master, the only one that keeps x integer
 intMPV2Form       1 # raw form: the Variable of the master are x itself
 intMaxIter   100000 # max number of iterations for each call
 intLogVerb        0 # log verbosity of the bundle
