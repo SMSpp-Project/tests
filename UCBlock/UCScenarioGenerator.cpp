@@ -27,6 +27,8 @@
 #include <netcdf.h>   // NC_STRING, NC_CHAR, nc_free_string
 #include <random>
 
+#include "common_utils.h"
+
 // the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined
 // [see SMSpp_TESTS_IMPORT in CMakeLists.txt of the tests], else from the
 // headers
@@ -42,8 +44,6 @@ import smspp.ucblock;
 #include "Solver.h"
 #include "UCBlock.h"
 #endif
-
-#include "common_utils.h"
 
 using namespace std;
 using namespace SMSpp_di_unipi_it;

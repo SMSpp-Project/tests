@@ -30,6 +30,8 @@
 #include <iomanip>
 #include <iostream>
 
+#include "common_utils.h"
+
 // the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined
 // [see SMSpp_TESTS_IMPORT in CMakeLists.txt of the tests], else from the
 // headers
@@ -49,8 +51,6 @@ import smspp.binaryknapsackblock;
 #include "Solver.h"
 #include "UpdateSolver.h"
 #endif
-
-#include "common_utils.h"
 
 /*--------------------------------------------------------------------------*/
 /*-------------------------------- USING -----------------------------------*/
