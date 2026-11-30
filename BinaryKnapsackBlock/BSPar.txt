@@ -27,7 +27,9 @@
 #     the tree and re-seeds from its fenced frontier at each re-solve: same
 #     optimum after every runtime Modification, also when driven by the
 #     incremental greedy relaxation, whose local reductions depend on the
-#     data of the Block and must not survive a change of it.
+#     data of the Block and must not survive a change of it, and when each
+#     node of the frontier is first bounded again by shifting its bound
+#     (intReoptimize = 2), with the eager and with the lazy protocol.
 #   - BranchAndXSolver with the tree explored by the branch-and-bound of
 #     PBeFS (intTreeExplorer), by the scheme that strPBeFSScheme names:
 #     best-first sequential, best-first on 4 workers sharing one queue,
@@ -57,7 +59,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one: values are being set
 
-34  # number of (the names of) Solver in this BlockSolverConfig
+36  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 HiGHSMILPSolver                       # 1st: the exact reference optimum
@@ -121,8 +123,11 @@ BranchAndXSolver
 BranchAndXSolver
 # 34th: BX, PBeFS, 16 workers, stack-stealing skeleton, incremental inner
 BranchAndXSolver
+BranchAndXSolver                      # 35th: BX best-first, shifted bounds
+# 36th: BX best-first, shifted bounds, lazy
+BranchAndXSolver
 
-34  # number of ComputeConfig in this BlockSolverConfig
+36  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
@@ -1198,6 +1203,85 @@ strPBeFSScheme stackstealing
 
 # pointer to the "extra" Configuration
 * # [none]
+
+# 35: BranchAndXSolver, best-first with the tree retained, its frontier
+# bounded again by shifting
+*BX-baseCfg.txt +
+
+1  # f_diff == 1
+
+1  # number of integer parameters
+
+# now all the integer parameters
+intReoptimize 2
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 36: BranchAndXSolver, best-first with the tree retained, its frontier
+# bounded again by shifting, the lazy protocol
+*BX-baseCfg.txt +
+
+1  # f_diff == 1
+
+2  # number of integer parameters
+
+# now all the integer parameters
+intReoptimize       2
+intBoundingProtocol 1
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
 
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 

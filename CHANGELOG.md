@@ -99,9 +99,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `BendersDecompositionSolver` is in the build, the second where the
   Lagrangian duals and `MultiStageStochasticBlock` are too
 
-- `BinaryKnapsackBlock`: `BSPar-reopt.txt` also re-seeds best-first with
-  `intReoptimize` 2 (the frontier bounded by shifting), with the eager and
-  with the lazy protocol
+- `BinaryKnapsackBlock`: `BSPar.txt` and `BSPar-reopt.txt` also re-seed
+  best-first with `intReoptimize` 2 (the frontier bounded by shifting), with
+  the eager and with the lazy protocol, as the 35th and 36th Solver of the
+  former
 
 ### Changed
 
