@@ -3,10 +3,11 @@
 #
 # A txt description of a BlockSolverConfig for the Block having a
 # "C05 objective" and no sub-Block solved by the tester for
-# PolyhedralFunction: four BundleSolver, each checked against the LP of
+# PolyhedralFunction: five BundleSolver, each checked against the LP of
 # LPPar.txt, with the proximal stabilization of BSCfg.txt, with the trust
 # region, in the dual and in the primal master problem, and with the lazy
-# reference of the dual master problem [see dblMPXRefTol]
+# reference of the dual master problem [see dblMPXRefTol], also with its
+# quadratic term fixed [see intMPFixQuad]
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -15,15 +16,16 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one
 
-4  # number of (the names of) Solver in this BlockSolverConfig
+5  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 BundleSolver # name of 1st Solver
 BundleSolver # name of 2nd Solver
 BundleSolver # name of 3rd Solver
 BundleSolver # name of 4th Solver
+BundleSolver # name of 5th Solver
 
-4  # number of ComputeConfig in this BlockSolverConfig
+5  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig
 # 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -127,7 +129,47 @@ intMPPrimal     1 # primal master problem
 1  # number of double parameters
 
 # now all the double parameters
-dblMPXRefTol 1e-2 # the cuts follow the centre once it is 1e-2 away
+dblMPXRefTol    1e-2 # the cuts follow the centre once it is 1e-2 away
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 5th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# the 4th with the quadratic term of the dual master problem fixed
+
+*BSCfg.txt +
+
+1  # f_diff == 1 ==> only the entries listed below are changed
+
+1  # number of integer parameters
+
+# now all the integer parameters
+intMPFixQuad    1 # t out of the quadratic term
+
+1  # number of double parameters
+
+# now all the double parameters
+dblMPXRefTol    1e-2 # the cuts follow the centre once it is 1e-2 away
 
 0  # number of string parameters
 
