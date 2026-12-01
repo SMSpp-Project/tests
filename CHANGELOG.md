@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `GeneralizedAssignmentBlock`: `BSPar.txt` also attaches the
+  `RepairGeneralizedAssignmentSolver` that goes on over the ejection chains
+  (`RepairCfg-EC.txt`), next to the one with the shift and swap moves alone
+
 - the arc formulation of `MMCFNetworkDesignBlock` in the battery `batch-nd`
   of `MMCFBlock`, as the 3rd formulation of `NDForm.txt`
   (`BPar-ND-Arc.txt`, solved by the `:MILPSolver` of `BSPar-ND.txt`), whose
