@@ -216,6 +216,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `HQPBlock`: `batch-generated` carries also the labels of
+  `BendersDecompositionSolver`, `BundleSolver` and `LagrangianDualSolver`
+  when they are in the build, which its `HQPDistBlock` are solved by, so
+  that the integration pipeline of each of them runs it
+
 - the UCBlock test takes the Solver of the UCBlock as a `Solver`, and asks
   for the dual solution only of a `CDASolver`, where it cast whatever
   `Solver` the configuration attaches to a `CDASolver`
