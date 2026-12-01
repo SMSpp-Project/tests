@@ -9,7 +9,10 @@
 # dynamic program (the fastest exact DP, in place of the full-table and
 # parallel ones), the from-scratch greedy relaxation (faster than the
 # incremental one), whose true bounds must BRACKET the optimum, and the
-# BranchAndXSolver in its best exploration mode (parallel depth-first).
+# BranchAndXSolver in its best exploration mode (parallel depth-first);
+# then the BranchAndXSolver best-first, serial and by PBeFS on 4 workers by
+# work stealing, each keeping its tree across the compute() (intReoptimize)
+# and from scratch, which -K compares on the changes of the instances.
 #
 # The per-solver ComputeConfig are the factored *Cfg.txt fragments shared
 # with
@@ -22,7 +25,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one: values are being set
 
-4  # number of (the names of) Solver in this BlockSolverConfig
+8  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 HiGHSMILPSolver                       # 1st: exact reference optimum
@@ -33,8 +36,12 @@ HiGHSMILPSolver                       # 1st: exact reference optimum
 CoreDPBinaryKnapsackSolver            # 2nd: exact core DP (best DP)
 GreedyRelaxationBinaryKnapsackSolver  # 3rd: greedy relaxation, brackets
 BranchAndXSolver                      # 4th: BX, parallel depth-first
+BranchAndXSolver                      # 5th: BX best-first, kept tree
+BranchAndXSolver                      # 6th: BX best-first, from scratch
+BranchAndXSolver                      # 7th: BX by PBeFS, kept tree
+BranchAndXSolver                      # 8th: BX by PBeFS, from scratch
 
-4  # number of ComputeConfig in this BlockSolverConfig
+8  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
@@ -64,6 +71,127 @@ intMaxThread   4
 
 # now all the string parameters
 # [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 5: BranchAndXSolver, best-first, keeping its tree
+*BX-baseCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+1  # number of integer parameters
+
+# now all the integer parameters
+intReoptimize 1
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 6: BranchAndXSolver, best-first, from scratch (the base config)
+*BX-baseCfg.txt
+
+# 7: BranchAndXSolver by PBeFS on 4 workers by work stealing, keeping its
+# tree
+*BX-baseCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+3  # number of integer parameters
+
+# now all the integer parameters
+intReoptimize   1
+intTreeExplorer 1
+intMaxThread    4
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strPBeFSScheme stealing
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 8: BranchAndXSolver by PBeFS on 4 workers by work stealing, from scratch
+*BX-baseCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+2  # number of integer parameters
+
+# now all the integer parameters
+intTreeExplorer 1
+intMaxThread    4
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strPBeFSScheme stealing
 
 0  # number of vector-of-int parameters
 

@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `-K k[,seed[,kind]]` of the testers of `GeneralizedAssignmentBlock` and of
+  `BinaryKnapsackBlock` (on the instances of `-C`): after the first solve,
+  `k` steps of one to three random changes made by the methods of the
+  `Block` that issue a `Modification` (the capacities and the costs of the
+  agents, the capacity, the weights and the profits of the knapsack), each
+  followed by a new `compute()` of every `Solver` and by the cross-check,
+  and for each `BranchAndXSolver` the nodes it evaluated and what it did of
+  its kept tree (`print_tree_stats()` of `common_utils`); `BSPar.txt` of
+  `GeneralizedAssignmentBlock` and `BSPar-fast.txt` of `BinaryKnapsackBlock`
+  attach the `BranchAndXSolver` keeping its tree (`intReoptimize`), serial
+  and by the work stealing of PBeFS, and by PBeFS from scratch, the latter
+  also serial from scratch, and their batteries run 2 steps in CI and 5
+  otherwise
+
 - `HQPBlock`: the Benders decomposition with the reformulation kept from a
   level to the next one, the only inner `Solver` of its `HQPSolver`
   (`intOneInner`) on an `HQPDistBlock` of its own, as the third formulation

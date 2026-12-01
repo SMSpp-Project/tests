@@ -876,6 +876,47 @@ void add_round_options( const std::string & wchg_help );
 bool process_round_option( int opt );
 
 /*--------------------------------------------------------------------------*/
+/// the sequence of Modification of -K k[,seed[,kind]]
+/** After the first solve the tester applies k steps to its Block, each one
+ *  or a few random changes made by the public methods of the Block that
+ *  issue a Modification, the generator of step s being seeded with seed + s;
+ *  kind is a string of letters, each one a change the tester can make (all
+ *  of them if empty). After each step every Solver is computed again and
+ *  cross-checked, and the tree of each BranchAndXSolver is reported [see
+ *  print_tree_stats()]. */
+
+struct ModSeqOptions {
+ Block::Index steps = 0;       ///< number of steps after the first solve
+ unsigned long seed = 1;       ///< the seed of the generator of step 0
+ std::string kind;             ///< what can be changed, empty = all
+ };
+
+extern ModSeqOptions modseq_opts;  ///< the options of -K
+
+/// adds -K, the help of its kind being @p kind_help
+void add_modseq_option( const std::string & kind_help );
+
+/// handles -K, false if @p opt is not it
+bool process_modseq_option( int opt );
+
+/// whether -K allows the change @p c
+bool modseq_allows( char c );
+
+/// one step of -K on @p block, by @p rg: returns what it changed
+using ModSeqStep = std::function< std::string( Block * block ,
+                                               std::mt19937 & rg ) >;
+
+/// the nodes and the kept tree of each BranchAndXSolver of @p block
+/** For each BranchAndXSolver among the Solver of @p block (those registered
+ *  by @p bsc, if given, in its order), one line with its position, the
+ *  nodes evaluated by its last compute() and what this did of the kept
+ *  tree: the leaves, those searched again, the tests that excluded a leaf
+ *  and whether it searched from the root. Nothing in a build without
+ *  BranchAndXSolver. */
+
+void print_tree_stats( Block * block , BlockSolverConfig * bsc = nullptr );
+
+/*--------------------------------------------------------------------------*/
 /// the main of a tester that loads a Block out of a file and cross-checks
 /// its Solver
 /** The Block is a new @p classname, or the one -b names if @p any_class,
@@ -885,11 +926,15 @@ bool process_round_option( int opt );
  *  SolveFormulations() within the tolerance @p tol, and with the reference
  *  objective value of -r. A run whose BlockSolverConfig names no Solver of
  *  this build has nothing to do and returns 77. @p desc is the description
- *  of the tester in its help. Returns the exit code of the tester. */
+ *  of the tester in its help. Given @p step, the tester also takes -K, whose
+ *  steps @p step makes on each copy [see ModSeqOptions], the help of the
+ *  kind being @p kind_help; the optimum of -r is then that of the first
+ *  solve only. Returns the exit code of the tester. */
 
 int load_solve_test( int argc , char ** argv , const std::string & desc ,
                      const std::string & classname , bool any_class = false ,
-                     double tol = 1e-6 );
+                     double tol = 1e-6 , const ModSeqStep & step = nullptr ,
+                     const std::string & kind_help = "" );
 
 /*--------------------------------------------------------------------------*/
 /// the (meta-)BlockConfig of a run: the list of -F, or the one of -B

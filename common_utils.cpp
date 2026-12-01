@@ -46,6 +46,12 @@
 
 #include <QuadFunction.h>
 
+// the BranchAndXSolver whose tree print_tree_stats() reports, in the testers
+// that are built with it
+#if defined( HAVE_BranchAndXSolver )
+ #include <BranchAndXSolver.h>
+#endif
+
 /*--------------------------------------------------------------------------*/
 /*--------------------- MPI / UCX SAFE-DEFAULTS ----------------------------*/
 /*--------------------------------------------------------------------------*/
@@ -1441,12 +1447,92 @@ bool process_round_option( int opt )
  }
 
 /*--------------------------------------------------------------------------*/
+// the sequence of Modification of -K
+
+ModSeqOptions modseq_opts;
+
+void add_modseq_option( const std::string & kind_help )
+{
+ short_opts += "K:";
+ const std::vector< option > my_opts = {
+   { "modseq" , required_argument , nullptr , 'K' } };
+ long_opts.insert( std::prev( long_opts.end() ) ,
+                   my_opts.begin() , my_opts.end() );
+ help += "  -K, --modseq <k[,seed[,kind]]>  after the first solve, k steps "
+         "of random\n"
+         "                                  Modification, each solved again "
+         "[0,1,all];\n"
+         "                                  kind, letters of:\n" + kind_help;
+ }
+
+/*--------------------------------------------------------------------------*/
+
+bool process_modseq_option( int opt )
+{
+ if( opt != 'K' )
+  return( false );
+
+ auto & m = modseq_opts;
+ std::istringstream is( optarg );
+ std::string f;
+ if( std::getline( is , f , ',' ) && ( ! f.empty() ) )
+  Str2Sthg( f.c_str() , m.steps );
+ if( std::getline( is , f , ',' ) && ( ! f.empty() ) )
+  Str2Sthg( f.c_str() , m.seed );
+ if( std::getline( is , f ) )
+  m.kind = f;
+ return( true );
+ }
+
+/*--------------------------------------------------------------------------*/
+
+bool modseq_allows( char c )
+{
+ return( modseq_opts.kind.empty() ||
+         ( modseq_opts.kind.find( c ) != std::string::npos ) );
+ }
+
+/*--------------------------------------------------------------------------*/
+
+void print_tree_stats( [[maybe_unused]] Block * block ,
+                       [[maybe_unused]] BlockSolverConfig * bsc )
+{
+#if defined( HAVE_BranchAndXSolver )
+ std::vector< Solver * > S;
+ if( bsc ) {
+  const auto & mine = bsc->get_Solvers( block );
+  S.assign( mine.begin() , mine.end() );
+  }
+ else {
+  const auto & reg = block->get_registered_solvers();
+  S.assign( reg.begin() , reg.end() );
+  }
+
+ for( std::size_t k = 0 ; k < S.size() ; ++k ) {
+  const auto bx = dynamic_cast< BranchAndXSolver * >( S[ k ] );
+  if( ! bx )
+   continue;
+  const auto & r = bx->get_kept_tree_repair();
+  const bool kept = bx->get_int_par( BranchAndXSolver::intReoptimize );
+  const bool pbefs = bx->get_int_par( BranchAndXSolver::intTreeExplorer );
+  std::cout << "  tree #" << k << ( kept ? " kept" : " scratch" )
+            << ( pbefs ? " PBeFS" : " own" )
+            << ": nodes " << bx->get_evaluated_nodes()
+            << " leaves " << r.leaves << " seeds " << r.seeds
+            << " excluded " << r.excluded
+            << ( r.restarted ? " restarted" : "" ) << std::endl;
+  }
+#endif
+ }
+
+/*--------------------------------------------------------------------------*/
 // the main of a tester that loads a Block out of a file and cross-checks
 // its Solver
 
 int load_solve_test( int argc , char ** argv , const std::string & desc ,
                      const std::string & classname , bool any_class ,
-                     double tol )
+                     double tol , const ModSeqStep & step ,
+                     const std::string & kind_help )
 {
  std::set_terminate( smspp_terminate );
 
@@ -1468,6 +1554,8 @@ int load_solve_test( int argc , char ** argv , const std::string & desc ,
           "loaded into [" + classname + "]\n";
  help += "  -r, --ref <value>               the optimum of the instance "
          "[none]\n";
+ if( step )
+  add_modseq_option( kind_help );
 
  process_args( argc , argv , []( int opt ) {
    switch( opt ) {
@@ -1477,7 +1565,7 @@ int load_solve_test( int argc , char ** argv , const std::string & desc ,
      block_class = optarg;
      return( true );
     case( 'r' ): Str2Sthg( optarg , RefObjective ); return( true );
-    default:                                        return( false );
+    default:                    return( process_modseq_option( opt ) );
     }
    } );
 
@@ -1525,8 +1613,33 @@ int load_solve_test( int argc , char ** argv , const std::string & desc ,
   apply_solver_verbosity( block );  // -v drives Solver::intLogVerb
   }
 
- const bool ok = SolveFormulations( blocks , forms.names , read_bounds ,
-                                    RefObjective , tol , bsolvers , relax );
+ const bool seq = step && modseq_opts.steps;
+ auto stats = [ & ]( void ) {
+  for( std::size_t k = 0 ; k < blocks.size() ; ++k )
+   print_tree_stats( blocks[ k ] , bsolvers[ k ] );
+  };
+
+ if( seq )
+  std::cout << "step 0: the instance";
+ bool ok = SolveFormulations( blocks , forms.names , read_bounds ,
+                              RefObjective , tol , bsolvers , relax );
+
+ // the steps of -K, the same on each copy, the optimum of -r being lost
+ for( Block::Index s = 1 ; seq && ( s <= modseq_opts.steps ) ; ++s ) {
+  if( s == 1 )
+   stats();
+  std::string what;
+  for( auto block : blocks ) {
+   std::mt19937 rg( modseq_opts.seed + s );
+   what = step( block , rg );
+   }
+  std::cout << "step " << s << ":" << what;
+  ok &= SolveFormulations( blocks , forms.names , read_bounds ,
+                           std::numeric_limits< double >::quiet_NaN() ,
+                           tol , bsolvers , relax );
+  stats();
+  }
+
  clean();
  return( ok ? 0 : 1 );
  }

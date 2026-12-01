@@ -44,16 +44,35 @@ they answer is cross-checked:
   same recovery at every node (`intHeurFreq` 1) and the branching by fixing
   the jobs of each agent in its `BinaryKnapsackBlock`, within 10 nodes
   (`BXCfg.txt`, `InnerBSCfg-LD.txt`, `LDRSCfg.txt`); a build without
-  `BranchAndXSolver` leaves it out of the cross-check.
+  `BranchAndXSolver` leaves it out of the cross-check;
+
+- the same `BranchAndXSolver` keeping its tree across the calls of
+  `compute()` (`intReoptimize`), and by the work stealing of PBeFS on 4
+  workers, keeping its tree and from scratch.
 
 The usage of the executable is the following:
 
        ./GeneralizedAssignmentBlock_test [options] <file>
        -r, --ref <value>        the optimum of the instance [none]
+       -K, --modseq <k[,seed[,kind]]>
+                                after the first solve, k steps of random
+                                Modification, each solved again [0,1,cb]
 
 plus the options that every SMS++ tester understands (`--help` lists them
 all). The instances are the OR-Library ones of types A, B, C and D, in
 `data/txt` of GeneralizedAssignmentBlock.
 
+A step of `-K` makes one to three changes, each of the cost of a job for an
+agent (`c`) or of the capacity of an agent (`b`), in the
+`BinaryKnapsackBlock` of the agent; the generator of step `s` is seeded with
+`seed + s`. After each step all the `Solver` are computed again and
+cross-checked, and for each `BranchAndXSolver` a line gives the nodes it
+evaluated and what it did of the tree it kept. The costs that
+`get_Costs()` gives are those loaded, which the
+`RepairGeneralizedAssignmentSolver` reads, so `c` is only for the `Solver`
+that read them in the sub-`Block`.
+
 The battery `batches/batch` runs the tester on each of the 24 instances,
-on the 12 with 100 jobs when `CI` is set.
+on the 12 with 100 jobs when `CI` is set, each followed by 5 steps of `-K`
+changing the capacities, 2 in CI and there only on the instances of 5
+agents.
