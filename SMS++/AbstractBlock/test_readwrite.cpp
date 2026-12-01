@@ -12,15 +12,15 @@
  * and read model. The first Block is then repeatedly randomly modified, 
  * and each time the same procedure is applied.
  *
- * \author Antonio Frangioni \n
- *         Dipartimento di Informatica \n
- *         Universita' di Pisa \n
- * 
  * \author Enrico Calandrini \n
  *         Dipartimento di Informatica \n
  *         Universita' di Pisa \n
+ * 
+ * \author Antonio Frangioni \n
+ *         Dipartimento di Informatica \n
+ *         Universita' di Pisa \n
  *
- * \copyright &copy; by Antonio Frangioni, Enrico Calandrini
+ * \copyright &copy; by Enrico Calandrini, Antonio Frangioni
  */
 /*--------------------------------------------------------------------------*/
 /*-------------------------------- MACROS ----------------------------------*/
@@ -72,6 +72,14 @@
 #include <random>
 #include <netcdf>
 
+// the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined
+// [see SMSpp_TESTS_IMPORT in CMakeLists.txt of the tests], else from the
+// headers
+#ifdef SMSPP_TESTS_IMPORT
+#include "common_utils.h"
+import smspp;
+import smspp.milpsolver;
+#else
 #include "AbstractBlock.h"
 
 #include "common_utils.h"
@@ -87,6 +95,7 @@
 #include "OneVarConstraint.h"
 
 #include "PolyhedralFunction.h"
+#endif
 
 /*--------------------------------------------------------------------------*/
 /*-------------------------------- USING -----------------------------------*/

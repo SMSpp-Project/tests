@@ -191,15 +191,20 @@ int last_status( std::size_t k );
 
 /// the optimality tolerance of Solver @p k
 /** What -E declares for @p k if it declares anything, else the accuracy
- *  Solver @p s was asked for, i.e. its dblRelAcc, which is the number that
- *  counts for a Solver that delivers what it is asked. @p dflt is returned
- *  when there is neither: pass no Solver and infinity for a reading that
- *  claims nothing unless -E says otherwise, such as the one-sided bound of
- *  a heuristic, whose dblRelAcc drives its stopping condition and says
- *  nothing about the quality of the solution it returns. */
+ *  Solver @p s was asked for, which is the number that counts for a Solver
+ *  that delivers what it is asked: its dblRelAcc, or its dblAbsAcc over
+ *  @p scale if that is larger and finite, the gap a Solver may leave being
+ *  the larger of the two [see Solver::dblAbsAcc]; @p scale is the size of
+ *  the values the tolerance is about, e.g. those of the bounds of @p s, and
+ *  without it dblAbsAcc is not looked at. @p dflt is returned when there is
+ *  neither: pass no Solver and infinity for a reading that claims nothing
+ *  unless -E says otherwise, such as the one-sided bound of a heuristic,
+ *  whose dblRelAcc drives its stopping condition and says nothing about the
+ *  quality of the solution it returns. */
 
 double eps_of( std::size_t k , Solver * s = nullptr ,
-               double dflt = std::numeric_limits< double >::quiet_NaN() );
+               double dflt = std::numeric_limits< double >::quiet_NaN() ,
+               double scale = std::numeric_limits< double >::quiet_NaN() );
 
 /*--------------------------------------------------------------------------*/
 /// default short command-line options string used by process_standard_arg()
@@ -621,7 +626,7 @@ void apply_solver_verbosity( Block * b );
 /// print the uniform per-instance log
 /** Reports what each Solver returned, on a line of its own:
  *
- *      <name of the Solver>  = <tok>   <t> s
+ *      <name of the Solver>  = <tok>   <t> s   <m> MB
  *      ...
  *      Ref                   = <r>     (|diff| = <d>)
  *      -> <verdict>
@@ -636,8 +641,14 @@ void apply_solver_verbosity( Block * b );
  *  @p times and @p value_tokens must have the same length (one entry per
  *  Solver), and so must @p names when it is given; a Ref is printed only if
  *  @p ref is not NaN, and the "(|diff| = ...)" detail only if @p diff is also
- *  not NaN. Used both by SolveAll() and by the tests that keep their own
- *  solve loop, so that every test prints the same thing.
+ *  not NaN. <m> is the entry of @p peaks, the peak of the resident memory
+ *  of the process while the Solver computed, in MB, which SolveAll() gives
+ *  where the system says it (Linux, by /proc/self/status) and which is not
+ *  printed where it is NaN or not given; it is the memory of the whole
+ *  process, the Block and whatever the Solver before had left included,
+ *  and it plays no part in the verdict. Used both by SolveAll() and by the
+ *  tests that keep their own solve loop, so that every test prints the same
+ *  thing.
  *
  *  With @p always == false the report is only printed when verbose (the -v
  *  option or the `verbose` environment variable) or on a KO verdict: this is
@@ -652,7 +663,8 @@ void print_instance_line( const std::vector< double > & times ,
                           double diff =
                            std::numeric_limits< double >::quiet_NaN() ,
                           bool always = false ,
-                          const std::vector< std::string > & names = {} );
+                          const std::vector< std::string > & names = {} ,
+                          const std::vector< double > & peaks = {} );
 
 /*--------------------------------------------------------------------------*/
 /// format a SolverReading as a value token ("v" or "[ lb , ub ]")
@@ -748,6 +760,7 @@ struct SolveRecord {
  std::vector< double > times;          ///< how long it took
  std::vector< std::string > tok;       ///< the token printed for it
  std::vector< std::string > names;     ///< its classname()
+ std::vector< double > peaks;          ///< its peak of memory, in MB
  };
 
 /*--------------------------------------------------------------------------*/
