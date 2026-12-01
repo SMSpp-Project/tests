@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `SMSpp_TESTS_IMPORT` (`OFF` by default, and only with
+  `SMSpp_BUILD_MODULE`): the testers import the C++20 modules of SMS++ and
+  of the modules they test instead of including their headers
+
 - the `BranchAndXSolver` with `intDeltaCutOff` of its
   `LagrangianDualRelaxationSolver` in the suite `MultiKnapsackAssignBlock`,
   as the 5th `Solver` of `BSPar.txt` [see `BXCfg-delta.txt` and
@@ -36,6 +40,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - the test of `GeneralizedAssignmentBlock` is labelled also with the core,
   `BinaryKnapsackBlock`, `BranchAndXSolver` and `SubGradSolver`, which its
   battery uses, so that their CI runs it
+
+- `SMS++/PolyhedralFunction`: `NDOPar.txt` attaches a 4th `BundleSolver`,
+  that of `BSCfg.txt` with the lazy reference of the dual master problem
+  (`dblMPXRefTol` 1e-2), and a 5th, the 4th with the quadratic term of the
+  master fixed (`intMPFixQuad` 1), checked against the LP as the others
+
+- `SMS++/MasterProblemBlock`: `-r tol` of the tester gives a copy of the
+  dual master problem of the first `Solver` the lazy reference of tolerance
+  tol [see `MasterProblemBlock::set_xref_tol()`], compared with it as the
+  other `Solver` are, and `batch` runs the dual master problems of its
+  shapes, with and without box, linear part and vertical rows, with `-r 1`
 
 - the suite `CSPBlock`, which cross-checks the `FlatZincCSPSolver` running
   CP-SAT, Gecode and Chuffed through MiniZinc on the RCPSP of PSPLIB j30,

@@ -166,26 +166,24 @@
 
 #include "common_utils.h"
 
+// the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined
+// [see SMSpp_TESTS_IMPORT in CMakeLists.txt of the tests], else from the
+// headers
+#ifdef SMSPP_TESTS_IMPORT
+import smspp;
+import smspp.ucblock;
+#else
 #include "PolyhedralFunctionBlock.h"
-
 #include "UCBlock.h"
-
 #include "ThermalUnitBlock.h"
-
 #include "HydroSystemUnitBlock.h"
-
-
 #include "BatteryUnitBlock.h"
-
 #include "BlockSolverConfig.h"
-
 #include "CDASolver.h"
-
 #include "LinearFunction.h"
-
 #include "DQuadFunction.h"
-
 #include "LagBFunction.h"
+#endif
 
 /*--------------------------------------------------------------------------*/
 /*-------------------------------- USING -----------------------------------*/
