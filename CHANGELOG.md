@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- the arc formulation of `MMCFNetworkDesignBlock` in the battery `batch-nd`
+  of `MMCFBlock`, as the 3rd formulation of `NDForm.txt`
+  (`BPar-ND-Arc.txt`, solved by the `:MILPSolver` of `BSPar-ND.txt`), whose
+  optimum must be the one of the monolithic formulation; `MMCFND_test`
+  compares every formulation after the first two with the monolithic one
+
+- `BinaryKnapsackBlock`: `BSPar.txt` and `BSPar-mixed.txt` also attach the
+  `DPBinaryKnapsackSolver` that prunes the states by bounds
+  (`DPCfg-bnd.txt`), which must give the same optimum as the full table
+
+- `UCBlock`: `BSCfg.txt`, the lineup of the batteries of `batches-tub`, also
+  attaches the `ThermalUnitDPSolver`, with the whole graph and searched by
+  bounds in topological order and in A* order (`intBoundPrune` 0, 1 and 2)
+
 - `SMSpp_TESTS_IMPORT` (`OFF` by default, and only with
   `SMSpp_BUILD_MODULE`): the testers import the C++20 modules of SMS++ and
   of the modules they test instead of including their headers
