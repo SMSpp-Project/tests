@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `HQPBlock`: the Benders decomposition with the reformulation kept from a
+  level to the next one, the only inner `Solver` of its `HQPSolver`
+  (`intOneInner`) on an `HQPDistBlock` of its own, as the third formulation
+  of `HQPDistForms.txt` (`HQPDistBSCfg-bds-keep.txt`,
+  `InnerBSCfg-bds-keep.txt`), the 26th `HQPSolver` of `batch-generated`
+
 - the surrogate formulation of `MultiKnapsackAssignBlock` in the suite
   `MultiKnapsackAssignBlock`, as the 6th `Solver` of `BSPar.txt`: an
   `R3BSolver` solves the Lagrangian dual of a copy in that formulation
