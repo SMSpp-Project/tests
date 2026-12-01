@@ -13,7 +13,8 @@ description of a `UCBlock` (instance of the Unit-Commitment problem),
 solves it with every `Solver` listed in the given `BlockSolverConfig`
 and cross-checks their results against each other, and against a
 reference objective value where one is known (printing the running
-time of each). Every `Solver` enters the comparison as its
+time of each and, on Linux, the peak of the resident memory of the
+process while it computed, which plays no part in the verdict). Every `Solver` enters the comparison as its
 `[get_lb(), get_ub()]` interval, valid by the base `Solver` contract,
 and is measured against the best bounds all of them together provide,
 the optimum not being known: every `Solver` has to be correct, i.e. not
@@ -31,6 +32,12 @@ The usage of the executable is the following:
 
        ./UCBlock_test UC-file [BSC-file]
        BSC-file: BlockSolverConfig description [BSPar.txt]
+
+`UCBlock_ML_test` is the same tester with the `LagrangianDualSolverML`
+library linked in, which only a build with Torch has: a `BlockSolverConfig`
+that asks for one of its `Solver` (as `BSPar-DP-BX.txt` does) is run with it,
+and the batteries that use one name it as their default executable, while
+the other tester does not pay for loading Torch at every start.
 
 The test are supposed to be run on the pure-thermal "academic" UC
 instances available at

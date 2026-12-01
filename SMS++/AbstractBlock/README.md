@@ -40,12 +40,19 @@ The usage of the executable is the following:
              0 = bounds, 1 = objective
              2 = linking coefficients, 3 = linking lhs/rhs
              6 = a linking constraint is added or removed
+             7 = weights on the Objective of the sub-Block (and of the root)
        nvar: number of variables [10]
        nson: number of sub-Block [2]
        dens: number of constraints, fraction of nvar * nson [0.1]
        #rounds: how many iterations [40]
        #chng: number changes [10]
        %chng: probability of changing [0.5]
+
+Bit 7 gives the Objective of each sub-Block a weight in [ 0.1 , 10 ] [see
+`Block::set_objective_weight()`], and the root one that no Solver attached to
+it sees: the `:MILPSolver` applies them by itself, the `LagrangianDualSolver`
+through its `LagBFunction` and the `BoxSolver` of the sub-Block does not see
+them, hence the two Solver agree only if both have them right.
 
 Bit 6 is the one the batch does not turn on, and on purpose: a linking
 constraint that is born after the Solver has been attached is a case nothing
@@ -164,17 +171,27 @@ what keeping a subproblem in the master costs, and what the Block is given
 back as at the end of a `compute()`. The instances that make each of them
 matter are built on purpose, i.e., with the subproblems feasible everywhere
 for the optimality cuts and infeasible at some first-stage point for the
-feasibility ones, and in the nested shape a subproblem has when it is a model
-of its own rather than a bare set of rows.
+feasibility ones, in the nested shape a subproblem has when it is a model of
+its own rather than a bare set of rows, and with a minimum shipment on every
+second-stage `Variable`, a lower bound that the feasibility cut counts
+through the multipliers of the columns. One more instance has `Constraint`
+on the first-stage `Variable` alone, a ramp between consecutive ones and a
+minimum on their sum that the starting point violates: the master of the
+MILP regime reads them out of the master `Block`, and the `BundleSolver` of
+the convex one has them in its master problem, as rows in the primal form and
+as multipliers in the dual one.
 
 The configurations are the `BSPar-BDS*.txt` files, one per way of writing a
 cut (`BSPar-BDS.txt` the convex regime, whose master is a `BundleSolver`,
-`BSPar-BDS-MILP.txt` the MILP regime, whose master is a `:MILPSolver`, and
-the others each a variant of the latter named after what it changes); the
-master is configured by `BDSMCfg.txt` in the convex regime (with `MPBCfg.txt`
-for the master problem of the bundle) and by `BDSMCfg-MILP.txt` in the MILP
-one, and the subproblems by `BDSSCfg.txt`, which also gives the reference
-optimum of the monolithic model. The tester takes no argument:
+`BSPar-BDS-Primal.txt` the same with the primal master problem in the
+`BundleSolver`, `BSPar-BDS-MILP.txt` the MILP regime, whose master is a
+`:MILPSolver`, and the others each a variant of the latter named after what
+it changes); the master is configured by `BDSMCfg.txt` in the convex regime
+(the `BundleSolver` by `BDSMCCfg.txt`, and `MPBCfg.txt` for the master
+problem of the bundle), by `BDSMCfg-Primal.txt` with the primal master
+problem and by `BDSMCfg-MILP.txt` in the MILP one, and the subproblems by
+`BDSSCfg.txt`, which also gives the reference optimum of the monolithic
+model. The tester takes no argument:
 
     ./AbstractBlock_BDS_test
 

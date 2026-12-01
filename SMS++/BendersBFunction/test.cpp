@@ -22,12 +22,12 @@
  * the i-th customer followed by L lines, the j-th one containing the unit
  * cost of serving customer j by the warehouse at location i.
  *
- * \author Rafael Durbano Lobato \n
- *         Dipartimento di Informatica \n
- *         Universita' di Pisa \n
- * 
  * \author Enrico Calandrini \n
  *         Dipartimento di Matematica \n
+ *         Universita' di Pisa \n
+ * 
+ * \author Rafael Durbano Lobato \n
+ *         Dipartimento di Informatica \n
  *         Universita' di Pisa \n
  *
  * \copyright &copy; by Rafael Durbano Lobato
@@ -39,7 +39,14 @@
 
 #include "common_utils.h"
 
+// the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined
+// [see SMSpp_TESTS_IMPORT in CMakeLists.txt of the tests], else from the
+// headers
+#ifdef SMSPP_TESTS_IMPORT
+import smspp;
+#else
 #include "AbstractBlock.h"
+#endif
 #include "CWLAbstractBlockBuilder.h"
 
 #include "cwl-mcf/cwl-mcf.h"

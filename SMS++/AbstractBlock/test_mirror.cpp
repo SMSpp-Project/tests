@@ -30,6 +30,15 @@
 #include <iomanip>
 #include <iostream>
 
+#include "common_utils.h"
+
+// the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined
+// [see SMSpp_TESTS_IMPORT in CMakeLists.txt of the tests], else from the
+// headers
+#ifdef SMSPP_TESTS_IMPORT
+import smspp;
+import smspp.binaryknapsackblock;
+#else
 #include "AbstractBlock.h"
 #include "BinaryKnapsackBlock.h"
 #include "BlockSolverConfig.h"
@@ -41,8 +50,7 @@
 #include "OneVarConstraint.h"
 #include "Solver.h"
 #include "UpdateSolver.h"
-
-#include "common_utils.h"
+#endif
 
 /*--------------------------------------------------------------------------*/
 /*-------------------------------- USING -----------------------------------*/
@@ -102,8 +110,8 @@ static double solve( Block * blck )
 /*--------------------------------------------------------------------------*/
 /// solves the original and the copy and compares, keeping \p us attached
 
-static void check_pair( const std::string & what , Block * orig , Block * copy ,
-                        Solver * us )
+static void check_pair( const std::string & what , Block * orig ,
+                        Block * copy , Solver * us )
 {
  orig->unregister_Solver( us , false );
  const double a = solve( orig );

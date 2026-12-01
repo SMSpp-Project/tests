@@ -7,5 +7,6 @@
 # ----- Tests --------------------------------------------------------------- #
 add_subdirectory(QuadFunction)
 add_subdirectory(ConvexMIQP)
+add_subdirectory(ObjectiveWeight)
 
 # --------------------------------------------------------------------------- #

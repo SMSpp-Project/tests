@@ -118,6 +118,14 @@
 
 #include <random>
 
+// the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined
+// [see SMSpp_TESTS_IMPORT in CMakeLists.txt of the tests], else from the
+// headers
+#ifdef SMSPP_TESTS_IMPORT
+#include "common_utils.h"
+import smspp;
+import smspp.milpsolver;
+#else
 #include "AbstractBlock.h"
 
 #include "common_utils.h"
@@ -135,6 +143,7 @@
 #include "OneVarConstraint.h"
 
 #include "PolyhedralFunction.h"
+#endif
 
 /*--------------------------------------------------------------------------*/
 /*-------------------------------- USING -----------------------------------*/
@@ -1753,7 +1762,7 @@ int main( int argc , char **argv )
      // remove them from the LP
      auto xLPd = LPBlock->get_dynamic_variable< ColVariable >( "xd" );
      auto cnst_it =
-             LPBlock->get_dynamic_constraint< FRowConstraint >( "cuts" )->begin();
+       LPBlock->get_dynamic_constraint< FRowConstraint >( "cuts" )->begin();
      if( tochange == 1 ) {
       for( Index i = 0 ; i < m ; ++i ) {
        auto fi = static_cast< p_LF >( (cnst_it++)->get_function() );

@@ -1,23 +1,21 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - - InnerBCfg-CYCLE.txt - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - InnerBCfg-CYCLE.txt - - - - - - - - - - - - - - -
 #
 # The "meta"-BlockConfig of InnerBCfg.txt with the CYCLE formulation of the
-# DCNetworkBlock [see DCNBCfg-CYCLE.txt], for batch-pypsa, which solves every
-# instance with each formulation of the network.
+# DCNetworkBlock [see DCNBCfg-CYCLE.txt], for the batteries that solve every
+# instance with a network with each formulation of it [see
+# InnerBForm-DCN.txt]: InnerBCfg.txt with the line of the DCNetworkBlock
+# overridden.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-# a "meta"-BlockConfig , i.e., a map classname --> its BlockConfig
-SimpleConfiguration<std::map<std::string,Configuration*>>
+*InnerBCfg.txt +
 
-4 # the number of elements in the map
+1  # the number of elements that change
 
-ThermalUnitBlock        *TUBCfg.txt
 DCNetworkBlock          *DCNBCfg-CYCLE.txt
-ACNetworkBlock          *ACBCfg.txt
-PolyhedralFunctionBlock *PFBCfg.txt
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - END InnerBCfg-CYCLE.txt - - - - - - - - - - - - -
+# - - - - - - - - - - - - END InnerBCfg-CYCLE.txt - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
