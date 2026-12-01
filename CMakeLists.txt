@@ -38,10 +38,67 @@ include(TestLabels)
 # Utility function to standardize installation and runtime dependency handling
 # for SMS++ tests.
 function(smspp_install target_name)
+    _smspp_import_modules(${target_name})
     smspp_copy_runtime(${target_name})
 
     #[[install(TARGETS ${target_name}
             RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})]]
+endfunction()
+
+# The testers that import the C++20 modules of SMS++ instead of including
+# its headers: with SMSpp_TESTS_IMPORT ON, which needs SMSpp_BUILD_MODULE
+# [see SMS++], every tester whose sources test SMSPP_TESTS_IMPORT is built
+# with it defined and linked to the _module target of each of its libraries
+# that has one, so that the whole suite runs on the testers that import the
+# modules; with it OFF (the default), the testers include the headers.
+option(SMSpp_TESTS_IMPORT
+       "Build the testers importing the C++20 modules of SMS++" OFF)
+if (SMSpp_TESTS_IMPORT AND NOT SMSpp_BUILD_MODULE)
+    message(WARNING "SMSpp_TESTS_IMPORT needs SMSpp_BUILD_MODULE: turned off")
+    set(SMSpp_TESTS_IMPORT OFF)
+endif ()
+if (SMSpp_TESTS_IMPORT)
+    # the scan of the module dependencies, which cmake_policy(VERSION 3.15)
+    # leaves off, without which the testers find no module to import
+    cmake_policy(SET CMP0155 NEW)
+endif ()
+
+# Makes the tester target import the modules [see SMSpp_TESTS_IMPORT], if
+# one of its sources tests SMSPP_TESTS_IMPORT; smspp_install() calls it,
+# hence after the libraries of target are given.
+function(_smspp_import_modules target)
+    if (NOT SMSpp_TESTS_IMPORT)
+        return()
+    endif ()
+    get_target_property(sources ${target} SOURCES)
+    set(importing FALSE)
+    foreach (source ${sources})
+        if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/${source})
+            file(READ ${CMAKE_CURRENT_SOURCE_DIR}/${source} text)
+        elseif (EXISTS ${source})
+            file(READ ${source} text)
+        else ()
+            continue()
+        endif ()
+        string(FIND "${text}" "SMSPP_TESTS_IMPORT" at)
+        if (at GREATER -1)
+            set(importing TRUE)
+        endif ()
+    endforeach ()
+    if (NOT importing)
+        return()
+    endif ()
+    target_compile_definitions(${target} PRIVATE SMSPP_TESTS_IMPORT)
+    # the module of each library, if it has one, as a generator expression,
+    # since the umbrella adds SMS++ after the tests and its target does not
+    # exist yet here
+    get_target_property(libs ${target} LINK_LIBRARIES)
+    foreach (lib ${libs})
+        if (lib MATCHES "::")
+            target_link_libraries(${target} PRIVATE
+                                  $<TARGET_NAME_IF_EXISTS:${lib}_module>)
+        endif ()
+    endforeach ()
 endfunction()
 
 # Register a batch file as a ctest driving the given executable: every suite
