@@ -19,9 +19,10 @@ all of them against a number nobody here computed.
 The cross-check lineups are the `BSPar*`, and the principle is that a run
 attaches at once every `:Solver` that has to give the same answer.
 [BSPar.txt](BSPar.txt) is the pure-binary one: a `:MILPSolver` on the exact
-MIP, the full-table `DPBinaryKnapsackSolver` and its core variant (which
-re-solves with all its reoptimization, `RECORDBinaryKnapsackSolver` doing the
-same when the build has RECORD), the
+MIP, the full-table `DPBinaryKnapsackSolver`, once as it is and once not
+expanding the states that the Dantzig bound of the items left proves useless,
+and its core variant (which re-solves with all its reoptimization,
+`RECORDBinaryKnapsackSolver` doing the same when the build has RECORD), the
 `BranchAndXSolver` in each of its exploration modes, and the
 `GreedyRelaxationBinaryKnapsackSolver`. The last one solves a relaxation, so
 it is held to bracketing the optimum rather than to equality.
@@ -36,7 +37,8 @@ the `BranchAndXSolver` with its own tree and with each scheme of PBeFS on 1,
 2, 4, 8 and 16 workers, on [BX-parCfg.txt](BX-parCfg.txt) (the base fragment
 with a time limit), so that one run of an instance gives the scaling of all
 the schemes. The `ComputeConfig` they share are the fragments
-[MILPCfg.txt](MILPCfg.txt), [DPCfg.txt](DPCfg.txt), [CDPCfg.txt](CDPCfg.txt),
+[MILPCfg.txt](MILPCfg.txt), [DPCfg.txt](DPCfg.txt),
+[DPCfg-bnd.txt](DPCfg-bnd.txt), [CDPCfg.txt](CDPCfg.txt),
 [GRCfg.txt](GRCfg.txt) and
 [BX-baseCfg.txt](BX-baseCfg.txt), each written once and pointed at by whoever
 needs it.
