@@ -1,5 +1,5 @@
 /*--------------------------------------------------------------------------*/
-/*-------------------------- File test.cpp ---------------------------------*/
+/*------------------------ File test_box.cpp -------------------------------*/
 /*--------------------------------------------------------------------------*/
 /** @file
  * Main for testing LagrangianDualSolver with BoxSolver
@@ -73,17 +73,6 @@
 #define SKIP_BEAT 0
 
 /*--------------------------------------------------------------------------*/
-
-#define USECOLORS 1
-#if( USECOLORS )
- #define RED( x ) "\x1B[31m" #x "\033[0m"
- #define GREEN( x ) "\x1B[32m" #x "\033[0m"
-#else
- #define RED( x ) #x
- #define GREEN( x ) #x
-#endif
-
-/*--------------------------------------------------------------------------*/
 /*------------------------------ INCLUDES ----------------------------------*/
 /*--------------------------------------------------------------------------*/
 
@@ -92,7 +81,17 @@
 #include <chrono>
 #include <random>
 
+// the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined
+// [see SMSpp_TESTS_IMPORT in CMakeLists.txt of the tests], else from the
+// headers
+#ifdef SMSPP_TESTS_IMPORT
+#include <cmath>
+#include "common_utils.h"
+import smspp;
+#else
 #include "AbstractBlock.h"
+
+#include <cmath>
 
 #include "common_utils.h"
 
@@ -105,6 +104,7 @@
 #include "LinearFunction.h"
 
 #include "OneVarConstraint.h"
+#endif
 
 /*--------------------------------------------------------------------------*/
 /*-------------------------------- USING -----------------------------------*/
@@ -153,7 +153,7 @@ static constexpr FunctionValue INF = Inf< RHSValue >();
 
 AbstractBlock * TestBlock;  // the AbstractBlock that is solved
 Index nvar = 10;            // number of variables
-Index wchg = 15;            // parameters of what is done
+Index & wchg = round_opts.wchg;  // parameters of what is done
 
 bool minobj;                // whether min or max
 bool isquad;                // whether lin or quad
@@ -163,21 +163,6 @@ std::uniform_real_distribution<> dis( 0.0 , 1.0 );
 
 /*--------------------------------------------------------------------------*/
 /*------------------------------ FUNCTIONS ---------------------------------*/
-/*--------------------------------------------------------------------------*/
-
-static Subset GenerateRand( Index m , Index k )
-{
- // generate a sorted random k-vector of unique integers in 0 ... m - 1
-
- Subset rnd( m );
- std::iota( rnd.begin() , rnd.end() , 0 );
- std::shuffle( rnd.begin() , rnd.end() , rg );
- rnd.resize( k );
- sort( rnd.begin() , rnd.end() );
-
- return( std::move( rnd ) );
- }
-
 /*--------------------------------------------------------------------------*/
 
 static void set_bounds( BoxConstraint & b )
@@ -291,6 +276,13 @@ static AbstractBlock * construct_son( void )
 
  //!! check the AbstractBlock
  BoxBlock->is_correct();
+
+ // with wchg & 128 the Objective of the sub-Block has a weight in [ 0.1 , 10 ]
+ // [see Block::set_objective_weight()], which the :MILPSolver applies and the
+ // LagrangianDualSolver through its LagBFunction, while the BoxSolver of the
+ // sub-Block does not see it
+ if( wchg & 128 )
+  BoxBlock->set_objective_weight( std::pow( 10.0 , 2 * dis( rg ) - 1 ) );
 
  return( BoxBlock );
  }
@@ -427,26 +419,23 @@ static bool SolveBoth( void )
 // common_utils. This tester GENERATES its own Block from the seed, so it
 // takes no instance positional (filename_optional = true).
 // (nvar and wchg are declared as globals above.)
-long int seed = 0;
+long int & seed = round_opts.seed;
 Index nson = 2;
 double dens = 0.1;
-double p_change = 0.5;
-Index n_change = 10;
-Index n_repeat = 40;
+double & p_change = round_opts.p_change;
+Index & n_change = round_opts.n_change;
+Index & n_repeat = round_opts.n_repeat;
 
 /*--------------------------------------------------------------------------*/
 
 static bool process_specific_arg( int opt )
 {
+ if( process_round_option( opt ) )
+  return( true );
  switch( opt ) {
-  case( 'e' ): Str2Sthg( optarg , seed );      return( true );
-  case( 'k' ): Str2Sthg( optarg , wchg );      return( true );
   case( 'N' ): Str2Sthg( optarg , nvar );      return( true );
   case( 's' ): Str2Sthg( optarg , nson );      return( true );
   case( 'd' ): Str2Sthg( optarg , dens );      return( true );
-  case( 'n' ): Str2Sthg( optarg , n_repeat );  return( true );
-  case( 'm' ): Str2Sthg( optarg , n_change );  return( true );
-  case( 'q' ): Str2Sthg( optarg , p_change );  return( true );
   default:                                     return( false );
   }
  }
@@ -467,33 +456,28 @@ int main( int argc , char **argv )
 
  docopt_desc = "SMS++ LagrangianDualSolver-on-AbstractBlock test.\n";
  filename_optional = true;
- short_opts += "e:k:N:s:d:n:m:q:";
+ round_opts = { 0 , 15 , 40 , 10 , 0.5 };
+ add_round_options(
+  "                                    1 bounds, 2 obj coeffs, "
+  "4 linking constraints,\n"
+  "                                    8 linking lhs/rhs, "
+  "16 force quadratic obj,\n"
+  "                                    32 Lagrangian heuristic "
+  "(one-sided bound),\n"
+  "                                    64 a linking constraint is added\n"
+  "                                    or removed, 128 weights on the\n"
+  "                                    Objective of the sub-Blocks\n" );
+ short_opts += "N:s:d:";
  const std::vector< option > my_opts = {
-   { "seed"   , required_argument , nullptr , 'e' } ,
-   { "wchg"   , required_argument , nullptr , 'k' } ,
-   { "nvar"   , required_argument , nullptr , 'N' } ,
-   { "nson"   , required_argument , nullptr , 's' } ,
-   { "dens"   , required_argument , nullptr , 'd' } ,
-   { "rounds" , required_argument , nullptr , 'n' } ,
-   { "nchng"  , required_argument , nullptr , 'm' } ,
-   { "pchng"  , required_argument , nullptr , 'q' } };
+   { "nvar" , required_argument , nullptr , 'N' } ,
+   { "nson" , required_argument , nullptr , 's' } ,
+   { "dens" , required_argument , nullptr , 'd' } };
  long_opts.insert( std::prev( long_opts.end() ) ,
                    my_opts.begin() , my_opts.end() );
- help += "  -e, --seed <n>                  pseudo-random generator seed [0]\n"
-         "  -k, --wchg <bits>               what to change, bit-wise [15]:\n"
-         "                                    1 bounds, 2 obj coeffs, "
-         "4 linking constraints,\n"
-         "                                    8 linking lhs/rhs, "
-         "16 force quadratic obj,\n"
-         "                                    32 Lagrangian heuristic "
-         "(one-sided bound)\n"
-         "  -N, --nvar <n>                  number of variables [10]\n"
+ help += "  -N, --nvar <n>                  number of variables [10]\n"
          "  -s, --nson <n>                  number of sub-Blocks [2]\n"
          "  -d, --dens <x>                  constraints as fraction of "
-         "nvar*nson [0.1]\n"
-         "  -n, --rounds <n>                how many iterations [40]\n"
-         "  -m, --nchng <n>                 number of changes [10]\n"
-         "  -q, --pchng <p>                 probability of changing [0.5]\n";
+         "nvar*nson [0.1]\n";
 
  process_args( argc , argv , process_specific_arg );
 
@@ -539,6 +523,10 @@ int main( int argc , char **argv )
 
   TestBlock = new AbstractBlock();
 
+  // the weight of the root, which no Solver attached to it sees
+  if( wchg & 128 )
+   TestBlock->set_objective_weight( 1 + dis( rg ) );
+
   // create the sub-Block and add them
   for( Index k = 0 ; k++ < nson ; )
    TestBlock->add_nested_Block( construct_son() );
@@ -557,7 +545,7 @@ int main( int argc , char **argv )
    for( Index k = 0 ; k < nson ; ++k ) {
     auto son = TestBlock->get_nested_Block( k );
     auto x = son->get_static_variable_v< ColVariable >( "x" );
-    Subset nms( GenerateRand( nvar , ps ) );
+    Subset nms( GenerateRand( nvar , ps , rg ) );
     for( auto nm : nms )
      *(vpit++) = coeff_pair( & (*x)[ nm ] , get_coeff() );
     }
@@ -579,6 +567,13 @@ int main( int argc , char **argv )
 
   // set the linking constraints in the TestBlock
   TestBlock->add_static_constraint( *link , "link" );
+
+  // the linking constraints that are not there to begin with: the ones
+  // the changes of wchg & 64 grow and shrink. A constraint that is born
+  // after the Solver is attached is the case the Lagrangian dual has to
+  // answer by giving every component one more multiplier
+  TestBlock->add_dynamic_constraint(
+                        *( new std::list< FRowConstraint >() ) , "dlink" );
 
   //!! add an empty Objective; this should not be necessary, but
   //!! MILPSolver currently fails to properly set the sense if the
@@ -715,7 +710,7 @@ int main( int argc , char **argv )
      }
     else {  // in the other 50% of the cases, do a sparse change
      LOG1( "(s) - " );
-     Subset nms( GenerateRand( nvar , tochange ) );
+     Subset nms( GenerateRand( nvar , tochange , rg ) );
 
      if( isquad ) {  // quadratic objective
       auto qf = static_cast< DQuadFunction * >( obj->get_function() );
@@ -754,7 +749,7 @@ int main( int argc , char **argv )
     LOG1( "changed " << tochange << " constraints - " );
 
    auto link = TestBlock->get_static_constraint_v< FRowConstraint >( "link" );
-   Subset nms( GenerateRand( m , tochange ) );
+   Subset nms( GenerateRand( m , tochange , rg ) );
    for( auto nm : nms ) {
     auto lf = static_cast< LinearFunction * >( (*link)[ nm ].get_function() );
     Index av = lf->get_num_active_var();
@@ -773,7 +768,7 @@ int main( int argc , char **argv )
        lf->modify_coefficients( std::move( NC ) , Range( strt , stp ) );
      }
     else {  // in the other 50% of the cases, do a sparse change
-     Subset nmsn( GenerateRand( av , tcn ) );
+     Subset nmsn( GenerateRand( av , tcn , rg ) );
 
      if( tcn == 1 )
       lf->modify_coefficient( nmsn.front() , NC.front() );
@@ -797,7 +792,7 @@ int main( int argc , char **argv )
      continue;
 
     auto lhs = li.get_lhs();
-    auto rhs = li.get_lhs();
+    auto rhs = li.get_rhs();
     if( lhs == rhs )
      continue;
 
@@ -809,6 +804,39 @@ int main( int argc , char **argv )
     if( ! --tochange )
      break;
     }
+   }
+
+  // grow or shrink the linking constraints - - - - - - - - - - - - - - - -
+
+  if( ( wchg & 64 ) && ( dis( rg ) <= p_change ) ) {
+   auto dlink = TestBlock->get_dynamic_constraint< FRowConstraint >( "dlink" );
+
+   if( dlink && ( ! dlink->empty() ) && ( dis( rg ) <= 0.33 ) ) {
+    LOG1( "removed a linking constraint - " );
+    TestBlock->remove_dynamic_constraint( *dlink , dlink->begin() );
+    }
+   else
+    if( dlink ) {
+     LOG1( "added a linking constraint - " );
+
+     // one more constraint over the same share of the variables of each
+     // son the static ones are posed on
+     Index ps = std::max( Index( 1 ) , nvar / 4 );
+     LinearFunction::v_coeff_pair vp( ps * nson );
+     auto vpit = vp.begin();
+     for( Index k = 0 ; k < nson ; ++k ) {
+      auto son = TestBlock->get_nested_Block( k );
+      auto x = son->get_static_variable_v< ColVariable >( "x" );
+      Subset nms( GenerateRand( nvar , ps , rg ) );
+      for( auto nm : nms )
+       *(vpit++) = coeff_pair( & (*x)[ nm ] , get_coeff() );
+      }
+
+     std::list< FRowConstraint > nc( 1 );
+     nc.front().set_function( new LinearFunction( std::move( vp ) ) );
+     nc.front().set_both( 0 );   // an == 0 constraint, as the static ones are
+     TestBlock->add_dynamic_constraints( *dlink , nc );
+     }
    }
 
   // finally, re-solve the problems- - - - - - - - - - - - - - - - - - - - -
@@ -848,5 +876,5 @@ int main( int argc , char **argv )
  }  // end( main )
 
 /*--------------------------------------------------------------------------*/
-/*------------------------ End File test.cpp -------------------------------*/
+/*---------------------- End File test_box.cpp -----------------------------*/
 /*--------------------------------------------------------------------------*/

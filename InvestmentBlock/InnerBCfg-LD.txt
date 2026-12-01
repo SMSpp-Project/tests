@@ -1,0 +1,21 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - InnerBCfg-LD.txt  - - - - - - - - - - - - - - -
+#
+# The "meta"-BlockConfig of InnerBCfg.txt with the InvestmentBlock, and each
+# component of an InvestmentBlock that has split its inner Block, solved by
+# the recursive Lagrangian dual (IBOCfg-LD.txt) instead of a linear program:
+# InnerBCfg.txt with those two lines overridden.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*InnerBCfg.txt +
+
+2  # the number of elements that change
+
+InvestmentBlock         *IBOCfg-LD.txt
+AbstractBlock           *IBOCfg-LD.txt
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END InnerBCfg-LD.txt  - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

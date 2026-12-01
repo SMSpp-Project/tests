@@ -25,6 +25,14 @@
 # of (par, slv); they should set DEFAULT_PAR2 and ignore $slv at run-time.
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# environment
+#
+# OpenBLAS starts one thread per core as soon as it is loaded, and no tester
+# uses them: it runs on one, unless the caller says otherwise
+
+export OPENBLAS_NUM_THREADS="${OPENBLAS_NUM_THREADS:-1}"
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # colors
 
 if [ -t 1 ]; then
@@ -99,67 +107,6 @@ print_header() {
 # from inside a battery.
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# set an algorithmic parameter in a ComputeConfig file, in place
-#
-#   cfg_set_par < file > < name > < value >
-#
-# adds the parameter to the file if it is not there, replaces its value if it
-# is, and keeps the count of the parameters of that section right. Which
-# section is used is read off the name, i.e. "int..." goes among the integer
-# parameters and "dbl..." among the double ones; any other prefix is an error.
-# The file is changed in place, so whoever calls this is expected to keep a
-# copy of the original and to put it back at the end [see batch-aggr].
-
-cfg_set_par() {
-    local _file=$1 _name=$2 _value=$3 _kind
-
-    case "${_name}" in
-        int*) _kind="integer" ;;
-        dbl*) _kind="double" ;;
-        *) echo "cfg_set_par: ${_name} is neither int... nor dbl..." >&2
-           return 1 ;;
-    esac
-
-    if grep -q "^${_name}[[:space:]]" "${_file}"; then
-        sed -i "s/^${_name}[[:space:]].*/${_name} ${_value}/" "${_file}"
-        return 0
-    fi
-
-    # not there: add it right after the line declaring how many there are,
-    # and increase that number by one
-    awk -v name="${_name}" -v value="${_value}" -v kind="${_kind}" '
-        $0 ~ ("^[0-9]+ # number of " kind " parameters") && ! done {
-            print $1 + 1 " # number of " kind " parameters"
-            print ""
-            print name " " value
-            done = 1
-            next
-        }
-        { print }
-    ' "${_file}" > "${_file}.tmp" && mv "${_file}.tmp" "${_file}"
-}
-
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# run a test and report how long it took
-#
-#   run_timed < tag > < exe file > args...
-#
-# does what run_test does, and prints one line "<tag> time <seconds>" after
-# it, so that a batch sweeping a parameter leaves a log out of which the
-# times can be read without the solver having to print anything.
-
-run_timed() {
-    local _tag=$1
-    shift
-    local _t0 _t1
-    _t0=$( date +%s.%N )
-    run_test "$@"
-    _t1=$( date +%s.%N )
-    echo "${_tag} time $( awk -v a="${_t0}" -v b="${_t1}" 'BEGIN{ printf "%.2f" , b - a }' )"
-}
-
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # the Frank-Wolfe decomposition of the same instance
 #
 #   fw_run < instance file > [ further arguments ]
@@ -183,6 +130,31 @@ fw_run() {
 }
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# the runs of every combination of some parameters
+#
+#   sweep < name > "< values >" [ < name > "< values >" ... ] -- < command >
+#
+# Runs the command once for each combination of the values, the variable of
+# each name set to its value, the first name varying the slowest: a battery
+# that sweeps the parameters of a generated instance writes the list of the
+# values of each and the command that uses them, rather than the nest of
+# loops.
+
+sweep() {
+    if [ "$1" = "--" ]; then
+        shift
+        "$@"
+        return
+    fi
+    local __sweep_name=$1 __sweep_values=$2 __sweep_value
+    shift 2
+    for __sweep_value in ${__sweep_values}; do
+        printf -v "${__sweep_name}" '%s' "${__sweep_value}"
+        sweep "$@"
+    done
+}
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # A run that exits with 77 had nothing to do rather than failing: the tester
 # answers that when the configuration it is given names only Solver that this
@@ -192,6 +164,18 @@ fw_run() {
 # it, while any other nonzero status does.
 
 SKIPPED_RUNS=0
+SKIPPED_NAMES=()
+
+# Usage: report_skipped
+# Says how many runs were skipped and which, if any; it is the EXIT trap of
+# every battery, and a battery that sets an EXIT trap of its own calls it
+# there
+report_skipped() {
+    [ "${SKIPPED_RUNS}" -gt 0 ] || return 0
+    echo "${SKIPPED_RUNS} run(s) skipped, the build not having their Solver:"
+    printf "  [%s]\n" "${SKIPPED_NAMES[@]}"
+}
+trap report_skipped EXIT
 
 run_test() {
     local _exe=$1
@@ -205,6 +189,7 @@ run_test() {
     local _rv=$?
     if [ ${_rv} -eq 77 ]; then
         SKIPPED_RUNS=$(( SKIPPED_RUNS + 1 ))
+        SKIPPED_NAMES+=( "$*" )
         return 0
     fi
     if [ ${_rv} -ne 0 ]; then

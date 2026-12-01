@@ -1,0 +1,30 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - CFLBForm-ben.txt  - - - - - - - - - - - - - - -
+#
+# The formulations that batch-ben compares: the natural formulation, whose
+# continuous relaxation is solved by a :MILPSolver, against a copy in the
+# Benders formulation whose relaxation separates the Benders cuts.
+#
+# The formulation is the original Block, a pair of its BlockConfig and its
+# BlockSolverConfig, among whose Solver an R3BSolver solves it through an
+# R3Block of it [see -F of CFL_test].
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+SimpleConfiguration<std::vector<Configuration*>>  # exact type
+
+1  # number of formulations: the Block
+
+# now all the formulations - - - - - - - - - - - - - - - - - - - - - - - - -
+# the original Block
+SimpleConfiguration<std::pair<Configuration*,Configuration*>>
+
+*CFLBCfg-NF.txt         # its BlockConfig
+*CFLBSCfg-ben.txt       # its BlockSolverConfig
+
+# end of the formulations - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END CFLBForm-ben.txt  - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

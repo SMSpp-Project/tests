@@ -30,6 +30,15 @@
 #include <iomanip>
 #include <iostream>
 
+#include "common_utils.h"
+
+// the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined
+// [see SMSpp_TESTS_IMPORT in CMakeLists.txt of the tests], else from the
+// headers
+#ifdef SMSPP_TESTS_IMPORT
+import smspp;
+import smspp.binaryknapsackblock;
+#else
 #include "AbstractBlock.h"
 #include "BinaryKnapsackBlock.h"
 #include "BlockSolverConfig.h"
@@ -41,6 +50,7 @@
 #include "OneVarConstraint.h"
 #include "Solver.h"
 #include "UpdateSolver.h"
+#endif
 
 /*--------------------------------------------------------------------------*/
 /*-------------------------------- USING -----------------------------------*/
@@ -100,8 +110,8 @@ static double solve( Block * blck )
 /*--------------------------------------------------------------------------*/
 /// solves the original and the copy and compares, keeping \p us attached
 
-static void check_pair( const std::string & what , Block * orig , Block * copy ,
-                        Solver * us )
+static void check_pair( const std::string & what , Block * orig ,
+                        Block * copy , Solver * us )
 {
  orig->unregister_Solver( us , false );
  const double a = solve( orig );
@@ -216,16 +226,11 @@ int main( int argc , char ** argv )
  if( argc > 1 )
   solver_name = argv[ 1 ];
  else
-  for( const auto & name : SolverNames )
-   if( Solver::has_Solver( name ) ) {
-    solver_name = name;
-    break;
-    }
+  solver_name = first_Solver_of( SolverNames ,
+                                 "the checks of the mirrored Block" );
 
- if( solver_name.empty() ) {
-  std::cout << "no :MILPSolver in this build, nothing to check" << std::endl;
+ if( solver_name.empty() )
   return( 0 );
-  }
 
  std::cout << std::left << std::setw( 36 ) << "case" << std::right
            << std::setw( 14 ) << "original" << std::setw( 14 ) << "mirror"

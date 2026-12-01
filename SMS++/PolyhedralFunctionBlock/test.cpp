@@ -14,11 +14,12 @@
  * has an appropriate LP Solver registered; also, UpdateSolver are registered
  * to all its sons (PolyhedralFunctionBlock) that maps all the Modification
  * to the corresponding son of the second. The latter is configured to use the
- * "natural" representation and has an appropriate NDO Solver attached. At
- * each round a "linearized" PolyhedralFunctionBlock is randomly modified,
- * with the Modification automatically transmitted to the corresponding
- * "natural" PolyhedralFunctionBlock to keep them in synch. Then both are
- * solved and the results compared.
+ * "natural" representation and has the NDO Solver of NDOPar.txt (or of the
+ * file of -S) attached. At each round a "linearized" PolyhedralFunctionBlock
+ * is randomly modified, with the Modification automatically transmitted to
+ * the corresponding "natural" PolyhedralFunctionBlock to keep them in synch.
+ * Then both are solved, the second by each of its Solver, and the result
+ * of each is compared with that of the LP.
  *
  * \author Antonio Frangioni \n
  *         Dipartimento di Informatica \n
@@ -118,11 +119,6 @@
 // then set the new binding side.
 
 /*--------------------------------------------------------------------------*/
-// if nonzero, the Solver attached to the NDOBlock is detached and re-attached
-// to it at all iterations
-
-#define DETACH_NDO 0
-
 // if nonzero, the Solver attached to the LPBlock is detached and re-attached
 // to it at all iterations
 
@@ -149,23 +145,18 @@
 
 #define PANIC( x ) if( ! ( x ) ) PANICMSG
 
-#define USECOLORS 1
-#if( USECOLORS )
- #define RED( x ) "\x1B[31m" #x "\033[0m"
- #define GREEN( x ) "\x1B[32m" #x "\033[0m"
-#else
- #define RED( x ) #x
- #define GREEN( x ) #x
-#endif
-
 /*- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -*/
 
-#define DYNAMIC_VARS 0
-// if 1, half of the variables are dynamic
-// WARNING: THE CODE HERE IS LIFTER STRAIGHT FROM PolthedralFunction/test.cpp
-// BUT IT DOES NOT WORK DUE TO NOT-YET-HANDLED COMPLICATIONS IN BundleSolver
-// (ALL C05Function MUST HAVE THE SAME ColVariable, AND THEREFORE ADDING AND
-// REMOVING THEM MUST ALWAYS BE DONE AT THE SAME TIME)
+#define DYNAMIC_VARS 1
+// if 1, half of the variables are dynamic and new shared variables can be
+// added to all the PolyhedralFunction components
+
+#define DYNAMIC_VAR_REMOVALS 1
+// if 1, dynamic variables can also be removed
+
+#if ( DYNAMIC_VAR_REMOVALS > 0 ) && ( DYNAMIC_VARS == 0 )
+ #error "DYNAMIC_VAR_REMOVALS requires DYNAMIC_VARS"
+#endif
 
 /*--------------------------------------------------------------------------*/
 /*------------------------------ INCLUDES ----------------------------------*/
@@ -178,9 +169,22 @@
 
 #include <random>
 #include <cmath>
+#include <set>
+#include <stdexcept>
+#include <string>
+#include <vector>
 
 #include "common_utils.h"
 
+// the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined
+// [see SMSpp_TESTS_IMPORT in CMakeLists.txt of the tests], else from the
+// headers
+#ifdef SMSPP_TESTS_IMPORT
+import smspp;
+#if( LOG_LEVEL >= 3 )
+import smspp.milpsolver;
+#endif
+#else
 #if( LOG_LEVEL >= 3 )
  #include "MILPSolver.h"
 #endif
@@ -188,6 +192,7 @@
 #include "PolyhedralFunctionBlock.h"
 
 #include "UpdateSolver.h"
+#endif
 
 /*--------------------------------------------------------------------------*/
 /*-------------------------------- USING -----------------------------------*/
@@ -274,6 +279,13 @@ std::vector< BoolVector > cur_iV;
 std::vector< bool > cur_bnd_finite;
 
 double p_vert = 0.0;       // probability that a generated row is vertical
+
+bool DetachNDO = false;    // if the Solver of NDOBlock is detached and
+                           // re-attached to it before each compute()
+
+std::set< Solver * > NDOna;  // the Solver of NDOBlock whose compute() has
+                             // thrown std::invalid_argument, i.e., that do
+                             // not handle the problem: they are "n.a."
 
 bool dual_mode = false;    // if true, exercise the *dual* (Fenchel
                            // conjugate) abstract representation of the
@@ -627,7 +639,7 @@ static void ConstructObj( AbstractBlock * AB )
 
  auto x = AB->get_static_variable_v< ColVariable >( 0 );
  #if DYNAMIC_VARS > 0
-  auto xd = AB->get_dynamic_variable< ColVariable >( 0 );
+  auto xd = AB->get_dynamic_variable< ColVariable >( "xd" );
  #endif
 
  LinearFunction::v_coeff_pair cp( nvar );
@@ -646,6 +658,23 @@ static void ConstructObj( AbstractBlock * AB )
  auto obj = new FRealObjective( AB , new LinearFunction( std::move( cp ) ) );
  obj->set_sense( convex ? Objective::eMin : Objective::eMax , eNoMod );
  AB->set_objective( obj , eNoMod );
+ }
+
+/*--------------------------------------------------------------------------*/
+
+static ColVariable * GetX( AbstractBlock * AB , Index i )
+{
+ // The logical x vector is split between a static prefix and a dynamic tail.
+ // Never index the static vector with a logical index >= nsvar.
+ if( i < nsvar )
+  return( &( *(AB->get_static_variable_v< ColVariable >( "x" )) )[ i ] );
+
+ #if DYNAMIC_VARS > 0
+  auto xd = AB->get_dynamic_variable< ColVariable >( "xd" );
+  return( & *std::next( xd->begin() , i - nsvar ) );
+ #else
+  return( nullptr );  // unreachable because nsvar == nvar
+ #endif
  }
 
 /*--------------------------------------------------------------------------*/
@@ -699,6 +728,122 @@ static void ChangeLPConstraint( Index i , Index row , p_PFB pfb ,
 
 /*--------------------------------------------------------------------------*/
 
+/* The verdict on what a Solver of NDOBlock answered against what the LP
+ * answered, covering the conditional valid-bound doubling and the dual-mode
+ * duality cases: "KO" if they do not agree. Whether the bound has to be
+ * doubled is said in dbl rather than done, since all the Solver of NDOBlock
+ * are judged against the same bound, which is doubled once per round. */
+
+static std::string Verdict( bool hsLP , int rtrnLP , double foLP ,
+			    bool hsNDO , int rtrnNDO , double foNDO ,
+			    bool & dbl )
+{
+ // Tolerance choice: the LP solver's default optimality / feasibility
+ // tolerances are O(1e-6) relative, the bundle solver's are O(1e-9), and
+ // a long iteration loop of accumulated abstract modifications on small,
+ // low-density instances can accumulate noticeable drift. We therefore
+ // use 1e-4 relative tolerance for the OK(f) match.
+ if( hsLP && hsNDO && ( abs( foLP - foNDO ) <= 1e-4 *
+			max( double( 1 ) , abs( max( foLP , foNDO ) ) ) ) )
+  return( "OK(f)" );
+
+ /* The LP is the reliable one whenever BundleSolver itself says that it did
+  * not converge, i.e., it answers kStopIter, kStopTime or kLowPrecision:
+  * what it reports then is not a claim of optimality, so comparing its
+  * value with the LP one proves nothing. It happens on an unbounded
+  * instance with few rows and free variables, where the bundle spends the
+  * call raising t and ends with "NR required but t maximum", and it used to
+  * be accepted in dual mode alone. */
+ if( ( hsLP || ( rtrnLP == Solver::kInfeasible ) ||
+       ( rtrnLP == Solver::kUnbounded ) ) &&
+     ( ( rtrnNDO == Solver::kStopIter ) ||
+       ( rtrnNDO == Solver::kStopTime ) ||
+       ( rtrnNDO == Solver::kLowPrecision ) ) )
+  return( dual_mode ? "OK(d-trust-LP)" : "OK(trust-LP)" );
+
+ // both feasible but values disagree wildly: BundleSolver master MP
+ // infeasibility returning garbage foNDO; trust the LP and double the bound
+ if( hsLP && hsNDO &&
+     ( std::abs( foNDO ) >= bound * ( 1 - 1e-9 ) ) &&
+     ( std::abs( foNDO ) >= 100 * std::max( double( 1 ) ,
+					    std::abs( foLP ) ) ) ) {
+  dbl = true;
+  return( "OK(?bound?)" );
+  }
+
+ if( hsLP && ( rtrnNDO == Solver::kUnbounded ) ) {
+  /* LP optimal but NDO declared unbounded: BundleSolver's heuristic
+   * unboundedness detection firing at the conditional valid bound; accept
+   * and double the bound (cf. PolyhedralFunction test). */
+  bool fo_at_or_past_bound =
+      convex ? ( foNDO <= - bound * ( 1 - 1e-9 ) )
+	     : ( foNDO >= bound * ( 1 - 1e-9 ) );
+  bool fo_unbounded_sentinel =
+      ( foNDO == INF ) || ( foNDO == - INF );
+  bool foLP_past_bound =
+      convex ? ( foLP <= - bound * ( 1 - 1e-9 ) )
+	     : ( foLP >= bound * ( 1 - 1e-9 ) );
+  if( fo_at_or_past_bound || fo_unbounded_sentinel || foLP_past_bound ) {
+   dbl = true;
+   return( "OK(?bound?)" );
+   }
+  }
+
+ // primal infeasibility on both sides
+ if( ( rtrnLP == Solver::kInfeasible ) && ( rtrnNDO == Solver::kInfeasible ) )
+  return( "OK(?e?)" );
+
+ // antibind variant: LP infeasible because the natural optimum lies past the
+ // wrapper's antibind side, NDO past +/-10*bound or unbounded; double bound
+ if( ( rtrnLP == Solver::kInfeasible ) &&
+     ( hsNDO || ( rtrnNDO == Solver::kUnbounded ) ) ) {
+  bool fo_past_antibind = hsNDO &&
+      ( convex ? ( foNDO >=   10 * bound * ( 1 - 1e-9 ) )
+	       : ( foNDO <= - 10 * bound * ( 1 - 1e-9 ) ) );
+  bool fo_unbounded_sentinel = hsNDO &&
+      ( ( foNDO == INF ) || ( foNDO == - INF ) );
+  bool fo_master_mp_garbage = hsNDO &&
+      ( std::abs( foNDO ) >= 10 * bound * ( 1 - 1e-9 ) );
+  if( fo_past_antibind || fo_unbounded_sentinel ||
+      fo_master_mp_garbage ||
+      ( rtrnNDO == Solver::kUnbounded ) ) {
+   dbl = true;
+   return( "OK(?bound?)" );
+   }
+  }
+
+ if( ( rtrnLP == Solver::kUnbounded ) && ( rtrnNDO == Solver::kUnbounded ) )
+  return( "OK(u)" );
+
+ // symmetric bind variant: LP unbounded, NDO finite at/past the bind side
+ if( ( rtrnLP == Solver::kUnbounded ) && hsNDO ) {
+  bool fo_at_or_past_bound_correct_side =
+      convex ? ( foNDO <= - bound * ( 1 - 1e-9 ) )
+	     : ( foNDO >=   bound * ( 1 - 1e-9 ) );
+  bool fo_unbounded_sentinel =
+      ( foNDO == INF ) || ( foNDO == - INF );
+  bool fo_master_mp_garbage =
+      std::abs( foNDO ) >= bound * ( 1 - 1e-9 );
+  if( fo_at_or_past_bound_correct_side || fo_unbounded_sentinel ||
+      fo_master_mp_garbage ) {
+   dbl = true;
+   return( "OK(?bound?)" );
+   }
+  }
+
+ // dual mode: dual-infeasibility <-> primal-unboundedness (LP duality)
+ if( dual_mode &&
+     ( ( ( rtrnLP == Solver::kInfeasible ) &&
+	 ( rtrnNDO == Solver::kUnbounded ) ) ||
+       ( ( rtrnLP == Solver::kUnbounded ) &&
+	 ( rtrnNDO == Solver::kInfeasible ) ) ) )
+  return( "OK(d-duality)" );
+
+ return( "KO" );
+ }
+
+/*--------------------------------------------------------------------------*/
+
 static bool SolveBoth( void ) 
 {
  try {
@@ -727,167 +872,86 @@ static bool SolveBoth( void )
       rtrnLP = Solver::kInfeasible;
   }
 
-  // solve the NODBlock - - - - - - - - - - - - - - - - - - - - - - - - - - -
-  Solver * slvrNDO = ( NDOBlock->get_registered_solvers() ).front();
-  #if DETACH_NDO
-   NDOBlock->unregister_Solver( slvrNDO );
-   NDOBlock->register_Solver( slvrNDO );
-  #endif
-  auto startNDO = std::chrono::system_clock::now();
-  int rtrnNDO = slvrNDO->compute( false );
-  auto endNDO = std::chrono::system_clock::now();
-  double tNDO = std::chrono::duration< double >( endNDO - startNDO ).count();
-  bool hsNDO = ( ( rtrnNDO >= Solver::kOK ) && ( rtrnNDO < Solver::kError ) )
-              || ( rtrnNDO == Solver::kLowPrecision );
-  double foNDO = hsNDO ? ( convex ? slvrNDO->get_ub() : slvrNDO->get_lb() )
-                       : ( convex ? INF : -INF );
-
-  // bespoke verdict, LPBlock against NDOBlock, covering the conditional
-  // valid-bound doubling and the dual-mode duality cases, then the
-  // per-instance line of common_utils - - - - - - - - - - - - - - - - - - -
-  bool ok = false;
-  std::string verdict = "KO";
-  bool decided = false;
-
-  // Tolerance choice: the LP solver's default optimality / feasibility
-  // tolerances are O(1e-6) relative, the bundle solver's are O(1e-9), and
-  // a long iteration loop of accumulated abstract modifications on small,
-  // low-density instances can accumulate noticeable drift. We therefore
-  // use 1e-4 relative tolerance for the OK(f) match.
-  if( hsLP && hsNDO && ( abs( foLP - foNDO ) <= 1e-4 *
-			 max( double( 1 ) , abs( max( foLP , foNDO ) ) ) ) ) {
-   ok = true; verdict = "OK(f)"; decided = true;
-   }
-
-  /* The LP is the reliable one whenever BundleSolver itself says that it did
-   * not converge, i.e., it answers kStopIter, kStopTime or kLowPrecision:
-   * what it reports then is not a claim of optimality, so comparing its
-   * value with the LP one proves nothing. It happens on an unbounded
-   * instance with few rows and free variables, where the bundle spends the
-   * call raising t and ends with "NR required but t maximum", and it used to
-   * be accepted in dual mode alone. */
-  if( ( ! decided ) &&
-      ( hsLP || ( rtrnLP == Solver::kInfeasible ) ||
-        ( rtrnLP == Solver::kUnbounded ) ) &&
-      ( ( rtrnNDO == Solver::kStopIter ) ||
-        ( rtrnNDO == Solver::kStopTime ) ||
-        ( rtrnNDO == Solver::kLowPrecision ) ) ) {
-   ok = true;
-   verdict = dual_mode ? "OK(d-trust-LP)" : "OK(trust-LP)";
-   decided = true;
-   }
-
-  // both feasible but values disagree wildly: BundleSolver master MP
-  // infeasibility returning garbage foNDO; trust the LP and double the bound
-  if( ( ! decided ) && hsLP && hsNDO &&
-      ( std::abs( foNDO ) >= bound * ( 1 - 1e-9 ) ) &&
-      ( std::abs( foNDO ) >= 100 * std::max( double( 1 ) ,
-                                             std::abs( foLP ) ) ) ) {
-   bound *= 2;
-   if( convex )
-    NDOBlock->set_valid_lower_bound( - bound , true );
-   else
-    NDOBlock->set_valid_upper_bound( bound , true );
-   ok = true; verdict = "OK(?bound?)"; decided = true;
-   }
-
-  if( ( ! decided ) && hsLP && ( rtrnNDO == Solver::kUnbounded ) ) {
-   /* LP optimal but NDO declared unbounded: BundleSolver's heuristic
-    * unboundedness detection firing at the conditional valid bound; accept
-    * and double the bound (cf. PolyhedralFunction test). */
-   bool fo_at_or_past_bound =
-       convex ? ( foNDO <= - bound * ( 1 - 1e-9 ) )
-              : ( foNDO >= bound * ( 1 - 1e-9 ) );
-   bool fo_unbounded_sentinel =
-       ( foNDO == INF ) || ( foNDO == - INF );
-   bool foLP_past_bound =
-       convex ? ( foLP <= - bound * ( 1 - 1e-9 ) )
-              : ( foLP >= bound * ( 1 - 1e-9 ) );
-   if( fo_at_or_past_bound || fo_unbounded_sentinel || foLP_past_bound ) {
-    bound *= 2;
-    if( convex )
-     NDOBlock->set_valid_lower_bound( -bound , true );
-    else
-     NDOBlock->set_valid_upper_bound( bound , true );
-    ok = true; verdict = "OK(?bound?)"; decided = true;
-    }
-   }
-
-  // primal infeasibility on both sides
-  if( ( ! decided ) && ( rtrnLP == Solver::kInfeasible ) &&
-      ( rtrnNDO == Solver::kInfeasible ) ) {
-   ok = true; verdict = "OK(?e?)"; decided = true;
-   }
-
-  // antibind variant: LP infeasible because the natural optimum lies past the
-  // wrapper's antibind side, NDO past +/-10*bound or unbounded; double bound
-  if( ( ! decided ) && ( rtrnLP == Solver::kInfeasible ) &&
-      ( hsNDO || ( rtrnNDO == Solver::kUnbounded ) ) ) {
-   bool fo_past_antibind = hsNDO &&
-       ( convex ? ( foNDO >=   10 * bound * ( 1 - 1e-9 ) )
-                : ( foNDO <= - 10 * bound * ( 1 - 1e-9 ) ) );
-   bool fo_unbounded_sentinel = hsNDO &&
-       ( ( foNDO == INF ) || ( foNDO == - INF ) );
-   bool fo_master_mp_garbage = hsNDO &&
-       ( std::abs( foNDO ) >= 10 * bound * ( 1 - 1e-9 ) );
-   if( fo_past_antibind || fo_unbounded_sentinel ||
-       fo_master_mp_garbage ||
-       ( rtrnNDO == Solver::kUnbounded ) ) {
-    bound *= 2;
-    if( convex )
-     NDOBlock->set_valid_lower_bound( - bound , true );
-    else
-     NDOBlock->set_valid_upper_bound( bound , true );
-    ok = true; verdict = "OK(?bound?)"; decided = true;
-    }
-   }
-
-  if( ( ! decided ) && ( rtrnLP == Solver::kUnbounded ) &&
-      ( rtrnNDO == Solver::kUnbounded ) ) {
-   ok = true; verdict = "OK(u)"; decided = true;
-   }
-
-  // symmetric bind variant: LP unbounded, NDO finite at/past the bind side
-  if( ( ! decided ) && ( rtrnLP == Solver::kUnbounded ) && hsNDO ) {
-   bool fo_at_or_past_bound_correct_side =
-       convex ? ( foNDO <= - bound * ( 1 - 1e-9 ) )
-              : ( foNDO >=   bound * ( 1 - 1e-9 ) );
-   bool fo_unbounded_sentinel =
-       ( foNDO == INF ) || ( foNDO == - INF );
-   bool fo_master_mp_garbage =
-       std::abs( foNDO ) >= bound * ( 1 - 1e-9 );
-   if( fo_at_or_past_bound_correct_side || fo_unbounded_sentinel ||
-       fo_master_mp_garbage ) {
-    bound *= 2;
-    if( convex )
-     NDOBlock->set_valid_lower_bound( - bound , true );
-    else
-     NDOBlock->set_valid_upper_bound( bound , true );
-    ok = true; verdict = "OK(?bound?)"; decided = true;
-    }
-   }
-
-  // dual mode: dual-infeasibility <-> primal-unboundedness (LP duality)
-  if( ( ! decided ) && dual_mode &&
-      ( ( ( rtrnLP == Solver::kInfeasible ) &&
-          ( rtrnNDO == Solver::kUnbounded ) ) ||
-        ( ( rtrnLP == Solver::kUnbounded ) &&
-          ( rtrnNDO == Solver::kInfeasible ) ) ) ) {
-   ok = true; verdict = "OK(d-duality)"; decided = true;
-   }
-
-  // uniform per-instance line (S0 = LPBlock, S1 = NDOBlock) - - - - - - - - -
   auto tok = []( bool hs , int rtrn , double fo ) -> std::string {
    if( hs )                              return( fmt_obj( fo ) );
    if( rtrn == Solver::kInfeasible )     return( "Unfeas" );
    if( rtrn == Solver::kUnbounded )      return( "Unbounded" );
    return( "Error!" );
    };
-  print_instance_line(
-   { tLP , tNDO } ,
-   { tok( hsLP , rtrnLP , foLP ) , tok( hsNDO , rtrnNDO , foNDO ) } ,
-   std::numeric_limits< double >::quiet_NaN() , verdict );
-  return( ok );
+
+  std::vector< double > times = { tLP };
+  std::vector< std::string > tokens = { tok( hsLP , rtrnLP , foLP ) };
+  std::vector< std::string > verdicts;
+  bool ok = true;
+  bool dbl = false;
+
+  // solve the NDOBlock with each of its Solver- - - - - - - - - - - - - - - -
+  // a copy of the list, which detaching a Solver changes
+  const std::vector< Solver * > slvrs(
+			  NDOBlock->get_registered_solvers().begin() ,
+			  NDOBlock->get_registered_solvers().end() );
+  for( auto slvrNDO : slvrs ) {
+   if( NDOna.count( slvrNDO ) ) {
+    times.push_back( 0 );
+    tokens.push_back( "n.a." );
+    verdicts.push_back( "n.a." );
+    continue;
+    }
+   if( DetachNDO ) {
+    NDOBlock->unregister_Solver( slvrNDO );
+    NDOBlock->register_Solver( slvrNDO );
+    }
+   auto startNDO = std::chrono::system_clock::now();
+   int rtrnNDO;
+   try {
+    rtrnNDO = slvrNDO->compute( false );
+    }
+   catch( std::invalid_argument & e ) {
+    // a problem it does not handle; a compute() interrupted by an exception
+    // cannot be resumed, so the Solver is not called again
+    std::cerr << "[WARNING] Solver " << times.size() - 1 << " of NDOBlock: "
+	      << e.what() << ", n.a. from now on" << std::endl;
+    NDOna.insert( slvrNDO );
+    times.push_back( std::chrono::duration< double >(
+		      std::chrono::system_clock::now() - startNDO ).count() );
+    tokens.push_back( "n.a." );
+    verdicts.push_back( "n.a." );
+    continue;
+    }
+   auto endNDO = std::chrono::system_clock::now();
+   times.push_back( std::chrono::duration< double >(
+					      endNDO - startNDO ).count() );
+   bool hsNDO = ( ( rtrnNDO >= Solver::kOK ) && ( rtrnNDO < Solver::kError ) )
+		|| ( rtrnNDO == Solver::kLowPrecision );
+   double foNDO = hsNDO ? ( convex ? slvrNDO->get_ub() : slvrNDO->get_lb() )
+			: ( convex ? INF : -INF );
+   tokens.push_back( tok( hsNDO , rtrnNDO , foNDO ) );
+   verdicts.push_back( Verdict( hsLP , rtrnLP , foLP ,
+				hsNDO , rtrnNDO , foNDO , dbl ) );
+   if( verdicts.back() == "KO" )
+    ok = false;
+   }
+
+  // the conditional bound doubled once, whichever Solver asked for it
+  if( dbl ) {
+   bound *= 2;
+   if( convex )
+    NDOBlock->set_valid_lower_bound( - bound , true );
+   else
+    NDOBlock->set_valid_upper_bound( bound , true );
+   }
+
+  // uniform per-instance line (S0 = LPBlock, S1 ... = NDOBlock); the verdict
+  // of each Solver of NDOBlock, preceded by "KO:" if any is KO
+  std::string verdict = verdicts.empty() ? "KO" : verdicts.front();
+  if( verdicts.size() > 1 ) {
+   verdict = ok ? "" : "KO: ";
+   for( std::size_t k = 0 ; k < verdicts.size() ; ++k )
+    verdict += ( k ? ", " : "" ) + verdicts[ k ];
+   }
+  print_instance_line( times , tokens ,
+		       std::numeric_limits< double >::quiet_NaN() , verdict );
+  return( ok && ( ! verdicts.empty() ) );
   }
  catch( exception &e ) {
   cerr << e.what() << endl;
@@ -911,68 +975,76 @@ int main( int argc , char **argv )
 
  assert( SKIP_BEAT >= 0 );
 
- long int seed = 0;
- Index wchg = 319;
- double dens = 3;
- Index n_repeat = 40;
- Index n_change = 10;
- double p_change = 0.5;
+ round_opts.wchg = 63;
+ #if DYNAMIC_VARS > 0
+  round_opts.wchg |= 128;
+ #endif
+ #if DYNAMIC_VAR_REMOVALS > 0
+  round_opts.wchg |= 256;
+ #endif
+ static double dens = 3;
 
- switch( argc ) {
-  case( 10 ): Str2Sthg( argv[ 9 ] , p_vert );
-  case( 9 ): Str2Sthg( argv[ 8 ] , p_change );
-  case( 8 ): Str2Sthg( argv[ 7 ] , n_change );
-  case( 7 ): Str2Sthg( argv[ 6 ] , n_repeat );
-  case( 6 ): Str2Sthg( argv[ 5 ] , nf );
-  case( 5 ): Str2Sthg( argv[ 4 ] , dens );
-  case( 4 ): Str2Sthg( argv[ 3 ] , nvar );
-  case( 3 ): Str2Sthg( argv[ 2 ] , wchg );
-  case( 2 ): Str2Sthg( argv[ 1 ] , seed );
-             break;
-  default: cerr << "Usage: " << argv[ 0 ] <<
-	   " seed [wchg nvar dens #nf #rounds #chng %chng %vert]"
- 		<< endl <<
-           "       wchg: what to change, coded bit-wise [319]"
-		<< endl <<
-           "             1 = add rows, 2 = delete rows"
-		<< endl <<
-           "             4 = modify rows, 8 = modify constants"
-		<< endl <<
-           "             16 = change local lower/upper bound"
-		<< endl <<
-           "             32 = change linear objective"
-		<< endl <<
-           "             64 = change global lower/upper bound"
-  #if DYNAMIC_VARS > 0  
-		<< endl <<
-           "             128 = add variables, 256 = delete variables"
-  #endif
-		<< endl <<
-           "             512 = do \"abstract\" changes"
-		<< endl <<
-           "             1024 = use the *dual* (Fenchel) "
-                                          "representation for the LPBlock"
-	        << endl <<
-           "             11 (+2048) = scale each PFB row locally"
-	        << endl <<
-           "             12 (+4096) = apply one global PFB epigraph scale"
-	        << endl <<
-           "       nvar: number of variables [10]"
-	        << endl <<
-           "       dens: rows / variables [3]"
-	        << endl <<
-           "       #nf: number of PolyhedralFunction in the sub-Block [0]"
-	        << endl <<
-           "       #rounds: how many iterations [40]"
-	        << endl <<
-           "       #chng: number of changes [10]"
-	        << endl <<
-           "       %chng: probability of changing [0.5]"
-	        << endl <<
-           "       %vert: probability that a generated row is vertical [0]"
-	        << endl;
-	   return( 1 );
-  }
+ docopt_desc = "SMS++ PolyhedralFunctionBlock test.\n";
+ add_round_options(
+  "                                    1 add rows, 2 delete rows,\n"
+  "                                    4 modify rows, 8 modify constants,\n"
+  "                                    16 change local lower/upper bound,\n"
+  "                                    32 change linear objective,\n"
+  "                                    64 change global lower/upper bound,\n"
+ #if DYNAMIC_VARS > 0
+  "                                    128 add variables,\n"
+ #endif
+ #if DYNAMIC_VAR_REMOVALS > 0
+  "                                    256 delete variables,\n"
+ #endif
+  "                                    512 do \"abstract\" changes,\n"
+  "                                    1024 use the dual (Fenchel)\n"
+  "                                    representation for the LPBlock,\n"
+  "                                    2048 scale each PFB row locally,\n"
+  "                                    4096 apply one global PFB\n"
+  "                                    epigraph scale\n"
+  );
+ short_opts += "N:d:f:V:X:";
+ const std::vector< option > my_opts = {
+   { "nvar" , required_argument , nullptr , 'N' } ,
+   { "dens" , required_argument , nullptr , 'd' } ,
+   { "nf" , required_argument , nullptr , 'f' } ,
+   { "pvert" , required_argument , nullptr , 'V' } ,
+   { "detach" , required_argument , nullptr , 'X' } };
+ long_opts.insert( std::prev( long_opts.end() ) ,
+                   my_opts.begin() , my_opts.end() );
+ help +=
+  "  -N, --nvar <n>                  number of variables [10]\n"
+  "  -d, --dens <x>                  rows / variables [3]\n"
+  "  -f, --nf <n>                    number of PolyhedralFunction in\n"
+  "                                  the sub-Block [0]\n"
+  "  -V, --pvert <p>                 probability that a generated row\n"
+  "                                  is vertical [0]\n"
+  "  -X, --detach <0|1>              if the Solver of NDOBlock is\n"
+  "                                  detached and re-attached [0]\n"
+;
+
+ // the instance is generated, so no input file is needed
+ filename_optional = true;
+
+ process_args( argc , argv , []( int opt ) {
+   if( process_round_option( opt ) )
+    return( true );
+   switch( opt ) {
+    case( 'N' ): Str2Sthg( optarg , nvar ); return( true );
+    case( 'd' ): Str2Sthg( optarg , dens ); return( true );
+    case( 'f' ): Str2Sthg( optarg , nf ); return( true );
+    case( 'V' ): Str2Sthg( optarg , p_vert ); return( true );
+    case( 'X' ): Str2Sthg( optarg , DetachNDO ); return( true );
+    default: return( false );
+    }
+   } );
+
+ long int seed = round_opts.seed;
+ Index wchg = round_opts.wchg;
+ Index n_repeat = round_opts.n_repeat;
+ Index n_change = round_opts.n_change;
+ double p_change = round_opts.p_change;
 
  if( nvar < 1 ) {
   cout << "error: nvar too small";
@@ -1056,7 +1128,7 @@ int main( int argc , char **argv )
   // now set the Variable, Constraint and Objective in the AbstractBlock
   LPBlock->add_static_variable( *xLP , "x" );
   #if DYNAMIC_VARS > 0
-   LPBlock->add_dynamic_variable( *xLPd );
+   LPBlock->add_dynamic_variable( *xLPd , "xd" );
   #endif
 
   if( nf ) {
@@ -1328,7 +1400,7 @@ int main( int argc , char **argv )
   // now set the Variable, Constraint and Objective in the AbstractBlock
   NDOBlock->add_static_variable( *xNDO , "x" );
   #if DYNAMIC_VARS > 0
-   NDOBlock->add_dynamic_variable( *xNDOd );
+   NDOBlock->add_dynamic_variable( *xNDOd , "xd" );
   #endif
 
   if( nf ) {
@@ -1408,10 +1480,6 @@ int main( int argc , char **argv )
  //     the nested PolyhedralFunctionBlocks know nothing about it.
  #if HAVE_CONSTRAINTS == 1
  {
-  auto LPx = dual_mode
-             ? nullptr
-             : LPBlock->get_static_variable_v< ColVariable >( "x" );
-  auto NDOx = NDOBlock->get_static_variable_v< ColVariable >( "x" );
   auto coupling = dual_mode
                   ? LPBlock->get_dynamic_constraint< FRowConstraint >(
                                                           "PolyF_coupling" )
@@ -1422,9 +1490,9 @@ int main( int argc , char **argv )
   for( Index i = 0 ; i < nvar ; ++i ) {
    const bool flip = ( dis( rg ) < 0.5 );
    if( flip ) {
-    (*NDOx)[ i ].is_positive( true , eNoMod );
-    if( LPx )
-     (*LPx)[ i ].is_positive( true , eNoMod );
+    GetX( NDOBlock , i )->is_positive( true , eNoMod );
+    if( ! dual_mode )
+     GetX( LPBlock , i )->is_positive( true , eNoMod );
     else {
      // dual mode: flip coupling[i] from equality to one-sided
      // inequality. The current setup has set_lhs(rhs) == set_rhs(rhs)
@@ -1486,10 +1554,6 @@ int main( int argc , char **argv )
  {
   const bool apply_constraints = ( ! dual_mode ) || ( nf != 0 );
 
-  auto LPx = ( ! dual_mode )
-             ? LPBlock->get_static_variable_v< ColVariable >( "x" )
-             : nullptr;
-  auto NDOx = NDOBlock->get_static_variable_v< ColVariable >( "x" );
   auto coupling = ( dual_mode && ( nf != 0 ) )
                   ? LPBlock->get_dynamic_constraint< FRowConstraint >(
                                                           "PolyF_coupling" )
@@ -1519,12 +1583,12 @@ int main( int argc , char **argv )
     const double rhs = p > 0.333 ? dis( rg ) : INF;
     if( apply_constraints ) {
      NDObnd->resize( NDObnd->size() + 1 );
-     NDObnd->back().set_variable( & (*NDOx)[ i ] );
+     NDObnd->back().set_variable( GetX( NDOBlock , i ) );
      NDObnd->back().set_lhs( lhs , eNoMod );
      NDObnd->back().set_rhs( rhs , eNoMod );
      if( ! dual_mode ) {
       LPbnd->resize( LPbnd->size() + 1 );
-      LPbnd->back().set_variable( & (*LPx)[ i ] );
+      LPbnd->back().set_variable( GetX( LPBlock , i ) );
       LPbnd->back().set_lhs( lhs , eNoMod );
       LPbnd->back().set_rhs( rhs , eNoMod );
       }
@@ -1545,9 +1609,9 @@ int main( int argc , char **argv )
    else {
     const bool is_pos = ( dis( rg ) < 0.5 );
     if( is_pos && apply_constraints ) {
-     (*NDOx)[ i ].is_positive( true , eNoMod );
+     GetX( NDOBlock , i )->is_positive( true , eNoMod );
      if( ! dual_mode )
-      (*LPx)[ i ].is_positive( true , eNoMod );
+      GetX( LPBlock , i )->is_positive( true , eNoMod );
      else {
       // dual mode + nf != 0: HC==1-style coupling flip
       if( convex )
@@ -1628,10 +1692,6 @@ int main( int argc , char **argv )
  {
   const bool apply_constraints = ( ! dual_mode ) || ( nf != 0 );
 
-  auto LPx = ( ! dual_mode )
-             ? LPBlock->get_static_variable_v< ColVariable >( "x" )
-             : nullptr;
-  auto NDOx = NDOBlock->get_static_variable_v< ColVariable >( "x" );
   auto coupling = ( dual_mode && ( nf != 0 ) )
                   ? LPBlock->get_dynamic_constraint< FRowConstraint >(
                                                           "PolyF_coupling" )
@@ -1651,7 +1711,7 @@ int main( int argc , char **argv )
   if( coupling )
    cit = coupling->begin();
 
-  for( Index i = 0 ; i < nsvar ; ++i ) {
+  for( Index i = 0 ; i < nvar ; ++i ) {
    const bool is_box = ( dis( rg ) < 0.5 );
    if( is_box ) {
     const double p = dis( rg );
@@ -1659,12 +1719,12 @@ int main( int argc , char **argv )
     const double rhs = p > 0.333 ? dis( rg ) : INF;
     if( apply_constraints ) {
      NDObnd->resize( NDObnd->size() + 1 );
-     NDObnd->back().set_variable( & (*NDOx)[ i ] );
+     NDObnd->back().set_variable( GetX( NDOBlock , i ) );
      NDObnd->back().set_lhs( lhs , eNoMod );
      NDObnd->back().set_rhs( rhs , eNoMod );
      if( ! dual_mode ) {
       LinearFunction::v_coeff_pair vars_LP( 1 );
-      vars_LP[ 0 ] = std::make_pair( & (*LPx)[ i ] , 1 );
+      vars_LP[ 0 ] = std::make_pair( GetX( LPBlock , i ) , 1 );
       LPbnd->resize( LPbnd->size() + 1 );
       LPbnd->back().set_function( new LinearFunction( std::move( vars_LP ) ) );
       LPbnd->back().set_lhs( lhs , eNoMod );
@@ -1686,9 +1746,9 @@ int main( int argc , char **argv )
    else {
     const bool is_pos = ( dis( rg ) < 0.5 );
     if( is_pos && apply_constraints ) {
-     (*NDOx)[ i ].is_positive( true , eNoMod );
+     GetX( NDOBlock , i )->is_positive( true , eNoMod );
      if( ! dual_mode )
-      (*LPx)[ i ].is_positive( true , eNoMod );
+      GetX( LPBlock , i )->is_positive( true , eNoMod );
      else {
       if( convex )
        cit->set_rhs( INF , eNoMod );
@@ -1788,22 +1848,25 @@ int main( int argc , char **argv )
   }
  
  // for NDOBlock do this by reading the appropriate BlockSolverConfig
- // from NDOPar.txt and apply() it to the NDOBlock. NDOPar.txt selects
- // BundleSolver on the natural representation in both primal and
- // dual mode (cf. the cfg = 0 above).
- auto bsc = Configuration::deserialize( "NDOPar.txt" );
+ // from the file of -S, NDOPar.txt if there is none, and apply() it to the
+ // NDOBlock. The BlockSolverConfig selects the BundleSolver on the natural
+ // representation in both primal and dual mode (cf. the cfg = 0 above),
+ // each of which is checked against the LP.
+ const std::string ndo_file = sconf_file.empty() ? "NDOPar.txt" : sconf_file;
+ auto bsc = Configuration::deserialize( ndo_file );
  if( ! bsc ) {
-  cerr << "Error: cannot load BSC from NDOPar.txt" << endl;
+  cerr << "Error: cannot load BSC from " << ndo_file << endl;
   return( 1 );
   }
- s_config_Block( NDOBlock , bsc , "NDOPar.txt" );
+ s_config_Block( NDOBlock , bsc , ndo_file );
 
  // open log-file - - - - - - - - - - -  - - - - - - - - - - - - - - - - - -
  //- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
  #if( LOG_LEVEL >= 2 )
   #if( LOG_ON_COUT )
-   ( ( NDOBlock->get_registered_solvers() ).front() )->set_log( &cout );
+   for( auto s : NDOBlock->get_registered_solvers() )
+    s->set_log( &cout );
   #else
    ofstream LOGFile( logF , ofstream::out );
    if( ! LOGFile.is_open() )
@@ -1811,15 +1874,22 @@ int main( int argc , char **argv )
    else {
     LOGFile.setf( ios::scientific, ios::floatfield );
     LOGFile << setprecision( 10 );
-    ( ( NDOBlock->get_registered_solvers() ).front() )->set_log( &LOGFile );
+    for( auto s : NDOBlock->get_registered_solvers() )
+     s->set_log( &LOGFile );
     }
   #endif
 
   #if( LOG_LEVEL >= 3 )
    ( ( LPBlock->get_registered_solvers() ).front() )->set_par(
 	                          MILPSolver::strOutputFile , "LPBlock.lp" );
-   ( ( NDOBlock->get_registered_solvers() ).front() )->set_par(
-	                          MILPSolver::strOutputFile , "NDOBlock.lp" );
+   {
+    // one file for each Solver of NDOBlock, if it has more than one
+    const auto & ss = NDOBlock->get_registered_solvers();
+    Index k = 0;
+    for( auto s : ss )
+     s->set_par( MILPSolver::strOutputFile , "NDOBlock" + ( ss.size() > 1 ?
+		 "_" + std::to_string( k++ ) : std::string() ) + ".lp" );
+    }
   #endif
  #endif
 
@@ -1848,9 +1918,10 @@ int main( int argc , char **argv )
  //
  // then the two problems are re-solved
  //
- // IMPORTANT NOTE: only LPBlock is changed, because UpdateSolver takes
- //                 care of intercepting all (physical) Modification and
- //                 map_forward them to NDOBlock
+ // IMPORTANT NOTE: normally only LPBlock is changed, because UpdateSolver
+ //                 maps its physical Modifications to NDOBlock. Adding active
+ //                 Variables is the exception: the new pointers differ in the
+ //                 two R3 Blocks, so both PFs are updated explicitly below.
  //
  // if there are multiple PolyhedralFunctionBlock inside LPBlock and
  // NDOBlock, at each iteration only one of them is changed; however, by
@@ -1914,7 +1985,7 @@ int main( int argc , char **argv )
      vLP = LPBr->get_static_variable< ColVariable >(
                   ( pfb_cfg & 8 ) ? "PolyF_scaled_v" : "PolyF_v" );
      #if DYNAMIC_VARS > 0
-      auto xLPd = LPBlock->get_dynamic_variable< ColVariable >( 0 );
+      auto xLPd = LPBlock->get_dynamic_variable< ColVariable >( "xd" );
      #endif
 
      std::list< FRowConstraint > nc( tochange );
@@ -2132,7 +2203,7 @@ int main( int argc , char **argv )
                                               ( pfb_cfg & 8 ) ? 2 : 1 );
        }
       #if DYNAMIC_VARS > 0
-       auto xLPd = LPBlock->get_dynamic_variable< ColVariable >( 0 );
+       auto xLPd = LPBlock->get_dynamic_variable< ColVariable >( "xd" );
       #endif
       auto cnst = LPBr->get_dynamic_constraint< FRowConstraint >( 0 );
 
@@ -2185,7 +2256,7 @@ int main( int argc , char **argv )
                                               ( pfb_cfg & 8 ) ? 2 : 1 );
        }
       #if DYNAMIC_VARS > 0
-       auto xLPd = LPBlock->get_dynamic_variable< ColVariable >( 0 );
+       auto xLPd = LPBlock->get_dynamic_variable< ColVariable >( "xd" );
       #endif
       auto cnst = LPBr->get_dynamic_constraint< FRowConstraint >( 0 );
 
@@ -2517,117 +2588,170 @@ int main( int argc , char **argv )
    if( tochange ) {
     LOG1( "added " << tochange << " variables - " );
 
-    throw( std::logic_error( "adding variables not implemented yet" ) );
-
-    GenerateA( m , tochange );
-
-    // add them in the LP, *copying* the data
+    // The coordinates are shared by all components: first create matching
+    // Variables in the two parent Blocks, then add one independently generated
+    // column to each pair of PolyhedralFunctions. Variable-addition
+    // Modifications cannot map the new Variable pointers through UpdateSolver,
+    // so the paired PFs are updated explicitly with their matching pointers.
     std::list< ColVariable > nxLPd( tochange );
-    std::vector< Variable * > nxpLP( tochange );
+    PolyhedralFunction::VarVector nxpLP( tochange );
     auto nxit = nxLPd.begin();
     for( Index i = 0 ; i < tochange ; )
      nxpLP[ i++ ] = &(*(nxit++));
 
-    LPBlock->add_dynamic_variables(
-	      *(LPBlock->get_dynamic_variable< ColVariable >( 0 )) , nxLPd );
-
-    if( tochange == 1 )
-     LPBlock->get_PolyhedralFunction().add_variable( nxpLP[ 0 ] , A[ 0 ] );
-    else
-     LPBlock->get_PolyhedralFunction().add_variables( std::move( nxpLP ) ,
-						      MultiVector( A ) );
-
-    // add them in the NDO, letting the data go
     std::list< ColVariable > nxNDOd( tochange );
-    std::vector< Variable * > nxpNDO( tochange );
-     auto nxit = nxNDOd.begin();
-    for( Index i = 0 ; i < tochange ; )
-     nxpNDO[ i++ ] = &(*(nxit++));
+    PolyhedralFunction::VarVector nxpNDO( tochange );
+    auto nxitNDO = nxNDOd.begin();
+    for( Index i = 0 ; i < tochange ; ++i , ++nxitNDO ) {
+     nxpNDO[ i ] = & *nxitNDO;
+     if( dual_mode ) {
+      static_cast< ColVariable * >( nxpLP[ i ] )->set_value( 0 );
+      static_cast< ColVariable * >( nxpLP[ i ] )->is_fixed( true , eNoMod );
+      }
+    }
 
+    // Notify solvers of the structural additions without asking the PFB to
+    // translate them back into PF changes: the paired PFs are extended below.
+    LPBlock->add_dynamic_variables(
+          *(LPBlock->get_dynamic_variable< ColVariable >( "xd" )) , nxLPd ,
+          eNoBlck );
     NDOBlock->add_dynamic_variables(
-	    *(NDOBlock->get_dynamic_variable< ColVariable >( 0 )) , nxNDOd );
+        *(NDOBlock->get_dynamic_variable< ColVariable >( "xd" )) , nxNDOd ,
+        eNoBlck );
 
-    if( tochange == 1 )
-     NDOBlock->get_PolyhedralFunction().add_variable( nxpNDO[ 0 ] , A[ 0 ] );
-    else
-     NDOBlock->get_PolyhedralFunction().add_variables( std::move( nxpNDO ) ,
-						       std::move( A ) );
+    // In the dual representation every new PF coordinate needs its external
+    // coupling row before C05FunctionModVarsAddd is dispatched to the PFB.
+    // The fixed zero LP variable is the row's z term; each PFB then appends
+    // its own theta coefficients to the same row.
+    if( dual_mode ) {
+     auto coupling = LPBlock->get_dynamic_constraint< FRowConstraint >(
+                                                          "PolyF_coupling" );
+     std::list< FRowConstraint > nc( tochange );
+     auto cit = nc.begin();
+     for( Index h = 0 ; h < tochange ; ++h , ++cit ) {
+      cit->set_both( 0.0 , eNoMod );
+      LinearFunction::v_coeff_pair zterm;
+      zterm.emplace_back( nxpLP[ h ] , -1.0 );
+      cit->set_function( new LinearFunction( std::move( zterm ) ) , eNoMod );
+      }
+     LPBlock->add_dynamic_constraints( *coupling , nc , eNoBlck );
+     }
 
-    // update ndvar
+    const Index ncomp = nf ? LPBlock->get_number_nested_Blocks() : 1;
+    for( Index k = 0 ; k < ncomp ; ++k ) {
+     auto pfbLP = nf
+                ? static_cast< p_PFB >( LPBlock->get_nested_Block( k ) )
+                : static_cast< p_PFB >( LPBlock );
+     auto pfbNDO = nf
+                 ? static_cast< p_PFB >( NDOBlock->get_nested_Block( k ) )
+                 : static_cast< p_PFB >( NDOBlock );
+     auto & pfLP = pfbLP->get_PolyhedralFunction();
+     auto & pfNDO = pfbNDO->get_PolyhedralFunction();
+     const Index nr = pfLP.get_nrows();
+     GenerateA( nr , tochange );
+
+     if( tochange == 1 ) {
+      RealVector Aj( nr );
+      for( Index i = 0 ; i < nr ; ++i )
+       Aj[ i ] = A[ i ][ 0 ];
+      pfLP.add_variable( nxpLP[ 0 ] , Aj );
+      pfNDO.add_variable( nxpNDO[ 0 ] , std::move( Aj ) );
+      }
+     else {
+      pfLP.add_variables( PolyhedralFunction::VarVector( nxpLP ) ,
+                          MultiVector( A ) );
+      pfNDO.add_variables( PolyhedralFunction::VarVector( nxpNDO ) ,
+                           std::move( A ) );
+      }
+     }
+
+    // update dimensions
+    nvar += tochange;
     ndvar += tochange;
+
+    PANIC( ndvar ==
+           LPBlock->get_dynamic_variable< ColVariable >( "xd" )->size() );
+    PANIC( ndvar ==
+           NDOBlock->get_dynamic_variable< ColVariable >( "xd" )->size() );
     }
    }
 
+  #if DYNAMIC_VAR_REMOVALS > 0
+
   // remove variables - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-  if( ( wchg & 512 ) && ( dis( rg ) <= p_change ) ) {
+  if( ( wchg & 256 ) && ( dis( rg ) <= p_change ) ) {
    Index tochange = min( ndvar , Index( dis( rg ) * n_change ) );
    if( tochange ) {
     LOG1( "removed " << tochange << " variables" );
 
-    throw( std::logic_error( "removing variables not implemented yet" ) );
-
-    // in 50% of the cases do a ranged change, in the others a sparse change
-    if( dis( rg ) <= 0.5 ) {
+    // The dynamic coordinates follow the static ones in every
+    // PolyhedralFunction, and in the dual representation the coupling rows
+    // follow the coordinates in the same order: what is removed from the
+    // group at strt is column, and coupling row, nsvar + strt. In the dual
+    // representation the coupling rows go first, since the PFB expects them
+    // to be gone when its PolyhedralFunction announces the removed Variable;
+    // then the columns leave the PolyhedralFunctions and the Variables leave
+    // the Block, both the removal and its indirect Modifications being
+    // eNoBlck so that the PFBs do not translate them back into PF changes,
+    // which have been made already. Unlike the addition, the columns are
+    // removed from the LP side only: a removal is given by indices, which
+    // the UpdateSolver mirrors on the NDO side as it is; the Variables, on
+    // the contrary, leave the two parent Blocks explicitly.
+    Subset nms;
+    if( dis( rg ) <= 0.5 ) {  // in 50% of the cases a ranged change
      LOG1( "(r) - " );
-
-     Index strt = dis( rg ) * ( ndvar - tochange );
-     Index stp = strt + tochange;
-
-     // remove them from the LP
-     auto xLPd = NDOBlock->get_dynamic_variable< ColVariable >( 0 );
-     if( tochange == 1 )
-      LPBlock->get_PolyhedralFunction().remove_variable( strt );
-     else
-      LPBlock->get_PolyhedralFunction().remove_variables( Range( strt ,
-								 stp ) );
-
-     LPBlock->remove_dynamic_variables( *xLPd , Range( strt , stp ) );
-
-     // remove them from the NDO
-     auto xNDOd = NDOBlock->get_dynamic_variable< ColVariable >( 0 );
-     if( tochange == 1 )
-      NDOBlock->get_PolyhedralFunction().remove_variable( strt );
-     else
-      NDOBlock->get_PolyhedralFunction().remove_variables( Range( strt ,
-								  stp ) );
-
-     NDOBlock->remove_dynamic_variables( *xNDOd , Range( strt , stp ) );
+     const Index strt = Index( dis( rg ) * ( ndvar - tochange ) );
+     nms.resize( tochange );
+     std::iota( nms.begin() , nms.end() , strt );
      }
-    else {
+    else {                    // in the others a sparse change
      LOG1( "(s) - " );
-     Subset nms = GenerateSubset( ndvar , tochange );
-
-     // remove them from the LP, *copying* names
-     auto xLPd = LPBlock->get_dynamic_variable< ColVariable >( 0 );
-     if( tochange == 1 ) {
-      LPBlock->get_PolyhedralFunction().remove_variable( nms[ 0 ] );
-      auto vp = &(*std::next( xLPd->begin() , nms[ 0 ] ));
-      LPBlock->remove_dynamic_variable( *xLPd , vp );
-      }
-     else {
-      LPBlock->get_PolyhedralFunction().remove_variables( Subset( nms ) );
-      LPBlock->remove_dynamic_variables( *xLPd , Subset( nms ) );
-      }
-
-     // remove them from the NDO, finally letting names go
-     auto xNDOd = NDOBlock->get_dynamic_variable< ColVariable >( 0 );
-     if( tochange == 1 ) {
-      NDOBlock->get_PolyhedralFunction().remove_variable( nms[ 0 ] );
-      auto vp = &(*std::next( xNDOd->begin() , nms[ 0 ] ));
-      NDOBlock->remove_dynamic_variable( *xNDOd , vp );
-      }
-     else {
-      NDOBlock->get_PolyhedralFunction().remove_variables( Subset( nms ) );
-      NDOBlock->remove_dynamic_variables( *xNDOd , std::move( nms ) );
-      }
+     nms = GenerateSubset( ndvar , tochange );
      }
 
-    // update ndvar
+    Subset pfnms( nms.size() );
+    for( Index h = 0 ; h < nms.size() ; ++h )
+     pfnms[ h ] = nsvar + nms[ h ];
+
+    if( dual_mode ) {
+     auto coupling = LPBlock->get_dynamic_constraint< FRowConstraint >(
+                                                          "PolyF_coupling" );
+     LPBlock->remove_dynamic_constraints( *coupling , Subset( pfnms ) ,
+                                          true , eNoBlck );
+     }
+
+    const Index ncomp = nf ? LPBlock->get_number_nested_Blocks() : 1;
+    for( Index k = 0 ; k < ncomp ; ++k ) {
+     auto & pfLP = ( nf
+                     ? static_cast< p_PFB >( LPBlock->get_nested_Block( k ) )
+                     : static_cast< p_PFB >( LPBlock ) )
+                                                  ->get_PolyhedralFunction();
+     if( tochange == 1 )
+      pfLP.remove_variable( pfnms[ 0 ] );
+     else
+      pfLP.remove_variables( Subset( pfnms ) , true );
+     }
+
+    LPBlock->remove_dynamic_variables(
+          *(LPBlock->get_dynamic_variable< ColVariable >( "xd" )) ,
+          Subset( nms ) , true , eNoBlck , eNoBlck );
+    NDOBlock->remove_dynamic_variables(
+        *(NDOBlock->get_dynamic_variable< ColVariable >( "xd" )) ,
+        std::move( nms ) , true , eNoBlck , eNoBlck );
+
+    // update dimensions
+    nvar -= tochange;
     ndvar -= tochange;
+
+    PANIC( ndvar ==
+           LPBlock->get_dynamic_variable< ColVariable >( "xd" )->size() );
+    PANIC( ndvar ==
+           NDOBlock->get_dynamic_variable< ColVariable >( "xd" )->size() );
     }
    }
 
+  #endif  // DYNAMIC_VAR_REMOVALS > 0
   #endif  // DYNAMIC_VARS > 0
 
   // if verbose, print out stuff- - - - - - - - - - - - - - - - - - - - - - -
@@ -2636,9 +2760,15 @@ int main( int argc , char **argv )
    ( ( LPBlock->get_registered_solvers() ).front() )->set_par(
 		                     MILPSolver::strOutputFile , "LPBlock-" +
 		                     std::to_string( rep ) + ".lp" );
-   ( ( NDOBlock->get_registered_solvers() ).front() )->set_par(
-		                     MILPSolver::strOutputFile , "NDOBlock-" +
-		                     std::to_string( rep ) + ".lp" );
+   {
+    // one file for each Solver of NDOBlock, if it has more than one
+    const auto & ss = NDOBlock->get_registered_solvers();
+    Index k = 0;
+    for( auto s : ss )
+     s->set_par( MILPSolver::strOutputFile , "NDOBlock-" +
+		 std::to_string( rep ) + ( ss.size() > 1 ?
+		 "_" + std::to_string( k++ ) : std::string() ) + ".lp" );
+    }
    #if( LOG_LEVEL >= 4 )
     cout << endl << "LPBlock-PF: ";
     auto PF = & LPBr->get_PolyhedralFunction();

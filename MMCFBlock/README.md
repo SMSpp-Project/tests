@@ -71,12 +71,14 @@ commodity. The subproblems of the `LagrangianDualSolver`, i.e., the `MCFBlock`
 of the commodities, are solved by a `:MILPSolver` (`BSPar.txt`), by
 `MCFSolver< MCFSimplex >` (`BSPar-2S.txt`, when `MCFClassSolver` is in the
 build) or by the network simplex of `MCFLemonSolver` (`BSPar-lemon.txt`), and
-`batch-c` runs every instance with the first and the last. `batch-k` is the
-one exercising the knapsack formulation, with one `BinaryKnapsackBlock` per
-arc, which it asks for in the structure `Configuration` of the `BlockConfig`
-[see `Block::set_structure()`] since the tree of sub-`Block` of a `MMCFBlock`
-is entirely a modelling choice. It only runs a handful of named instances,
-the knapsack formulation being much harder to solve than the flow one.
+`batch-c` runs every instance with the first and the last (it is a test only
+when `MCFLemonSolver` is in the build, as `batchML` only with
+`BundleSolverML`). `batch-k` is the one exercising the knapsack formulation,
+with one `BinaryKnapsackBlock` per arc, which it asks for in the structure
+`Configuration` of the `BlockConfig` [see `Block::set_structure()`] since the
+tree of sub-`Block` of a `MMCFBlock` is entirely a modelling choice. It only
+runs a handful of named instances, the knapsack formulation being much harder
+to solve than the flow one.
 
 All the tests passing confirms that no regressions have been done for the
 tested modules, in particular for the used `Solver`.
@@ -102,6 +104,13 @@ Train a network on the training split and write the weights:
 
     MMCFBlock_ML_bench train <split> <data-dir> <block-cfg> <ml-cfg> \
                    -o <weights> [-e <epochs>]
+
+`<ml-cfg>` must set `intMLTrainOnline` to 1, otherwise `train` stops with an
+error: the harness applies the configuration files as they are and never
+changes a parameter on its own. `BSPar-ML-K.txt` keeps it at 0 because it is
+the B side of `compare`; `BSPar-ML-K-train.txt` is the same configuration
+with the online training on (both take their `ComputeConfig` from
+`LDCfg-ML-K.txt`).
 
 Compare two solver configurations over the same split:
 

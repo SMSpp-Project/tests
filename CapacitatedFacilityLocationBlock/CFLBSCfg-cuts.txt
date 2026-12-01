@@ -1,0 +1,42 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - CFLBSCfg-cuts.txt - - - - - - - - - - - - - - -
+#
+# The BlockSolverConfig of the original Block of CFLBForm-cuts.txt, a
+# CapacitatedFacilityLocationBlock whose continuous relaxation is solved by a
+# :MILPSolver with the separation of the strong forcing constraints [see
+# MILPCfg-cuts.txt], and through its copy by the R3BSolver of
+# R3BSCfg-cuts.txt.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one
+
+2  # number of (the names of) Solver in this BlockSolverConfig
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+#CPXMILPSolver   # name of Solver
+GRBMILPSolver    # name of Solver
+R3BSolver        # name of Solver
+#SCIPMILPSolver  # name of Solver
+#HiGHSMILPSolver # name of Solver
+
+2  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig
+# 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# the :MILPSolver of the original Block
+
+*MILPCfg-cuts.txt
+
+# 2nd ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# the R3BSolver of its copy, solved by the same :MILPSolver
+
+*R3BSCfg-cuts.txt
+
+# end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END CFLBSCfg-cuts.txt - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

@@ -8,7 +8,8 @@
  *
  * - output and parsing: the ostream manipulators def() and fixd(), the
  *   string-to-T parser Str2Sthg(), the pretty-printer of Solver return codes
- *   PrintResults(), and the std::terminate handler smspp_terminate();
+ *   PrintResults(), load_Block_or_exit(), which reads a Block out of a
+ *   text file, and GenerateRand(), which draws a random subset of indices;
  *
  * - configuration: b_config_Block() and s_config_Block() apply a BlockConfig
  *   or a BlockSolverConfig to a Block, dispatching to the nested sub-Block
@@ -88,6 +89,8 @@
 #include <BlockSolverConfig.h>
 #include <ColVariable.h>
 #include <PolyhedralFunction.h>
+#include <SMSTerminate.h>
+#include <Solution.h>
 
 /*--------------------------------------------------------------------------*/
 /*-------------------------------- USING -----------------------------------*/
@@ -103,19 +106,24 @@ using namespace SMSpp_di_unipi_it;
  *        ignore them entirely. */
 /// @{
 
-extern std::string docopt_desc;     ///< test description; set by the test before calling docopt()
+/// test description; set by the test before calling docopt()
+extern std::string docopt_desc;
 
 extern std::string exe;             ///< name of the executable file
 extern std::string filename;        ///< input filename (last positional argv)
 extern std::string bconf_file;      ///< BlockConfig filename (-B)
 extern std::string sconf_file;      ///< BlockSolverConfig filename (-S)
+extern std::string fconf_file;      ///< list of BlockConfig formulations (-F)
 extern std::string block_prefix;    ///< prefix for all Block filenames (-p)
-extern std::string conf_prefix;     ///< prefix for all Configuration filenames (-c)
+/// prefix for all Configuration filenames (-c)
+extern std::string conf_prefix;
 
 extern bool sol_verbose;            ///< if the Solver should be verbose
-extern bool dryrun;                 ///< if compute() need not really be called (-D)
+/// if compute() need not really be called (-D)
+extern bool dryrun;
 
-extern int verbosity_level;         ///< verbosity level (0 = silent, >0 = verbose output, -v)
+/// verbosity level (0 = silent, >0 = verbose output, -v)
+extern int verbosity_level;
 
 /// reference objective for the ref-vs-Solver comparison; defaults to NaN
 /** Tests set this directly (positional argv or test-specific option); the
@@ -157,17 +165,46 @@ extern std::vector< bool > solver_relaxation;
 
 bool is_relaxation( std::size_t k );
 
+/*--------------------------------------------------------------------------*/
+/// declare that @p option of a tester names the Solver in position @p k
+/** Positional on the order of the BlockSolverConfig, exactly like
+ *  @ref solver_eps, e.g. the heuristic that -w of the stochastic testers
+ *  reads by its upper bound: the Solver that this build does not have are
+ *  taken out of it as they are of -E and -R [see s_config_Block()]. What is
+ *  returned is the handle that named_Solver() takes. */
+
+std::size_t name_Solver( const std::string & option , std::size_t k );
+
+/// where the Solver named by @p h is now
+/** Its position among the Solver registered to the Block, which is the one
+ *  given less those that are not in this build before it, or
+ *  std::string::npos if the Solver itself is not in this build, in which case
+ *  the tester has to go on as without the option. */
+
+std::size_t named_Solver( std::size_t h );
+
+/// the status the last SolveAll() got from Solver @p k
+/** What compute() returned to the last SolveAll() for its Solver @p k, or
+ *  Solver::kUnEval if it has not solved it. */
+
+int last_status( std::size_t k );
+
 /// the optimality tolerance of Solver @p k
 /** What -E declares for @p k if it declares anything, else the accuracy
- *  Solver @p s was asked for, i.e. its dblRelAcc, which is the number that
- *  counts for a Solver that delivers what it is asked. @p dflt is returned
- *  when there is neither: pass no Solver and infinity for a reading that
- *  claims nothing unless -E says otherwise, such as the one-sided bound of
- *  a heuristic, whose dblRelAcc drives its stopping condition and says
- *  nothing about the quality of the solution it returns. */
+ *  Solver @p s was asked for, which is the number that counts for a Solver
+ *  that delivers what it is asked: its dblRelAcc, or its dblAbsAcc over
+ *  @p scale if that is larger and finite, the gap a Solver may leave being
+ *  the larger of the two [see Solver::dblAbsAcc]; @p scale is the size of
+ *  the values the tolerance is about, e.g. those of the bounds of @p s, and
+ *  without it dblAbsAcc is not looked at. @p dflt is returned when there is
+ *  neither: pass no Solver and infinity for a reading that claims nothing
+ *  unless -E says otherwise, such as the one-sided bound of a heuristic,
+ *  whose dblRelAcc drives its stopping condition and says nothing about the
+ *  quality of the solution it returns. */
 
 double eps_of( std::size_t k , Solver * s = nullptr ,
-               double dflt = std::numeric_limits< double >::quiet_NaN() );
+               double dflt = std::numeric_limits< double >::quiet_NaN() ,
+               double scale = std::numeric_limits< double >::quiet_NaN() );
 
 /*--------------------------------------------------------------------------*/
 /// default short command-line options string used by process_standard_arg()
@@ -231,25 +268,89 @@ inline void Str2Sthg( const char * const str , T & sthg )
  }
 
 /*--------------------------------------------------------------------------*/
-/// pretty-print a Solver result (objective value or kInfeasible/kUnbounded/error)
-/** @param hs   has-solution flag (the caller has decoded the Solver return code)
+/// a random subset of @p k distinct indices out of 0 ... @p m - 1
+/** Shuffles 0 ... @p m - 1 with @p rg and keeps the first @p k elements,
+ *  sorted in increasing order if @p ord is true (the default) and in the
+ *  order the shuffle left them otherwise. The draws from @p rg are those of
+ *  one std::shuffle() of @p m elements whatever @p k and @p ord are, so a
+ *  tester consumes the generator in the same way whichever of the two orders
+ *  it asks for. A @p k larger than @p m is an error of the caller, reported
+ *  on std::cerr before exiting with status 1. */
+
+Block::Subset GenerateRand( Block::Index m , Block::Index k ,
+                            std::mt19937 & rg , bool ord = true );
+
+/*--------------------------------------------------------------------------*/
+/// pretty-print a Solver result (objective value or
+/// kInfeasible/kUnbounded/error)
+/** @param hs   has-solution flag (the caller has decoded the Solver return
+ *              code)
  *  @param rtrn the raw Solver return code (used only when @p hs is false)
  *  @param fo   the objective value (used only when @p hs is true)
  *
- *  Uses the def manipulator for the numeric output so the same format is shared
- *  by every test program. */
+ *  Uses the def manipulator for the numeric output so the same format is
+ *  shared by every test program. */
 
 void PrintResults( bool hs , int rtrn , double fo );
 
 /*--------------------------------------------------------------------------*/
-/// std::terminate handler that prints the active exception and aborts
-/** Install with std::set_terminate( smspp_terminate ); at the top of main(). */
+/// load a Block out of a text file, or stop with a clear message
+/** Block::load( std::string ) writes on std::cerr and returns when the file
+ *  cannot be opened, leaving the Block empty, so what the test meets is not
+ *  the missing file but whatever the empty instance breaks first: on a
+ *  CapacitatedFacilityLocationBlock, for one, an exception saying that the
+ *  number of facilities is too small, which reaches std::terminate() and
+ *  dumps core. This opens the file itself, exits with 1 citing @p fn if it
+ *  is not there, and otherwise hands the stream to load(), which being the
+ *  virtual one also spares the caller the Block:: qualification that the
+ *  load() overloads of the derived class would otherwise hide. */
 
-void smspp_terminate( void );
+void load_Block_or_exit( Block * block , const std::string & fn ,
+                         char frmt = 0 );
+
+/*--------------------------------------------------------------------------*/
+/// the first of the named :Solver that this build has, "" if it has none
+/** Returns the name of the first :Solver of @p names that the factory holds,
+ *  and the empty string when it holds none of them. Which :Solver are there
+ *  depends on the modules the build has and on the external libraries each of
+ *  them has found, and asking the factory for one that is not there throws
+ *  [see Solver::new_Solver()], which kills the run: whoever needs a :Solver
+ *  of a family, any of them, picks it through this. When none is there the
+ *  names looked for and what @p what the run gives up are said on std::cerr,
+ *  so that a build without them reports what it is not checking rather than
+ *  passing in silence. */
+
+std::string first_Solver_of( const std::vector< std::string > & names ,
+                             const std::string & what );
+
+/*--------------------------------------------------------------------------*/
+/// the Solver of a BlockSolverConfig that this build does not have, removed
+
+using Dropped = std::vector< std::pair< Block::Index , std::string > >;
+
+/** Takes out of @p bsc the Solver that this build does not have. A
+ *  configuration names every Solver that makes sense on the instances of a
+ *  battery, so that a run solves with all of them and compares; but which
+ *  Solver are there depends on the modules the build has and on the external
+ *  libraries each of them has found, and asking the factory for one that is
+ *  not there throws [see Solver::new_Solver()], which would kill the whole
+ *  run rather than that one comparison. What is left out is said on
+ *  std::cerr, name by name, with the file @p fn it comes from, so that the
+ *  log of a run tells what it has actually solved with; it is returned, last
+ *  first, with its index in the configuration. If none of the Solver is
+ *  there the run exits with 77 (nothing to do), unless @p none_ok, with
+ *  which @p bsc is left empty for the caller to skip (e.g., one
+ *  configuration of a list of them, each with its own Solver). */
+
+Dropped drop_missing_Solvers( BlockSolverConfig * bsc ,
+			      const std::string & fn ,
+			      bool none_ok = false );
 
 /*--------------------------------------------------------------------------*/
 /// apply a (meta-)BlockConfig to a Block
-/** If @p b_config is a plain BlockConfig, simply apply() it to @p block.
+/** If @p b_config is a plain BlockConfig, apply() a clone() of it to
+ *  @p block, since apply() moves the Configuration it holds into the Block:
+ *  @p b_config is left whole, and it can be applied again.
  *
  *  If it is a
  *
@@ -263,6 +364,49 @@ void smspp_terminate( void );
 
 void b_config_Block( Block * block , Configuration * b_config ,
                      const std::string & fn );
+
+/*--------------------------------------------------------------------------*/
+/// read the list of the (meta-)BlockConfig a battery tries on one instance
+/** A battery that compares formulations reads the instance once per
+ *  formulation and gives each copy its own (meta-)BlockConfig, which
+ *  b_config_Block() applies; the formulations are the elements of a
+ *
+ *    SimpleConfiguration< std::vector< Configuration * > >
+ *
+ *  in file @p fn, each of them a BlockConfig or a meta one, typically the
+ *  "*file" of one that the battery already has, or else a
+ *
+ *    SimpleConfiguration< std::pair< Configuration * , Configuration * > >
+ *
+ *  whose first element is that (meta-)BlockConfig and whose second is the
+ *  (meta-)BlockSolverConfig of that formulation, for the formulations that are
+ *  solved by Solver of their own [see solver_config_of()], or else a
+ *
+ *    SimpleConfiguration< std::vector< Configuration * > >
+ *
+ *  of the same two and of a third, a SimpleConfiguration< std::vector< int
+ *  > > saying which of the Solver of that formulation solve a relaxation of
+ *  the problem (1) and which do not (0), in their order, i.e., the -R of that
+ *  formulation alone [see attach_formulation_Solvers()]. The list is the
+ *  business of the battery and not of the Block: a BlockConfig applies to one
+ *  Block, and what a battery wants is the same Block several times, each time
+ *  configured differently and solved by the same Solver, so that two
+ *  formulations that do not give the same optimum are seen.
+ *
+ *  The elements of the list are called formulations even where they are
+ *  not formulations in the strict sense, e.g., the structures of a SAT
+ *  instance or the R3Block of a CapacitatedFacilityLocationBlock with
+ *  their own BlockSolverConfig: each of them, together with its Solver, is
+ *  a way of writing and solving the same problem, which is all that the
+ *  comparison needs.
+ *
+ *  Returns the list, which the caller deletes once the copies have been
+ *  configured; a file that cannot be read, that holds anything else, or
+ *  whose list is empty or has an empty element, is an error citing @p fn,
+ *  and the run stops with exit(1). */
+
+SimpleConfiguration< std::vector< Configuration * > > *
+ read_formulations( const std::string & fn );
 
 /*--------------------------------------------------------------------------*/
 /// apply a (meta-)BlockSolverConfig to a Block, optionally clear() for cleanup
@@ -482,7 +626,7 @@ void apply_solver_verbosity( Block * b );
 /// print the uniform per-instance log
 /** Reports what each Solver returned, on a line of its own:
  *
- *      <name of the Solver>  = <tok>   <t> s
+ *      <name of the Solver>  = <tok>   <t> s   <m> MB
  *      ...
  *      Ref                   = <r>     (|diff| = <d>)
  *      -> <verdict>
@@ -497,8 +641,14 @@ void apply_solver_verbosity( Block * b );
  *  @p times and @p value_tokens must have the same length (one entry per
  *  Solver), and so must @p names when it is given; a Ref is printed only if
  *  @p ref is not NaN, and the "(|diff| = ...)" detail only if @p diff is also
- *  not NaN. Used both by SolveAll() and by the tests that keep their own
- *  solve loop, so that every test prints the same thing.
+ *  not NaN. <m> is the entry of @p peaks, the peak of the resident memory
+ *  of the process while the Solver computed, in MB, which SolveAll() gives
+ *  where the system says it (Linux, by /proc/self/status) and which is not
+ *  printed where it is NaN or not given; it is the memory of the whole
+ *  process, the Block and whatever the Solver before had left included,
+ *  and it plays no part in the verdict. Used both by SolveAll() and by the
+ *  tests that keep their own solve loop, so that every test prints the same
+ *  thing.
  *
  *  With @p always == false the report is only printed when verbose (the -v
  *  option or the `verbose` environment variable) or on a KO verdict: this is
@@ -513,7 +663,8 @@ void print_instance_line( const std::vector< double > & times ,
                           double diff =
                            std::numeric_limits< double >::quiet_NaN() ,
                           bool always = false ,
-                          const std::vector< std::string > & names = {} );
+                          const std::vector< std::string > & names = {} ,
+                          const std::vector< double > & peaks = {} );
 
 /*--------------------------------------------------------------------------*/
 /// format a SolverReading as a value token ("v" or "[ lb , ub ]")
@@ -523,7 +674,8 @@ void print_instance_line( const std::vector< double > & times ,
 std::string reading_token( const SolverReading & r );
 
 /*--------------------------------------------------------------------------*/
-/// cross-check per-Solver readings against each other and an optional reference
+/// cross-check per-Solver readings against each other and an optional
+/// reference
 /** Pure verdict logic shared by SolveAll() and by tests that run their own
  *  solve loop (so the cross-check is implemented once). For each Solver k:
  *  @p has_solution[k] says whether it found a solution, @p status[k] is its
@@ -595,6 +747,23 @@ bool cross_check( const std::vector< SolverReading > & rd ,
 void print_solver_parameters( Block * block );
 
 /*--------------------------------------------------------------------------*/
+/// what SolveAll() read of each Solver, for a comparison across Block
+/** One entry per Solver, in the order of the comparison: its reading, if it
+ *  has a solution, its status, its time, the token printed for it and its
+ *  name. SolveAll() fills it if given one, and SolveFormulations() compares
+ *  the records of the copies of a Block with each other. */
+
+struct SolveRecord {
+ std::vector< SolverReading > rd;      ///< the reading of each Solver
+ std::vector< bool > hs;               ///< whether it has a solution
+ std::vector< int > status;            ///< what compute() returned
+ std::vector< double > times;          ///< how long it took
+ std::vector< std::string > tok;       ///< the token printed for it
+ std::vector< std::string > names;     ///< its classname()
+ std::vector< double > peaks;          ///< its peak of memory, in MB
+ };
+
+/*--------------------------------------------------------------------------*/
 /// run EVERY Solver registered on @p block and cross-check the results
 /** For each instance it computes every Solver (timing each), maps each
  *  result to a SolverReading via @p classify, hands the readings to
@@ -615,7 +784,13 @@ void print_solver_parameters( Block * block );
  *  order, rather than ALL the Solver registered to the Block: this keeps
  *  the cross-check to the Solver the test itself attached even when
  *  somebody else (say, an enumerative Solver under test) has registered
- *  further Solver of its own to the same Block. */
+ *  further Solver of its own to the same Block.
+ *
+ *  If @p start is given, it is written into @p block before each Solver
+ *  computes, so that a Solver that starts from the values of the Variable
+ *  it finds in the Block starts from the same point whatever ran before it,
+ *  and the comparison does not depend on the order of the Solver. Without
+ *  it, each Solver finds what the previous one has left. */
 
 bool SolveAll( Block * block ,
                const SolverClassifier & classify ,
@@ -625,7 +800,9 @@ bool SolveAll( Block * block ,
                bool   * out_hs1 = nullptr ,
                double * out_time1 = nullptr ,
                long   * out_it1 = nullptr ,
-               BlockSolverConfig * bsc = nullptr );
+               BlockSolverConfig * bsc = nullptr ,
+               Solution * start = nullptr ,
+               SolveRecord * record = nullptr );
 
 /*--------------------------------------------------------------------------*/
 /// SolveAll() reading every Solver with read_bounds(), the usual case
@@ -640,6 +817,130 @@ bool SolveAll( Block * block ,
                double * out_time1 = nullptr ,
                long   * out_it1 = nullptr ,
                BlockSolverConfig * bsc = nullptr );
+
+/*--------------------------------------------------------------------------*/
+/// SolveAll() of each copy of a Block, then the copies against each other
+/** @p blocks are copies of the same Block, each configured by one formulation
+ *  of its (meta-)BlockConfig [see read_formulations()] and with its Solver
+ *  attached, @p names what the formulations are called in the report. Each
+ *  copy is solved by SolveAll() as if it were alone, with its line headed by
+ *  "formulation <name>:", and then the readings of all the Solver of all the
+ *  copies go through one cross_check(), since they are bounds on the same
+ *  optimum whatever the formulation: a formulation that solves another problem
+ *  makes the exact Solver of its copy contradict those of the others. That
+ *  joint check is printed as one more block, each Solver named "<formulation>
+ *  <classname>", and the result is the conjunction of all.
+ *
+ *  With one copy this is SolveAll() and nothing else, so that a tester given
+ *  one BlockConfig prints what it always printed. @p bscs, if not empty,
+ *  gives the BlockSolverConfig of each copy, which restricts its comparison
+ *  to the Solver that it registered [see SolveAll()]; @p relax, if not empty,
+ *  gives for each copy which of its Solver solve a relaxation, in place of
+ *  -R [see attach_formulation_Solvers()]; @p classify, @p ref and @p tol are
+ *  those of SolveAll(). */
+
+bool SolveFormulations( const std::vector< Block * > & blocks ,
+                        const std::vector< std::string > & names ,
+                        const SolverClassifier & classify ,
+                        double ref =
+                         std::numeric_limits< double >::quiet_NaN() ,
+                        double tol = 1e-5 ,
+                        const std::vector< BlockSolverConfig * > & bscs = {} ,
+                        const std::vector< std::vector< bool > > &
+                         relax = {} );
+
+/*--------------------------------------------------------------------------*/
+/// the options of the rounds of random changes of a tester
+/** The testers that change their Block at random and re-solve it share five
+ *  options: -e the seed of the random generator, -k what is changed (a
+ *  bit-wise code whose meaning is the tester's), -n the number of rounds,
+ *  -m the number of changes and -q the probability of a change. A tester
+ *  binds its names to the fields of round_opts, sets its defaults there,
+ *  calls add_round_options() before process_args() and
+ *  process_round_option() first in its own handler of the options. */
+
+struct RoundOptions {
+ long int seed = 0;            ///< seed of the random generator (-e)
+ Block::Index wchg = 0;        ///< what is changed, bit-wise (-k)
+ Block::Index n_repeat = 40;   ///< number of rounds (-n)
+ Block::Index n_change = 10;   ///< number of changes (-m)
+ double p_change = 0.5;        ///< probability of a change (-q)
+ };
+
+extern RoundOptions round_opts;  ///< the options of the rounds of changes
+
+/// adds -e, -k, -n, -m and -q, the help of -k being @p wchg_help
+void add_round_options( const std::string & wchg_help );
+
+/// handles one of -e, -k, -n, -m and -q, false if @p opt is none of them
+bool process_round_option( int opt );
+
+/*--------------------------------------------------------------------------*/
+/// the main of a tester that loads a Block out of a file and cross-checks
+/// its Solver
+/** The Block is a new @p classname, or the one -b names if @p any_class,
+ *  loaded out of the instance file [see Block::load()] once per formulation of
+ *  its BlockConfig [see get_formulations()], each copy with the
+ *  Solver of its BlockSolverConfig, and the Solver are compared with
+ *  SolveFormulations() within the tolerance @p tol, and with the reference
+ *  objective value of -r. A run whose BlockSolverConfig names no Solver of
+ *  this build has nothing to do and returns 77. @p desc is the description
+ *  of the tester in its help. Returns the exit code of the tester. */
+
+int load_solve_test( int argc , char ** argv , const std::string & desc ,
+                     const std::string & classname , bool any_class = false ,
+                     double tol = 1e-6 );
+
+/*--------------------------------------------------------------------------*/
+/// the (meta-)BlockConfig of a run: the list of -F, or the one of -B
+/** A tester that compares formulations gets its formulations from -F, a file
+ *  read by read_formulations(), and a tester run with -B gets the
+ *  single BlockConfig of that file as a list of one; exactly one of the two
+ *  must be given, otherwise the run stops with exit(1), unless @p optional,
+ *  in which case a run given neither has one formulation with no BlockConfig
+ *  (a nullptr), the Block being left as it is read. The formulations are
+ *  named F0, F1, ... in the order of the list; with -B the one formulation is
+ *  named after the file. A formulation that is a pair also carries its own
+ *  (meta-)BlockSolverConfig, nullptr otherwise. The caller deletes the
+ *  returned owner once the copies are configured and their Solver
+ *  attached. */
+
+struct Formulations {
+ Configuration * owner = nullptr;          ///< what holds them, to delete
+ std::vector< Configuration * > configs;   ///< the (meta-)BlockConfig
+ std::vector< Configuration * > solvers;   ///< their BlockSolverConfig
+ std::vector< std::vector< int > > relax;  ///< their -R, empty if none
+ std::vector< std::string > names;         ///< what each is called
+ std::string file;                         ///< the file they come from
+ };
+
+Formulations get_formulations( bool optional = false );
+
+/*--------------------------------------------------------------------------*/
+/// the (meta-)BlockSolverConfig of the formulation @p k of @p v
+/** A clone() of the one of its pair, if the formulation is one, else the one
+ *  of -S read anew, so that each copy has its own to apply(), clear() and keep
+ *  for the cleanup; the caller deletes it. A formulation with no
+ *  BlockSolverConfig of its own and no -S stops the run with exit(1). */
+
+Configuration * solver_config_of( const Formulations & v ,
+                                  std::size_t k );
+
+/*--------------------------------------------------------------------------*/
+/// s_config_Block() of the BlockSolverConfig @p bsc of the formulation @p k
+/** Applies @p bsc to @p block as s_config_Block() does (@p clear_after is
+ *  its), and returns which of the Solver it attached solve a relaxation:
+ *  those that the formulation says, if it says anything, else those of -R, in
+ *  either case without the Solver that this build does not have [see
+ *  s_config_Block()]. What is returned is what SolveFormulations() wants for
+ *  that copy; -R itself is left as it was, while -E is filtered anew out of
+ *  what was given and left as it is for this copy. */
+
+std::vector< bool > attach_formulation_Solvers( Block * block ,
+                                                Configuration * bsc ,
+                                                const Formulations & v ,
+                                                std::size_t k ,
+                                                bool clear_after = true );
 
 /*--------------------------------------------------------------------------*/
 /// SolveAll() of the one or two Solver registered to @p block
@@ -666,7 +967,9 @@ bool SolveBoth( Block * block ,
 /*--------------------------------------------------------------------------*/
 /// value of the Objective of @p block and of all its inner Block
 /** Recomputes every Objective of the tree on the current value of the
- *  Variable and sums them, i.e., what the tree is worth right now. */
+ *  Variable and sums them, each multiplied by the product of the weights
+ *  [see Block::set_objective_weight()] along the path from @p block, whose
+ *  own weight is excluded, i.e., what the tree is worth right now. */
 
 double tree_objective_value( Block * block );
 
@@ -705,7 +1008,8 @@ bool check_var_solutions( Block * block , double tol = 1e-6 );
 double own_rows_violation( Block * block );
 
 /*--------------------------------------------------------------------------*/
-/// check the solution a relaxation Solver reconstructs against the relaxed rows
+/// check the solution a relaxation Solver reconstructs against the relaxed
+/// rows
 /** For every Solver of @p block that is_relaxation() says solves a relaxation
  *  and that has a primal solution, writes it in the Variable and checks it
  *  against the rows @p block itself holds, i.e. the ones the relaxation has

@@ -1,0 +1,19 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - -  InnerBCfg-SOCP.txt - - - - - - - - - - - - - - -
+#
+# The "meta"-BlockConfig of InnerBCfg.txt with the SOCP relaxation of the
+# ACNetworkBlock [see ACBCfg-SOCP.txt], for the AC instances over 24 hours
+# of batch-ac: InnerBCfg.txt with the line of the ACNetworkBlock overridden.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*InnerBCfg.txt +
+
+1  # the number of elements that change
+
+ACNetworkBlock          *ACBCfg-SOCP.txt
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - END InnerBCfg-SOCP.txt  - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

@@ -13,7 +13,8 @@ description of a `UCBlock` (instance of the Unit-Commitment problem),
 solves it with every `Solver` listed in the given `BlockSolverConfig`
 and cross-checks their results against each other, and against a
 reference objective value where one is known (printing the running
-time of each). Every `Solver` enters the comparison as its
+time of each and, on Linux, the peak of the resident memory of the
+process while it computed, which plays no part in the verdict). Every `Solver` enters the comparison as its
 `[get_lb(), get_ub()]` interval, valid by the base `Solver` contract,
 and is measured against the best bounds all of them together provide,
 the optimum not being known: every `Solver` has to be correct, i.e. not
@@ -31,6 +32,12 @@ The usage of the executable is the following:
 
        ./UCBlock_test UC-file [BSC-file]
        BSC-file: BlockSolverConfig description [BSPar.txt]
+
+`UCBlock_ML_test` is the same tester with the `LagrangianDualSolverML`
+library linked in, which only a build with Torch has: a `BlockSolverConfig`
+that asks for one of its `Solver` (as `BSPar-DP-BX.txt` does) is run with it,
+and the batteries that use one name it as their default executable, while
+the other tester does not pay for loading Torch at every start.
 
 The test are supposed to be run on the pure-thermal "academic" UC
 instances available at
@@ -72,7 +79,7 @@ continuous relaxation of the integer problem are equivalent:
 This is why different BlockConfig [TUBCfg\*] and BlockSolverConfig
 [TUBSCfg\*] are provided for the ThermalUnitBlock subproblems:
 
-- TUBCfg-DP.txt is supposed to go together with either
+- TUBCfg-DP-PC.txt is supposed to go together with either
   TUBSCfg-DP.txt or TUBSCfg-ILP.txt: it forces the "DP formulation"
   to be used and P/Cs to be separated, which means that the
   :MILPSolver provides the same strong bound as the Lagrangian Dual
@@ -94,7 +101,10 @@ Since the "DP formulation" is rather large, the batch file
 batches/batch-acad-s is provided for the first case that only
 solves the set of "academic" UC instances that are appropriately
 small. Instead, batches/batch-acad is meant for the second case
-and solves them all. 
+and solves them all. It also solves the two bus instances of
+constant/ in the data of UCBlock, whose UCBlock has a constant term
+of the network in its own Objective, positive in one and negative in
+the other.
 
 Both batches automatically copy the right TUBCfg\*.txt and
 TUBSCfg\*.txt for the intended tests to succeed.
@@ -115,7 +125,7 @@ follows is in the source.
 
 The reference `:MILPSolver` solves the continuous relaxation *with* the cut
 separation loop (`MILPCfg-FW.txt`, `intRelaxIntVars = 2`) over the DP
-formulation plus Perspective Cuts (`TUBCfg-DP.txt`); since that characterizes
+formulation plus Perspective Cuts (`TUBCfg-DP-PC.txt`); since that characterizes
 the convex hull of the integer solutions of the unit, the Dantzig-Wolfe value
 `FrankWolfeSolver` computes (`intCvxComb = 1`) has to equal the perspective
 bound, which is what is checked, i.e., Frank-Wolfe is here a decomposition
@@ -188,11 +198,11 @@ long with the demand alone, `ni * T` with the generation alone and the sum of
 the two by default; how many of them there are is fixed when the file is
 written, so a sweep over that number is a file each.
 
-The reduction itself is asked of the generic tester of
-`ScenarioReductionSolver`, which reads the same file whatever Block wrote it:
+The reduction itself is asked of `TSSB_scenred_test`, the generic tester of
+the scenario reduction of the `TwoStageStochasticBlock` suite, which reads
+the same file whatever Block wrote it:
 
-    ./ScenarioReductionSolver_test -i <tssb.nc4> -m cssc -r 5 -c
-BSCfg-scenred.txt
+    ./TSSB_scenred_test -i <tssb.nc4> -m cssc -r 5 -c BSCfg-scenred.txt
 
 with `-m` the method (`baseline`, `dupacova`, `bestfit`, `firstfit`, `cssc`),
 `-r` how many representatives to keep and `-c` the `BlockSolverConfig`.

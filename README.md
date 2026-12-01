@@ -1,5 +1,10 @@
 # SMS++ System Tests
 
+[![Release](https://gitlab.com/smspp/tests/-/badges/release.svg)](https://gitlab.com/smspp/tests/-/releases)
+[![Documentation](https://img.shields.io/badge/docs-Doxygen-blue)](https://smspp.gitlab.io/smspp-project/)
+[![C++ Standard](https://img.shields.io/badge/C%2B%2B-20-blue.svg)](https://en.cppreference.com/w/cpp/20)
+[![License: LGPL v3](https://img.shields.io/badge/License-LGPL_v3-blue.svg)](https://www.gnu.org/licenses/lgpl-3.0)
+
 A set of system tests for the SMS++ core library and several other
 modules.
 
@@ -21,19 +26,22 @@ the `test` directory of the module itself.
 
 ### The core library ([`SMS++`](SMS++))
 
-- [`AbstractBlock`](SMS++/AbstractBlock), the three testers posed on an
+- [`AbstractBlock`](SMS++/AbstractBlock), the four testers posed on an
   `AbstractBlock`: the box-structured Block of `k` sub-`AbstractBlock` with box
   constraints and a separable `Objective` whose Lagrangian dual is computed by
   a `LagrangianDualSolver` (with `LagBFunction` and `BoxSolver`) and
-  cross-checked against a `:MILPSolver`; `AbstractBlock::mirror()`, i.e., the
-  copy of the abstract representation that every Block has without a line
-  written for it, checked to be the same problem as the original, to take the
-  solution back to it and to follow it when it changes; and
+  cross-checked against a `:MILPSolver` (`LagrangianDualSolver_Box_test`);
+  `AbstractBlock::mirror()`, i.e., the copy of the abstract representation
+  that every Block has without a line written for it, checked to be the same
+  problem as the original, to take the solution back to it and to follow it
+  when it changes; and
   `AbstractBlock::read_lp()` / `AbstractBlock::read_mps()`, a random linear
   program being written to file by the `:MILPSolver` attached to it, read back
   into a second `AbstractBlock` and solved again, the two optima having to
-  agree. All three then change the instance at random and re-solve many
-  times.
+  agree; all three then change the instance at random and re-solve many
+  times. The fourth solves a small two-stage linear program by
+  `BendersDecompositionSolver`, in every way it has of writing a cut, against
+  the optimum a `:MILPSolver` gives of the monolithic model.
 
 - [`BoxSolver`](SMS++/BoxSolver), a tester which provides very
   comprehensive tests for `BoxSolver` (a very simple `CDASolver` for
@@ -55,7 +63,9 @@ the `test` directory of the module itself.
 
 - [`BendersBFunction`](SMS++/BendersBFunction): a test of the `BendersBFunction`
   component on a "hand-made" `Block` for Capacitated Facility Location
-  (CFL) problems.
+  (CFL) problems, and `BendersBFunction_linearization_test`, which checks the
+  linearizations the `BendersBFunction` produces on small linear programs
+  whose value is known.
 
 - [`PolyhedralFunction`](SMS++/PolyhedralFunction), a tester which
   provides very comprehensive tests for `PolyhedralFunction` and some tests
@@ -63,7 +73,8 @@ the `test` directory of the module itself.
   `BundleSolver`) and any `CDASolver` able to handle Linear Programs (such
   as `MILPSolver` and its derived classes `CPXMILPSolver` and
   `SCIPMILPSolver`), as well as for some of the mechanics of the SMS++
-  core library.
+  core library, plus `PolyhedralFunction_prune_test`, the unit test of the
+  geometric pruning of the rows.
 
 - [`PolyhedralFunctionBlock`](SMS++/PolyhedralFunctionBlock), a tester
   which provides very comprehensive tests for `PolyhedralFunction` and
@@ -72,7 +83,13 @@ the `test` directory of the module itself.
   as `BundleSolver`) and any `CDASolver` able to handle Linear Programs
   (such as `MILPSolver` and its derived classes `CPXMILPSolver` and
   `SCIPMILPSolver`), as well as for some of the mechanics of the SMS++
-  core library.
+  core library, plus `PolyhedralFunctionBlock_prune_test`, the unit test of
+  the LP-based pruning of the rows.
+
+- [`MasterProblemBlock`](SMS++/MasterProblemBlock), a tester of the
+  `Solver` of a `MasterProblemBlock` (such as `GRBMILPSolver`,
+  `DAQPMILPSolver` and `BDMinQuadSolver`) against each other, on synthetic
+  master problems of a bundle method changed as the method changes them.
 
 ### The Solver
 
@@ -80,6 +97,13 @@ the `test` directory of the module itself.
   comprehensive tests for any `CDASolver` able to handle Quadratic Programs
   (such as `MILPSolver` and its derived classes `CPXMILPSolver` ,
   `SCIPMILPSolver` , `GRBMILPSolver` and `HiGHSMILPSolver`).
+
+- [`ObjectiveWeight`](MILPSolver/ObjectiveWeight), the weight of the
+  `Objective` of a Block in the `:MILPSolver`: a random tree of
+  `AbstractBlock` with a weight on each `Objective` is checked against its
+  twin, which has the coefficients already multiplied by the weights, with
+  the `Solver` attached to the root and to a Block of the middle level, at
+  first and after rounds of random changes of the `Objective`.
 
 - [`BundleSolver/ML`](BundleSolver/ML), the benchmark of the machine-learning
   driven `BundleSolver` against the plain one, over a split of the instances
@@ -150,11 +174,16 @@ the `test` directory of the module itself.
   `BundleSolver`), any `CDASolver` able to handle Linear Programs (such as
   `CPXMILPSolver` and `SCIPMILPSolver`), the `UCBlock` set of `Block` for
   Unit-Commitment problems (including the pollutant budget constraints, both
-  against PyPSA and on small instances with known optima), as well as for
+  against PyPSA and on small instances with known optima, and the units that
+  convert energy among carriers, `ConversionUnitBlock`, in
+  `batch-conversion`, against PyPSA and against the known optima of
+  multi-energy instances), as well as for
   quite a lot of the mechanics of the SMS++ core library. The same suite runs
   `TUDPS_test`, which compares the `ThermalUnitExtDPSolver` specialised
   Dynamic Programming `:Solver` with a `:MILPSolver` on some of the (many)
-  different formulations `ThermalUnitBlock` supports; its batches are in
+  different formulations `ThermalUnitBlock` supports, and the formulations
+  with each other, the unit being read once per `BlockConfig` of the list
+  that the battery gives with `-F`; its batches are in
   `batches-tub`, the batteries that walk the instances carrying one unit
   alone, thermal or nuclear. Each of them runs that family with every
   `:Solver` that applies to it: besides the dynamic programme against the
@@ -164,12 +193,29 @@ the `test` directory of the module itself.
   on the monolithic relaxation, with the same set of configurations, named the
   same way, as the other two suites this tester is built in. The same suite
   holds the generator of the scenarios of a unit commitment and the battery
-  that reduces them, `batches/batch-scenred`, which runs it together with the
-  tester of `ScenarioReductionSolver`.
+  that reduces them, `batches-scenred/batch`, which runs it together with
+  `TSSB_scenred_test` of the `TwoStageStochasticBlock` suite.
 
 - [`InvestmentBlock`](InvestmentBlock), a tester that solves the investment
   problem defined by an `InvestmentBlock` (loaded from a netCDF file) with the
-  configured `:Solver`.
+  configured `:Solver`; `batch-stochastic` and `batch-pypsa` also solve the
+  inner Block of the modular instances by the recursive
+  `LagrangianDualSolver` (`InnerBCfg-LD.txt`), i.e., an ad hoc Benders
+  decomposition with a Lagrangian dual inside. The same suite holds the
+  battery `batches-sddp/batch`, which runs no tester of its own but the tools
+  `investmentblock_solver` and `sddp_solver`: at a fixed design it compares
+  the value of an `InvestmentFunction` over an `SDDPBlock`, i.e., the mean of
+  the simulations after the training, with the simulations of the same
+  `SDDPBlock` by `sddp_solver`, stage by stage, on the toy instances that
+  `gen_sddp_initud.py` writes, where a thermal unit with a minimum up time
+  is started up at the end of a stage, or one with a minimum down time is
+  shut down there; where the `InvestmentFunction` cannot pass the state, a
+  known defect, its value is printed and not held to the reference. The
+  battery `batches-design/batch` converts by the tool `design_converter` each
+  network of the `UCBlock` archive written with the design in its units and
+  lines into an `InvestmentBlock`, and holds its value to the PyPSA objective
+  of the same network written by pypsa2smspp as an `InvestmentBlock`
+  (`batches/ref-pypsa`, which `batch-pypsa` reads too).
 
 - [`TwoStageStochasticBlock`](TwoStageStochasticBlock), a tester that loads a
   `TwoStageStochasticBlock` from a netCDF file, attaches one or two `:Solver`
@@ -183,7 +229,13 @@ the `test` directory of the module itself.
   `K` representatives each method of `ScenarioReductionSolver` picks, and the
   first-stage decision the reduced problem finds is put back into the whole
   set, so that what is reported is both the gap of the reduced problem and the
-  implementation error of its decision.
+  implementation error of its decision. The last one, `TSSB_scenred_test`,
+  reads whatever `TwoStageStochasticBlock` a file holds, reduces its
+  scenarios with a method of `ScenarioReductionSolver` or with
+  `CSSCScenarioReductionSolver` and reports the gap of the reduced problem;
+  it registers no test of its own, being run by the `batches-scenred`
+  batteries of the `UCBlock` and `CapacitatedFacilityLocationBlock` suites on
+  the instances their generators write.
 
 - [`MultiStageStochasticBlock`](MultiStageStochasticBlock), a tester that loads
   a `MultiStageStochasticBlock` from a netCDF file, attaches a `:Solver`
@@ -211,12 +263,45 @@ the `test` directory of the module itself.
   two formulations of the problem and the `SingleFlowDCRBendersSolver`,
   cross-checking what they answer and the `Solution` each of them produces.
 
+- [`HQPBlock`](HQPBlock), a tester of the `HQPBlock` of hierarchical
+  (lexicographic) Quadratic Programs and of the `HQPSolver` that solves its
+  levels one after the other with an inner `:MILPSolver`: one `HQPSolver`
+  for each inner Solver (DAQP, qpOASES, MOSEK, Clarabel) and setting, all in
+  the same `BlockSolverConfig`, is compared level by level with an
+  independent implementation of the null-space approach, hence with all the
+  others, on random and degenerate hierarchies built by the tester, on a
+  step of Model Predictive Control that changes the data of the same Block,
+  and on the instances that `HQPBlock` distributes; the proton cases of
+  TROTS, the Radiotherapy Optimisation Test Set, are solved by MOSEK and
+  Gurobi as inner Solvers, compared with each other and with the solution
+  of TROTS, by a battery run by hand.
+
+- [`CSPBlock`](CSPBlock), a tester of the `Block` of the constraint
+  satisfaction and optimization problems of constraint programming, loaded
+  from FlatZinc: every `Solver` of the `BlockSolverConfig`, the
+  `FlatZincCSPSolver` running CP-SAT, Gecode and Chuffed through MiniZinc,
+  is cross-checked against the others and against the known optima of the
+  instances that `CSPBlock` distributes (RCPSP of PSPLIB, graph colouring,
+  Golomb rulers and quasigroup completion).
+
 ### Posed on no Block in particular
 
 - [`compare_formulations`](compare_formulations),  very simple tester for
   testing different formulations of some problem obtained by
   `BlockConfig`-uring in two different ways two copies of the same `:Block`
   and solving them with two copies of the same `:Solver`.
+
+- [`import_modules`](import_modules), built when `SMSpp_BUILD_MODULE` is
+  `ON`: a program that imports the C++20 module of each SMS++ module in the
+  build (`import smspp.ucblock;` and so on), names their main classes and
+  gets a `Block` or a `Solver` of each one from the factory, so that a name
+  that a module does not export stops the build and a factory registration
+  lost through the import stops the run.
+
+- [`pypsa_instances`](pypsa_instances), not a test: the Python scripts that
+  write the instances of the batches converted from PyPSA networks by
+  pypsa2smspp (those of `UCBlock`, `InvestmentBlock` and of the stochastic
+  `Block`), and print their reference values.
 
 The tests run as traditional command line executables. Most of the tests
 can also run as a
@@ -243,6 +328,13 @@ cmake ..
 cmake --build .
 ```
 
+With `-DSMSpp_TESTS_IMPORT=ON`, which needs the C++20 modules of SMS++
+(`SMSpp_BUILD_MODULE`, i.e., Clang and Ninja), the testers import the modules
+(`import smspp;`, `import smspp.ucblock;` and so on) instead of including
+the headers, and the suite runs on them as on the others; the tester of
+`InvestmentBlock`, built with OpenMP as its library, keeps the headers,
+since a module is imported only with the flags it was built with.
+
 ### Build and install with makefiles
 
 Carefully hand-crafted makefiles have also been developed for those unwilling
@@ -265,7 +357,7 @@ their default location, it should only be necessary to create the
 `../extlib/makefile-paths` out of the `extlib/makefile-default-paths-*` for
 your OS `*` and edit the relevant bits (commenting out all the rest).
 
-Check the [SMS++ installation wiki](https://gitlab.com/smspp/smspp-project/-/wikis/Customize-the-configuration#location-of-required-libraries)
+Check the [SMS++ installation wiki](https://gitlab.com/smspp/smspp-project/-/wikis/Customize-the-configuration#location-of-external-libraries)
 for further details.
 
 
@@ -276,6 +368,12 @@ corresponding directory in the copy of the directory tree in the build/ folder
 if you use CMake); look at the `README.md` in the folder and/or run it for
 instructions. In several cases a (bash) batch is available to run
 a default sequence of tests (this may take a while).
+
+The testers that cross-check several `Solver` print, next to the value each
+of them returns, its running time and, on Linux, the peak of the resident
+memory of the process while it computed (by `/proc/self/status`, the peak
+being brought down to the resident memory before each `Solver`), which
+plays no part in the verdict.
 
 In case you use CMake, you can see all the (bash) batch tests available by
 running:
@@ -324,15 +422,15 @@ conduct, and the process for submitting merge requests to us.
 
 ### Current Lead Authors
 
-- **Antonio Frangioni**  
-  Dipartimento di Informatica  
-  Università di Pisa
-
 - **Enrico Calandrini**  
   Dipartimento di Informatica  
   Universita' di Pisa
 
 - **Rafael Durbano Lobato**  
+  Dipartimento di Informatica  
+  Università di Pisa
+
+- **Antonio Frangioni**  
   Dipartimento di Informatica  
   Università di Pisa
 

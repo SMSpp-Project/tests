@@ -32,14 +32,13 @@ for sdc in 100 50000; do
 
         what=${DATADIR}/${i}/S${j}ramp${h}_${i}.nc4
 
-        # wf is bit-wise: 0-6 select the formulation (3bin/T/pt/DP/SU/SD/
-        # SUSD), +8 (PCuts) adds the perspective cuts
-        for wf in 0 1 2 3 4 5 6 8 9; do
+        # the formulations are those whose BlockConfig TUBCfg-<form>.txt
+        # TUBForm-shutdown.txt lists, the unit being read once per formulation
+        # and the copies compared with each other [see batch]
+        run_test "$TUDPS_test" "$what" -S "$par" -e "$seed" -k "$wchg" \
+                 -F TUBForm-shutdown.txt -n "$rounds" -m "$nchg" -q "$pchg" \
+                 -d "$sdc"
 
-          run_test "$TUDPS_test" "$what" -S "$par" -e "$seed" -k "$wchg" \
-                   -f "$wf" -n "$rounds" -m "$nchg" -q "$pchg" -d "$sdc"
-
-        done
       done
     done
   done

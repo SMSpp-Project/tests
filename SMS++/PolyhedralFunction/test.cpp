@@ -21,7 +21,7 @@
 /*-------------------------------- MACROS ----------------------------------*/
 /*--------------------------------------------------------------------------*/
 
-#define LOG_LEVEL 0
+#define LOG_LEVEL 1
 // 0 = only pass/fail
 // 1 = result of each test
 // 2 = + solver log
@@ -69,11 +69,6 @@
 #define BOUND_FINITE 0
 
 /*--------------------------------------------------------------------------*/
-// if nonzero, the Solver attached to the NDOBlock is detached and re-attached
-// to it at all iterations
-
-#define DETACH_NDO 0
-
 // if nonzero, the Solver attached to the LPBlock is detached and re-attached
 // to it at all iterations
 
@@ -90,7 +85,7 @@
 // SKIP_BEAT + 1, so that the input parameter still dictates the number of
 // Block solutions
 
-#define SKIP_BEAT 3
+#define SKIP_BEAT 0
 
 /*--------------------------------------------------------------------------*/
 
@@ -100,19 +95,17 @@
 
 #define PANIC( x ) if( ! ( x ) ) PANICMSG
 
-#define USECOLORS 1
-#if( USECOLORS )
- #define RED( x ) "\x1B[31m" #x "\033[0m"
- #define GREEN( x ) "\x1B[32m" #x "\033[0m"
-#else
- #define RED( x ) #x
- #define GREEN( x ) #x
-#endif
-
 /*- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -*/
 
-#define DYNAMIC_VARS 0
-// if 1, half of the variables are dynamic
+#define DYNAMIC_VARS 1
+// if 1, half of the variables are dynamic and new variables can be added
+
+#define DYNAMIC_VAR_REMOVALS 1
+// if 1, dynamic variables can also be removed
+
+#if ( DYNAMIC_VAR_REMOVALS > 0 ) && ( DYNAMIC_VARS == 0 )
+ #error "DYNAMIC_VAR_REMOVALS requires DYNAMIC_VARS"
+#endif
 
 /*--------------------------------------------------------------------------*/
 /*------------------------------ INCLUDES ----------------------------------*/
@@ -125,6 +118,14 @@
 
 #include <random>
 
+// the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined
+// [see SMSpp_TESTS_IMPORT in CMakeLists.txt of the tests], else from the
+// headers
+#ifdef SMSPP_TESTS_IMPORT
+#include "common_utils.h"
+import smspp;
+import smspp.milpsolver;
+#else
 #include "AbstractBlock.h"
 
 #include "common_utils.h"
@@ -142,6 +143,7 @@
 #include "OneVarConstraint.h"
 
 #include "PolyhedralFunction.h"
+#endif
 
 /*--------------------------------------------------------------------------*/
 /*-------------------------------- USING -----------------------------------*/
@@ -230,6 +232,9 @@ bool cur_bnd_finite = false; // whether the current PF's global bound is
                              // logically inconsistent for the master
 
 double p_vert = 0.0;       // probability that a generated row is vertical
+
+bool DetachNDO = false;    // if the Solver of NDOBlock are detached and
+                           // re-attached to it before each compute()
 
 // number of diagonal (non-vertical) rows currently in the PF
 static Index n_diagonal( void )
@@ -388,7 +393,7 @@ static void SetGlobalBound( void );
 // if the current PF violates the BundleSolver invariant (no diagonal row
 // AND no finite bound), restore it by injecting a finite bound on both
 // the LP side (BoxConstraint on v) and the NDO side
-// (PolyhedralFunction::modify_bound). Invoked just before each SolveBoth
+// (PolyhedralFunction::modify_bound). Invoked just before each SolveEach
 // call so deletions and bound updates earlier in this round can never
 // leave the function unevaluable
 static void enforce_invariant( void )
@@ -411,21 +416,6 @@ static void enforce_invariant( void )
 
  SetGlobalBound();  // refresh the block's "valid bound" (hard or
                     // conditional, depending on wchg) to match
- }
-
-/*--------------------------------------------------------------------------*/
-
-static Subset GenerateRand( Index m , Index k )
-{
- // generate a sorted random k-vector of unique integers in 0 ... m - 1
-
- Subset rnd( m );
- std::iota( rnd.begin() , rnd.end() , 0 );
- std::shuffle( rnd.begin() , rnd.end() , rg );
- rnd.resize( k );
- sort( rnd.begin() , rnd.end() );
-
- return( std::move( rnd ) );
  }
 
 /*--------------------------------------------------------------------------*/
@@ -545,7 +535,7 @@ static inline void SetNN( ColVariable & LPxi , ColVariable & NDOxi )
 
 /*--------------------------------------------------------------------------*/
 
-#if DYNAMIC_VARS > 0
+#if DYNAMIC_VAR_REMOVALS > 0
 
 static void RemoveBox( AbstractBlock & AB , Range rng )
 {
@@ -628,7 +618,7 @@ static void RemoveBox( AbstractBlock & AB , const Subset & sbst )
 
 /*--------------------------------------------------------------------------*/
 
-#endif // DYNAMIC_VARS > 0
+#endif // DYNAMIC_VAR_REMOVALS > 0
 
 #if HAVE_CONSTRAINTS == 2
 
@@ -686,7 +676,7 @@ static inline void SetFRow_Box( ColVariable & LPxi , ColVariable & NDOxi )
 
 /*--------------------------------------------------------------------------*/
 
-#if DYNAMIC_VARS > 0
+#if DYNAMIC_VAR_REMOVALS > 0
 
 static void RemoveFRow( AbstractBlock & AB , Range rng )
 {
@@ -769,7 +759,7 @@ static void RemoveFRow( AbstractBlock & AB , const Subset & sbst )
 
 /*--------------------------------------------------------------------------*/
 
-#endif // DYNAMIC_VARS > 0
+#endif // DYNAMIC_VAR_REMOVALS > 0
 
 #endif // HAVE_CONSTRAINT == 3
 
@@ -804,12 +794,13 @@ static void printAb( const MultiVector & tA , const RealVector & tb ,
 
 /*--------------------------------------------------------------------------*/
 
-static bool SolveBoth( void )
+static bool SolveEach( void )
 {
- // two separate Block with one Solver each, LPBlock against NDOBlock: the
- // verdict below is bespoke (it handles the conditional bound of
+ // two separate Block, LPBlock with one Solver and NDOBlock with as many as
+ // its BlockSolverConfig attaches, each of the latter checked against the
+ // former: the verdict below is bespoke (it handles the conditional bound of
  // BundleSolver), while the per-instance line is that of common_utils, with
- // S0 = the LPBlock value and S1 = the NDOBlock one.
+ // S0 = the LPBlock value and S1, S2, ... those of the NDOBlock Solver
  try {
   // solve the LPBlock- - - - - - - - - - - - - - - - - - - - - - - - - - - -
   Solver * slvrLP = ( LPBlock->get_registered_solvers() ).front();
@@ -826,96 +817,106 @@ static bool SolveBoth( void )
   double foLP = hsLP ? ( convex ? slvrLP->get_ub() : slvrLP->get_lb() )
                      : ( convex ? INF : -INF );
 
-  // solve the NODBlock - - - - - - - - - - - - - - - - - - - - - - - - - - -
-  Solver * slvrNDO = ( NDOBlock->get_registered_solvers() ).front();
-  #if DETACH_NDO
-   NDOBlock->unregister_Solver( slvrNDO );
-   NDOBlock->register_Solver( slvrNDO );
-  #endif
-  auto startNDO = std::chrono::system_clock::now();
-  int rtrnNDO = slvrNDO->compute( false );
-  auto endNDO = std::chrono::system_clock::now();
-  double tNDO = std::chrono::duration< double >( endNDO - startNDO ).count();
-  bool hsNDO = ( ( rtrnNDO >= Solver::kOK ) && ( rtrnNDO < Solver::kError ) )
-              || ( rtrnNDO == Solver::kLowPrecision );
-  double foNDO = hsNDO ? ( convex ? slvrNDO->get_ub() : slvrNDO->get_lb() )
-                       : ( convex ? INF : -INF );
-
-  // bespoke verdict (sets ok + verdict; the conditional-bound branches keep
-  // their bound-doubling side effects) - - - - - - - - - - - - - - - - - - -
-  bool ok = false;
-  std::string verdict = "KO";
-  bool decided = false;
-
-  if( hsLP && hsNDO && ( abs( foLP - foNDO ) <= 5e-7 *
-			 max( double( 1 ) , abs( max( foLP , foNDO ) ) ) ) ) {
-   ok = true; verdict = "OK(f)"; decided = true;
-   }
-
-  if( ( ! decided ) && hsLP && ( rtrnNDO == Solver::kUnbounded ) ) {
-   /* Weird case: the LP found an optimal solution but the NDO declared the
-    * problem unbounded -- the BundleSolver's heuristic unboundedness
-    * detection firing because the value reached the "conditional" valid
-    * bound installed via set_valid_(lower/upper)_bound(). Accept and double
-    * the bound for more headroom next time. */
-   bool fo_at_or_past_bound =
-       convex ? ( foNDO <= - bound * ( 1 - 1e-9 ) )
-              : ( foNDO >= bound * ( 1 - 1e-9 ) );
-   bool fo_unbounded_sentinel =
-       ( foNDO == INF ) || ( foNDO == - INF );
-   bool foLP_past_bound =
-       convex ? ( foLP <= - bound * ( 1 - 1e-9 ) )
-              : ( foLP >= bound * ( 1 - 1e-9 ) );
-   if( fo_at_or_past_bound || fo_unbounded_sentinel || foLP_past_bound ) {
-    bound *= 2;
-    if( convex )
-     NDOBlock->set_valid_lower_bound( -bound );
-    else
-     NDOBlock->set_valid_upper_bound( bound );
-    ok = true; verdict = "OK(?bound?)"; decided = true;
-    }
-   }
-
-  if( ( ! decided ) && ( rtrnLP == Solver::kUnbounded ) ) {
-   /* Symmetric weird case: the LP says the problem is unbounded; if the NDO
-    * stopped at (or past) the conditional bound, accept and double it. */
-   bool foNDO_at_or_past_bound =
-       convex ? ( foNDO <= - bound * ( 1 - 1e-9 ) )
-              : ( foNDO >= bound * ( 1 - 1e-9 ) );
-   bool foNDO_unbounded =
-       convex ? ( foNDO == INF || foNDO == - INF )
-              : ( foNDO == INF || foNDO == - INF );
-   if( foNDO_at_or_past_bound || foNDO_unbounded ) {
-    bound *= 2;
-    if( convex )
-     NDOBlock->set_valid_lower_bound( -bound , true );
-    else
-     NDOBlock->set_valid_upper_bound( bound , true );
-    ok = true; verdict = "OK(?bound?)"; decided = true;
-    }
-   }
-
-  if( ( ! decided ) && ( rtrnLP == Solver::kInfeasible ) &&
-      ( rtrnNDO == Solver::kInfeasible ) ) {
-   ok = true; verdict = "OK(?e?)"; decided = true;
-   }
-
-  if( ( ! decided ) && ( rtrnLP == Solver::kUnbounded ) &&
-      ( rtrnNDO == Solver::kUnbounded ) ) {
-   ok = true; verdict = "OK(u)"; decided = true;
-   }
-
-  // uniform per-instance line (S0 = LPBlock, S1 = NDOBlock) - - - - - - - - -
   auto tok = []( bool hs , int rtrn , double fo ) -> std::string {
    if( hs )                              return( fmt_obj( fo ) );
    if( rtrn == Solver::kInfeasible )     return( "Unfeas" );
    if( rtrn == Solver::kUnbounded )      return( "Unbounded" );
    return( "Error!" );
    };
+  std::vector< double > times = { tLP };
+  std::vector< std::string > values = { tok( hsLP , rtrnLP , foLP ) };
+
+  // solve the NDOBlock with each of its Solver- - - - - - - - - - - - - - - -
+  // the conditional bound is doubled once, after all of them, if any of
+  // them has stopped at it
+  bool ok = true;
+  std::string verdict;
+  bool dbl_bound = false;
+  bool dbl_bound_cond = false;
+  const auto slvrs = NDOBlock->get_registered_solvers();  // a copy
+  for( auto slvrNDO : slvrs ) {
+   if( DetachNDO ) {
+    NDOBlock->unregister_Solver( slvrNDO );
+    NDOBlock->register_Solver( slvrNDO );
+    }
+   auto startNDO = std::chrono::system_clock::now();
+   int rtrnNDO = slvrNDO->compute( false );
+   auto endNDO = std::chrono::system_clock::now();
+   times.push_back(
+           std::chrono::duration< double >( endNDO - startNDO ).count() );
+   bool hsNDO = ( ( rtrnNDO >= Solver::kOK ) && ( rtrnNDO < Solver::kError ) )
+                || ( rtrnNDO == Solver::kLowPrecision );
+   double foNDO = hsNDO ? ( convex ? slvrNDO->get_ub() : slvrNDO->get_lb() )
+                        : ( convex ? INF : -INF );
+   values.push_back( tok( hsNDO , rtrnNDO , foNDO ) );
+
+   // bespoke verdict of this Solver
+   std::string v = "KO";
+
+   if( hsLP && hsNDO && ( abs( foLP - foNDO ) <= 5e-7 *
+                          max( double( 1 ) , abs( max( foLP , foNDO ) ) ) ) )
+    v = "OK(f)";
+
+   if( ( v == "KO" ) && ( rtrnLP == Solver::kUnbounded ) &&
+       ( rtrnNDO == Solver::kUnbounded ) )
+    v = "OK(u)";
+
+   if( ( v == "KO" ) && hsLP && ( rtrnNDO == Solver::kUnbounded ) ) {
+    /* Weird case: the LP found an optimal solution but the NDO declared the
+     * problem unbounded -- the BundleSolver's heuristic unboundedness
+     * detection firing because the value reached the "conditional" valid
+     * bound installed via set_valid_(lower/upper)_bound(). Accept and double
+     * the bound for more headroom next time. */
+    bool fo_at_or_past_bound =
+        convex ? ( foNDO <= - bound * ( 1 - 1e-9 ) )
+               : ( foNDO >= bound * ( 1 - 1e-9 ) );
+    bool fo_unbounded_sentinel =
+        ( foNDO == INF ) || ( foNDO == - INF );
+    bool foLP_past_bound =
+        convex ? ( foLP <= - bound * ( 1 - 1e-9 ) )
+               : ( foLP >= bound * ( 1 - 1e-9 ) );
+    if( fo_at_or_past_bound || fo_unbounded_sentinel || foLP_past_bound ) {
+     dbl_bound = true;
+     v = "OK(?bound?)";
+     }
+    }
+
+   if( ( v == "KO" ) && ( rtrnLP == Solver::kUnbounded ) ) {
+    /* Symmetric weird case: the LP says the problem is unbounded; if the NDO
+     * stopped at (or past) the conditional bound, accept and double it. */
+    bool foNDO_at_or_past_bound =
+        convex ? ( foNDO <= - bound * ( 1 - 1e-9 ) )
+               : ( foNDO >= bound * ( 1 - 1e-9 ) );
+    bool foNDO_unbounded = ( foNDO == INF ) || ( foNDO == - INF );
+    if( foNDO_at_or_past_bound || foNDO_unbounded ) {
+     dbl_bound = dbl_bound_cond = true;
+     v = "OK(?bound?)";
+     }
+    }
+
+   if( ( v == "KO" ) && ( rtrnLP == Solver::kInfeasible ) &&
+       ( rtrnNDO == Solver::kInfeasible ) )
+    v = "OK(?e?)";
+
+   // the verdict of the line is the first KO, or that of the last Solver
+   if( v == "KO" )
+    ok = false;
+   if( verdict.empty() || ( verdict.compare( 0 , 2 , "KO" ) != 0 ) )
+    verdict = v;
+   }
+
+  if( dbl_bound ) {
+   bound *= 2;
+   if( convex )
+    NDOBlock->set_valid_lower_bound( -bound , dbl_bound_cond );
+   else
+    NDOBlock->set_valid_upper_bound( bound , dbl_bound_cond );
+   }
+
+  // uniform per-instance line (S0 = LPBlock, S1, S2, ... = NDOBlock) - - - -
   print_instance_line(
-   { tLP , tNDO } ,
-   { tok( hsLP , rtrnLP , foLP ) , tok( hsNDO , rtrnNDO , foNDO ) } ,
-   std::numeric_limits< double >::quiet_NaN() , verdict );
+   times , values , std::numeric_limits< double >::quiet_NaN() , verdict ,
+   std::numeric_limits< double >::quiet_NaN() , LOG_LEVEL >= 1 );
   return( ok );
   }
  catch( exception &e ) {
@@ -940,52 +941,62 @@ int main( int argc , char **argv )
 
  assert( SKIP_BEAT >= 0 );
 
- long int seed = 0;
- Index wchg = 127;
- double dens = 4;  
- double p_change = 0.5;
- Index n_change = 10;
- Index n_repeat = 40;
+ round_opts.wchg = 31;
+ #if DYNAMIC_VARS > 0
+  round_opts.wchg |= 32;
+ #endif
+ #if DYNAMIC_VAR_REMOVALS > 0
+  round_opts.wchg |= 64;
+ #endif
+ static double dens = 4;
 
- switch( argc ) {
-  case( 9 ): Str2Sthg( argv[ 8 ] , p_vert );
-  case( 8 ): Str2Sthg( argv[ 7 ] , p_change );
-  case( 7 ): Str2Sthg( argv[ 6 ] , n_change );
-  case( 6 ): Str2Sthg( argv[ 5 ] , n_repeat );
-  case( 5 ): Str2Sthg( argv[ 4 ] , dens );
-  case( 4 ): Str2Sthg( argv[ 3 ] , nvar );
-  case( 3 ): Str2Sthg( argv[ 2 ] , wchg );
-  case( 2 ): Str2Sthg( argv[ 1 ] , seed );
-             break;
-  default: cerr << "Usage: " << argv[ 0 ] <<
-	   " seed [wchg nvar dens #rounds #chng %chng %vert]"
- 		<< endl <<
-           "       wchg: what to change, coded bit-wise [127]"
-		<< endl <<
-           "             1 = add rows, 2 = delete rows"
-		<< endl <<
-           "             4 = modify rows, 8 = modify constants"
-		<< endl <<
-           "             16 = change global lower/upper bound"
-          #if DYNAMIC_VARS > 0
-		<< endl <<
-           "             32 = add variables, 64 = delete variables"
-	  #endif
-	        << endl <<
-           "       nvar: number of variables [10]"
-	        << endl <<
-           "       dens: rows / variables [4]"
-	        << endl <<
-           "       #rounds: how many iterations [40]"
-	        << endl <<
-           "       #chng: number changes [10]"
-	        << endl <<
-           "       %chng: probability of changing [0.5]"
-	        << endl <<
-           "       %vert: probability that a generated row is vertical [0]"
-	        << endl;
-	   return( 1 );
-  }
+ docopt_desc = "SMS++ PolyhedralFunction test.\n";
+ add_round_options(
+  "                                    1 add rows, 2 delete rows,\n"
+  "                                    4 modify rows, 8 modify constants,\n"
+  "                                    16 change global lower/upper bound\n"
+ #if DYNAMIC_VARS > 0
+  "                                    32 add variables\n"
+ #endif
+ #if DYNAMIC_VAR_REMOVALS > 0
+  "                                    64 delete variables\n"
+ #endif
+  );
+ short_opts += "N:d:V:X:";
+ const std::vector< option > my_opts = {
+   { "nvar"   , required_argument , nullptr , 'N' } ,
+   { "dens"   , required_argument , nullptr , 'd' } ,
+   { "pvert"  , required_argument , nullptr , 'V' } ,
+   { "detach" , required_argument , nullptr , 'X' } };
+ long_opts.insert( std::prev( long_opts.end() ) ,
+                   my_opts.begin() , my_opts.end() );
+ help += "  -N, --nvar <n>                  number of variables [10]\n"
+         "  -d, --dens <x>                  rows / variables [4]\n"
+         "  -V, --pvert <p>                 probability that a generated row\n"
+         "                                  is vertical [0]\n"
+         "  -X, --detach <0|1>              if the Solver of NDOBlock are\n"
+         "                                  detached and re-attached [0]\n";
+
+ // the instance is generated, so no input file is needed
+ filename_optional = true;
+
+ process_args( argc , argv , []( int opt ) {
+   if( process_round_option( opt ) )
+    return( true );
+   switch( opt ) {
+    case( 'N' ): Str2Sthg( optarg , nvar );      return( true );
+    case( 'd' ): Str2Sthg( optarg , dens );      return( true );
+    case( 'V' ): Str2Sthg( optarg , p_vert );    return( true );
+    case( 'X' ): Str2Sthg( optarg , DetachNDO ); return( true );
+    default:                                     return( false );
+    }
+   } );
+
+ long int seed = round_opts.seed;
+ Index wchg = round_opts.wchg;
+ double p_change = round_opts.p_change;
+ Index n_change = round_opts.n_change;
+ Index n_repeat = round_opts.n_repeat;
 
  if( p_vert < 0 || p_vert > 1 ) {
   cout << "error: p_vert out of [0, 1]";
@@ -1221,7 +1232,8 @@ int main( int argc , char **argv )
 
  #if( LOG_LEVEL >= 2 )
   #if( LOG_ON_COUT )
-   ( ( NDOBlock->get_registered_solvers() ).front() )->set_log( &cout );
+   for( auto slvr : NDOBlock->get_registered_solvers() )
+    slvr->set_log( &cout );
   #else
    ofstream LOGFile( logF , ofstream::out );
    if( ! LOGFile.is_open() )
@@ -1229,7 +1241,8 @@ int main( int argc , char **argv )
    else {
     LOGFile.setf( ios::scientific, ios::floatfield );
     LOGFile << setprecision( 10 );
-    ( ( NDOBlock->get_registered_solvers() ).front() )->set_log( &LOGFile );
+    for( auto slvr : NDOBlock->get_registered_solvers() )
+     slvr->set_log( &LOGFile );
     }
   #endif
 
@@ -1248,7 +1261,7 @@ int main( int argc , char **argv )
  // generation may have left only verticals with no bound)
  enforce_invariant();
 
- bool AllPassed = SolveBoth();
+ bool AllPassed = SolveEach();
  
  // main loop - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
  // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -1345,7 +1358,7 @@ int main( int argc , char **argv )
      }
     else {  // in the other 50% of the cases, do a sparse change
      LOG1( "(s) - " );
-     Subset nms( GenerateRand( m , tochange ) );
+     Subset nms( GenerateRand( m , tochange , rg ) );
      Subset nms_kept( nms );  // ordered copy retained for cur_iV erase
 
      // remove them from the LP
@@ -1428,7 +1441,7 @@ int main( int argc , char **argv )
      }
     else {  // in the other 50% of the cases, do a sparse change
      LOG1( "(s) - " );
-     Subset nms( GenerateRand( m , tochange ) );
+     Subset nms( GenerateRand( m , tochange , rg ) );
 
      // preserve the existing type of the modified rows (see comment in
      // the ranged branch above)
@@ -1497,7 +1510,7 @@ int main( int argc , char **argv )
      }
     else {  // in the other 50% of the cases, do a sparse change
      LOG1( "(s) - " );
-     Subset nms( GenerateRand( m , tochange ) );
+     Subset nms( GenerateRand( m , tochange , rg ) );
 
      // change them in the LP
      Index prev = 0;
@@ -1603,8 +1616,8 @@ int main( int argc , char **argv )
     auto LPxd_it = LPxd.begin();
     auto NDOxd_it = NDOBlock->get_dynamic_variable< ColVariable >( "xd"
 								   )->begin();
-    std::next( LPxd_it , ndvar );
-    std::next( NDOxd_it , ndvar );
+    LPxd_it = std::next( LPxd_it , ndvar );
+    NDOxd_it = std::next( NDOxd_it , ndvar );
 
     #if HAVE_CONSTRAINTS == 1
      for( ; LPxd_it != LPxd.end() ; )
@@ -1647,8 +1660,12 @@ int main( int argc , char **argv )
    auto PF = static_cast< p_PF >(
 	       NDOBlock->get_objective< FRealObjective >()->get_function() );
 
-   if( tochange == 1 )
-    PF->add_variable( nxp[ 0 ] , A[ 0 ] );
+   if( tochange == 1 ) {
+    RealVector Aj( m );
+    for( Index i = 0 ; i < m ; ++i )
+     Aj[ i ] = A[ i ][ 0 ];
+    PF->add_variable( nxp[ 0 ] , Aj );
+    }
    else
     PF->add_variables( std::move( nxp ) , std::move( A ) );
 
@@ -1666,8 +1683,10 @@ int main( int argc , char **argv )
 	     NDOBlock->get_dynamic_variable< ColVariable >( "xd" )->size() );
    for( auto & ci :
  	    *(LPBlock->get_dynamic_constraint< FRowConstraint >( "cuts" )) )
-    PANIC( nvar == ci.get_num_active_var() );
+    PANIC( nvar + 1 == ci.get_num_active_var() );
    }
+
+  #if DYNAMIC_VAR_REMOVALS > 0
 
   // remove variables - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
@@ -1677,6 +1696,10 @@ int main( int argc , char **argv )
 
     auto PF = static_cast< p_PF >(
 	       NDOBlock->get_objective< FRealObjective >()->get_function() );
+
+    // the dynamic Variable follow the static ones: the one at position strt
+    // of the group is at position nsvar + strt of the PolyhedralFunction,
+    // and at nsvar + strt + 1 of the rows of the LP, v coming first
 
     if( dis( rg ) <= 0.5 ) {  // in 50% of the cases do a ranged removal
      LOG1( "(r) - " );
@@ -1691,12 +1714,12 @@ int main( int argc , char **argv )
      if( tochange == 1 )
       for( Index i = 0 ; i < m ; ++i ) {
        auto fi = static_cast< p_LF >( (cnst_it++)->get_function() );
-       fi->remove_variable( strt + 1 );
+       fi->remove_variable( nsvar + strt + 1 );
        }
      else
       for( Index i = 0 ; i < m ; ++i ) {
        auto fi = static_cast< p_LF >( (cnst_it++)->get_function() );
-       fi->remove_variables( Range( strt + 1 , stp + 1 ) , true );
+       fi->remove_variables( Range( nsvar + strt + 1 , nsvar + stp + 1 ) );
        }
     
      #if HAVE_CONSTRAINTS == 2
@@ -1717,9 +1740,9 @@ int main( int argc , char **argv )
      // remove them from the NDO
      auto xNDOd = NDOBlock->get_dynamic_variable< ColVariable >( "xd" );
      if( tochange == 1 )
-      PF->remove_variable( strt );
+      PF->remove_variable( nsvar + strt );
      else
-      PF->remove_variables( Range( strt , stp ) );
+      PF->remove_variables( Range( nsvar + strt , nsvar + stp ) );
 
      #if HAVE_CONSTRAINTS > 1
       // the variables can now only be active in the associated box
@@ -1734,16 +1757,16 @@ int main( int argc , char **argv )
      }
     else {  // in the other 50% of the cases, do a sparse change
      LOG1( "(s) - " );
-     Subset nms( GenerateRand( ndvar , tochange ) );
+     Subset nms( GenerateRand( ndvar , tochange , rg ) );
 
      // remove them from the LP
-     auto xLPd = LPBlock->get_dynamic_variable< ColVariable >( 0 );
+     auto xLPd = LPBlock->get_dynamic_variable< ColVariable >( "xd" );
      auto cnst_it =
-             LPBlock->get_dynamic_constraint< FRowConstraint >( 0 )->begin();
+       LPBlock->get_dynamic_constraint< FRowConstraint >( "cuts" )->begin();
      if( tochange == 1 ) {
       for( Index i = 0 ; i < m ; ++i ) {
        auto fi = static_cast< p_LF >( (cnst_it++)->get_function() );
-       fi->remove_variable( nms[ 0 ] + 1 );
+       fi->remove_variable( nsvar + nms[ 0 ] + 1 );
        }
 
       #if HAVE_CONSTRAINTS == 2
@@ -1767,7 +1790,7 @@ int main( int argc , char **argv )
        auto fi = static_cast< p_LF >( (cnst_it++)->get_function() );
        Subset nms1( nms );
        for( auto & n1i : nms1 )
-	++n1i;
+	n1i += nsvar + 1;
        fi->remove_variables( std::move( nms1 ) , true );
        }
 
@@ -1788,9 +1811,9 @@ int main( int argc , char **argv )
       }
 
      // remove them from the NDO
-     auto xNDOd = NDOBlock->get_dynamic_variable< ColVariable >( 0 );
+     auto xNDOd = NDOBlock->get_dynamic_variable< ColVariable >( "xd" );
      if( tochange == 1 ) {
-      PF->remove_variable( nms[ 0 ] );
+      PF->remove_variable( nsvar + nms[ 0 ] );
 
       #if HAVE_CONSTRAINTS > 1
        // the variables can now only be active in the associated box
@@ -1805,7 +1828,10 @@ int main( int argc , char **argv )
       NDOBlock->remove_dynamic_variable( *xNDOd , vp );
       }
      else {
-      PF->remove_variables( Subset( nms ) );
+      Subset pfnms( nms );
+      for( auto & pi : pfnms )
+       pi += nsvar;
+      PF->remove_variables( std::move( pfnms ) , true );
 
       #if HAVE_CONSTRAINTS > 1
        // the variables can now only be active in the associated box
@@ -1820,21 +1846,24 @@ int main( int argc , char **argv )
       }
      }
 
-    // update ndvar
+    // update nvar and ndvar
+    nvar -= tochange;
     ndvar -= tochange;
 
     // sanity checks
-    PANIC( ndvar == PF->get_num_active_var() );
+    PANIC( nvar == PF->get_num_active_var() );
     for( auto & ai : PF->get_A() )
-     PANIC( ndvar == ai.size() );
+     PANIC( nvar == ai.size() );
     PANIC( ndvar ==
-	         LPBlock->get_dynamic_variable< ColVariable >( 0 )->size() );
+	         LPBlock->get_dynamic_variable< ColVariable >( "xd" )->size() );
     PANIC( ndvar ==
-	        NDOBlock->get_dynamic_variable< ColVariable >( 0 )->size() );
+	        NDOBlock->get_dynamic_variable< ColVariable >( "xd" )->size() );
     for( auto & ci :
-	          *(LPBlock->get_dynamic_constraint< FRowConstraint >( 0 )) )
-     PANIC( ndvar == ci.get_num_active_var() );
+	          *(LPBlock->get_dynamic_constraint< FRowConstraint >( "cuts" )) )
+     PANIC( nvar + 1 == ci.get_num_active_var() );
     }
+
+  #endif // DYNAMIC_VAR_REMOVALS > 0
   #endif
 
   // if verbose, print out stuff- - - - - - - - - - - - - - - - - - - - - - -
@@ -1862,7 +1891,7 @@ int main( int argc , char **argv )
    // updates earlier in this round may have left the function with only
    // verticals and no bound, which would make the BundleSolver stall
    enforce_invariant();
-   AllPassed &= SolveBoth();
+   AllPassed &= SolveEach();
    }
   #if( LOG_LEVEL >= 1 )
   else

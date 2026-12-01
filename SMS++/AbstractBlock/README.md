@@ -1,15 +1,17 @@
 # tests/SMS++/AbstractBlock
 
-The three testers posed on an `AbstractBlock`, i.e., on the Block that is
-nothing but its own abstract representation: the box-structured one whose
-Lagrangian dual is computed, the copy of the abstract representation that
-`AbstractBlock::mirror()` makes, and the round trip of a linear program
-through a file. Each is run with its own batch in [batches](batches).
+The four testers posed on an `AbstractBlock`, i.e., on the Block that is
+nothing but its own abstract representation: the `LagrangianDualSolver` on
+the box-structured one, the copy of the abstract representation that
+`AbstractBlock::mirror()` makes, the round trip of a linear program through
+a file, and the Benders decomposition of a two-stage linear program. The
+first three are run with their own batch in [batches](batches), the fourth
+runs all its cases in a single call.
 
 
 ## The box-structured Block and its Lagrangian dual
 
-`AbstractBlock_Box_test` provides very comprehensive tests for
+`LagrangianDualSolver_Box_test` provides very comprehensive tests for
 `LagrangianDualSolver`, `LagBFunction`, `BoxSolver`, any `CDASolver` able to
 handle `C05Function` in the `Objective`, any `CDASolver` able to handle Linear
 Programs (such as `MILPSolver` and its derived classes `CPXMILPSolver`,
@@ -33,16 +35,34 @@ several times, the results are compared.
 
 The usage of the executable is the following:
 
-    ./AbstractBlock_Box_test seed [wchg nvar nson dens #rounds #chng %chng]
+    ./LagrangianDualSolver_Box_test seed [wchg nvar nson dens #rounds #chng %chng]
        wchg: what to change, coded bit-wise [17]
              0 = bounds, 1 = objective
              2 = linking coefficients, 3 = linking lhs/rhs
+             6 = a linking constraint is added or removed
+             7 = weights on the Objective of the sub-Block (and of the root)
        nvar: number of variables [10]
        nson: number of sub-Block [2]
        dens: number of constraints, fraction of nvar * nson [0.1]
        #rounds: how many iterations [40]
        #chng: number changes [10]
        %chng: probability of changing [0.5]
+
+Bit 7 gives the Objective of each sub-Block a weight in [ 0.1 , 10 ] [see
+`Block::set_objective_weight()`], and the root one that no Solver attached to
+it sees: the `:MILPSolver` applies them by itself, the `LagrangianDualSolver`
+through its `LagBFunction` and the `BoxSolver` of the sub-Block does not see
+them, hence the two Solver agree only if both have them right.
+
+Bit 6 is the one the batch does not turn on, and on purpose: a linking
+constraint that is born after the Solver has been attached is a case nothing
+else in the suite covers, and the way down to it is not walkable yet. With a
+LagrangianDualSolver posed on the Block and a BundleSolver inside it, the
+Lagrangian Dual grows one multiplier, the BundleSolver meets a `BlockModAD`
+it answers with "not handled (yet)", and past that the master problem answers
+`add_vars()` with "structural resize not implemented yet". The round is here
+so that whoever fills those in has the case that exercises them, and asking
+for it is enough to see where the way stops.
 
 [batches/batch-box](batches/batch-box) runs a largish (but typically
 terminating within half an hour) set of tests with different sizes and seeds
@@ -114,24 +134,73 @@ each time the same procedure is applied and the results of the two
 
 The usage of the executable is the following:
 
-       ./AbstractBlock_readwrite_test seed [wchg nvar dens #rounds #chng %chng]
-       wchg: what to change, coded bit-wise [31]
-             0 = add rows, 1 = delete rows
-             2 = modify rows, 3 = modify constants
-             4 = change global lower/upper bound
-       nvar: number of variables [10]
-       dens: rows / variables [4]
-       #rounds: how many iterations [40]
-       #chng: number changes [10]
-       %chng: probability of changing [0.5]
+       ./AbstractBlock_readwrite_test [options]
+       -e, --seed <n>      seed of the random generator [0]
+       -k, --wchg <bits>   what to change, coded bit-wise [31]
+                           1 = add rows, 2 = delete rows
+                           4 = modify rows, 8 = modify constants
+                           16 = change global lower/upper bound
+       -n, --rounds <n>    how many iterations [10]
+       -m, --nchng <n>     number of changes [10]
+       -q, --pchng <p>     probability of changing [0.5]
+       -N, --nvar <n>      number of variables [10]
+       -d, --dens <x>      rows / variables [4]
 
 [batches/batch-readwrite](batches/batch-readwrite) runs a not-so-large set of
 tests with different sizes and seeds of the random generator.
 
-A makefile is also provided that builds the three executables, including the
-`LagrangianDualSolver` module, the `BundleSolver` module,
-`BinaryKnapsackBlock` and all their dependencies, in particular `MILPSolver`,
-together of course with the core SMS++ library.
+## The Benders decomposition of a two-stage linear program
+
+`AbstractBlock_BDS_test` is a tester for `BendersDecompositionSolver`. It
+writes the instance it runs on out of `AbstractBlock`, so that it needs no
+Block but the ones of the core library: a small two-stage linear program, in
+two equivalent models. One is monolithic, the first-stage `Variable` and the
+second-stage ones in a single `AbstractBlock`, which a `:MILPSolver` solves to
+give the reference optimum; the other is structured, a master `Block` carrying
+the first-stage `Variable` and one nested sub-`Block` per scenario carrying
+the second-stage ones, whose `Constraint` couple the master, which
+`BendersDecompositionSolver` solves. What is checked is that the two optima
+agree within a relative tolerance, whichever way the Solver is asked to work.
+
+Every way the Solver has of writing a cut is run on that instance, one
+`BlockSolverConfig` each: the multi-cut and the single-cut master, the
+cutting-plane and the bundle one, the Pareto-optimal cut, the two
+normalizations of the feasibility cut and its phase one, the combinatorial cut
+of a binary master, the cut that serves for both feasibility and optimality,
+what keeping a subproblem in the master costs, and what the Block is given
+back as at the end of a `compute()`. The instances that make each of them
+matter are built on purpose, i.e., with the subproblems feasible everywhere
+for the optimality cuts and infeasible at some first-stage point for the
+feasibility ones, in the nested shape a subproblem has when it is a model of
+its own rather than a bare set of rows, and with a minimum shipment on every
+second-stage `Variable`, a lower bound that the feasibility cut counts
+through the multipliers of the columns. One more instance has `Constraint`
+on the first-stage `Variable` alone, a ramp between consecutive ones and a
+minimum on their sum that the starting point violates: the master of the
+MILP regime reads them out of the master `Block`, and the `BundleSolver` of
+the convex one has them in its master problem, as rows in the primal form and
+as multipliers in the dual one.
+
+The configurations are the `BSPar-BDS*.txt` files, one per way of writing a
+cut (`BSPar-BDS.txt` the convex regime, whose master is a `BundleSolver`,
+`BSPar-BDS-Primal.txt` the same with the primal master problem in the
+`BundleSolver`, `BSPar-BDS-MILP.txt` the MILP regime, whose master is a
+`:MILPSolver`, and the others each a variant of the latter named after what
+it changes); the master is configured by `BDSMCfg.txt` in the convex regime
+(the `BundleSolver` by `BDSMCCfg.txt`, and `MPBCfg.txt` for the master
+problem of the bundle), by `BDSMCfg-Primal.txt` with the primal master
+problem and by `BDSMCfg-MILP.txt` in the MILP one, and the subproblems by
+`BDSSCfg.txt`, which also gives the reference optimum of the monolithic
+model. The tester takes no argument:
+
+    ./AbstractBlock_BDS_test
+
+
+A makefile is also provided that builds the four executables, including the
+`LagrangianDualSolver` module, the `BundleSolver` module, the
+`BendersDecompositionSolver` module, `BinaryKnapsackBlock` and all their
+dependencies, in particular `MILPSolver`, together of course with the core
+SMS++ library.
 
 
 ## Authors
@@ -141,6 +210,10 @@ together of course with the core SMS++ library.
   Università di Pisa
 
 - **Enrico Calandrini**  
+  Dipartimento di Informatica  
+  Università di Pisa
+
+- **Donato Meoli**  
   Dipartimento di Informatica  
   Università di Pisa
 

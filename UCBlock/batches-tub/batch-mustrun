@@ -32,17 +32,16 @@ for i in 24; do
 
       what=${DATADIR}/${i}/S${j}ramp${h}_${i}.nc4
 
-      # wf is bit-wise: 0-6 select the formulation (3bin/T/pt/DP/SU/SD/SUSD),
-      # +8 (PCuts) adds the perspective cuts
-      for wf in 0 1 2 3 9; do
+      # the formulations are those whose BlockConfig TUBCfg-<form>.txt
+      # TUBForm-mustrun.txt lists, the unit being read once per formulation and
+      # the copies compared with each other [see batch]
+      run_test "$TUDPS_test" "$what" -S "$par" -e "$seed" -k "$wchg" \
+               -F TUBForm-mustrun.txt -n "$rounds" -m "$nchg" -q "$pchg" -u
 
-        run_test "$TUDPS_test" "$what" -S "$par" -e "$seed" -k "$wchg" \
-                 -f "$wf" -n "$rounds" -m "$nchg" -q "$pchg" -u
+      run_test "$TUDPS_test" "$what" -S "$par" -e "$seed" -k "$wchg" \
+               -F TUBForm-mustrun.txt -n "$rounds" -m "$nchg" -q "$pchg" -u \
+               -d 5000
 
-        run_test "$TUDPS_test" "$what" -S "$par" -e "$seed" -k "$wchg" \
-                 -f "$wf" -n "$rounds" -m "$nchg" -q "$pchg" -u -d 5000
-
-      done
     done
   done
 done

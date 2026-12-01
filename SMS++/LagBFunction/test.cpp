@@ -218,11 +218,6 @@
 #define HAVE_CONSTRAINTS 2
 
 /*--------------------------------------------------------------------------*/
-// if nonzero, the Solver attached to the NDOBlock is detached and re-attached
-// to it at all iterations
-
-#define DETACH_NDO 0
-
 // if nonzero, the Solver attached to the LPBlock is detached and re-attached
 // to it at all iterations
 
@@ -240,17 +235,6 @@
 // compute() calls per (Solver per) Block
 
 #define SKIP_BEAT 3
-
-/*--------------------------------------------------------------------------*/
-
-#define USECOLORS 1
-#if( USECOLORS )
- #define RED( x ) "\x1B[31m" #x "\033[0m"
- #define GREEN( x ) "\x1B[32m" #x "\033[0m"
-#else
- #define RED( x ) #x
- #define GREEN( x ) #x
-#endif
 
 /*- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -*/
 // if 1, the w variables are dynamic
@@ -271,7 +255,9 @@
 /*------------------------------ INCLUDES ----------------------------------*/
 /*--------------------------------------------------------------------------*/
 
+#include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <fstream>
 #include <sstream>
 #include <iomanip>
@@ -281,6 +267,14 @@
 
 #include <random>
 
+// the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined
+// [see SMSpp_TESTS_IMPORT in CMakeLists.txt of the tests], else from the
+// headers
+#ifdef SMSPP_TESTS_IMPORT
+#include "common_utils.h"
+import smspp;
+import smspp.milpsolver;
+#else
 #include "MILPSolver.h"
 
 #include "common_utils.h"
@@ -290,6 +284,7 @@
 #include "PolyhedralFunctionBlock.h"
 
 #include "UpdateSolver.h"
+#endif
 
 /*--------------------------------------------------------------------------*/
 /*-------------------------------- USING -----------------------------------*/
@@ -366,8 +361,137 @@ MultiVector C;             // arc costs
 MultiVector U;             // arc capacities
 RealVector s;              // supplies == demands
 
+int SizeEasy = 0;          // how an easy transportation problem is sized
+
+bool DetachNDO = false;    // if the Solver of NDOBlock are detached and
+                           // re-attached to it before each compute()
+
+/* The last command line parameter, size, says how the inner Block of an easy
+ * LagBFunction carries the size Variable that the dual master problem of
+ * BundleSolver scales it with [see MasterProblemBlock::configure()]: in the
+ * dual of the level and doubly stabilized master problems, as in that of any
+ * master problem with a global lower bound, the mass lambda of the lower
+ * model may differ from one, and the feasible set of each easy component has
+ * to be scaled with it. With a size Variable tau the balance and capacity
+ * constraints read
+ *
+ *          sum_j f_ij - s_i tau = 0,
+ *          sum_i f_ij - s_j tau = 0,
+ *          f_ij - U_ij tau <= 0,
+ *
+ * and tau is
+ *
+ * - 0: absent, the balances keep their right-hand sides and the capacities
+ *   are BoxConstraint; the inner Block is a plain AbstractBlock, which takes
+ *   no size Variable, so that lambda is fixed to one, unless bit 5 of
+ *   intDoEasy has the master put in its place a copy of it sized by lambda
+ *   [see AbstractBlock::set_size_variable()], in which the master writes
+ *   the changes the tester makes to it;
+ *
+ * - 1: a nonnegative ColVariable of the inner Block, declared with
+ *   Block::set_owned_size_variable() and tied to lambda by the master;
+ *
+ * - 2: a Variable of the master given to the inner Block, a
+ *   SizedTransportBlock, by Block::set_size_variable(), which writes it into
+ *   the rows above as it gets it; the capacities are FRowConstraint, so that
+ *   they can take it.
+ *
+ * Whether the master uses the size Variable, or the copy, is up to intDoEasy
+ * of the BundleSolver [see BundleSolver::intDoEasy], and the stabilization
+ * is up to its ComputeConfig. With a hard LagBFunction the parameter is
+ * ignored.
+ * The changes of supplies and capacities are written in the coefficients of
+ * tau when it is there, in the right-hand sides otherwise. */
+
+/*--------------------------------------------------------------------------*/
+/*------------------------------- CLASSES ----------------------------------*/
+/*--------------------------------------------------------------------------*/
+/// the transportation problem of an easy LagBFunction that takes its size
+/** An AbstractBlock with the transportation problem built by main(), whose
+ * balances "sc" and "dc" and finite capacities "bc" are all FRowConstraint,
+ * which takes the size Variable of its father [see
+ * Block::set_size_variable()]: each of those rows, whose finite sides are
+ * all equal to some c, gets the Variable with coefficient - c, and the
+ * finite sides go to zero. The supplies and capacities are then the
+ * coefficients of the Variable, which is how main() changes them [see
+ * size_variable_of()]. It takes a single Variable, and the same one again
+ * changes nothing; the rows that are there are rewritten, at any time, and
+ * \p issueAMod says which Modification are issued. */
+
+class SizedTransportBlock : public AbstractBlock
+{
+ public:
+
+ bool set_size_variable( Variable * size_var ,
+                         c_ModParam issueAMod = eNoBlck ) override {
+  auto tau = dynamic_cast< ColVariable * >( size_var );
+  if( ( ! tau ) || ( f_size && ( f_size != tau ) ) )
+   return( false );
+  if( f_size )  // there already
+   return( true );
+
+  f_size = tau;
+  auto scale = [ & ]( FRowConstraint & row ) {
+   const double c = std::isfinite( row.get_rhs() ) ? row.get_rhs()
+                                                     : row.get_lhs();
+   static_cast< p_LF >( row.get_function() )->add_variable( tau , - c ,
+                                                            issueAMod );
+   // the row registers itself with the Variable only when it receives the
+   // Modification, which issueAMod may not ask for
+   const auto & act = tau->active_stuff();
+   ThinVarDepInterface * me = & row;
+   if( ! std::binary_search( act.begin() , act.end() , me ) )
+    tau->add_active( me );
+   if( row.get_lhs() == row.get_rhs() )
+    row.set_both( 0.0 , issueAMod );
+   else
+    if( std::isfinite( row.get_rhs() ) )
+     row.set_rhs( 0.0 , issueAMod );
+    else
+     row.set_lhs( 0.0 , issueAMod );
+   };
+
+  for( auto & row : *get_static_constraint_v< FRowConstraint >( "sc" ) )
+   scale( row );
+  for( auto & row : *get_static_constraint_v< FRowConstraint >( "dc" ) )
+   scale( row );
+  #if DYNAMIC_bc
+   if( auto bc = get_dynamic_constraint< FRowConstraint >( "bc" ) )
+  #else
+   if( auto bc = get_static_constraint_v< FRowConstraint >( "bc" ) )
+  #endif
+    for( auto & row : *bc )
+     scale( row );
+
+  return( true );
+  }
+
+ /// the size Variable this Block has taken, nullptr if none
+ [[nodiscard]] ColVariable * get_given_size_variable( void ) const {
+  return( f_size );
+  }
+
+ private:
+
+ ColVariable * f_size = nullptr;  ///< the size Variable taken, if any
+};
+
 /*--------------------------------------------------------------------------*/
 /*------------------------------ FUNCTIONS ---------------------------------*/
+/*--------------------------------------------------------------------------*/
+/// the size Variable the rows of the transportation problem \p tb carry
+/** The one \p tb owns [see Block::get_size_variable()] or the one it has
+ * taken [see SizedTransportBlock], and nullptr if its rows carry none. */
+
+static ColVariable * size_variable_of( Block * tb )
+{
+ if( auto tau = tb->get_size_variable() )
+  return( static_cast< ColVariable * >( tau ) );
+ if( auto stb = dynamic_cast< SizedTransportBlock * >( tb ) )
+  return( stb->get_given_size_variable() );
+ return( nullptr );
+ }
+
 /*--------------------------------------------------------------------------*/
 // convex ==> minimize ==> negative numbers
 
@@ -660,6 +784,36 @@ static double LBF_value_by_copy( LagBFunction * lbf )
  if( ! copy.get_mirror_issues().empty() )
   return( NaN );
 
+ // Evaluate the original transportation problem, irrespective of the
+ // size chosen for this component in the last master solution: the size
+ // Variable is fixed to 1 in the copy if it is a Variable of the inner
+ // Block, and otherwise, being shared by the copy, taken out of its rows
+ // with its coefficient moved into their sides
+ if( auto tau = size_variable_of( lbf->get_inner_block() ) ) {
+  if( auto tau_copy = copy.mirror_of( tau ) ) {
+   tau_copy->is_fixed( false , eNoMod );
+   tau_copy->set_value( 1.0 );
+   tau_copy->is_fixed( true , eNoMod );
+   }
+  else {
+   std::vector< FRowConstraint * > rows;
+   for( auto stuff : tau->active_stuff() )
+    if( auto row = dynamic_cast< FRowConstraint * >( stuff ) )
+     if( row->get_Block() == & copy )
+      rows.push_back( row );
+   for( auto row : rows ) {
+    auto lf = static_cast< p_LF >( row->get_function() );
+    const Index ti = lf->is_active( tau );
+    const double a = lf->get_coefficient( ti );
+    row->remove_variable( ti , eNoMod );
+    if( std::isfinite( row->get_lhs() ) )
+     row->set_lhs( row->get_lhs() - a , eNoMod );
+    if( std::isfinite( row->get_rhs() ) )
+     row->set_rhs( row->get_rhs() - a , eNoMod );
+    }
+   }
+  }
+
  auto obj = copy.get_objective< FRealObjective >();
  auto clf = obj ? dynamic_cast< LinearFunction * >( obj->get_function() )
                 : nullptr;
@@ -727,27 +881,41 @@ static double LBF_value_by_copy( LagBFunction * lbf )
 
 /*--------------------------------------------------------------------------*/
 /// the value of the objective of NDOBlock in the current values of x
-/** A LagBFunction whose inner Block has no Solver is valued by copy [see
- * LBF_value_by_copy()], any other Function by computing it. */
+/** A LagBFunction whose inner Block has a size variable or no Solver is
+ * valued by copy [see LBF_value_by_copy()], a PolyhedralFunctionBlock by
+ * computing its PolyhedralFunction, since it may have no Objective, and any
+ * other Function by computing it; a Block with no Objective, as NDOBlock
+ * without the linear function, gives nothing. A sized inner Block must be
+ * evaluated at unit size. */
 
 static double NDO_value( void )
 {
  double value = 0;
- if( auto obj = NDOBlock->get_objective< FRealObjective >() ) {
+ // The root objective is optional; the typed getter throws if it is absent.
+ if( NDOBlock->get_objective() ) {
+  auto obj = NDOBlock->get_objective< FRealObjective >();
   obj->compute();
   value += obj->value();
   }
- for( Index b = 0 ; b < NDOBlock->get_number_nested_Blocks() ; ++b )
-  if( auto obj =
-      NDOBlock->get_nested_Block( b )->get_objective< FRealObjective >() ) {
+ for( Index b = 0 ; b < NDOBlock->get_number_nested_Blocks() ; ++b ) {
+  auto nb = NDOBlock->get_nested_Block( b );
+  if( auto pfb = dynamic_cast< p_PFB >( nb ) ) {
+   auto & pf = pfb->get_PolyhedralFunction();
+   pf.compute();
+   value += pf.get_value();
+   continue;
+   }
+  if( auto obj = dynamic_cast< FRealObjective * >( nb->get_objective() ) ) {
    auto lbf = dynamic_cast< LagBFunction * >( obj->get_function() );
-   if( lbf && lbf->get_inner_block()->get_registered_solvers().empty() )
+   if( lbf && ( size_variable_of( lbf->get_inner_block() ) ||
+                lbf->get_inner_block()->get_registered_solvers().empty() ) )
     value += LBF_value_by_copy( lbf );
    else {
     obj->compute();
     value += obj->value();
     }
    }
+  }
  return( value );
  }
 
@@ -810,14 +978,17 @@ static bool NDO_improves_along_LP_ray( Solver * slvrLP )
  for( Index i = 0 ; i < n ; ++i )
   (*NDOx)[ i ].set_value( x0[ i ] );
 
- const double eps = 1e-9 * std::max( { 1.0 , std::abs( f0 ) , std::abs( f1 ) } );
+ const double eps = 1e-9 * std::max( { 1.0 , std::abs( f0 ) ,
+                                       std::abs( f1 ) } );
  return( ( f1 < f0 - eps ) && ( f2 < f1 - eps ) );
  }
 
 /*--------------------------------------------------------------------------*/
 
-static bool SolveBoth( void ) 
+static bool SolveEach( void )
 {
+ // LPBlock with one Solver and NDOBlock with as many as its BlockSolverConfig
+ // attaches, each of the latter checked against the former
  try {
   // solve the LPBlock- - - - - - - - - - - - - - - - - - - - - - - - - - - -
   Solver * slvrLP = ( LPBlock->get_registered_solvers() ).front();
@@ -834,26 +1005,14 @@ static bool SolveBoth( void )
   double foLP = hsLP ? ( convex ? slvrLP->get_ub() : slvrLP->get_lb() )
                      : ( convex ? INF : -INF );
 
-  // solve the NODBlock - - - - - - - - - - - - - - - - - - - - - - - - - - -
-  Solver * slvrNDO = ( NDOBlock->get_registered_solvers() ).front();
-  #if DETACH_NDO
-   NDOBlock->unregister_Solver( slvrNDO );
-   NDOBlock->register_Solver( slvrNDO );
-  #endif
-  auto startNDO = std::chrono::system_clock::now();
-  int rtrnNDO = slvrNDO->compute( false );
-  auto endNDO = std::chrono::system_clock::now();
-  double tNDO = std::chrono::duration< double >( endNDO - startNDO ).count();
-  bool hsNDO = ( ( rtrnNDO >= Solver::kOK ) && ( rtrnNDO < Solver::kError ) )
-              || ( rtrnNDO == Solver::kLowPrecision );
-  double foNDO = hsNDO ? ( convex ? slvrNDO->get_ub() : slvrNDO->get_lb() )
-                       : ( convex ? INF : -INF );
-
-  // bespoke verdict, LPBlock against NDOBlock, covering the conditional
-  // valid-bound doubling, then the per-instance line of common_utils - - - -
-  bool ok = false;
-  std::string verdict = "KO";
-  bool decided = false;
+  auto tok = []( bool hs , int rtrn , double fo ) -> std::string {
+   if( hs )                              return( fmt_obj( fo ) );
+   if( rtrn == Solver::kInfeasible )     return( "Unfeas" );
+   if( rtrn == Solver::kUnbounded )      return( "Unbounded" );
+   return( "Error!" );
+   };
+  std::vector< double > times = { tLP };
+  std::vector< std::string > values = { tok( hsLP , rtrnLP , foLP ) };
 
   /* The two values are compared at the relative tolerance below, save that a
    * Solver answering kLowPrecision has declared that it did not reach the
@@ -865,8 +1024,6 @@ static bool SolveBoth( void )
    * tolerance: the answer is off by the gap at worst, and the comparison
    * carries the ordinary tolerance on top of it. */
 
-  double tol = 2e-7 * max( double( 1 ) , abs( max( foLP , foNDO ) ) );
-
   auto declared_gap = []( Solver * slvr , int rtrn ) -> double {
    if( rtrn != Solver::kLowPrecision )
     return( 0 );
@@ -877,64 +1034,89 @@ static bool SolveBoth( void )
    return( abs( ub - lb ) );
    };
 
-  const double gap = declared_gap( slvrLP , rtrnLP ) +
-                     declared_gap( slvrNDO , rtrnNDO );
-  const bool inexact = ( gap > 0 );
-  tol += gap;
-
-  if( hsLP && hsNDO && ( abs( foLP - foNDO ) <= tol ) ) {
-   ok = true; verdict = inexact ? "OK(f~)" : "OK(f)"; decided = true;
-   }
-
-  if( ( ! decided ) && hsLP && ( rtrnNDO == Solver::kUnbounded ) ) {
-   /* Weird case: the LP found an optimal solution but the NDO declared the
-    * problem unbounded below, because the tentative lb is too high; if so,
-    * accept the run and lower (double) the bound. */
-   if( ( convex && ( foNDO <= bound * ( 1 + 1e-9 ) ) ) ||
-       ( ( ! convex ) && ( foNDO >= bound * ( 1 + 1e-9 ) ) ) ) {
-    bound *= 2;
-    if( convex )
-     NDOBlock->set_valid_lower_bound( -bound );
-    else
-     NDOBlock->set_valid_upper_bound( bound );
-    ok = true; verdict = "OK(?bound?)"; decided = true;
+  // solve the NDOBlock with each of its Solver- - - - - - - - - - - - - - - -
+  // bespoke verdict of each against LPBlock, covering the conditional valid
+  // bound, which is doubled once, after all of them, if any of them has
+  // stopped at it; then the per-instance line of common_utils
+  bool ok = true;
+  std::string verdict;
+  bool dbl_bound = false;
+  const auto slvrs = NDOBlock->get_registered_solvers();  // a copy
+  for( auto slvrNDO : slvrs ) {
+   if( DetachNDO ) {
+    NDOBlock->unregister_Solver( slvrNDO );
+    NDOBlock->register_Solver( slvrNDO );
     }
-   }
+   auto startNDO = std::chrono::system_clock::now();
+   int rtrnNDO = slvrNDO->compute( false );
+   auto endNDO = std::chrono::system_clock::now();
+   times.push_back(
+           std::chrono::duration< double >( endNDO - startNDO ).count() );
+   bool hsNDO = ( ( rtrnNDO >= Solver::kOK ) && ( rtrnNDO < Solver::kError ) )
+                || ( rtrnNDO == Solver::kLowPrecision );
+   double foNDO = hsNDO ? ( convex ? slvrNDO->get_ub() : slvrNDO->get_lb() )
+                        : ( convex ? INF : -INF );
+   values.push_back( tok( hsNDO , rtrnNDO , foNDO ) );
 
-  if( ( ! decided ) && ( rtrnLP == Solver::kInfeasible ) &&
-      ( rtrnNDO == Solver::kInfeasible ) ) {
-   ok = true; verdict = "OK(?e?)"; decided = true;
-   }
+   std::string v = "KO";
 
-  if( ( ! decided ) && ( rtrnLP == Solver::kUnbounded ) &&
-      ( rtrnNDO == Solver::kUnbounded ) ) {
-   ok = true; verdict = "OK(u)"; decided = true;
-   }
+   const double gap = declared_gap( slvrLP , rtrnLP ) +
+                      declared_gap( slvrNDO , rtrnNDO );
+   const double tol = 2e-7 * max( double( 1 ) , abs( max( foLP , foNDO ) ) )
+                      + gap;
 
-  if( ( ! decided ) && ( rtrnLP == Solver::kUnbounded ) &&
-      ( ( rtrnNDO == Solver::kStopIter ) ||
-        ( rtrnNDO == Solver::kStopTime ) ) ) {
-   /* The LP has been proved unbounded, and the NDO Solver has run out of
-    * iterations or of time on its way down, which is what it does when the
-    * objective decreases so slowly along the unbounded direction that the
-    * tentative bound cannot be crossed in time. The two agree if the
-    * objective of NDOBlock improves along the ray the LP gives as the
-    * certificate [see NDO_improves_along_LP_ray()]. */
-   if( NDO_improves_along_LP_ray( slvrLP ) ) {
-    ok = true; verdict = "OK(u~)"; decided = true;
+   if( hsLP && hsNDO && ( abs( foLP - foNDO ) <= tol ) )
+    v = ( gap > 0 ) ? "OK(f~)" : "OK(f)";
+
+   if( ( v == "KO" ) && hsLP && ( rtrnNDO == Solver::kUnbounded ) ) {
+    /* Weird case: the LP found an optimal solution but the NDO declared the
+     * problem unbounded below, because the tentative lb is too high; if so,
+     * accept the run and lower (double) the bound. */
+    if( ( convex && ( foNDO <= bound * ( 1 + 1e-9 ) ) ) ||
+        ( ( ! convex ) && ( foNDO >= bound * ( 1 + 1e-9 ) ) ) ) {
+     dbl_bound = true;
+     v = "OK(?bound?)";
+     }
     }
+
+   if( ( v == "KO" ) && ( rtrnLP == Solver::kInfeasible ) &&
+       ( rtrnNDO == Solver::kInfeasible ) )
+    v = "OK(?e?)";
+
+   if( ( v == "KO" ) && ( rtrnLP == Solver::kUnbounded ) &&
+       ( rtrnNDO == Solver::kUnbounded ) )
+    v = "OK(u)";
+
+   if( ( v == "KO" ) && ( rtrnLP == Solver::kUnbounded ) &&
+       ( ( rtrnNDO == Solver::kStopIter ) ||
+         ( rtrnNDO == Solver::kStopTime ) ) ) {
+    /* The LP has been proved unbounded, and the NDO Solver has run out of
+     * iterations or of time on its way down, which is what it does when the
+     * objective decreases so slowly along the unbounded direction that the
+     * tentative bound cannot be crossed in time. The two agree if the
+     * objective of NDOBlock improves along the ray the LP gives as the
+     * certificate [see NDO_improves_along_LP_ray()]. */
+    if( NDO_improves_along_LP_ray( slvrLP ) )
+     v = "OK(u~)";
+    }
+
+   // the verdict of the line is the first KO, or that of the last Solver
+   if( v == "KO" )
+    ok = false;
+   if( verdict.empty() || ( verdict.compare( 0 , 2 , "KO" ) != 0 ) )
+    verdict = v;
    }
 
-  auto tok = []( bool hs , int rtrn , double fo ) -> std::string {
-   if( hs )                              return( fmt_obj( fo ) );
-   if( rtrn == Solver::kInfeasible )     return( "Unfeas" );
-   if( rtrn == Solver::kUnbounded )      return( "Unbounded" );
-   return( "Error!" );
-   };
-  print_instance_line(
-   { tLP , tNDO } ,
-   { tok( hsLP , rtrnLP , foLP ) , tok( hsNDO , rtrnNDO , foNDO ) } ,
-   std::numeric_limits< double >::quiet_NaN() , verdict );
+  if( dbl_bound ) {
+   bound *= 2;
+   if( convex )
+    NDOBlock->set_valid_lower_bound( -bound );
+   else
+    NDOBlock->set_valid_upper_bound( bound );
+   }
+
+  print_instance_line( times , values ,
+                       std::numeric_limits< double >::quiet_NaN() , verdict );
   return( ok );
   }
  catch( exception &e ) {
@@ -945,7 +1127,7 @@ static bool SolveBoth( void )
   cerr << "Error: unknown exception thrown" << endl;
   exit( 1 );
   }
- }  // end( SolveBoth )
+ }  // end( SolveEach )
 
 /*--------------------------------------------------------------------------*/
 
@@ -959,76 +1141,88 @@ int main( int argc , char **argv )
 
  assert( SKIP_BEAT >= 0 );
 
- long int seed = 0;
- Index wchg = 511;
- int nf = 1;
- int nt = 1;
- double dens = 3;
- Index n_repeat = 40;
- Index n_change = 10;
- double p_change = 0.5;
+ round_opts.wchg = 511;
+ static int nf = 1;
+ static int nt = 1;
+ static double dens = 3;
 
- switch( argc ) {
-  case( 10 ): Str2Sthg( argv[ 9 ] , p_change );
-  case( 9 ): Str2Sthg( argv[ 8 ] , n_change );
-  case( 8 ): Str2Sthg( argv[ 7 ] , n_repeat );
-  case( 7 ): Str2Sthg( argv[ 6 ] , dens );
-  case( 6 ): Str2Sthg( argv[ 5 ] , nt );
-  case( 5 ): Str2Sthg( argv[ 4 ] , nf );
-  case( 4 ): Str2Sthg( argv[ 3 ] , nvar );
-  case( 3 ): Str2Sthg( argv[ 2 ] , wchg );
-  case( 2 ): Str2Sthg( argv[ 1 ] , seed );
-             break;
-  default: cerr << "Usage: " << argv[ 0 ] <<
-	   " seed [wchg nvar #nf #nt dens #rounds #chng %chng]"
- 		<< endl <<
-           "       wchg: what to change, coded bit-wise [511]"
-		<< endl <<
-           "             0 = add rows, 1 = delete rows "
-		<< endl <<
-           "             2 = modify rows, 3 = modify constants"
-		<< endl <<
-           "             4 = change global lower/upper bound"
-		<< endl <<
-           "             5 = modify costs, 6 = modify demands"
-		<< endl <<
-           "             7 = modify flow bounds"
-		<< endl <<
-           "             8 = change linear objective"
-		<< endl <<
-           "             9 = each LagBFunction dualises a random subset "
-                                              "(exercises sparse Lambda)"
-		<< endl <<
-           "            10 = remove one dual_pair from a single LagBFunction "
-                                              "(naked, not GroupMod;"
-		<< endl <<
-           "                 exercises dense->sparse auto-promotion + "
-                                              "per-Function Mod dispatch)"
-  #if DYNAMIC_VARS > 0
-		<< endl <<
-           "             (with DYNAMIC_VARS, bit 7 = add variables, "
-                                              "bit 8 = delete variables)"
-  #endif
-	        << endl <<
-           "       nvar: number of variables [10]"
-	        << endl <<
-           "       |#nf|: number of PolyFunction (< 0: linear function) [1]"
-	        << endl <<
-           "       |#nt|: number of transportation (< 0: easy comp.) [1]"
-	        << endl <<
-           "       dens: rows / variables [3]"
-	        << endl <<
-           "       #rounds: how many iterations [40]"
-	        << endl <<
-           "       #chng: number of changes [10]"
-	        << endl <<
-           "       %chng: probability of changing [0.5]"
-	        << endl;
-	   return( 1 );
-  }
+ docopt_desc = "SMS++ LagBFunction test; -S gives the BlockSolverConfig of\n"
+               "the NDOBlock [NDOPar.txt, NDOPar-Hard.txt if nt > 0].\n";
+ add_round_options(
+  "                                    bit 0 add rows, bit 1 delete rows,\n"
+  "                                    bit 2 modify rows, bit 3 modify\n"
+  "                                    constants, bit 4 change global\n"
+  "                                    lower/upper bound, bit 5 modify\n"
+  "                                    costs, bit 6 modify demands,\n"
+  "                                    bit 7 modify flow bounds, bit 8\n"
+  "                                    change linear objective, bit 9\n"
+  "                                    each LagBFunction dualises a\n"
+  "                                    random subset, bit 10 remove one\n"
+  "                                    dual_pair from a LagBFunction,\n"
+  "                                    bit 11 add one dual_pair to a\n"
+  "                                    LagBFunction, bit 12 the inner\n"
+  "                                    Block of an easy LagBFunction\n"
+  "                                    issues an NBModification\n"
+ #if DYNAMIC_VARS > 0
+  "                                    (with DYNAMIC_VARS, bit 7 add\n"
+  "                                    variables, bit 8 delete variables)\n"
+ #endif
+  );
+ short_opts += "N:f:t:d:z:X:";
+ const std::vector< option > my_opts = {
+   { "nvar" , required_argument , nullptr , 'N' } ,
+   { "nf" , required_argument , nullptr , 'f' } ,
+   { "nt" , required_argument , nullptr , 't' } ,
+   { "dens" , required_argument , nullptr , 'd' } ,
+   { "size" , required_argument , nullptr , 'z' } ,
+   { "detach" , required_argument , nullptr , 'X' } };
+ long_opts.insert( std::prev( long_opts.end() ) ,
+                   my_opts.begin() , my_opts.end() );
+ help +=
+  "  -N, --nvar <n>                  number of variables [10]\n"
+  "  -f, --nf <n>                    |nf| PolyhedralFunction (< 0:\n"
+  "                                  linear function) [1]\n"
+  "  -t, --nt <n>                    |nt| transportation problems\n"
+  "                                  (< 0: easy components) [1]\n"
+  "  -d, --dens <x>                  rows / variables [3]\n"
+  "  -z, --size <0|1|2>              size Variable of the easy\n"
+  "                                  components: 0 none, 1 owned,\n"
+  "                                  2 given [0]\n"
+  "  -X, --detach <0|1>              if the Solver of NDOBlock are\n"
+  "                                  detached and re-attached [0]\n"
+;
+
+ // the instance is generated, so no input file is needed
+ filename_optional = true;
+
+ process_args( argc , argv , []( int opt ) {
+   if( process_round_option( opt ) )
+    return( true );
+   switch( opt ) {
+    case( 'N' ): Str2Sthg( optarg , nvar ); return( true );
+    case( 'f' ): Str2Sthg( optarg , nf ); return( true );
+    case( 't' ): Str2Sthg( optarg , nt ); return( true );
+    case( 'd' ): Str2Sthg( optarg , dens ); return( true );
+    case( 'z' ): Str2Sthg( optarg , SizeEasy ); return( true );
+    case( 'X' ): Str2Sthg( optarg , DetachNDO ); return( true );
+    default: return( false );
+    }
+   } );
+
+ long int seed = round_opts.seed;
+ Index wchg = round_opts.wchg;
+ Index n_repeat = round_opts.n_repeat;
+ Index n_change = round_opts.n_change;
+ double p_change = round_opts.p_change;
+ std::string ndo_par = sconf_file;
 
  if( nvar < 1 ) {
   cout << "error: nvar too small";
+  exit( 1 );
+  }
+
+ if( ( SizeEasy < 0 ) || ( SizeEasy > 2 ) ) {
+  cout << "error: size must be 0, 1 or 2";
   exit( 1 );
   }
 
@@ -1036,6 +1230,9 @@ int main( int argc , char **argv )
  nf = std::abs( nf );
  bool HasEasy = ( nt < 0 );
  nt = std::abs( nt );
+
+ if( ndo_par.empty() )
+  ndo_par = ( nt && ( ! HasEasy ) ) ? "NDOPar-Hard.txt" : "NDOPar.txt";
 
  // wchg bit 9: each LagBFunction dualises only a random subset (about
  // half) of the NDOBlock x variables, instead of all of them. Different
@@ -1235,7 +1432,8 @@ int main( int argc , char **argv )
    // keeps the LPBlock-vs-NDOBlock comparison mathematically sound.
    Subset subset;
    if( sparse_subset )
-    subset = GenerateSubset( nvar , std::max( Index( 1 ) , Index( nvar / 2 ) ) );
+    subset = GenerateSubset( nvar , std::max( Index( 1 ) ,
+                                              Index( nvar / 2 ) ) );
    else {
     subset.resize( nvar );
     std::iota( subset.begin() , subset.end() , Index( 0 ) );
@@ -1367,9 +1565,26 @@ int main( int argc , char **argv )
    auto TNDOp = new AbstractBlock( NDOBlock );
    TNDOp->set_name( "NDO-TB_" + std::to_string( p ) );
 
-   // construct the inner Block for the LagBFunction
-   auto IBNDOp = new AbstractBlock();
+   // construct the inner Block for the LagBFunction, one that takes its
+   // size Variable if it is to be given one [see SizeEasy]
+   const bool own_size = HasEasy && ( SizeEasy == 1 );
+   const bool row_caps = HasEasy && ( SizeEasy > 0 );
+   p_AB IBNDOp = ( HasEasy && ( SizeEasy == 2 ) )
+                 ? new SizedTransportBlock() : new AbstractBlock();
    IBNDOp->set_name( "IB-NDO-TB_" + std::to_string( p ) );
+
+   // the size Variable owned by the inner Block, if any, which the master
+   // ties to lambda
+   ColVariable * tau_k = nullptr;
+   if( own_size ) {
+    tau_k = new ColVariable();
+
+    tau_k->set_type( ColVariable::kNonNegative , eNoMod );
+    tau_k->set_value( 1.0 );  // initial value only; tau_k remains free
+
+    IBNDOp->add_static_variable( *tau_k , "tau" );
+    IBNDOp->set_owned_size_variable( tau_k );
+    }
 
    // construct the flow variables
    auto f = new boost::multi_array< ColVariable , 2 >(
@@ -1388,16 +1603,20 @@ int main( int argc , char **argv )
 
    // initialize the source constraints
    for( Index i = 0 ; i < nvar ; ++i ) {
-    // \sum_{ j \in J } x[ i ][ j ] == s[ i ] 
-    (*sc)[ i ].set_both( s[ i ] , eNoMod );
+    // sum_j f[i][j] == s[i], or sum_j f[i][j] - s[i] * tau_k == 0
+    auto lf = new LinearFunction();
 
-    v_coeff_pair cf( nvar );
-    for( Index j = 0 ; j < nvar ; ++j ) {
-     cf[ j ].first = & (*f)[ i ][ j ];
-     cf[ j ].second = 1;
+    for( Index j = 0 ; j < nvar ; ++j )
+     lf->add_variable( &(*f)[ i ][ j ] , 1.0 , eNoMod );
+
+    if( own_size ) {
+     lf->add_variable( tau_k , -s[ i ] , eNoMod );
+     (*sc)[ i ].set_both( 0.0 , eNoMod );
      }
+    else
+     (*sc)[ i ].set_both( s[ i ] , eNoMod );
 
-    (*sc)[ i ].set_function( new LinearFunction( std::move( cf ) ) );
+    (*sc)[ i ].set_function( lf , eNoMod );
     }
 
    // pass the source constraints to the inner Block
@@ -1408,42 +1627,75 @@ int main( int argc , char **argv )
  
    // initialize the destination constraints
    for( Index j = 0 ; j < nvar ; ++j ) {
-    // \sum_{ i \in I } x[ i ][ j ] == d[ j ] == s[ j ]
-    (*dc)[ j ].set_both( s[ j ] , eNoMod );
+    // sum_i f[i][j] == s[j], or sum_i f[i][j] - s[j] * tau_k == 0
+    auto lf = new LinearFunction();
 
-    LinearFunction::v_coeff_pair cf( nvar );
-    for( Index i = 0 ; i < nvar ; ++i ) {
-     cf[ i ].first = & (*f)[ i ][ j ];
-     cf[ i ].second = 1;
+    for( Index i = 0 ; i < nvar ; ++i )
+     lf->add_variable( &(*f)[ i ][ j ] , 1.0 , eNoMod );
+
+    if( own_size ) {
+     lf->add_variable( tau_k , -s[ j ] , eNoMod );
+     (*dc)[ j ].set_both( 0.0 , eNoMod );
      }
+    else
+     (*dc)[ j ].set_both( s[ j ] , eNoMod );
 
-    (*dc)[ j ].set_function( new LinearFunction( std::move( cf ) ) );
+    (*dc)[ j ].set_function( lf , eNoMod );
     }
 
    // pass the destination constraints to the inner Block
    IBNDOp->add_static_constraint( *dc , "dc" );
 
-   if( nic ) {  // construct the box constraints (if any)
-    #if DYNAMIC_bc
-     auto bc = new std::list< BoxConstraint >( nic );
-    #else
-     auto bc = new std::vector< BoxConstraint >( nic );
-    #endif
-    auto bcit = bc->begin();
+   if( nic ) {  // construct the finite capacity constraints (if any)
+    if( row_caps ) {
+     // f[i][j] <= U[i][j], or f[i][j] - U[i][j] * tau_k <= 0: a row, so
+     // that it can take the size Variable
+     #if DYNAMIC_bc
+      auto bc = new std::list< FRowConstraint >( nic );
+     #else
+      auto bc = new std::vector< FRowConstraint >( nic );
+     #endif
+     auto bcit = bc->begin();
 
-    for( Index i = 0 ; i < nvar ; ++i )
-     for( Index j = 0 ; j < nvar ; ++j )
-      if( U[ i ][ j ] < INF ) {
-       bcit->set_variable( & (*f)[ i ][ j ] , eNoMod );
-       (bcit++)->set_rhs( U[ i ][ j ] , eNoMod );
-       }
+     for( Index i = 0 ; i < nvar ; ++i )
+      for( Index j = 0 ; j < nvar ; ++j )
+       if( U[ i ][ j ] < INF ) {
+        auto lf = new LinearFunction();
+        lf->add_variable( &(*f)[ i ][ j ] , 1.0 , eNoMod );
+        if( own_size )
+         lf->add_variable( tau_k , -U[ i ][ j ] , eNoMod );
+        bcit->set_function( lf , eNoMod );
+        bcit->set_lhs( -INF , eNoMod );
+        (bcit++)->set_rhs( own_size ? 0.0 : U[ i ][ j ] , eNoMod );
+        }
 
-    // pass the box constraintsto the AbstractBlock
-    #if DYNAMIC_bc
-     IBNDOp->add_dynamic_constraint( *bc , "bc" );
-    #else
-     IBNDOp->add_static_constraint( *bc , "bc" );
-    #endif
+     #if DYNAMIC_bc
+      IBNDOp->add_dynamic_constraint( *bc , "bc" );
+     #else
+      IBNDOp->add_static_constraint( *bc , "bc" );
+     #endif
+     }
+    else {
+     #if DYNAMIC_bc
+      auto bc = new std::list< BoxConstraint >( nic );
+     #else
+      auto bc = new std::vector< BoxConstraint >( nic );
+     #endif
+     auto bcit = bc->begin();
+
+     for( Index i = 0 ; i < nvar ; ++i )
+      for( Index j = 0 ; j < nvar ; ++j )
+       if( U[ i ][ j ] < INF ) {
+        bcit->set_variable( & (*f)[ i ][ j ] , eNoMod );
+        (bcit++)->set_rhs( U[ i ][ j ] , eNoMod );
+        }
+
+     #if DYNAMIC_bc
+      IBNDOp->add_dynamic_constraint( *bc , "bc" );
+     #else
+      IBNDOp->add_static_constraint( *bc , "bc" );
+     #endif
+     }
     }
  
    // construct the objective
@@ -1604,44 +1856,18 @@ int main( int argc , char **argv )
   }
 
  {
-  // for NDOBlock do this by reading appropriate BlockSolverConfig from
-  // files and apply() it to the NDOBlock
-  // load the BSC via Configuration::deserialize; dynamic_cast back so we
-  // can mutate the BundleSolver intDoEasy parameter below (which requires
-  // the static BlockSolverConfig type). Meta-config (nested map) is NOT
-  // supported here because of the per-Solver mutation pattern.
-  auto cfg = Configuration::deserialize( "NDOPar.txt" );
-  auto bsc = dynamic_cast< BlockSolverConfig * >( cfg );
-  if( ! bsc ) {
-   cerr << "Error: NDOPar.txt does not contain a BlockSolverConfig" << endl;
-   delete( cfg );
+  // for NDOBlock do this by reading the BlockSolverConfig, or the
+  // meta-config, of ndo_par and apply() it to the NDOBlock; whether the
+  // Solver treat the LagBFunction as easy components, and which of their
+  // dual values they keep, is in that file (intDoEasy of BundleSolver),
+  // which must agree with the sign of #nt
+  auto cfg = Configuration::deserialize( ndo_par );
+  if( ! cfg ) {
+   cerr << "Error: cannot load BSC from " << ndo_par << endl;
    return( 1 );
    }
-
-  // specialised treatment for BundleSolver:  ensure the "easy components"
-  // parameter is properly set as HasEasy requires
-  //
-  // completely by chance ;-P, the bits 5, 6 and 7 of wchg correspond to the
-  // bits 1, 2 and 3 of intDoEasy in BundleSolver, in that if, say, bit 5 of
-  // wchg is 1 than bit 1 of intDoEasy must be 1 because the corresponding
-  // data structure needs be kept. however, if bit 6 of wchg is 1, then also
-  // bit 3 (in addition to bit 2) of intDoEasy must be 1. set intDoEasy to
-  // the "minimum" set of 1 bits required to support wchg
-  for( Index i = 0 ; i < bsc->num_ComputeConfig() ; ++i )
-   if( ( bsc->get_SolverName( i ) == "BundleSolver" ) ||
-       ( bsc->get_SolverName( i ) == "ParallelBundleSolver" ) ) {
-    int val = 0;
-    if( HasEasy ) {
-     val = 1 | ( ( wchg & 224 ) >> 4 );
-     if( wchg & 64 )
-      val |= 8;
-     }
-
-    bsc->get_SolverConfig( i )->set_par( "intDoEasy" , val );
-    }
-
-  s_config_Block( NDOBlock , bsc , "NDOPar.txt" );
-  delete( bsc );
+  s_config_Block( NDOBlock , cfg , ndo_par );
+  delete( cfg );
 
   #if( LOG_LEVEL >= 4 )
    // in the extremely verbose mode, set an event that spits out the LPs
@@ -1660,8 +1886,10 @@ int main( int argc , char **argv )
        auto FRO =
 	 NDOBlock->get_nested_Block( p )->get_objective< FRealObjective >();
        auto LBF = static_cast< p_LBF >( FRO->get_function() );
-       auto slv =
-	LBF->get_nested_Block( 0 )->get_registered_solvers().front();
+       auto inner = LBF->get_inner_block();
+       if( ! inner )
+	throw( std::logic_error( "LagBFunction without inner Block" ) );
+       auto slv = inner->get_registered_solvers().front();
        slv->set_par( slv->str_par_str2idx( "strOutputFile" ) ,
 		     "TB-" + std::to_string( p - nf ) + "-" +
 		     std::to_string( slv->get_elapsed_calls() ) + "-" +
@@ -1681,7 +1909,8 @@ int main( int argc , char **argv )
 
  #if( LOG_LEVEL >= 2 )
   #if( LOG_ON_COUT )
-   ( ( NDOBlock->get_registered_solvers() ).front() )->set_log( &cout );
+   for( auto slvr : NDOBlock->get_registered_solvers() )
+    slvr->set_log( &cout );
   #else
    ofstream LOGFile( logF , ofstream::out );
    if( ! LOGFile.is_open() )
@@ -1689,7 +1918,8 @@ int main( int argc , char **argv )
    else {
     LOGFile.setf( ios::scientific, ios::floatfield );
     LOGFile << setprecision( 10 );
-    ( ( NDOBlock->get_registered_solvers() ).front() )->set_log( &LOGFile );
+    for( auto slvr : NDOBlock->get_registered_solvers() )
+     slvr->set_log( &LOGFile );
     }
   #endif
 
@@ -1707,7 +1937,7 @@ int main( int argc , char **argv )
 
  LOG1( "First call: " );
 
- bool AllPassed = SolveBoth();
+ bool AllPassed = SolveEach();
  
  // main loop - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
  // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -1753,7 +1983,9 @@ int main( int argc , char **argv )
    NDOTr = static_cast< p_AB >( NDOBlock->get_nested_Block( bn ) );
    LBF = static_cast< p_LBF >(
 		NDOTr->get_objective< FRealObjective >()->get_function() );
-   NDOTr = static_cast< p_AB >( LBF->get_nested_Block( 0 ) );
+   NDOTr = static_cast< p_AB >( LBF->get_inner_block() );
+   if( ! NDOTr )
+    throw( std::logic_error( "LagBFunction without inner Block" ) );
    LOG1( rep << "[TB " << bn - nf << "]: ");
    }
 
@@ -2066,19 +2298,27 @@ int main( int argc , char **argv )
    #endif
 
    // in the transportation problem inside the LagBFunction these are the
-   // RHS of the demand and supply constraints: send all the corresponding
-   // Modification to a new channel
+   // RHS of the demand and supply constraints, or the coefficients of
+   // tau_k when scaled: send all the corresponding Modification to a
+   // new channel
    Observer::ChnlName chnl = NDOTr->open_channel();
    const auto iAM = Observer::make_par( eModBlck , chnl );
 
-   auto dc = NDOTr->get_static_constraint_v< FRowConstraint >( "dc" );
+   auto tau = size_variable_of( NDOTr );
+   auto update_balances = [&]( std::vector< FRowConstraint > * rows ) {
+    if( tau ) {
+     for( Index j = 0 ; j < nvar ; ++j ) {
+      auto lf = static_cast< p_LF >( (*rows)[ j ].get_function() );
+      lf->modify_coefficient( lf->is_active( tau ) , -s[ j ] , iAM );
+      }
+     return;  // the scaled rows keep both sides equal to zero
+     }
+    for( Index j = 0 ; j < nvar ; ++j )
+     (*rows)[ j ].set_both( s[ j ] , iAM );
+    };
 
-   for( Index j = 0 ; j < nvar ; ++j )
-    (*dc)[ j ].set_both( s[ j ] , iAM );
-
-   dc = NDOTr->get_static_constraint_v< FRowConstraint >( "sc" );
-   for( Index j = 0 ; j < nvar ; ++j )
-    (*dc)[ j ].set_both( s[ j ] , iAM );
+   update_balances( NDOTr->get_static_constraint_v< FRowConstraint >( "dc" ) );
+   update_balances( NDOTr->get_static_constraint_v< FRowConstraint >( "sc" ) );
 
    NDOTr->close_channel( chnl );  // then close the chanel
 
@@ -2094,13 +2334,16 @@ int main( int argc , char **argv )
 
   // change flow bounds - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-  if( LPTr && ( wchg & 128 ) && ( dis( rg ) <= p_change ) )
-   #if DYNAMIC_bc
-    if( auto bc = NDOTr->get_dynamic_constraint< BoxConstraint >( "bc" ) )
-   #else
-    if( auto bc = NDOTr->get_static_constraint_v< BoxConstraint >( "bc" ) )
-   #endif
-    if( Index tochange = Index( dis( rg ) * nvar * nvar / 7 ) ) {
+  if( LPTr && ( wchg & 128 ) && ( dis( rg ) <= p_change ) ) {
+   // The same modification sequence applies to either representation and
+   // to both static vectors and dynamic lists of capacity constraints.
+   auto change_bounds = [&]( auto * bc ) {
+    if( ! bc )
+     return;
+    const Index tochange = std::min( Index( bc->size() ) ,
+                                    Index( dis( rg ) * nvar * nvar / 7 ) );
+    if( ! tochange )
+     return;
      LOG1( "changed " << tochange << " flow bounds" );
 
      RealVector tmpU( tochange );
@@ -2109,8 +2352,8 @@ int main( int argc , char **argv )
      auto lf = static_cast< p_LF >(
 		  LPTr->get_objective< FRealObjective >()->get_function() );
 
-     // in the transportation problem inside the LagBFunction� these are
-     // the RHS of the box constraints: send all the corresponding
+     // In the inner transportation problem these are numeric box bounds,
+     // or coefficients of tau_k in scaled rows. Send all the corresponding
      // Modification to a new channel
      Observer::ChnlName chnl = NDOTr->open_channel();
      const auto iAM = Observer::make_par( eModBlck , chnl );
@@ -2124,21 +2367,39 @@ int main( int argc , char **argv )
      // if a bound is zero it must remain so, and if it is nonzero it must
      // remain so
 
+     auto tau = size_variable_of( NDOTr );
+     auto update_bound = [&]( RowConstraint & bound , double & value ) {
+      if( tau ) {
+       auto blf = static_cast< p_LF >(
+                             static_cast< FRowConstraint & >( bound ).
+                             get_function() );
+       const Index ti = blf->is_active( tau );
+       if( blf->get_coefficient( ti ) != 0 ) {
+        while( value == 0 )
+         value = 5 * dis( rg );
+        blf->modify_coefficient( ti , -value , iAM );
+        }
+       else
+        value = 0;
+       return;  // the scaled capacity row keeps its RHS at zero
+       }
+      if( bound.get_rhs() != 0 ) {
+       while( value == 0 )
+        value = 5 * dis( rg );
+       bound.set_rhs( value , iAM );
+       }
+      else
+       value = 0;
+      };
+
      if( dis( rg ) < 0.5 ) {  // in 50% of the cases, do a ranged change
       LOG1( "(r) - " );
       Index strt = dis( rg ) * ( bc->size() - tochange );
       Index stp = strt + tochange;
 
       auto bcit = std::next( bc->begin() , strt );
-      for( Index h = 0 ; h < tochange ; ++h , ++bcit ) {
-       if( bcit->get_rhs() != 0 ) {  // the bound was nonzero
-	while( tmpU[ h ] == 0 )      // if by chance a zero was there
-	 tmpU[ h ] = 5 * dis( rg );  // this must not be
-	bcit->set_rhs( tmpU[ h ] , iAM );
-        }
-       else                          // the bound was zero
-	tmpU[ h ] = 0;               // this must not change
-       }
+      for( Index h = 0 ; h < tochange ; ++h , ++bcit )
+       update_bound( *bcit , tmpU[ h ] );
 
       NDOTr->close_channel( chnl );  // then close the chanel
 
@@ -2160,26 +2421,12 @@ int main( int argc , char **argv )
        for( Index h = 0 ; h < tochange ; ++h ) {
         auto nnh = nms[ h ];
         std::advance( bcit , nnh - nh );
-	if( bcit->get_rhs() != 0 ) {  // the bound was nonzero
-	 while( tmpU[ h ] == 0 )      // if by chance a zero was there
-	  tmpU[ h ] = 5 * dis( rg );  // this must not be
-	 bcit->set_rhs( tmpU[ h ] , iAM );
-	 }
-	else                          // the bound was zero
-	 tmpU[ h ] = 0;               // this must not change
+        update_bound( *bcit , tmpU[ h ] );
         nh = nnh;
         }
       #else
-       for( Index h = 0 ; h < tochange ; ++h ) {
-	const Index nh = nms[ h ];
-	if( (*bc)[ nh ].get_rhs() != 0 ) {  // the bound was nonzero
-	 while( tmpU[ h ] == 0 )            // if by chance a zero was there
-	  tmpU[ h ] = 5 * dis( rg );        // this must not be
-	 (*bc)[ nh ].set_rhs( tmpU[ h ] , iAM );
-	 }
-	else                                // the bound was zero
-	 tmpU[ h ] = 0;                     // this must not change
-        }
+       for( Index h = 0 ; h < tochange ; ++h )
+        update_bound( (*bc)[ nms[ h ] ] , tmpU[ h ] );
       #endif
 
       NDOTr->close_channel( chnl );  // then close the chanel
@@ -2193,7 +2440,42 @@ int main( int argc , char **argv )
 
       lf->modify_coefficients( std::move( tmpU ) , std::move( nms ) , true ); 
       }
-     }
+    };
+
+   auto change_box_bounds = [&]() {
+    #if DYNAMIC_bc
+     change_bounds( NDOTr->get_dynamic_constraint< BoxConstraint >( "bc" ) );
+    #else
+     change_bounds( NDOTr->get_static_constraint_v< BoxConstraint >( "bc" ) );
+    #endif
+    };
+
+   // the capacities are rows whenever there is a size Variable to take
+   if( HasEasy && SizeEasy ) {
+    #if DYNAMIC_bc
+     change_bounds( NDOTr->get_dynamic_constraint< FRowConstraint >( "bc" ) );
+    #else
+     change_bounds( NDOTr->get_static_constraint_v< FRowConstraint >( "bc" ) );
+    #endif
+    }
+   else
+    change_box_bounds();
+   }
+
+  // the inner Block "changes everything" - - - - - - - - - - - - - - - - - -
+  //
+  // bit 12: the inner Block of an easy LagBFunction issues the "nuclear"
+  // NBModification, which says that anything may have changed and which a
+  // sized copy of it in the master cannot follow [see
+  // AbstractBlock::mirror_forward_Modification()]: the master puts the inner
+  // Block back in place of the copy, unscaled, and fixes its lambda to 1
+  // [see MasterProblemBlock::EasyMirror]; nothing has changed in fact, so
+  // that the two Block stay the same problem
+
+  if( LPTr && HasEasy && ( wchg & 4096 ) && ( dis( rg ) <= p_change ) ) {
+   LOG1( "everything changed - " );
+   NDOTr->add_Modification( std::make_shared< NBModification >( NDOTr ) );
+   }
 
   // per-LagBFunction dual_pair removal - - - - - - - - - - - - - - - - - - -
   //
@@ -2241,6 +2523,56 @@ int main( int argc , char **argv )
      const auto idx = lf->is_active( & (*xLP)[ j ] );
      if( idx < lf->get_num_active_var() )
       lf->modify_coefficient( idx , 0.0 );
+     }
+    }
+   }
+
+  // per-LagBFunction dual_pair addition- - - - - - - - - - - - - - - - - - -
+  //
+  // bit 11: add to THIS LBF one dual_pair ( xNDO[ j ] , \sum_i f[ i ][ j ] )
+  // on an x_j that it does not have, and mirror it by putting back the
+  // - xLP[ j ] coefficient in every (i, j) constraint on the LPBlock side.
+  // Such j exist after a removal by bit 10, or from setup with bit 9. If no
+  // other component has x_j it comes in as a new coordinate of the master,
+  // otherwise this LBF starts depending on a coordinate the master already
+  // has. The C05FunctionModVarsAddd is issued by add_dual_pairs() with its
+  // default ModParam, as a user adding a dual_pair to a LagBFunction with
+  // the Solver attached does.
+
+  if( LPTr && ( wchg & 2048 ) && ( dis( rg ) <= p_change ) ) {
+   auto xNDO = NDOBlock->get_static_variable_v< ColVariable >( 0 );
+   Subset cand;
+   for( Index j = 0 ; j < nvar ; ++j )
+    if( LBF->is_active( & (*xNDO)[ j ] ) >= LBF->get_num_active_var() )
+     cand.push_back( j );
+
+   if( ! cand.empty() ) {
+    const Index j = cand[ Index( dis( rg ) * cand.size() ) ];
+
+    LOG1( "added dual_pair (j=" << j << ") to LBF - " );
+
+    // NDOBlock side: the dual_pair on the flow variables entering j
+    auto f = NDOTr->get_static_variable< ColVariable , 2 >( "f" );
+    v_coeff_pair cfj( nvar );
+    for( Index i = 0 ; i < nvar ; ++i )
+     cfj[ i ] = std::make_pair( & (*f)[ i ][ j ] , 1.0 );
+
+    LagBFunction::v_dual_pair lp;
+    lp.emplace_back( & (*xNDO)[ j ] , new LinearFunction( std::move( cfj ) ) );
+    LBF->add_dual_pairs( std::move( lp ) );
+
+    // LPBlock side: - xLP[ j ] back in every (i, j) constraint of "pc",
+    // modifying the coefficient zeroed by bit 10 or adding the term that
+    // bit 9 left out
+    auto pc = LPTr->get_static_constraint< FRowConstraint , 2 >( "pc" );
+    auto xLP = LPBlock->get_static_variable_v< ColVariable >( "x" );
+    for( Index i = 0 ; i < nvar ; ++i ) {
+     auto lf = static_cast< p_LF >( (*pc)[ i ][ j ].get_function() );
+     const auto idx = lf->is_active( & (*xLP)[ j ] );
+     if( idx < lf->get_num_active_var() )
+      lf->modify_coefficient( idx , -1.0 );
+     else
+      lf->add_variable( & (*xLP)[ j ] , -1.0 );
      }
     }
    }
@@ -2437,7 +2769,7 @@ int main( int argc , char **argv )
   // ... every SKIP_BEAT + 1 rounds
 
   if( ! ( ++rep % ( SKIP_BEAT + 1 ) ) )
-   AllPassed &= SolveBoth();
+   AllPassed &= SolveEach();
   #if( LOG_LEVEL >= 1 )
   else
    cout << endl;
@@ -2460,7 +2792,8 @@ int main( int argc , char **argv )
    auto FRO =
         NDOBlock->get_nested_Block( p )->get_objective< FRealObjective >();
    auto LBF = static_cast< LagBFunction * >( FRO->get_function() );
-   LBF->get_nested_Block( 0 )->unregister_Solvers();
+   if( auto inner = LBF->get_inner_block() )
+    inner->unregister_Solvers();
    }
 
  NDOBlock->unregister_Solvers();

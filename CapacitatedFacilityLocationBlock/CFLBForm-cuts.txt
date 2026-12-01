@@ -1,0 +1,31 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - CFLBForm-cuts.txt - - - - - - - - - - - - - - -
+#
+# The formulations that batch-cuts compares: the natural formulation against
+# a copy in the knapsack formulation, the continuous relaxation of each
+# solved by a :MILPSolver that separates the strong forcing constraints, so
+# that both give the bound of the strong relaxation.
+#
+# The formulation is the original Block, a pair of its BlockConfig and its
+# BlockSolverConfig, among whose Solver an R3BSolver solves it through an
+# R3Block of it [see -F of CFL_test].
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+SimpleConfiguration<std::vector<Configuration*>>  # exact type
+
+1  # number of formulations: the Block
+
+# now all the formulations - - - - - - - - - - - - - - - - - - - - - - - - -
+# the original Block
+SimpleConfiguration<std::pair<Configuration*,Configuration*>>
+
+*CFLBCfg-NF-SFsep.txt   # its BlockConfig
+*CFLBSCfg-cuts.txt      # its BlockSolverConfig
+
+# end of the formulations - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END CFLBForm-cuts.txt - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

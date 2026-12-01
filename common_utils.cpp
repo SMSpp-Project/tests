@@ -24,11 +24,13 @@
 #include <cmath>
 #include <cstdlib>
 #include <exception>
+#include <fstream>
 #include <iomanip>
 #include <limits>
+#include <sstream>
 #include <list>
 #include <map>
-#include <typeinfo>
+#include <numeric>
 
 #include <SMSTypedefs.h>
 
@@ -52,19 +54,20 @@
  * MPI_Init(). Where Open MPI / UCX are installed but no usable transport is
  * available (no IB, missing UCX vfs.sock, ...), their runtime can hang on
  * startup spinning on futex / X11 sockets, so TCP-only defaults are
- * pre-seeded here, before main(), with setenv( ... , 0 ): the third
- * argument is "overwrite = false", hence whoever has exported UCX_TLS /
- * OMPI_MCA_* already, as on a cluster with a real fabric, keeps control. */
+ * pre-seeded here, before main(), for the variables that are not set yet,
+ * hence whoever has exported UCX_TLS / OMPI_MCA_* already, as on a cluster
+ * with a real fabric, keeps control. */
 
 namespace {
 
 void set_default_env( const char * name , const char * value ) {
-#ifdef _WIN32
- if( std::getenv( name ) == nullptr )
-  _putenv_s( name , value );
-#else
- setenv( name , value , 0 );
-#endif
+ if( std::getenv( name ) )
+  return;
+ // putenv(), which POSIX and the C library of Windows have under this
+ // name, keeps the string itself, which hence lives as long as the process
+ static auto & entries = * new std::list< std::string >;
+ entries.push_back( std::string( name ) + "=" + value );
+ putenv( entries.back().data() );
 }
 
 struct SmsppMpiSafeEnvInit {
@@ -122,22 +125,61 @@ std::string error_token( int status )
  }
 
 /*--------------------------------------------------------------------------*/
-// print the exception that reached std::terminate(), then abort
+// load a Block out of a text file, or stop with a clear message
 
-void smspp_terminate( void )
+void load_Block_or_exit( Block * block , const std::string & fn , char frmt )
 {
- std::cerr << "Uncaught exception in executing SMS++:\n";
- try {
-  std::rethrow_exception( std::current_exception() );
+ std::ifstream file( Block::get_filename_prefix() + fn , std::fstream::in );
+ if( ! file.is_open() ) {
+  std::cerr << "Error: cannot open " << Block::get_filename_prefix() + fn
+            << std::endl;
+  std::exit( 1 );
   }
- catch( const std::exception & e ) {
-  std::cerr << "\tException type: " << typeid( e ).name() << "\n";
-  std::cerr << "\tException message: " << e.what() << "\n";
+
+ block->load( file , frmt );
+ }
+
+/*--------------------------------------------------------------------------*/
+
+std::string first_Solver_of( const std::vector< std::string > & names ,
+			     const std::string & what )
+{
+ for( const auto & name : names )
+  if( Solver::has_Solver( name ) )
+   return( name );
+
+ std::string all;
+ for( const auto & name : names )
+  all += ( all.empty() ? "" : ", " ) + name;
+
+ std::cerr << ANSI_YELLOW << "[WARNING] none of " << all
+	   << " is in this build, so " << what << " is skipped"
+	   << ANSI_RESET << std::endl;
+
+ return( std::string() );
+
+ }  // end( first_Solver_of )
+
+/*--------------------------------------------------------------------------*/
+// a random subset of k distinct indices out of 0 ... m - 1
+
+Block::Subset GenerateRand( Block::Index m , Block::Index k ,
+                            std::mt19937 & rg , bool ord )
+{
+ if( k > m ) {
+  std::cerr << "error: GenerateRand( " << m << " , " << k << " )"
+            << std::endl;
+  exit( 1 );
   }
- catch( ... ) {
-  std::cerr << "\tUnknown exception" << std::endl;
-  }
- std::abort();  // or exit( 1 )
+
+ Block::Subset sbst( m );
+ std::iota( sbst.begin() , sbst.end() , 0 );
+ std::shuffle( sbst.begin() , sbst.end() , rg );
+ sbst.resize( k );
+ if( ord )
+  std::sort( sbst.begin() , sbst.end() );
+
+ return( sbst );
  }
 
 /*--------------------------------------------------------------------------*/
@@ -149,45 +191,37 @@ void smspp_terminate( void )
 void b_config_Block( Block * block , Configuration * b_config ,
                      const std::string & fn )
 {
- // std::list rather than std::vector since it's built by push_back and
- // only trasversed head-to-tail
- std::list< Block * > BFS;
-
- // handle the special case of a "meta" BlockConfig
+ // handle the special case of a "meta" BlockConfig: BlockConfig-ure all
+ // Block whose classname() matches, or the "*" entry (if any) the others
  if( auto * mb =
      dynamic_cast< SimpleConfiguration< std::map< std::string ,
                                                   Configuration * > >
                                         * >( b_config ) ) {
-
-  // construct the list of all Block inside block
-  BFS.push_back( block );
-  for( auto bit = BFS.begin() ; bit != BFS.end() ; ++bit )
-   for( auto el : ( *bit )->get_nested_Blocks() )
-    BFS.push_back( el );
-
-  auto & map = mb->f_value;
-
-  // now BlockConfig-ure all Block whose classname() matches
-  for( auto b : BFS )
-   if( auto bcit = map.find( b->classname() ); bcit != map.end() ) {
-    if( auto bc = dynamic_cast< BlockConfig * >( bcit->second ) ) {
-     auto cbc = bc->clone();
-     cbc->apply( b );
-     delete cbc;
-     }
-    else {
-     std::cerr << "Error: meta-Configuration for :Block " << bcit->first
-               << " in file " << fn << " is not a BlockConfig" << std::endl;
-     exit( 1 );
-     }
-    }
+  for_each_by_classname( block , mb->f_value ,
+			 [ & ]( Block * b , Configuration * c ) {
+			  auto bc = dynamic_cast< BlockConfig * >( c );
+			  if( ! bc ) {
+			   std::cerr << "Error: meta-Configuration for :Block "
+				     << b->classname() << " in file " << fn
+				     << " is not a BlockConfig" << std::endl;
+			   exit( 1 );
+			   }
+			  auto cbc = bc->clone();
+			  cbc->apply( b );
+			  delete cbc;
+			  } );
 
   return;  // all done
   }
 
+ // apply() moves the Configuration of the BlockConfig into the Block, hence a
+ // clone() is applied, as for the meta one: @p b_config stays whole, and
+ // can be applied again, e.g., to the next copy of the same Block
  if( auto * bc = dynamic_cast< BlockConfig * >( b_config ) ) {
-  bc->apply( block );  // just apply() it
-  return;              // all done
+  auto cbc = bc->clone();
+  cbc->apply( block );
+  delete cbc;
+  return;  // all done
   }
 
  std::cerr << "Error: " << fn
@@ -197,20 +231,125 @@ void b_config_Block( Block * block , Configuration * b_config ,
  }  // end( b_config_Block )
 
 /*--------------------------------------------------------------------------*/
-/* Takes out of a BlockSolverConfig the Solver that this build does not have.
- * A configuration names every Solver that makes sense on the instances of a
- * battery, so that a run solves with all of them and compares; but which
- * Solver are there depends on the modules the build has and on the external
- * libraries each of them has found, and asking the factory for one that is
- * not there throws [see Solver::new_Solver()], which would kill the whole
- * run rather than that one comparison. What is left out is said, name by
- * name, so that the log of a run tells what it has actually solved with. */
+// the list of the (meta-)BlockConfig of the formulations of a battery
 
-static void drop_missing_Solvers( BlockSolverConfig * bsc ,
-				  const std::string & fn )
+SimpleConfiguration< std::vector< Configuration * > > *
+ read_formulations( const std::string & fn )
 {
+ auto c = Configuration::deserialize( fn );
+ auto vc = dynamic_cast< SimpleConfiguration<
+                          std::vector< Configuration * > > * >( c );
+ if( ! vc ) {
+  std::cerr << "Error: " << fn << " does not contain a "
+            << "SimpleConfiguration< std::vector< Configuration * > >"
+            << std::endl;
+  delete c;
+  exit( 1 );
+  }
+
+ if( vc->f_value.empty() ) {
+  std::cerr << "Error: " << fn << " lists no formulation" << std::endl;
+  exit( 1 );
+  }
+
+ for( std::size_t k = 0 ; k < vc->f_value.size() ; ++k ) {
+  auto e = vc->f_value[ k ];
+  if( auto p = dynamic_cast< SimpleConfiguration< std::pair< Configuration * ,
+                                       Configuration * > > * >( e ) )
+   e = p->f_value.first;
+  else
+   if( auto q = dynamic_cast< SimpleConfiguration< std::vector<
+                                         Configuration * > > * >( e ) )
+    e = q->f_value.empty() ? nullptr : q->f_value.front();
+  if( ! e ) {
+   std::cerr << "Error: formulation " << k << " of " << fn << " is empty"
+             << std::endl;
+   exit( 1 );
+   }
+  }
+
+ return( vc );
+ }
+
+/*--------------------------------------------------------------------------*/
+// the Solver that an option of a tester names by its position, as given and
+// where it is now [see name_Solver()]
+
+namespace {
+
+struct NamedSolver {
+ std::string option;
+ std::size_t given;
+ std::size_t at;
+ };
+
+std::vector< NamedSolver > named_solvers;
+
+}  // end( anonymous namespace )
+
+/*--------------------------------------------------------------------------*/
+/* Whether the Solver that a Solver configured by @p cc needs are all in this
+ * build: the inner Solver of a LagrangianDualSolver, those of the master of
+ * a BundleSolver and those of the R3Block of an R3BSolver, recursively, the
+ * name of those missing being appended to @p name. */
+
+static bool needs_there( const ComputeConfig * cc , std::string & name )
+{
+ if( ! cc )
+  return( true );
+
+ bool there = true;
+
+ // a BlockSolverConfig is there if its Solver and those they need are
+ const auto bsc_there = [ & ]( const BlockSolverConfig * bsc ) {
+  for( Block::Index i = 0 ; i < bsc->num_ComputeConfig() ; ++i ) {
+   const auto & n = bsc->get_SolverName( i );
+   if( ! Solver::has_Solver( n ) ) {
+    name += " with " + n;
+    there = false;
+    }
+   else
+    if( ! needs_there( bsc->get_SolverConfig( i ) , name ) )
+     there = false;
+   }
+  };
+
+ for( const auto & pair : cc->str_pars ) {
+  // a LagrangianDualSolver needs its inner Solver
+  if( ( pair.first == "str_LDSlv_ISName" ) &&
+      ( ! Solver::has_Solver( pair.second ) ) ) {
+   name += " with " + pair.second;
+   there = false;
+   }
+
+  // a BundleSolver needs the Solver of its master
+  if( pair.first == "strMPBSolverCfg" ) {
+   auto mc = Configuration::deserialize( pair.second );
+   if( auto mbsc = dynamic_cast< BlockSolverConfig * >( mc ) )
+    bsc_there( mbsc );
+   delete mc;
+   }
+  }
+
+ // an R3BSolver needs the Solver of its R3Block
+ if( auto r3 = dynamic_cast< const SimpleConfiguration< std::vector<
+	             Configuration * > > * >( cc->f_extra_Configuration ) )
+  if( r3->f_value.size() > 2 )
+   if( auto ibsc = dynamic_cast< BlockSolverConfig * >( r3->f_value[ 2 ] ) )
+    bsc_there( ibsc );
+
+ return( there );
+ }
+
+/*--------------------------------------------------------------------------*/
+
+Dropped drop_missing_Solvers( BlockSolverConfig * bsc ,
+			      const std::string & fn ,
+			      bool none_ok )
+{
+ Dropped dropped;
  if( ! bsc )
-  return;
+  return( dropped );
 
  const auto asked = bsc->num_ComputeConfig();
 
@@ -218,29 +357,22 @@ static void drop_missing_Solvers( BlockSolverConfig * bsc ,
   * detached rather than a configuration that cannot be applied: there is
   * nothing to look for in the factory and nothing to skip. */
  if( ! asked )
-  return;
+  return( dropped );
 
  for( Block::Index i = asked ; i-- ; ) {
-  const auto & name = bsc->get_SolverName( i );
-  if( Solver::has_Solver( name ) )
+  auto name = bsc->get_SolverName( i );
+  bool there = Solver::has_Solver( name );
+
+  if( there )
+   there = needs_there( bsc->get_SolverConfig( i ) , name );
+
+  if( there )
    continue;
 
   std::cerr << ANSI_YELLOW << "[WARNING] " << name << " is not in this build"
 	    << ", so " << fn << " solves without it" << ANSI_RESET << std::endl;
 
-  /* What -E and -R declare is positional on the order of the
-   * BlockSolverConfig, hence the entry of the Solver that goes has to go with
-   * it: what is left would otherwise be read off the Solver that takes its
-   * place, i.e. a tolerance or a "this one solves a relaxation" landing on
-   * another Solver. A single value applies to every Solver and stays as it
-   * is [see solver_eps and solver_relaxation]. */
-  if( solver_eps.size() > 1 )
-   if( i < solver_eps.size() )
-    solver_eps.erase( solver_eps.begin() + i );
-  if( solver_relaxation.size() > 1 )
-   if( i < solver_relaxation.size() )
-    solver_relaxation.erase( solver_relaxation.begin() + i );
-
+  dropped.emplace_back( i , name );
   bsc->remove_ComputeConfig( i );
   }
 
@@ -253,6 +385,8 @@ static void drop_missing_Solvers( BlockSolverConfig * bsc ,
    * the one of a test that has nothing to do rather than of one that failed,
    * which is what the batteries and ctest read it as
    * [see SKIP_RETURN_CODE and run_test of batch_common.sh]. */
+  if( none_ok )
+   return( dropped );
   std::cerr << ANSI_YELLOW << "[SKIPPED] none of the " << asked
 	    << " Solver that " << fn << " names is in this build"
 	    << ANSI_RESET << std::endl;
@@ -266,6 +400,76 @@ static void drop_missing_Solvers( BlockSolverConfig * bsc ,
 	    << ": there is no Solver to cross-check it against, and what this "
 	       "run says is what that one Solver says" << ANSI_RESET
 	    << std::endl;
+
+ return( dropped );
+ }
+
+/*--------------------------------------------------------------------------*/
+/* What -E, -R and the options that name a Solver declare is positional on the
+ * order in which the Solver are registered to the Block, hence the entry of
+ * a Solver that is not there has to go with it: what is left would otherwise
+ * be read off the Solver that takes its place, i.e. a tolerance, a "this one
+ * solves a relaxation" or a role landing on another Solver. A single value
+ * of -E or -R applies to every Solver and stays as it is [see solver_eps and
+ * solver_relaxation], and an option that names a Solver that is not there
+ * names none, which is said. The Solver of @p bsc sit from @p first on,
+ * @p dropped is what drop_missing_Solvers() returned, last first. */
+
+static void drop_positions( const Dropped & dropped , std::size_t first ,
+			    const std::string & fn )
+{
+ for( const auto & [ i , name ] : dropped ) {
+  const auto p = first + i;
+  if( solver_eps.size() > 1 )
+   if( p < solver_eps.size() )
+    solver_eps.erase( solver_eps.begin() + p );
+  if( solver_relaxation.size() > 1 )
+   if( p < solver_relaxation.size() )
+    solver_relaxation.erase( solver_relaxation.begin() + p );
+
+  for( auto & n : named_solvers ) {
+   if( ( n.at == std::string::npos ) || ( n.at < p ) )
+    continue;
+   if( n.at > p ) {
+    --n.at;
+    continue;
+    }
+   std::cerr << ANSI_YELLOW << "[WARNING] " << n.option << " names " << name
+	     << ", which is not in this build, so " << fn << " solves as "
+	        "without " << n.option << ANSI_RESET << std::endl;
+   n.at = std::string::npos;
+   }
+  }
+ }
+
+/*--------------------------------------------------------------------------*/
+/* Where the Solver of a BlockSolverConfig sit among those of the Block once
+ * it is apply()-ed: after the @p before ones already there if it adds to them,
+ * from the first otherwise, since it replaces them in their order. Its mode
+ * is not public, but adding is the only one that leaves @p before + @p kept
+ * Solver when neither is zero: setting leaves @p kept, and the differential
+ * one the largest of the two. */
+
+static std::size_t first_position( std::size_t before , std::size_t kept ,
+				   std::size_t after )
+{
+ return( ( before && kept && ( after == before + kept ) ) ? before : 0 );
+ }
+
+/*--------------------------------------------------------------------------*/
+// apply() @p bsc to @p block, taking out first the Solver that are not there
+
+static void apply_present( BlockSolverConfig * bsc , Block * block ,
+			   const std::string & fn , bool positional )
+{
+ const auto dropped = drop_missing_Solvers( bsc , fn );
+ const auto before = block->get_registered_solvers().size();
+ bsc->apply( block );
+ if( positional && ( ! dropped.empty() ) )
+  drop_positions( dropped , first_position( before ,
+                                            bsc->num_ComputeConfig() ,
+                                            block->get_registered_solvers()
+                                            .size() ) , fn );
  }
 
 /*--------------------------------------------------------------------------*/
@@ -276,50 +480,37 @@ void s_config_Block( Block * block , Configuration * s_config ,
                      const std::string & fn ,
                      bool clear_after )
 {
- // std::list rather than std::vector since it's built by push_back and
- // only trasversed head-to-tail
- std::list< Block * > BFS;
-
- // handle the special case of a "meta" BlockSolverConfig
+ // handle the special case of a "meta" BlockSolverConfig: the same, father
+ // first, as the Solver of a Block finds those of its sub-Block when it is
+ // compute()-d, not when it is registered
  if( auto * mb =
      dynamic_cast< SimpleConfiguration< std::map< std::string ,
                                                   Configuration * > >
                                         * >( s_config ) ) {
-
-  // construct the list of all Block inside block
-  BFS.push_back( block );
-  for( auto bit = BFS.begin() ; bit != BFS.end() ; ++bit )
-   for( auto el : ( *bit )->get_nested_Blocks() )
-    BFS.push_back( el );
-
-  auto & map = mb->f_value;
-
-  // now BlockSolverConfig-ure all Block whose classname() matches
-  for( auto b : BFS )
-   if( auto bcit = map.find( b->classname() ); bcit != map.end() ) {
-    if( auto bsc = dynamic_cast< BlockSolverConfig * >( bcit->second ) ) {
-     drop_missing_Solvers( bsc , fn );
-     bsc->apply( b );
-     }
-    else {
-     std::cerr << "Error: meta-Configuration for :Block " << bcit->first
-               << " in file " << fn << " is not a BlockSolverConfig"
-               << std::endl;
-     exit( 1 );
-     }
-    }
+  for_each_by_classname( block , mb->f_value ,
+			 [ & ]( Block * b , Configuration * c ) {
+			  auto bsc = dynamic_cast< BlockSolverConfig * >( c );
+			  if( ! bsc ) {
+			   std::cerr << "Error: meta-Configuration for :Block "
+				     << b->classname() << " in file " << fn
+				     << " is not a BlockSolverConfig"
+				     << std::endl;
+			   exit( 1 );
+			   }
+			  // only the Solver of the Block itself are
+			  // positional, not those of its sub-Block
+			  apply_present( bsc , b , fn , b == block );
+			  } );
 
   // finally, clear() all the BlockSolverConfig for final cleanup
   if( clear_after )
-   for( auto & el : map )
-    (el.second)->clear();
+   mb->clear();
 
   return;  // all done
   }
 
  if( auto * bsc = dynamic_cast< BlockSolverConfig * >( s_config ) ) {
-  drop_missing_Solvers( bsc , fn );
-  bsc->apply( block );          // just apply() it
+  apply_present( bsc , block , fn , true );  // just apply() it
   if( clear_after )
    bsc->clear();                // clear() it for final cleanup
   return;                       // all done
@@ -362,7 +553,7 @@ std::string fmt_obj( double v )
 /*--------------------------------------------------------------------------*/
 // the tolerance Solver k is held to
 
-double eps_of( std::size_t k , Solver * s , double dflt )
+double eps_of( std::size_t k , Solver * s , double dflt , double scale )
 {
  // a single value of -E is the tolerance of every Solver, a list is
  // positional and its empty fields declare nothing
@@ -375,8 +566,73 @@ double eps_of( std::size_t k , Solver * s , double dflt )
  if( ! std::isnan( e ) )
   return( e );
 
- // else the accuracy the Solver was asked for in its ComputeConfig
- return( s ? s->get_dbl_par( Solver::dblRelAcc ) : dflt );
+ // else the accuracy the Solver was asked for in its ComputeConfig, the
+ // absolute one made relative to the values it is about, as the comparisons
+ // of cross_check() are
+ if( ! s )
+  return( dflt );
+ e = s->get_dbl_par( Solver::dblRelAcc );
+ const double abs_acc = s->get_dbl_par( Solver::dblAbsAcc );
+ if( std::isfinite( abs_acc ) && ( ! std::isnan( scale ) ) )
+  e = std::max( e , abs_acc / std::max( 1.0 , scale ) );
+ return( e );
+ }
+
+/*--------------------------------------------------------------------------*/
+// the size of the values of a reading, as cross_check() takes it: the
+// largest absolute value of its finite bounds, at least 1
+
+static double scale_of( double lb , double ub )
+{
+ double s = 1;
+ if( std::isfinite( lb ) )
+  s = std::max( s , std::abs( lb ) );
+ if( std::isfinite( ub ) )
+  s = std::max( s , std::abs( ub ) );
+ return( s );
+ }
+
+/*--------------------------------------------------------------------------*/
+/* The peak of the resident memory of the process, in MB, from the last
+ * reset_peak_memory(): the "VmHWM" of /proc/self/status, which writing 5 in
+ * /proc/self/clear_refs brings down to the resident memory of the moment.
+ * Where there is no /proc, or the peak cannot be brought down, there is no
+ * peak of a single solve, and peak_memory() is NaN. */
+
+static bool peak_reset = false;
+
+static double proc_status_MB( const std::string & key )
+{
+ std::ifstream status( "/proc/self/status" );
+ for( std::string line ; std::getline( status , line ) ; )
+  if( line.compare( 0 , key.size() , key ) == 0 )
+   return( std::strtod( line.c_str() + key.size() , nullptr ) / 1024 );
+ return( std::numeric_limits< double >::quiet_NaN() );
+ }
+
+static void reset_peak_memory( void )
+{
+ { std::ofstream( "/proc/self/clear_refs" ) << "5"; }
+ // right after the reset the peak is the resident memory, which grows by
+ // the few pages touched between the two readings at most
+ const double hwm = proc_status_MB( "VmHWM:" );
+ peak_reset = hwm <= proc_status_MB( "VmRSS:" ) + 1;
+ }
+
+static double peak_memory( void )
+{
+ return( peak_reset ? proc_status_MB( "VmHWM:" )
+                    : std::numeric_limits< double >::quiet_NaN() );
+ }
+
+/*--------------------------------------------------------------------------*/
+// the status the last SolveAll() got from each of its Solver
+
+static std::vector< int > last_statuses;
+
+int last_status( std::size_t k )
+{
+ return( k < last_statuses.size() ? last_statuses[ k ] : Solver::kUnEval );
  }
 
 /*--------------------------------------------------------------------------*/
@@ -396,9 +652,11 @@ bool is_relaxation( std::size_t k )
 
 SolverReading read_bounds( Solver * s , std::size_t k )
 {
- return( SolverReading{ get_obj_value( s , ObjGetter::LowerBound ) ,
-                        get_obj_value( s , ObjGetter::UpperBound ) ,
-                        eps_of( k , s ) } );
+ const double lb = get_obj_value( s , ObjGetter::LowerBound );
+ const double ub = get_obj_value( s , ObjGetter::UpperBound );
+ return( SolverReading{ lb , ub , eps_of( k , s , std::numeric_limits<
+                                          double >::quiet_NaN() ,
+                                          scale_of( lb , ub ) ) } );
  }
 
 /*--------------------------------------------------------------------------*/
@@ -446,7 +704,8 @@ void collect_vars( Block * b , const std::vector< std::string > & groups ,
 
  auto obj = dynamic_cast< FRealObjective * >( b->get_objective() );
  if( ! obj )
-  throw( std::invalid_argument( "collect_vars: child has no FRealObjective" ) );
+  throw( std::invalid_argument(
+                            "collect_vars: child has no FRealObjective" ) );
  auto f = obj->get_function();
  const Block::Index n = f->get_num_active_var();
  for( Block::Index i = 0 ; i < n ; ++i )
@@ -512,7 +771,8 @@ Function * make_father_objective( std::vector< ColVariable * > & vars ,
  using Coefficient = DQuadFunction::Coefficient;
  const Index nv = Index( vars.size() );
 
- if( obj_type == 0 ) {  // DQuadFunction: sum_i ( a_i x_i^2 + b_i x_i ), a_i > 0
+ // DQuadFunction: sum_i ( a_i x_i^2 + b_i x_i ), a_i > 0
+ if( obj_type == 0 ) {
   DQuadFunction::v_coeff_triple tr( nv );
   for( Index i = 0 ; i < nv ; ++i )
    tr[ i ] = std::make_tuple( vars[ i ] , Coefficient( scale * rnd( rg ) ) ,
@@ -520,8 +780,9 @@ Function * make_father_objective( std::vector< ColVariable * > & vars ,
   return( new DQuadFunction( std::move( tr ) ) );
   }
 
- if( obj_type == 1 ) {  // QuadFunction: off-diagonal terms (i+1,i), kept PSD by
-                        // Gershgorin diagonal dominance ( 2 a_i >= sum |q| )
+ // QuadFunction: off-diagonal terms (i+1,i), kept PSD by Gershgorin diagonal
+ // dominance ( 2 a_i >= sum |q| )
+ if( obj_type == 1 ) {
   QuadFunction::v_off_diag_term nd;
   std::vector< double > rowabs( nv , 0.0 );
   for( Index i = 0 ; i + 1 < nv ; ++i ) {
@@ -574,7 +835,8 @@ void print_instance_line( const std::vector< double > & times ,
                           const std::string & verdict ,
                           double diff ,
                           bool always ,
-                          const std::vector< std::string > & names )
+                          const std::vector< std::string > & names ,
+                          const std::vector< double > & peaks )
 {
  // the detailed per-round line (times, solver values, verdict) of a test
  // that re-solves in a loop of modification rounds is "extended" output:
@@ -593,18 +855,46 @@ void print_instance_line( const std::vector< double > & times ,
   for( const auto & n : names )
    w = std::max( w , n.size() );
 
+  // and the times as well, one under the other, whatever the values: the
+  // values are padded to the widest of them (the reference included)
+  const std::string reftok = std::isnan( ref ) ? "" : fmt_obj( ref );
+  std::size_t v = reftok.size();
+  for( const auto & t : value_tokens )
+   v = std::max( v , t.size() );
+
+  // the times right-aligned on the decimal point, all having the digits of
+  // fixd()
+  std::vector< std::string > tt( times.size() );
+  std::size_t u = 0;
+  for( std::size_t k = 0 ; k < times.size() ; ++k ) {
+   std::ostringstream os;
+   os << fixd << times[ k ];
+   tt[ k ] = os.str();
+   u = std::max( u , tt[ k ].size() );
+   }
+
+  // the block starts on a line of its own, since whatever the test printed
+  // before it (e.g., "First call: ") would shift its first line
+  std::cout << std::endl;
+
   for( std::size_t k = 0 ; k < value_tokens.size() ; ++k ) {
    std::cout << "  " << std::left << std::setw( int( w ) )
              << ( k < names.size() ? names[ k ] : std::string() )
-             << std::right << " = " << value_tokens[ k ];
+             << " = " << std::setw( int( v ) ) << value_tokens[ k ]
+             << std::right;
    if( k < times.size() )
-    std::cout << "   " << fixd << times[ k ] << " s";
+    std::cout << "   " << std::setw( int( u ) ) << tt[ k ] << " s";
+   if( ( k < peaks.size() ) && ( ! std::isnan( peaks[ k ] ) ) ) {
+    std::ostringstream os;
+    os << std::fixed << std::setprecision( 0 ) << peaks[ k ];
+    std::cout << "   " << std::setw( 7 ) << os.str() << " MB";
+    }
    std::cout << std::endl;
    }
 
   if( ! std::isnan( ref ) ) {
    std::cout << "  " << std::left << std::setw( int( w ) ) << "Ref"
-             << std::right << " = " << fmt_obj( ref );
+             << " = " << std::setw( int( v ) ) << reftok << std::right;
    if( ! std::isnan( diff ) )
     std::cout << "   (|diff| = " << fmt_obj( diff ) << ")";
    std::cout << std::endl;
@@ -668,7 +958,8 @@ namespace {
    if( ( n_total >= 4 ) && ( 2 * ( n_inf + n_unb ) > n_total ) )
     std::cerr << ANSI_YELLOW << "[WARNING] " << ( n_inf + n_unb )
               << " of " << n_total << " multi-Solver comparisons were "
-                 "unanimously " << ( n_unb > n_inf ? "unbounded" : "infeasible" )
+                 "unanimously "
+              << ( n_unb > n_inf ? "unbounded" : "infeasible" )
               << ": this run passed mostly via solver agreement on the "
                  "absence of a solution, not by comparing solutions."
               << ANSI_RESET << "\n";
@@ -729,6 +1020,26 @@ bool cross_check( const std::vector< SolverReading > & rd ,
    ok = le( rd[ 0 ].lb , rd[ 0 ].ub , tol );
   verdict_out = ok ? "OK" : "KO";
   return( ok );
+  }
+
+ /* A Solver of a relaxation says nothing about whether the problem is
+  * feasible: a lower bound of a minimization problem is a lower bound of
+  * +INF as well, and the Lagrangian dual of an infeasible problem whose
+  * subproblems are feasible grows without ever proving it. Nor does one
+  * whose interval is the whole line, such as a heuristic that has found
+  * nothing. Hence, when all the other Solver say infeasible, and these have
+  * a one-sided bound or no bound at all, the infeasibility is unanimous. */
+ std::size_t nOneSided = 0;
+ for( std::size_t k = 0 ; k < M ; ++k )
+  if( has_solution[ k ] &&
+      ( ( rd[ k ].valid != SolverReading::kBoth ) ||
+        ( ( rd[ k ].lb == - std::numeric_limits< double >::infinity() ) &&
+          ( rd[ k ].ub == std::numeric_limits< double >::infinity() ) ) ) )
+   ++nOneSided;
+ if( ( nInf > 0 ) && ( nFeas == nOneSided ) && ( nInf + nFeas == M ) &&
+     std::isnan( ref ) ) {
+  if( M >= 2 ) ++mutual_inf_watchdog.n_inf;
+  verdict_out = "OK(e)"; return( true );
   }
 
  // unanimous infeasible / unbounded is a pass only when NO reference was given
@@ -882,7 +1193,9 @@ bool SolveAll( Block * block ,
                bool   * out_hs1 ,
                double * out_time1 ,
                long   * out_it1 ,
-               BlockSolverConfig * bsc )
+               BlockSolverConfig * bsc ,
+               Solution * start ,
+               SolveRecord * record )
 {
  constexpr double INF = std::numeric_limits< double >::has_infinity
                         ? std::numeric_limits< double >::infinity()
@@ -916,15 +1229,31 @@ bool SolveAll( Block * block ,
   // solve every Solver, timing each, then read the feasible ones - - - - - - -
   std::vector< int >    status( M );
   std::vector< double > times( M );
+  std::vector< double > peaks( M );
   std::vector< long >   iters( M );
   std::vector< bool >   hs( M );
   std::vector< SolverReading > rd( M );
   std::vector< std::string > tok( M );
   for( std::size_t k = 0 ; k < M ; ++k ) {
-   auto start = std::chrono::system_clock::now();
-   status[ k ] = S[ k ]->compute( false );
-   auto end = std::chrono::system_clock::now();
-   times[ k ] = std::chrono::duration< double >( end - start ).count();
+   // the same starting point for every Solver, if one is given
+   if( start )
+    start->write( block );
+   // a Solver that throws has failed on this instance, and is reported as
+   // such in the line of the others rather than ending them all
+   bool thrown = false;
+   reset_peak_memory();
+   auto t_start = std::chrono::system_clock::now();
+   try {
+    status[ k ] = S[ k ]->compute( false );
+    }
+   catch( std::exception & e ) {
+    std::cerr << S[ k ]->classname() << ": " << e.what() << std::endl;
+    status[ k ] = Solver::kError;
+    thrown = true;
+    }
+   auto t_end = std::chrono::system_clock::now();
+   times[ k ] = std::chrono::duration< double >( t_end - t_start ).count();
+   peaks[ k ] = peak_memory();
    iters[ k ] = S[ k ]->get_elapsed_iterations();
    hs[ k ] = ( ( ( status[ k ] >= Solver::kOK )
                  && ( status[ k ] < Solver::kError )
@@ -935,12 +1264,12 @@ bool SolveAll( Block * block ,
     rd[ k ] = classify( S[ k ] , k );
     // a Solver declared a relaxation by -R bounds the optimum of the
     // relaxation: of this problem it bounds only the side the relaxation
-    // is on, which the sense of the Objective decides
-    if( is_relaxation( k ) ) {
-     auto obj = block->get_objective();
-     rd[ k ].valid = ( obj && ( obj->get_sense() == Objective::eMax ) )
+    // is on, which the sense of the Objective decides (that of the Block,
+    // which one without an Objective of its own, its objective being the
+    // sum of these of its sub-Block, gives all the same)
+    if( is_relaxation( k ) )
+     rd[ k ].valid = ( block->get_objective_sense() == Objective::eMax )
                      ? SolverReading::kUpper : SolverReading::kLower;
-     }
     tok[ k ] = reading_token( rd[ k ] );
     // a Solver that did not return kOK did not deliver what it was asked
     // and is therefore only held to correctness: say so in the line, since
@@ -950,9 +1279,12 @@ bool SolveAll( Block * block ,
     }
    else if( status[ k ] == Solver::kInfeasible )  tok[ k ] = "Unfeas";
    else if( status[ k ] == Solver::kUnbounded )   tok[ k ] = "Unbounded";
+   else if( thrown )                              tok[ k ] = "Error! (throw)";
    else                                           tok[ k ] = error_token(
 							      status[ k ] );
    }
+
+  last_statuses = status;
 
   // out-params from the first Solver - - - - - - - - - - - - - - - - - - - -
   if( out_fo1 )   *out_fo1   = hs[ 0 ] ? rd[ 0 ].claimed() : -INF;
@@ -970,7 +1302,12 @@ bool SolveAll( Block * block ,
   for( std::size_t k = 0 ; k < M ; ++k )
    names[ k ] = S[ k ]->classname();
 
-  print_instance_line( times , tok , ref , verdict , diff , true , names );
+  print_instance_line( times , tok , ref , verdict , diff , true , names ,
+                       peaks );
+
+  if( record )
+   *record = { rd , hs , status , times , tok , names , peaks };
+
   return( ok );
   }
  catch( std::exception & e ) {
@@ -996,6 +1333,353 @@ bool SolveAll( Block * block ,
 {
  return( SolveAll( block , read_bounds , ref , tol ,
                    out_fo1 , out_hs1 , out_time1 , out_it1 , bsc ) );
+ }
+
+/*--------------------------------------------------------------------------*/
+// SolveAll() of each copy of a Block, then the copies against each other
+
+bool SolveFormulations( const std::vector< Block * > & blocks ,
+                        const std::vector< std::string > & names ,
+                        const SolverClassifier & classify ,
+                        double ref , double tol ,
+                        const std::vector< BlockSolverConfig * > & bscs ,
+                        const std::vector< std::vector< bool > > & relax )
+{
+ auto bsc_of = [ & bscs ]( std::size_t k ) {
+  return( k < bscs.size() ? bscs[ k ] : nullptr );
+  };
+
+ // SolveAll() of the copy k, with its own -R if it has one
+ auto solve = [ & ]( std::size_t k , SolveRecord * rec ) {
+  const auto global = solver_relaxation;
+  if( k < relax.size() )
+   solver_relaxation = relax[ k ];
+  const bool ok = SolveAll( blocks[ k ] , classify , ref , tol , nullptr ,
+                            nullptr , nullptr , nullptr , bsc_of( k ) ,
+                            nullptr , rec );
+  solver_relaxation = global;
+  return( ok );
+  };
+
+ if( blocks.size() == 1 )
+  return( solve( 0 , nullptr ) );
+
+ bool ok = true;
+ SolveRecord all;
+ for( std::size_t k = 0 ; k < blocks.size() ; ++k ) {
+  std::cout << "formulation " << names[ k ] << ":";
+  SolveRecord rec;
+  ok &= solve( k , & rec );
+  all.rd.insert( all.rd.end() , rec.rd.begin() , rec.rd.end() );
+  all.hs.insert( all.hs.end() , rec.hs.begin() , rec.hs.end() );
+  all.status.insert( all.status.end() , rec.status.begin() ,
+                     rec.status.end() );
+  all.times.insert( all.times.end() , rec.times.begin() , rec.times.end() );
+  all.peaks.insert( all.peaks.end() , rec.peaks.begin() , rec.peaks.end() );
+  all.tok.insert( all.tok.end() , rec.tok.begin() , rec.tok.end() );
+  for( const auto & n : rec.names )
+   all.names.push_back( names[ k ] + " " + n );
+  }
+
+ // the Solver of all the copies against each other: they bound the same
+ // optimum, whatever the formulation of the copy they are attached to
+ std::string verdict;
+ double diff;
+ const bool cross = cross_check( all.rd , all.hs , all.status , ref , tol ,
+                                 verdict , diff );
+ std::cout << "formulations against each other:";
+ print_instance_line( all.times , all.tok , ref , verdict , diff , true ,
+                      all.names , all.peaks );
+
+ return( ok && cross );
+ }
+
+/*--------------------------------------------------------------------------*/
+// the options of the rounds of random changes
+
+RoundOptions round_opts;
+
+void add_round_options( const std::string & wchg_help )
+{
+ const auto & r = round_opts;
+ short_opts += "e:k:n:m:q:";
+ const std::vector< option > my_opts = {
+   { "seed"   , required_argument , nullptr , 'e' } ,
+   { "wchg"   , required_argument , nullptr , 'k' } ,
+   { "rounds" , required_argument , nullptr , 'n' } ,
+   { "nchng"  , required_argument , nullptr , 'm' } ,
+   { "pchng"  , required_argument , nullptr , 'q' } };
+ long_opts.insert( std::prev( long_opts.end() ) ,
+                   my_opts.begin() , my_opts.end() );
+ std::ostringstream p;
+ p << r.p_change;
+ help += "  -e, --seed <n>                  seed of the random generator [" +
+         std::to_string( r.seed ) + "]\n"
+         "  -k, --wchg <bits>               what to change, bit-wise [" +
+         std::to_string( r.wchg ) + "]:\n" + wchg_help +
+         "  -n, --rounds <n>                number of rounds of changes [" +
+         std::to_string( r.n_repeat ) + "]\n"
+         "  -m, --nchng <n>                 number of changes [" +
+         std::to_string( r.n_change ) + "]\n"
+         "  -q, --pchng <p>                 probability of a change [" +
+         p.str() + "]\n";
+ }
+
+/*--------------------------------------------------------------------------*/
+
+bool process_round_option( int opt )
+{
+ auto & r = round_opts;
+ switch( opt ) {
+  case( 'e' ): Str2Sthg( optarg , r.seed );     return( true );
+  case( 'k' ): Str2Sthg( optarg , r.wchg );     return( true );
+  case( 'n' ): Str2Sthg( optarg , r.n_repeat ); return( true );
+  case( 'm' ): Str2Sthg( optarg , r.n_change ); return( true );
+  case( 'q' ): Str2Sthg( optarg , r.p_change ); return( true );
+  default:                                      return( false );
+  }
+ }
+
+/*--------------------------------------------------------------------------*/
+// the main of a tester that loads a Block out of a file and cross-checks
+// its Solver
+
+int load_solve_test( int argc , char ** argv , const std::string & desc ,
+                     const std::string & classname , bool any_class ,
+                     double tol )
+{
+ std::set_terminate( smspp_terminate );
+
+ static std::string block_class;
+ block_class = classname;
+ static bool b_option;
+ b_option = any_class;
+
+ docopt_desc = desc;
+ short_opts += any_class ? "b:r:" : "r:";
+ std::vector< option > my_opts;
+ if( any_class )
+  my_opts.push_back( { "block" , required_argument , nullptr , 'b' } );
+ my_opts.push_back( { "ref" , required_argument , nullptr , 'r' } );
+ long_opts.insert( std::prev( long_opts.end() ) ,
+                   my_opts.begin() , my_opts.end() );
+ if( any_class )
+  help += "  -b, --block <classname>         the Block the instance is "
+          "loaded into [" + classname + "]\n";
+ help += "  -r, --ref <value>               the optimum of the instance "
+         "[none]\n";
+
+ process_args( argc , argv , []( int opt ) {
+   switch( opt ) {
+    case( 'b' ):
+     if( ! b_option )
+      return( false );
+     block_class = optarg;
+     return( true );
+    case( 'r' ): Str2Sthg( optarg , RefObjective ); return( true );
+    default:                                        return( false );
+    }
+   } );
+
+ auto forms = get_formulations( true );
+
+ std::vector< Block * > blocks;
+ std::vector< Configuration * > bscs;
+ std::vector< BlockSolverConfig * > bsolvers;
+ std::vector< std::vector< bool > > relax;
+ auto clean = [ & ]( void ) {
+  for( std::size_t k = 0 ; k < blocks.size() ; ++k ) {
+   // detach the Solver by applying the cleared BlockSolverConfig, then free
+   bscs[ k ]->clear();
+   s_config_Block( blocks[ k ] , bscs[ k ] , sconf_file );
+   delete bscs[ k ];
+   delete blocks[ k ];
+   }
+  delete forms.owner;
+  };
+
+ for( std::size_t k = 0 ; k < forms.configs.size() ; ++k ) {
+  auto block = Block::new_Block( block_class );
+  if( ! block ) {
+   std::cerr << "Error: " << block_class << " not present in Block factory"
+             << std::endl;
+   exit( 1 );
+   }
+
+  block->load( filename );
+
+  if( forms.configs[ k ] )
+   b_config_Block( block , forms.configs[ k ] , forms.file );
+
+  auto bsc = solver_config_of( forms , k );
+  relax.push_back( attach_formulation_Solvers( block , bsc , forms , k ,
+                                               false ) );
+  blocks.push_back( block );
+  bscs.push_back( bsc );
+  bsolvers.push_back( dynamic_cast< BlockSolverConfig * >( bsc ) );
+  if( block->get_registered_solvers().empty() ) {
+   // none of the Solver it names is in this build: nothing to do
+   clean();
+   return( 77 );
+   }
+  apply_solver_verbosity( block );  // -v drives Solver::intLogVerb
+  }
+
+ const bool ok = SolveFormulations( blocks , forms.names , read_bounds ,
+                                    RefObjective , tol , bsolvers , relax );
+ clean();
+ return( ok ? 0 : 1 );
+ }
+
+/*--------------------------------------------------------------------------*/
+// the (meta-)BlockConfig of a run: the list of -F, or the one of -B
+
+Formulations get_formulations( bool optional )
+{
+ Formulations v;
+
+ if( optional && fconf_file.empty() && bconf_file.empty() ) {
+  v.configs = { nullptr };
+  v.solvers = { nullptr };
+  v.names = { "" };
+  return( v );
+  }
+
+ if( fconf_file.empty() == bconf_file.empty() ) {
+  std::cerr << "Error: give either a BlockConfig (-B) or a list of them (-F)"
+            << std::endl;
+  exit( 1 );
+  }
+
+ if( ! fconf_file.empty() ) {
+  auto vc = read_formulations( fconf_file );
+  v.owner = vc;
+  for( std::size_t k = 0 ; k < vc->f_value.size() ; ++k ) {
+   auto e = vc->f_value[ k ];
+   if( auto p = dynamic_cast< SimpleConfiguration< std::pair<
+                 Configuration * , Configuration * > > * >( e ) ) {
+    v.configs.push_back( p->f_value.first );
+    v.solvers.push_back( p->f_value.second );
+    }
+   else
+    if( auto q = dynamic_cast< SimpleConfiguration< std::vector<
+                                      Configuration * > > * >( e ) ) {
+     // the BlockConfig, the BlockSolverConfig and which of its Solver solve
+     // a relaxation
+     const auto & w = q->f_value;
+     auto r = w.size() > 2 ? dynamic_cast< SimpleConfiguration<
+                                  std::vector< int > > * >( w[ 2 ] ) : nullptr;
+     if( ( w.size() < 2 ) || ( w.size() > 3 ) ||
+         ( ( w.size() == 3 ) && ( ! r ) ) ) {
+      std::cerr << "Error: formulation " << k << " of " << fconf_file
+                << " is not a BlockConfig, a BlockSolverConfig and the"
+                << " SimpleConfiguration< std::vector< int > > of its -R"
+                << std::endl;
+      exit( 1 );
+      }
+     v.configs.push_back( w[ 0 ] );
+     v.solvers.push_back( w[ 1 ] );
+     if( r ) {
+      v.relax.resize( k + 1 );
+      v.relax[ k ] = r->f_value;
+      }
+     }
+    else {
+     v.configs.push_back( e );
+     v.solvers.push_back( nullptr );
+     }
+   v.names.push_back( "F" + std::to_string( k ) );
+   }
+  v.file = fconf_file;
+  return( v );
+  }
+
+ v.owner = Configuration::deserialize( bconf_file );
+ if( ! v.owner ) {
+  std::cerr << "Error: cannot load BlockConfig from " << bconf_file
+            << std::endl;
+  exit( 1 );
+  }
+ v.configs = { v.owner };
+ v.solvers = { nullptr };
+ v.names = { bconf_file };
+ v.file = bconf_file;
+ return( v );
+ }
+
+/*--------------------------------------------------------------------------*/
+
+std::size_t name_Solver( const std::string & option , std::size_t k )
+{
+ named_solvers.push_back( { option , k , k } );
+ return( named_solvers.size() - 1 );
+ }
+
+/*--------------------------------------------------------------------------*/
+
+std::size_t named_Solver( std::size_t h )
+{
+ return( h < named_solvers.size() ? named_solvers[ h ].at
+                                  : std::string::npos );
+ }
+
+/*--------------------------------------------------------------------------*/
+// -E as given, which each copy of a Block filters anew
+
+static std::vector< double > solver_eps_given;
+
+/*--------------------------------------------------------------------------*/
+// the BlockSolverConfig of a formulation applied, with its -R
+
+std::vector< bool > attach_formulation_Solvers( Block * block ,
+                                                Configuration * bsc ,
+                                                const Formulations & v ,
+                                                std::size_t k ,
+                                                bool clear_after )
+{
+ // the -R of the formulation goes through s_config_Block(), which takes out of
+ // it the Solver that are not there, as it does of -R; -E and the Solver
+ // named by an option are filtered anew from what was given, the previous
+ // copy having filtered them already, and left so for the solve, every copy
+ // having the same Solver
+ const auto global = solver_relaxation;
+ const bool own = ( k < v.relax.size() ) && ( ! v.relax[ k ].empty() );
+ if( own )
+  solver_relaxation.assign( v.relax[ k ].begin() , v.relax[ k ].end() );
+ solver_eps = solver_eps_given;
+ for( auto & n : named_solvers )
+  n.at = n.given;
+ const bool mine_bsc = ( k < v.solvers.size() ) && v.solvers[ k ];
+ s_config_Block( block , bsc , mine_bsc ? v.file : sconf_file ,
+                 clear_after );
+ auto mine = solver_relaxation;
+ solver_relaxation = global;
+ return( mine );
+ }
+
+/*--------------------------------------------------------------------------*/
+// the (meta-)BlockSolverConfig of a formulation
+
+Configuration * solver_config_of( const Formulations & v ,
+                                  std::size_t k )
+{
+ if( ( k < v.solvers.size() ) && v.solvers[ k ] )
+  return( v.solvers[ k ]->clone() );
+
+ if( sconf_file.empty() ) {
+  std::cerr << "Error: formulation " << v.names[ k ] << " of " << v.file
+            << " has no BlockSolverConfig and none is given with -S"
+            << std::endl;
+  exit( 1 );
+  }
+
+ auto c = Configuration::deserialize( sconf_file );
+ if( ! c ) {
+  std::cerr << "Error: cannot load the BlockSolverConfig " << sconf_file
+            << std::endl;
+  exit( 1 );
+  }
+ return( c );
  }
 
 /*--------------------------------------------------------------------------*/
@@ -1045,7 +1729,7 @@ double tree_objective_value( Block * block )
   }
 
  for( auto sb : block->get_nested_Blocks() )
-  value += tree_objective_value( sb );
+  value += sb->get_objective_weight() * tree_objective_value( sb );
 
  return( value );
 
@@ -1151,6 +1835,13 @@ bool check_relaxation_solutions( Block * block , double tol , double ref ,
   if( ! slvr->has_var_solution() )
    continue;                    // nothing to read, hence nothing to check
 
+  /* A Solver that stopped before converging (a time limit, a low precision,
+   * i.e. anything but kOK) has not driven the residual to zero, and the
+   * combination it has built is only as good as where it stopped: it is held
+   * to correctness alone, as in the cross-check [see SolveAll()]. */
+  if( last_status( h ) != Solver::kOK )
+   continue;
+
   /* What the reconstruction satisfies the dualised rows is the convex
    * combination of the answers of the components, and that is a point of the
    * original problem only where the relaxation is exact. Where it is not,
@@ -1241,6 +1932,7 @@ std::string exe;
 std::string filename;
 std::string bconf_file;
 std::string sconf_file;
+std::string fconf_file;
 std::string block_prefix;
 std::string conf_prefix;
 
@@ -1258,11 +1950,12 @@ std::vector< bool > solver_relaxation;
 // the getopt baseline shared by the tests that opt in; those that need
 // extra switches override short_opts / long_opts / help in their main()
 // before calling process_args()
-std::string short_opts = "B:S:p:c:E:R:Dv::h";
+std::string short_opts = "B:F:S:p:c:E:R:Dv::h";
 
 std::vector< option > long_opts = {
  { "help"            , no_argument       , nullptr , 'h' } ,
  { "blockcfg"        , required_argument , nullptr , 'B' } ,
+ { "formulations"    , required_argument , nullptr , 'F' } ,
  { "solvercfg"       , required_argument , nullptr , 'S' } ,
  { "prefix"          , required_argument , nullptr , 'p' } ,
  { "configdir"       , required_argument , nullptr , 'c' } ,
@@ -1276,6 +1969,10 @@ std::vector< option > long_opts = {
 std::string help =
  "  -h, --help                      print this help\n"
  "  -B, --blockcfg <file>           Block Configuration\n"
+ "  -F, --formulations <file>       list of Block Configurations, in place\n"
+ "                                  of -B: the Block is read once per\n"
+ "                                  element, the copies are solved by the\n"
+ "                                  same Solver and compared to each other\n"
  "  -S, --solvercfg <file>          Solver Configuration\n"
  "  -p, --prefix <path>             the prefix for all Block filenames\n"
  "  -c, --configdir <path>          the prefix for all Config filenames\n"
@@ -1385,6 +2082,8 @@ static void parse_eps_list( const std::string & arg )
    exit( 1 );
    }
   }
+
+ solver_eps_given = solver_eps;
  }
 
 /*--------------------------------------------------------------------------*/
@@ -1468,6 +2167,7 @@ bool process_standard_arg( int opt )
 {
  switch( opt ) {
   case 'B': bconf_file = std::string( optarg ); break;
+  case 'F': fconf_file = std::string( optarg ); break;
   case 'S': sconf_file = std::string( optarg ); break;
   case 'p': {
    block_prefix = normalize_prefix( std::string( optarg ) );
@@ -1475,10 +2175,11 @@ bool process_standard_arg( int opt )
    break;
    }
   case 'c': conf_prefix = normalize_prefix( std::string( optarg ) );
-            // also hand the -c prefix to Configuration, so filenames referenced
-            // from inside a Configuration file (the "*filename" includes and the
-            // strInnerBSC / str_LagBF_BSCfg meta-config chains) are resolved
-            // against it, exactly as Block::set_filename_prefix() does for -p
+            // also hand the -c prefix to Configuration, so filenames
+            // referenced from inside a Configuration file (the "*filename"
+            // includes and the strInnerBSC / str_LagBF_BSCfg meta-config
+            // chains) are resolved against it, exactly as
+            // Block::set_filename_prefix() does for -p
             Configuration::set_filename_prefix( std::string( conf_prefix ) );
             break;
   case 'E': parse_eps_list( std::string( optarg ) ); break;

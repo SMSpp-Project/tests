@@ -9,10 +9,1381 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `SMSpp_TESTS_IMPORT` (`OFF` by default, and only with
+  `SMSpp_BUILD_MODULE`): the testers import the C++20 modules of SMS++ and
+  of the modules they test instead of including their headers
+
+- the `BranchAndXSolver` with `intDeltaCutOff` of its
+  `LagrangianDualRelaxationSolver` in the suite `MultiKnapsackAssignBlock`,
+  as the 5th `Solver` of `BSPar.txt` [see `BXCfg-delta.txt` and
+  `BXBSCfg-delta.txt`]
+
+- the `BranchAndXSolver` on the Lagrangian dual in the suite
+  `MultiKnapsackAssignBlock`, as the 4th `Solver` of `BSPar.txt`: its nodes
+  are solved by the `LagrangianDualRelaxationSolver` of `BXBSCfg.txt`,
+  depth-first within 60 seconds [see `BXCfg.txt`], and its interval is
+  cross-checked with that of the `:MILPSolver`; with `$CI` set the battery
+  runs the 6 instances with 50 items
+
+- `ECNBCfg.txt` in the suites `TwoStageStochasticBlock`,
+  `MultiStageStochasticBlock` and `UCBlock`, the `BlockConfig` of the
+  `ECNetworkBlock` with the tolerance of `is_feasible()` (`1e-6`, relative)
+  as that of the `PolyhedralFunctionBlock`, which `InnerBCfg.txt` maps by
+  classname: the `ECNetworkBlock` of the energy community instances had none,
+  i.e., the tolerance 0
+
+- the testers that cross-check several `Solver` through `SolveAll()` and
+  `SolveFormulations()` print, next to the time of each `Solver`, the peak
+  of the resident memory of the process while it computed, in MB, where
+  the system says it (Linux), without changing the verdict
+
+- the test of `GeneralizedAssignmentBlock` is labelled also with the core,
+  `BinaryKnapsackBlock`, `BranchAndXSolver` and `SubGradSolver`, which its
+  battery uses, so that their CI runs it
+
+- `SMS++/PolyhedralFunction`: `NDOPar.txt` attaches a 4th `BundleSolver`,
+  that of `BSCfg.txt` with the lazy reference of the dual master problem
+  (`dblMPXRefTol` 1e-2), and a 5th, the 4th with the quadratic term of the
+  master fixed (`intMPFixQuad` 1), checked against the LP as the others
+
+- `SMS++/MasterProblemBlock`: `-r tol` of the tester gives a copy of the
+  dual master problem of the first `Solver` the lazy reference of tolerance
+  tol [see `MasterProblemBlock::set_xref_tol()`], compared with it as the
+  other `Solver` are, and `batch` runs the dual master problems of its
+  shapes, with and without box, linear part and vertical rows, with `-r 1`
+
+- the suite `CSPBlock`, which cross-checks the `FlatZincCSPSolver` running
+  CP-SAT, Gecode and Chuffed through MiniZinc on the RCPSP of PSPLIB j30,
+  graphs of the DIMACS colouring benchmark, Golomb rulers and quasigroup
+  completion problems, against their known optima, and runs
+  `cspblock_solver` of the tools on its example
+
+- the suite `GeneralizedAssignmentBlock`, which cross-checks on the
+  OR-Library instances of types A, B, C and D a `:MILPSolver` on the whole
+  tree and the Lagrangian dual of the assignment constraints, solved by a
+  `BundleSolver` and by a `SubGradSolver`, with free multipliers
+
+- the batches of the UCBlock suite solve the instances also with the
+  balance rows of the networks in the `UCBlock` [see
+  `UCBlock/InnerBCfg-balance.txt` and `UCBlock/UCBCfg-balance.txt`]:
+  `batch-pypsa`, `batch-conversion` and `batch-ec` as the 4th formulation of
+  `InnerBForm-DCN.txt` (the 3rd of `InnerBForm-DCN-CI.txt`), `batch-ac` as
+  the 2nd of `InnerBForm-AC.txt`, each copy compared with the others
+
+- the heuristics of the suite `GeneralizedAssignmentBlock`: the
+  `RepairGeneralizedAssignmentSolver` alone, a `PrimalProximalHeur` whose
+  primal recovery is the `RepairGeneralizedAssignmentSolver` and a
+  `BranchAndXSolver` whose `LagrangianDualRelaxationSolver` runs that
+  heuristic at every node, as the 4th to 6th Solver of `BSPar.txt`
+
+- the Benders decomposition of the `HQPDistBlock` in the convex regime in
+  `batch-generated` of `HQPBlock`, as the 4th `HQPSolver` of
+  `HQPDistBSCfg-bds.txt`: a `BundleSolver` with the trust region as the
+  master, the phase one of DAQP to `1e-10` and the `Objective` of each level
+  at value about 1, held to `3e-4` on the values of the levels and to
+  `3e-3` on `x`
+
+- the Lagrangian dual of the consensus rows of the `HQPDistBlock` in
+  `batch-generated` of `HQPBlock`, as the 5th `HQPSolver` of
+  `HQPDistBSCfg.txt`: a `LagrangianDualSolver` with a `BundleSolver` to
+  `1e-9` relative and DAQP with the rows held to `1e-10` on each sub-Block,
+  held to `5e-5` on the values of the levels
+
+- the bit 256 of `-k` of `MILPSolver_ObjectiveWeight_test`, which issues
+  the changes of the coefficients of a round in a channel of each root, and
+  the two settings of `batch-weight` that use it (`-k 463` and `-k 491`)
+
+- `batch-man0euvre` of `TwoStageStochasticBlock` and of `InvestmentBlock`:
+  the instances of the EDF case Man0euVRE as the workflow of
+  SPSUnipi/RESILIENT-instances hands them to SMS++, for the Benders
+  decomposition and with the `InvestmentBlock` outside, against the optimum
+  of PyPSA + HiGHS, run by CTest
+
+- the cases d12_s21, d12_s52 and d12_s105 of Man0euVRE in both
+  `batch-man0euvre`, with the configurations of the runs of
+  SPSUnipi/RESILIENT-instances among the compared ones: the
+  `BendersDecompositionSolver` with GUROBI and with HiGHS on 32 threads
+  (`BSPar-BDS-2S-par.txt`) and the `ParallelBundleSolver` of the
+  `InvestmentBlock` with the inner Block solved by GUROBI
+  (`InnerBForm-par.txt`); d12_s21 runs with the others, the two largest
+  cases in a test of their own labelled `berlin`, which reads the archive
+  `man0euvre` of `UCBlock` and which the CI leaves out
+
+- `batch-pypsa-invest` and `batch-pypsa-modular` of
+  `TwoStageStochasticBlock` are run by CTest, the first where
+  `BendersDecompositionSolver` is in the build, the second where the
+  Lagrangian duals and `MultiStageStochasticBlock` are too
+
+### Changed
+
+- the 4th Solver of `BSPar-BX.txt` of `SingleFlowDCRBlock` names the scheme
+  `shared` of PBeFS, and the 5th takes the default, `stealing` as
+  `BranchAndXSolver` now has it, so that the two schemes are still compared
+
+- `BinaryKnapsackBlock/BSPar.txt` also runs the BranchAndXSolver whose tree
+  is explored by the branch-and-bound of PBeFS (`intTreeExplorer`):
+  sequentially, on 4 workers by each of its schemes and after a race of 4
+  strategies, and on 16 workers by 7 of the schemes with the incremental
+  greedy relaxation, as its 16th to 34th Solver; the rows of PBeFS, and the
+  `BSPar-bx-astar-*.txt`, name the scheme by `strPBeFSScheme`
+
+- `SingleFlowDCRBlock/BSPar-BX.txt` also runs the BranchAndXSolver whose
+  tree is explored by the branch-and-bound of PBeFS on 4 workers, with one
+  shared queue and by work stealing (`BXCfg-pbefs.txt`), held by
+  `batches/batch-instances-bx` to the same contract as the other one
+
+- `UCBlock/BSPar-DP-BX.txt` also runs the BranchAndXSolver that explores
+  the tree best-estimate by the pseudocosts of the
+  `LagrangianDualRelaxationSolver` (`BXLDCfg-DP-est.txt`,
+  `InnerBSCfg-BX-LD-DP-est.txt`, `LDRSCfg-DP-est.txt`)
+
+- `InnerBCfg-PTDF.txt` and `InnerBCfg-CYCLE.txt` of
+  `TwoStageStochasticBlock`, `MultiStageStochasticBlock` and `UCBlock`, and
+  `InnerBCfg-SOCP.txt` of `UCBlock`, are `InnerBCfg.txt` with the classes
+  that differ overridden, as those of `InvestmentBlock`
+
+- the `BranchAndXSolver` of `batch` of `GeneralizedAssignmentBlock` stops
+  at 10 nodes (`intMaxNodes`) rather than at 10 seconds, the time limit
+  being only a safety, so that the cross-check does not depend on the
+  speed of the machine
+
+- `batch` of `GeneralizedAssignmentBlock` runs in CI only on the instances
+  with 100 jobs, as the other batteries keep the small ones
+
+- `-b` of `TSSB_test` solves the Benders form of
+  `TwoStageStochasticBlock::get_Benders_form()`, and the copy of it that the
+  tester kept in `benders_form.cpp` is gone
+
+- the suites keep the modules they link and copy the DLLs as the modules do
+  [see `SMSppModule.cmake` of SMS++], with no test on the system or on the
+  compiler; CMake 3.24 or later is needed
+
+- the batteries and the scripts that write the data are run by the `bash`
+  that `SMSpp_BASH` finds, with the testers named by `$<TARGET_FILE>`, on
+  every system, those that ran only on Unix included
+
+- the DLLs of Torch are copied next to the benchmarks of the machine-learning
+  bundle wherever Torch has any
+
+- the tests of UCBlock name their temporary directories by
+  `std::random_device` instead of `getpid()`, and the tests of UCBlock and
+  MMCFBlock no longer include `unistd.h`, so that they build with every
+  compiler; mnetgen uses its own copy of the generator of `drand48()` on
+  every system, not only on Windows, which gives the same instances as the
+  one of glibc
+
+- the defaults of the variables of Open MPI and UCX that are not set yet
+  are set by `putenv()`, which POSIX and the C library of Windows both
+  have, instead of `setenv()` and `_putenv_s()`
+
+- `CFL_test` solves the R3Block through the `R3BSolver` of the
+  BlockSolverConfig of the original Block, one per Solver of the R3Block
+  [see `R3BSCfg-*.txt`], each compared with the other Solver in the same
+  run, instead of making the R3Block and an `UpdateSolver` in the code; the
+  formulation of `-F` is the original Block only, the `MCFBSCfg*.txt` are
+  in the `R3BSCfg-MCF*.txt`, and the ComputeConfig of the :MILPSolver of
+  `batch-cuts` is `MILPCfg-cuts.txt`
+
+- a Solver of a BlockSolverConfig is left out of a battery also when a
+  Solver that it needs is not in the build, looked for recursively in the
+  inner Solver of a LagrangianDualSolver, in the master of a BundleSolver
+  and in the R3Block of an R3BSolver
+
+### Removed
+
+- `cmake/FindCPLEX.cmake`, the one of the core being used
+
+### Fixed
+
+- the UCBlock test takes the Solver of the UCBlock as a `Solver`, and asks
+  for the dual solution only of a `CDASolver`, where it cast whatever
+  `Solver` the configuration attaches to a `CDASolver`
+
+- the tests run by `load_solve_test()` (e.g., those of
+  `GeneralizedAssignmentBlock`) make their Solver log at the verbosity of
+  `-v`, as the other tests do, which they did not
+
+- the cross-check holds a Solver that returns `kOK` to the larger of its
+  `dblRelAcc` and of its `dblAbsAcc` relative to its bounds, as the gap it
+  may leave is: a Solver that closes integer costs with `dblAbsAcc` just
+  below 1, which ends with the bound less than 1 below the incumbent,
+  failed the cross-check
+
+- `CFL_test` prints the time of the `compute()` of each `Solver`, which it
+  gave as 0
+
+- `mnetgen` includes `<exception>` and `<typeinfo>`, which libc++ does not
+  bring in through the other headers.
+
+- the `MOSEKMILPSolver` of the integer batteries of
+  `MILPSolver_QuadFunction_test` (`MOSEKCfg-I.txt`) uses four threads,
+  since with one per core its branch and bound ran out of memory on
+  QPLib_10005 and QPLib_3980 on a machine with many cores
+
+- `MILPSolver_QuadFunction_test` stops reading `available_instances.txt`
+  at the end of the file, where it looped forever when the file was not in
+  the current directory or had no `END`
+
+- the Lagrangian dual of the Benders subproblems under a MILP master
+  (`BDSSCfg-LDrec.txt`) is the recursive one of `LDrecCfg.txt`, rather than
+  that of `LDCfg.txt`, which on the larger thermal instances ran out of
+  iterations and stopped the `BendersDecompositionSolver` below the bound;
+  under a convex master the subproblems keep that of `LDCfg.txt`
+  (`BDSSCfg-LDrec-CVX.txt`), whose cuts take it to the optimum, and the
+  master of the cutting-plane method of Kelley moves to
+  `BSPar-BDS-2S-CVX-LD.txt`, as the Solver of a `BlockSolverConfig` run on
+  the same Benders form share the `LagrangianDualSolver` of its subproblems
+
+- `SingleFlowDCRBlock`: the tester checks that the solution of a Solver that
+  does not solve a relaxation meets the deadline up to the tolerances that
+  govern it, read from the Solver (feasibility, convergence of the barrier
+  on the conic rows, integrality) and carried over the rows of the
+  formulation, or 1e-9 if it declares none, saying by how much it does not
+  and with which tolerance; and that it costs at least each lower bound
+  less the gaps that its Solver declares and the most that violations
+  within the declared tolerances can save on the cost of the solution
+- `SingleFlowDCRBlock`: `garr/Garr200112_8`, `garr/Garr200912_1`,
+  `topo/Garr201001_8` and `topo/Garr201112_1` join `socp-unstable.txt`,
+  Gurobi giving on them a lower bound above the cost of the exactly
+  feasible solution of the `SingleFlowDCRBendersSolver` by more than its
+  gap; the README and the batteries count 106 instances there
+
+## [0.9.0] - 2026-11-16
+
+### Added
+
+- `InvestmentBlock`: `batches-sddp/batch` solves the hydro-thermal SDDPBlock
+  that `gen_sddp_initud.py` writes and solves it again with its demand
+  lowered by 20 %, which lowers the costs: with the cuts removed
+  (`SDDPSCfg-sddp.txt`, the default) every lower bound must be at most the
+  optimum of a solution from scratch of the new data, and with the cuts kept
+  (`SDDPSCfg-sddp-keep.txt`) some lower bound must exceed it
+
+- `HQPBlock`: `batches/batch-qcqp`, a hierarchy with quadratic and one with
+  conic hard rows built by the tester (`-Q quad`, `-Q conic`), loaded into
+  an `HQPBlock` for each formulation of `-F` (`HQPForms-quad.txt`,
+  `HQPForms-conic.txt`) and compared among the `HQPSolver` of all of them,
+  the hard rows checked at each solution by `is_feasible()`: the quadratic
+  rows with a `QuadFunction` and MOSEK and Gurobi as inner Solvers
+  (`HQPBSCfg-quad.txt`), and the quadratic or conic rows as the cuts of
+  the `HQPBlock`, of Kelley or at the boundary point (`HQPBCfg.txt`,
+  `HQPBCfg-cuts.txt`), with MOSEK, DAQP and qpOASES separating them in a
+  loop (`HQPBSCfg-cuts.txt`)
+
+- `MILPSolver`: `LPPar_LC_C.txt` and `LPPar_LC_I.txt`, with which the
+  tester of the quadratic functions solves the models of the class `LC`
+  (a linear objective and convex quadratic constraints) with
+  `MOSEKMILPSolver` next to `SCIPMILPSolver`
+
+- `HQPBlock`: the hard rows of `HQPBlock`, in a hierarchy built by the
+  tester (with an `HQPBlock` only) and against the null-space reference,
+  which starts at a point feasible for them and works in the null space of
+  their equalities; the 16th `HQPSolver` of `HQPBSCfg.txt`, DAQP with a
+  single inner Solver for all the levels (`intOneInner`)
+
+- `HQPBlock`: a file with no reference (group `HQPReference`), too large
+  for the dense one, is solved by all the `HQPSolver`, which are compared
+  with each other (when one of the two has `dblSlackTol > 0`, only up to
+  the first level where their values differ, the next ones being not
+  unique) and with the point of its group `HQPPoint`, if any, which none
+  of them may exceed lexicographically, the time of each `compute()` being
+  printed
+
+- `HQPBlock`: `batches/batch-trots`, by hand, the proton cases of TROTS
+  (`Protons_04` unless `TROTS_CASES` lists others), downloaded from Zenodo
+  and converted by `tools/trots2nc4.py` of HQPBlock, solved by the
+  `HQPSolver` of `HQPBSCfg-trots.txt` with MOSEK and Gurobi as inner
+  Solvers and compared with each other and with the solution of TROTS,
+  and the weighted sum of the objectives of each case, a Linear Program,
+  solved by MOSEK and Gurobi (`AbstractBSCfg-trots.txt`); the tester solves
+  a file whose Block is not an `HQPBlock` with the Solver of the
+  `BlockSolverConfig` of its classname, compared with each other and with
+  the value at the point of the file
+
+- `MasterProblemBlock`: the components may start empty (`-M 0`) and become
+  empty again, with the fictitious bounds of a bundle method; the dual
+  master (`-d`) and its global lower bound (`-g`); with all the components
+  empty the step is checked against its closed form (d = 0 with the global
+  lower bound, otherwise the projection of - t b on the box); `batch` runs
+  these cases on two shapes; the global lower bound is also in the primal
+  master, and d is compared within a tolerance relative to t as well, d
+  being - t z*
+- `AbstractBlock`: the Benders tester has an instance with a minimum shipment
+  on every second-stage Variable, whose lower bound the feasibility cut
+  counts through the multipliers of the columns
+
+### Changed
+
+- `HQPBlock`: `MOSEKCfg-trots.txt` and `InnerBSCfg-mosek-trots.txt` are now
+  `MOSEKCfg-tol8.txt` and `InnerBSCfg-mosek-tol8.txt`, MOSEK with the
+  tolerances `1e-8` of its interior point, which also `HQPBSCfg-quad.txt`
+  and `InnerBSCfg-mosek-cuts.txt` use, since with the `1e-10` of
+  `MOSEKCfg.txt` MOSEK stalls (`MSK_RES_TRM_STALL`) on the next levels of
+  the hierarchies with quadratic or conic hard rows, which have almost no
+  interior
+- `HQPBlock`: in CI `batch-radial` runs only the steps of the control
+  horizon 3, since on the two of the horizon 10 the dense inner Solvers
+  took the nightly job beyond its time; `HQPStageSolver` solves those in
+  the unit test
+- `SVMBlock`: the three Benders of `test_bds` read the configuration of the
+  subproblems from `BDSSCfg.txt`, of which `BSPar-BDS-sub.txt` was a copy
+- `BinaryKnapsackBlock`: `BSPar.txt` has a 14th `BranchAndXSolver` that
+  retains its tree for reoptimization and is driven by the incremental greedy
+  relaxation, the pairing whose local reductions must not survive a change of
+  the data of the Block
+
+### Fixed
+
+- the testers use `smspp_terminate()` of the core, with which each aborts
+  with a message when `std::terminate()` is called with no exception, e.g.,
+  by the destructor of a `std::thread` that can still be joined, where
+  rethrowing the null exception crashed
+- `SingleFlowDCRBlock`: Gurobi runs on 4 threads rather than 1 in
+  `GRBCfg.txt`, with which it gave a bound above the optimum on
+  `topo/Garr201112_1` and failed on `topo/Globenet_8` in the SOCP
+  formulation, two instances that `socp-unstable.txt`, measured with more
+  threads, does not leave out; `waxman/w1_700_08_1`, which Gurobi solves
+  with 1 thread but not with 4, is added to it
+- `UCBlock`: `TUDPS_test` solved the unit only with the first and the last
+  `Solver` of the `BlockSolverConfig`, leaving out those in between: it now
+  solves it with every `Solver` and compares each of them with the first
+
+- `MMCFBlock`: the suite is in the build without `MCFLemonSolver`, which only
+  `batch-c` runs and which is then a test (labelled with it) only where the
+  module is, so that `MMCFBlock_ML_bench` is no longer lost with it; the ML
+  bench of `MMCFBlock` and of `UCBlock` is built wherever
+  `SMS++::BundleSolverML` is, which brings Torch along, rather than after a
+  second search of Torch that needed `Torch_ROOT` again
+- `SMS++/MasterProblemBlock` and `SMS++/PolyhedralFunctionBlock`: the
+  makefiles include BDMinQuadSolver only if the module is there, as CMake
+  does, rather than stopping the build without it
+- `HQPBlock`: qpOASES is told that H is positive definite
+  (`QPOASESCfg.txt`), which it is in every level because of the
+  regularization, so that a level that qpOASES ends as unbounded is an
+  error rather than an unbounded hierarchy; the cold qpOASES is
+  `QPOASESCfg.txt` with each solve from scratch
+- `HQPBlock`: each `HQPSolver` starts from the x that the `Block` had when
+  it was attached, and then from that of its own last solve, rather than
+  from the solution left by the `HQPSolver` run before it on the same
+  `Block`; `HQPStageSolver`, which starts from the current x, was always
+  tested from a nearly optimal point
+- `HQPBlock`: Clarabel, as the inner Solver of an `HQPSolver`, has the gap
+  of its interior point at 1e-10 (`ClarabelCfg.txt`), since at the default
+  1e-8 the values of the levels of some random hierarchies were off by up
+  to 6e-5 once each `HQPSolver` starts from its own x
+- the feasibility cuts of the Benders in `AbstractBlock`,
+  `CapacitatedFacilityLocationBlock`, `SVMBlock` and
+  `TwoStageStochasticBlock` no longer cut away the optimum where a column
+  of a subproblem has a nonzero bound, the `:MILPSolver` giving the
+  multipliers of the columns of a Farkas certificate without the costs; the
+  configurations no longer set `intHomogeneousDirection`, of no effect now
+- `CapacitatedFacilityLocationBlock`: `batch-cuts` compares the bound of the
+  strong relaxation in the natural and in the knapsack formulation, both
+  with the strong forcing constraints separated; the Block that declared
+  them had a `:MILPSolver` that does not separate, the copy one that
+  separates but nothing to separate, so that both gave the weak bound; it
+  runs the small ORLib instances only, the separation taking hours on each
+  of the 1000-customer ones
+- `UCBlock`: `LDCfg-DPe.txt` declares the residual zero at 1e-8 rather than
+  1e-2, at which the `LagrangianDualSolver` of the nuclear, conversion and
+  p4r batteries published upper bounds below the value of the Lagrangian
+  Dual by up to 3%
+
+## [0.8.1] - 2026-11-04
+
+### Fixed
+
+- `MasterProblemBlock`: a `BlockSolverConfig` of `MPBSolvers.txt` whose
+  `Solver` is not in the build (e.g., `BDMinQuadSolver`, an optional
+  module) is left out, with the warning of the other batteries, instead of
+  aborting every case of `batch` when it is applied: the tester uses
+  `drop_missing_Solvers()` of `common_utils`, now public, whose `none_ok`
+  leaves a configuration with no `Solver` to the caller rather than exiting
+
+## [0.8.0] - 2026-11-03
+
+### Added
+
+- `MasterProblemBlock`: a tester of the `Solver` of a `MasterProblemBlock`
+  on synthetic master problems of a bundle method (components, short or
+  long cuts, vertical rows, lower bounds, level, box, linear part), which
+  compares those of `MPBSolvers.txt` with the first one while the master
+  problem is changed as a bundle method changes it; `batch` for the CI and
+  `batch-long`, on larger master problems, by hand
+
+- `SVMBlock`: `FWBSCfg.txt` registers the primal-dual bundle method also
+  with a refused direction corrected and with a refused step not taken
+  (`intFWOnReject` 1 and 2), next to the default, which asks the oracle
+  again with the gradient; `batch-fw` holds the two to their bounds on the
+  box as the others
+
+- `pypsa_instances`, the scripts that write the instances of the batches
+  converted from PyPSA networks (`UCBlock/batches/batch-pypsa`,
+  `batch-nuclear`, `InvestmentBlock/batches/batch-pypsa` and the stochastic
+  ones) and print their reference values, which were among the tests of
+  pypsa2smspp
+
+- `PolyhedralFunctionBlock`: `batch-kelley` runs the battery with the
+  `BundleSolver` of `NDOPar-Kelley.txt`, the proximal one and the
+  cutting-plane method of Kelley with the primal and with the dual master
+  problem, on the instances where the cutting-plane master does not become
+  unbounded; the tester takes its `BlockSolverConfig` with -S (`NDOPar.txt`
+  if none is given), and `batch` passes it as `sconf`
+
+- `InvestmentBlock`: `batches-sddp/batch` also optimizes an
+  `InvestmentBlock` over an `SDDPBlock` whose design is free and has a
+  cost (`ib_sddp_invest.nc4` of `gen_sddp_initud.py`), and checks that the
+  bundle reaches the value at the optimal design, below those at the fixed
+  designs around it, which it reaches only if the linearization read off
+  the solution of each simulated scenario is right
+
+- `InvestmentBlock`: `batch-stochastic` solves the network of Italy with 5
+  nodes of pypsa-eur-instances, with 5 scenarios of demand, both with the
+  `InvestmentBlock` split into a component per scenario and kept whole
+  (`ScenarioDecomposition` 0), against the value of PyPSA; the whole form
+  is left out in CI
+
+- `SMS++/PolyhedralFunctionBlock`: `NDOPar.txt` also registers the
+  `BundleSolver` with the primal master problem solved by `BDMinQuadSolver`
+  (`MPBCfg-BDMQ.txt`, unscaled) and by `DAQPMILPSolver` (`MPBCfg-DAQP.txt`),
+  as differential overrides of the `ComputeConfig` of the first one, which
+  is now the fragment `BSCfg.txt`; the tester checks every `Solver` of
+  `NDOBlock` against the LP, doubling the conditional bound at most once per
+  round, and reports as "n.a." from then on a `Solver` whose `compute()`
+  throws `std::invalid_argument`. A `BundleSolver` whose `strMPBSolverCfg`
+  names a `Solver` that the build does not have is left out of a
+  `BlockSolverConfig`, as a `LagrangianDualSolver` whose inner `Solver` is
+  not there
+
+- `TwoStageStochasticBlock`: `BendersDecompositionSolver` in the convex
+  regime with the master solved by the `BundleSolver` that is the
+  cutting-plane method of Kelley on the integer design (`KelleyCfg.txt`,
+  `BDSMCfg-Kelley.txt`, `MPBCfg-IP.txt`), one more row of
+  `BSPar-MMCF-BDS.txt`, `BSPar-MMCF-BDSLD.txt` and `BSPar-BDS-2S-LD.txt`
+  beside the MILP regime it is the loop of, written as an override of the
+  ComputeConfig of the MILP regime, which for the two of MMCFBlock is now a
+  file of its own (`BDSCfg-MMCF.txt`, `BDSCfg-MMCF-LD.txt`)
+
+- `InvestmentBlock`: the battery `batches-design/batch` converts by
+  `design_converter` each network of the `UCBlock` archive with the design in
+  its units and lines (a `TwoStageStochasticBlock` among them) and holds the
+  `InvestmentBlock` it gives to the PyPSA objective of the same network
+  written as an `InvestmentBlock`; the references are in
+  `batches/ref-pypsa`, which `batch-pypsa` reads too
+
+- `SMS++/AbstractBlock`: `LagrangianDualSolver_Box_test -k 128` gives the
+  Objective of the sub-Blocks and of the root random weights, which the
+  `:MILPSolver` applies by itself and the `LagrangianDualSolver` through
+  its `LagBFunction`, the `BoxSolver` of the sub-Blocks not seeing them
+
+- `MILPSolver/ObjectiveWeight`: `MILPSolver_ObjectiveWeight_test` builds a
+  random tree of `AbstractBlock` three levels deep with a weight on the
+  `Objective` and one on the Variable of each `Block`, and its twin with no
+  weight and the coefficients already multiplied by the weights (those of
+  the `Objective` along the path, that of the Variable of a son in the rows
+  of its father), attaches the `Solver` of a `BlockSolverConfig` to both
+  roots and to a `Block` of the middle level, and checks every `Solver`
+  against the twin, then changes both trees in the same way (the
+  coefficients of the rows and the weights with the `Solver` attached
+  comprised) and checks them again, and checks that a change of the
+  weights is refused while a `Solver` that cannot handle it is attached to
+  an ancestor; `batch-weight`
+  runs it with `Objective` partly quadratic (`BSPar.txt`, without
+  `HiGHSMILPSolver`, whose active set calls unbounded some of these convex
+  QPs) and all linear (`BSPar-LP.txt`)
+
+- `TwoStageStochasticBlock`: the cross-check of `BSPar-BDS-2S.txt` also
+  has the `BendersDecompositionSolver` with HiGHS in the master and in the
+  subproblems (`BDSCfg-2S-HiGHS.txt`, `BDSMCfg-MILP-HiGHS.txt`,
+  `BDSSCfg-HiGHS.txt`), i.e., the Benders decomposition where there is no
+  licence of GUROBI, next to the one with GUROBI, whose `ComputeConfig` is
+  now the fragment `BDSCfg-2S.txt` that both include
+
+- `SVMBlock`: `FWBSCfg.txt` also registers `FrankWolfeSolver` with the
+  primal-dual bundle direction (`intFWDirection` `eDirPrimalDual`), on the
+  balls and on the box of the dual alike
+
+- `SMS++/AbstractBlock`: `AbstractBlock_BDS_test` also runs the phase one
+  on four scenarios with the subproblems solved by DAQP, which gives no
+  Farkas certificate (`BSPar-BDS-Phase1-DAQP.txt`), the `ComputeConfig` of
+  the phase one being the fragment `BDSCfg-Phase1.txt`
+
+- `HQPBlock`, the suite of `HQPBlock`, `HQPDistBlock` and `HQPSolver`:
+  `HQPBlock_test` compares level by level every `HQPSolver` of `BSPar.txt`,
+  a map from the classname of the Block to its `BlockSolverConfig` (on the
+  `HQPBlock`, DAQP, qpOASES, MOSEK and Clarabel as inner Solver, each with
+  the rows of the lower levels relaxed or in the model and with the center
+  of the regularization at the previous solution or at 0, and DAQP and
+  qpOASES solving each level from scratch), and those of each formulation
+  of `HQPDistForms.txt`, given with `-F`, on the `HQPDistBlock` of the same
+  hierarchies split among 3 owners (with the structure `kConsensus`, DAQP
+  and qpOASES on the whole tree; with `kBenders`, DAQP on the whole tree
+  and the Benders decomposition of `BendersDecompositionSolver`, if in the
+  build, as it is and with the scale of the levels of `HQPSolver`, held to
+  their own tolerances on the values and on `x`, the one on `x` given with
+  the new option `-X`),
+  with an independent null-space implementation; `batch-generated`
+  on random and degenerate hierarchies, on a step of Model Predictive
+  Control and on a run of 10 small ones, where DAQP and qpOASES starting
+  from the previous solve of each level must take fewer iterations than
+  from scratch (`-I`), `batch-radial` on the instances in `data/nc4` of the
+  module, each step also reached by Modification of the previous one, with
+  the label `HQPBlock;MILPSolver`
+
+- `HQPBlock`: `HQPBSCfg.txt` attaches a 15th `HQPSolver`, whose inner
+  Solver is `HQPStageSolver` (`InnerBSCfg-stage.txt`), as a differential
+  override of `HQPCfg.txt`; the tester leaves out, for a hierarchy, an
+  `HQPSolver` whose inner Solver throws `std::invalid_argument` on it, and
+  builds also a small Model Predictive Control with the stage structure of
+  `HQPBlock`, `batch-radial` also runs two steps with the control horizon
+  10, which have it, and an instance on which the null-space reference runs
+  out of iterations is compared with the solution in the file only
+
+- `MILPSolver/QuadFunction/LPPar_CL_C-dense.txt` also attaches
+  `HPIPMMILPSolver`, with `QPCfg-C.txt`, so that `batchCL_C_dense`,
+  `batchMPC_C_dense` and `batchMM_C_dense` run it next to the other dense
+  QP :MILPSolver
+
+- `MILPSolver/QuadFunction` also has the convex QPs of two test sets of
+  qpbenchmark (Apache License 2.0): the 64 of model predictive control in
+  robotics of `mpc_qpbenchmark` in `MPC`, and 61 of the dense subset of
+  the Maros-Meszaros test set in `MarosMeszaros`, written as LP files by
+  `qpb2lp.py`, with their optimal values in `available_instances.txt`;
+  `batchMPC_C`, `batchMM_C` (with `LPPar_CL_C.txt`) and
+  `batchMPC_C_dense`, `batchMM_C_dense` (with `LPPar_CL_C-dense.txt`)
+  solve them
+
+- `import_modules`, built when `SMSpp_BUILD_MODULE` is `ON`, imports the
+  C++20 module of each SMS++ module in the build, names their main classes
+  and gets a `Block` or a `Solver` of each one from the factory
+
+- `InvestmentBlock/batches-sddp/batch` compares, at a fixed design, the
+  simulation that the `InvestmentFunction` runs over an `SDDPBlock` with the
+  simulation of the same `SDDPBlock` by `sddp_solver`, and both with the
+  value by hand, on four toy instances written by
+  `InvestmentBlock/gen_sddp_initud.py` whose thermal unit is started up at
+  the last instant of the first stage with `MinUpTime` 3 or 1, is off
+  there, or shuts down there with `MinDownTime` 3, the first being a known
+  defect of the `InvestmentFunction` that is printed and does not fail the
+  battery; it runs where `investmentblock_solver`, `sddp_solver`, Python and
+  `ncgen` are, with the configurations `InvestmentBlock/*-sddp*.txt`
+- `SingleFlowDCRBlock/batches-multiflow/batch` also runs the
+  `LagrangianDualSolver` whose flows are solved by the
+  `SingleFlowDCRBendersSolver` with `intReuseCuts` 1
+  (`BSPar-multi-reuse.txt`, `DCRBSCfg-reuse.txt`) and with `intWarmLambda` 1
+  (`BSPar-multi-warm.txt`, `DCRBSCfg-warm.txt`), which no test turned on
+
+- `SingleFlowDCRBlock/batches-multiflow/batch` runs the instances with 1
+  flow too, and none is left out any more: with the multi-flow instances of
+  the data version 2026-10-18 of SingleFlowDCRBlock, whose mutual capacity
+  is the sum of the individual ones, the 18 instances of topo that were
+  infeasible are not, and Gurobi solves the 6 it did not
+
+- the first-stage rows of `AbstractBlock_BDS_test`: an instance whose
+  first-stage `Variable` have `Constraint` of their own, a ramp between
+  consecutive ones and a minimum on their sum that the starting point
+  violates, solved in the MILP regime and in the convex one with the primal
+  (`BSPar-BDS-Primal.txt`, `BDSMCfg-Primal.txt`) and the dual master
+  problem in the `BundleSolver` against the monolithic model; the
+  `ComputeConfig` of the `BundleSolver` of the master is now the fragment
+  `BDSMCCfg.txt`, which `BDSMCfg.txt` includes and `BDSMCfg-Primal.txt`
+  overrides
+
+- `batch-instances-bx` of `SingleFlowDCRBlock`: a `BranchAndXSolver` whose
+  nodes are solved by the `SFDCRBRelaxationSolver` next to the `Solver` of
+  `BSPar.txt` (`BSPar-BX.txt`, `BXCfg.txt`, `InnerBSCfg-BX.txt`), on the
+  SOCP formulation with its `BlockConfig`, hence with its feasibility
+  tolerance (on the P/C one in CI, as `batch-instances`); the build adds it
+  only when it has the `BranchAndXSolver` and the `SingleFlowDCRBlock` in it
+  has the `SFDCRBRelaxationSolver`
+- the `LagrangianDualRelaxationSolver` next to the `PrimalProximalHeur` in
+  the cross-checks of `UCBlock` (`BSPar.txt`, `BSPar-DP.txt`, `BSPar-AC.txt`,
+  `BSPar-AC-24h.txt`, `BSPar-PYPSA.txt`, `BSPar-par.txt`,
+  `BSPar-par-aggr.txt`) and of `TwoStageStochasticBlock`
+  (`BSPar-2S-LD-IP.txt`), with the same `ComputeConfig` (that of
+  `BSPar-PYPSA.txt` now the fragment `PPHCfg-PYPSA.txt`); its upper bound is
+  the other side of the relaxation, so the batteries declare it a relaxation
+  and hold its lower bound to correctness alone (`-R ...,r -E ...,inf`)
+
+- `SVM_FW_test` in the suite of `SVMBlock` and its battery `batch-fw`:
+  `FrankWolfeSolver` on two problems built out of the data sets of the
+  suite, the least-squares fit in Euclidean balls, a feasible region that is
+  not a polytope whose oracle is the closed-form `BallSolver` of the tester,
+  and the Wolfe dual of the SVM on a box, whose oracle is `BoxSolver`, the
+  variants of the direction of `FWBSCfg.txt` cross-checked against a
+  `:MILPSolver` by their bounds
+
+- `sweep` of `batch_common.sh`, which runs a command for every combination
+  of the values of some parameters, the batteries of
+  `BinaryKnapsackBlock_test` that sweep the parameters of a generated
+  instance (`batch`, `batch-mixed`, `batch-negative`) writing only the
+  values, and their run once in `batches/bkb_battery.sh`; the runs are
+  those they made before
+
+- `UCBlock/batches/batch-acad` also solves the two bus `UCBlock` of
+  `constant/` in the data of UCBlock (version 2026-10-13), whose own
+  `Objective` has the constant term of the network (+1000 and -1000),
+  against their optimum by hand, skipping them when they are not in the
+  data: the value a Solver reports of its solution and its bounds must both
+  count it
+
+- `SolveVariants()` of `common_utils`: given copies of a `Block`, each
+  configured by one variant of its `BlockConfig`, it cross-checks the
+  `Solver` of each copy as `SolveAll()` does and then the `Solver` of all
+  the copies against each other, since whatever the formulation they bound
+  the same optimum; `-F <list>` is a standard option of the testers, the
+  list a `SimpleConfiguration<std::vector<Configuration*>>` whose elements
+  are (meta-)`BlockConfig` or pairs (meta-)`BlockConfig` +
+  `BlockSolverConfig` (`SimpleConfiguration<std::pair<Configuration*,
+  Configuration*>>`), read by `get_BlockConfig_variants()`, and
+  `solver_config_of()` gives the `BlockSolverConfig` of each copy
+
+- `UCBlock_test` takes `-F`, and `UCBlock/batches/batch-pypsa` runs each
+  PyPSA instance once with the formulations of the `DCNetworkBlock` listed
+  in `InnerBVar-DCN.txt` (PTDF, CYCLE, KIRCHHOFF) instead of once per
+  formulation, comparing them with each other as well as with PyPSA
+
+- `TUDPS_test` compares formulations with each other: given with `-F` a
+  list of (meta-)`BlockConfig`, a
+  `SimpleConfiguration<std::vector<Configuration*>>` such as
+  `UCBlock/TUBVar-PC.txt`, it reads the unit once per element, gives each
+  copy its own `BlockConfig` and the same `BlockSolverConfig`, makes each
+  random change to all the copies, and besides the two `Solver` of each copy
+  checks that the copies have the same optimum, which no battery did while
+  each formulation was a run of its own; `read_BlockConfig_variants()` of
+  `common_utils` reads the list for any tester
+
+- `UCBlock/batches/batch-ac` also runs 6 of the 53 AC instances over 24
+  hours (`ES_acopf_srd_id_*_24h_1`: c01, c14, da, g2, d2_c03, d2_c12, both
+  days and the extremes of the total demand), on the SOCP relaxation of
+  `ACNetworkBlock` [`InnerBCfg-SOCP.txt`, `ACBCfg-SOCP.txt`], with a limit
+  on the iterations of the `LagrangianDualSolver` (with `dblMaxTime` it ends
+  with `kError` past the limit) and on the time of the `PrimalProximalHeur`
+  [`BSPar-AC-24h.txt`, `LDCfg-AC-24h.txt`, `PPHCfg-AC-24h.txt`]: their
+  verdict says that the bounds are consistent, not that the values agree;
+  `BSPar-AC.txt` is made of the fragments `MILPCfg-AC.txt` (now with
+  `NonConvex 0`, so that GUROBI reports the optimum of the convex relaxation
+  as its lower bound and not `OBJBOUND`), `LDCfg-AC.txt` and `PPHCfg-AC.txt`,
+  whose warm start [`WSBSCfg-AC.txt`] solves the relaxation with the
+  settings of `MILPCfg-AC.txt`, on which it no longer stops on numerical
+  trouble (GUROBI status 12)
+
+- `UCBlock/batches/batch-conversion` runs the instances with a
+  `ConversionUnitBlock`: the multi-energy ones of UCBlock (a combined heat
+  and power plant as a `ConversionUnitBlock` and as a `ThermalUnitBlock`
+  with hyperarcs, a meshed network with a heat node) against their known
+  optimum, and those that pypsa2smspp makes of the committable links of its
+  test networks (`nc4/conversion`, data version 2026-10-15: time-varying
+  efficiency, delays, modules, design, also with ramps and on before the
+  horizon) against the optimum of PyPSA, each
+  with the three formulations of the network (`InnerBVar-DCN.txt`), skipping
+  them when they are not in the data; the `ConversionUnitBlock` inner to the
+  `LagrangianDualSolver` is solved with its integer commitment [see
+  `CUBSCfg-MIP.txt` and `InnerBSCfg-DP.txt`], and on the units of several
+  modules, whose commitment is integer and not binary, the
+  `PrimalProximalHeur` only bounds the optimum and is declared a
+  relaxation
+
+- `UCBlock/batches/batch-conversion` also runs the multi-energy cases with
+  the electricity and the heat as two carriers, the plant being a
+  `ThermalUnitBlock` with two outputs (`me_*_carrier`) or the
+  `ConversionUnitBlock` whose generators have each its output on its
+  carrier (`me_*_unitcarrier`), the PyPSA networks with the electricity,
+  the hydrogen, the gas and the heat as carriers (`carriers_*`) and the
+  cases of the committable links of pypsa2smspp with the gas, the electric
+  and the heat buses as three carriers (`conversion/*_carriers.nc4`),
+  against the optimum by hand and of PyPSA, and per instance the tolerances
+  of its Solver (`EPS_OF`)
+
+- the carrier form of the PyPSA instances, where the buses of each carrier
+  of the network are the nodes of a carrier of the `UCBlock` and the links
+  between two carriers are units with outputs (`*_carriers.nc`, written by
+  the generators of pypsa-eur-instances with `--carriers`), held to the
+  same reference as the network form: the networks with the hydrogen in
+  `UCBlock/batches/batch-pypsa` and `InvestmentBlock/batches/batch-pypsa`,
+  the trees of the PyPSA-Eur network with ten carriers, whose CO2 pipeline
+  is a line with a design in the network of its carrier, in
+  `MultiStageStochasticBlock/batches/batch-pypsa` and, with the investment
+  outside, in `InvestmentBlock/batches/batch-stochastic` (from
+  `initial_investment_stochastic_carriers.txt`, the point of the other
+  form in the order of the assets of this one), and the flat two-stage
+  equivalent of one tree, in both forms, in
+  `TwoStageStochasticBlock/batches/batch-pypsa`
+
+### Changed
+
+- the testers of BinaryKnapsackBlock, CapacitatedFacilityLocationBlock,
+  MCFBlock, InvestmentBlock and UCBlock, and the scenario generators of
+  CapacitatedFacilityLocationBlock and UCBlock, pass the data to the setters
+  as spans, the forms taking an iterator being gone
+
+- `UCBlock`: `UCBlock_test --scale` and `--pollutant` check the copies of
+  a unit as the weights of its Block, the rows and the Objective of the unit
+  keeping the coefficients of one copy, a unit replicated after the model is
+  built giving the model (weights included) of one replicated before it,
+  and `is_feasible()` at the optimum of the replicated unit and battery
+
+- `InvestmentBlock`: `IB_test` no longer shifts the initial point and the
+  solution by the lower bounds of the design Variable, which InvestmentBlock
+  no longer reformulates, and the `IBOCfg*.txt` give no Configuration for
+  the static constraints
+
+- `InvestmentBlock`: the inner Block of `BSCfg.txt` is solved by
+  `HiGHSMILPSolver` by the simplex method, with `intHomogeneousDirection` 1:
+  where it is infeasible the InvestmentFunction cuts the point away with the
+  homogeneous multipliers of the dual direction, without which
+  `batch-stochastic` stopped above the optimum on
+  `smspp_stoch_tssb_c3_d3_renewables.nc`; the note of `batch-stochastic`
+  says so
+
+- the testers of the stochastic Block give the Solver their log at the
+  verbosity of `-v`
+
+- `InvestmentBlock`: the SDDPBlock of `batches-sddp` is solved by the
+  `SDDPSimulationSolver` of SDDPBlock, the first Solver of its
+  BlockSolverConfig (`SDDPBSCfg-sddp.txt`), which the InvestmentFunction
+  takes; `IB_test` and `TSSB_BDS_test` link UCBlock (and `IB_test`
+  SDDPBlock and TwoStageStochasticBlock) themselves, InvestmentBlock no
+  longer bringing them, and are built only where they are
+
+- `InvestmentBlock`: `IB_test` reaches the inner Block of each
+  `InvestmentFunction` of the `InvestmentBlock` [see
+  `InvestmentBlock::get_investment_functions()`], the one of its Objective
+  or the one of each component of an `InvestmentBlock` that has split its
+  inner Block, rather than casting its single Function, which a split one
+  does not have; the "meta"-BlockConfig give a component (an
+  `AbstractBlock`) the `OBlockConfig` of the `InvestmentBlock`
+
+- `MSSB_test` checks on every instance that the `Block` written in memory
+  and read back has the weights of the Objective of the original, as well
+  as the round trip of its `Solution`
+
+- `TwoStageStochasticBlock`: `benders_form()` weights the cost of the design
+  taken out of each leaf by the factor with which its `Objective` enters the
+  `TwoStageStochasticBlock` [see `Block::get_objective_weight()`], the
+  probability of the scenario being the weight of its `Objective` rather
+  than a factor of its coefficients, and gives the wrapper of a leaf the
+  weight of the ancestors the leaf leaves behind
+
+- `tree_objective_value()`, with which `check_var_solutions()` values the
+  solution of each `Solver`, multiplies each `Objective` by the weights
+  along the path [see `Block::get_objective_weight()`]
+
+- `MILPSolver/QuadFunction`: `HPIPMMILPSolver` has in `LPPar_CL_C-dense.txt`
+  the `ComputeConfig` `HPIPMCfg-C.txt`, that of `QPCfg-C.txt` with a limit
+  of 1000 iterations instead of the 100 of the default mode of HPIPM, with
+  which it stopped with no solution, an interval that the tester accepts,
+  on `QCAPRI`, `QSCAGR7` and `QSCAGR25` of `batchMM_C_dense`; with the 1000
+  it solves the last two, and returns an error on `QCAPRI`, which
+  `batchMM_C_dense` leaves out as it does the other models some of its
+  Solver do not solve
+
+- `SVMBlock/BSPar.txt` adds to `GRBMILPSolver` and `SMOSolver` one
+  `:MILPSolver` for each other kind of algorithm for a convex quadratic
+  program: the active-set `QPOASESMILPSolver`, the interior-point
+  `MOSEKMILPSolver` and the first-order `OSQPMILPSolver`, so that the
+  batteries of the SVM dual and primal also check how they take the changes
+  of the training problem
+
+- the makefiles that include LagrangianDualSolver no longer include
+  BranchAndXSolver, which it no longer needs, save those of the tests whose
+  configurations use it (UCBlock)
+
+- `MILPSolver/QuadFunction/LPPar_CL_C.txt` gives `MOSEKMILPSolver` two
+  threads, with `MOSEKCfg-C.txt`, since its interior point fails on `QGROW7`
+  of `batchMM_C` with 4 threads or more and on `QPCSTAIR` with one, and
+  solves both with two, so that the outcome of the battery does not depend
+  on the cores of the machine
+
+- `SolveAll()` reports a `Solver` whose `compute()` throws as an error in
+  the line of the instance, with `Error! (throw)` and the message of the
+  exception on the standard error, and goes on with the other `Solver`,
+  rather than ending the tester: the exception of one `Solver` (e.g., the
+  active set of `HiGHSMILPSolver` that does not solve a QP) left the others
+  without a value
+
+- the tester of `UCBlock` is built without the `LagrangianDualSolverML`
+  library, whose loading of Torch cost more than many of the instances, and
+  `UCBlock_ML_test` is the same tester with it; `batch-acad-s`, whose
+  `BSPar-DP-BX.txt` asks for a `Solver` of that library, names it as its
+  default executable and is run with it when the build has it
+
+- every test and every battery runs with `OPENBLAS_NUM_THREADS=1`, unless
+  the caller sets it, OpenBLAS starting one idle thread per core as soon as
+  it is loaded
+
+- `InvestmentBlock/batches-sddp/batch` holds the `InvestmentFunction` to the
+  value by hand on minup3 too, now that it simulates on a copy of the
+  `SDDPBlock`; `GreedyCfg-sddp.txt` gives the `SDDPGreedySolver` the
+  BlockSolverConfig of the stages (`UCBSCfg-sddp.txt`)
+- the batteries of `MILPSolver/QuadFunction` solve each model with every
+  Solver of their BlockSolverConfig and check them against each other and
+  against the known optimal value (`SolveAll()`), where the tester used the
+  first one alone; the models of the class CL (a convex objective and linear
+  constraints) have configurations of their own, `LPPar_CL_C.txt` with
+  `MOSEKMILPSolver`, `ClarabelMILPSolver`, `PIQPMILPSolver` (sparse) and
+  `OSQPMILPSolver` next to `SCIPMILPSolver`, and `LPPar_CL_I.txt` with
+  `MOSEKMILPSolver`, the ComputeConfig of each Solver being a fragment;
+  `batchCL_C_dense` runs the dense `DAQPMILPSolver`, `QPOASESMILPSolver`,
+  `ProxQPMILPSolver`, `QPMADMILPSolver` and `QuadProgMILPSolver` (the last
+  two with their Hessian regularized) of `LPPar_CL_C-dense.txt`, which the
+  tester takes from `-S`, on the models of the class with up to about 2000
+  variables
+
+- `intDoEasy` in the configurations follows the new bits of BundleSolver
+  (e.g., 13 is now 7, 45 is now 23), as do the comments that name them
+
+- the batteries `batch`, `batch-mcf` and `batch-cuts` of
+  `CapacitatedFacilityLocationBlock` run the Yang and TBED instances in CI
+  too, the first instance of each Yang size and the first TBED one with
+  seed 0 only, and all of them locally as before (`cfl_yang` takes the
+  numbers of the instances); they were skipped in CI as running for hours,
+  which was `MCFSimplex` pivoting for ever on an infeasible round of the MCF
+  R3Block (`batch-cuts`, which has none, had only copied the skip), and with
+  it fixed the 40 rounds take seconds
+
+- the LMO of the `MCFBlock` suite (`MCFBlock/MCFBSCfg.txt`) runs `MCFSimplex`
+  with the tolerances of `MCFClass`, no longer at 1e-9: they had been set
+  because `goto10_8_1` pivoted for ever, which does not happen any more
+
+- what the testers compare with -F is called a formulation everywhere, and
+  no longer a variant: the lists are `*Form*.txt` (`TUBForm*.txt`,
+  `NUBForm*.txt`, `InnerBForm-DCN*.txt`, `InnerBForm-LD.txt`,
+  `CFLBForm*.txt`, `SATBForm.txt`, `DCRForm.txt`, `NDForm.txt`,
+  `MetaForm.txt`, formerly `*Var*.txt`), the long option is
+  `--formulations`, the functions of `common_utils` are `read_formulations()`,
+  `get_formulations()`, `SolveFormulations()` and
+  `attach_formulation_Solvers()`, and the output says `formulation Fk:` and
+  `formulations against each other:`
+
+- the five options of the rounds of random changes (-e seed, -k what to
+  change, -n rounds, -m changes, -q probability) are written once in
+  `common_utils` [see `RoundOptions` and `add_round_options()`] and used
+  by the nine testers that change their Block at random: those of
+  `SMS++/BoxSolver`, `AbstractBlock` (box), `MCFBlock`,
+  `CapacitatedFacilityLocationBlock` and `UCBlock` (TUDPS), which had a
+  copy each, and those of `SMS++/PolyhedralFunction`,
+  `PolyhedralFunctionBlock`, `LagBFunction` and `AbstractBlock`
+  (readwrite), which took positional arguments; the NDOBlock configuration
+  of `LagBFunction_test` is the standard -S, and `MILPSolver/QuadFunction`
+  takes -t and -r in place of its positional arguments
+
+- `IB_test` takes -F, the list of the BlockConfig to compare, like the
+  other testers: `InvestmentBlock/batches/batch-pypsa` and `batch-stochastic`
+  solve each instance with a network with the three formulations of it
+  (`InnerBVar-DCN.txt`, `InnerBVar-DCN-CI.txt` in CI), and the modular
+  ones with the inner Block solved as a linear program and by the recursive
+  Lagrangian dual in one run (`InnerBVar-LD.txt`), the copies being compared
+  with each other
+
+- `BSPar-2S.txt` of `TwoStageStochasticBlock`, the default of `batch-pypsa`
+  and `batch-ec`, has the master problem of the bundle of its
+  `LagrangianDualSolver` solved by GUROBI's barrier
+  (`MPBCfg-barrier.txt`, from the `ComputeConfig` of the master now in
+  `MILPCfg-MPB.txt`, which `MPBCfg.txt` includes, as in `UCBlock`): with the
+  dual simplex the master of the maxpower instance of `batch-pypsa` failed
+  numerically at every call after a few dozen iterations, and the
+  Lagrangian Dual ended in error, while with the barrier no master fails
+
+- `UCBlock/batches/batch-p4r` solves the pHydro instances with
+  `BSPar-DPb.txt`, whose `LagrangianDualSolver`, `PrimalProximalHeur` and
+  `LagrangianDualRelaxationSolver` have the master problem of the bundle
+  solved by GUROBI's barrier (`MPBCfg-barrier.txt`, from the `ComputeConfig`
+  of the master now in `MILPCfg-MPB.txt`, which `MPBCfg.txt` includes): with
+  the dual simplex the Lagrangian Dual stopped at the 300 seconds of the
+  battery on four of the five, and on `pHydro_18` its master failed
+  numerically, while with the barrier it converges on all of them in less
+  than half of that time; a `BlockSolverConfig` given on the command line is
+  still used for every instance
+
+- `UCBlock/batches/batch-ec` solves each instance with the three
+  formulations of the network (`InnerBVar-DCN.txt`, `InnerBVar-DCN-CI.txt`
+  in CI) and compares them with each other
+
+- `UCBlock/batches-tub/batch-nuclear` compares the formulations of the
+  `NuclearUnitBlock`: the T formulation with Perspective Cuts and its tight
+  forms of the operating rules (`NUBVar.txt` with
+  `NUBCfg-T-PC-{R,M,RM,RC}.txt`, `NUBVar-CI.txt` in CI), which describe the
+  same set of schedules
+
+- the batteries of `MultiStageStochasticBlock` and `batch-ec` of
+  `TwoStageStochasticBlock` solve each instance with the three formulations
+  of the network of its inner Block (`InnerBVar-DCN.txt`, PTDF and
+  KIRCHHOFF only in CI), comparing them with each other; the copies are
+  read as with one copy, by the lower bound of their Solver
+
+- `batch-pypsa` of `TwoStageStochasticBlock` solves each instance with the
+  three formulations of the network of its inner Block
+  (`InnerBForm-DCN.txt`, `InnerBForm-DCN-CI.txt` in CI), comparing them
+  with each other and with the reference, as `batch-ec` does; the runs on
+  the Benders form keep the one formulation of `InnerBCfg.txt`
+
+- `SatellitesBlock_test` and `MultiKnapsackAssignBlock_test` are a call of
+  `load_solve_test()` of `common_utils`, which loads the Block out of the
+  file, once per variant of `-F`, and cross-checks its Solver with
+  `SolveVariants()`; their runs are those they made before
+
+- the testers no longer define their own `RED`/`GREEN` macros, which are
+  those of `common_utils.h`, and `UCBlock_test` and `MMCFBlock_test` no
+  longer carry the commented-out template of a loop of changes they never
+  made, nor the random generator and the macros it would have used
+
+- `MCFBlock/batches/batch` and `batch-dense` share `batches/mcf_battery.sh`,
+  the sweep of the changes over the instances being the values of its
+  parameters [see `sweep`], each battery naming only its sizes; the runs are
+  those they made before
+
+- the batteries of `MMCFBlock_test` share `batches/mmcf_battery.sh`, the
+  Canad instances with a list of `BlockSolverConfig` and the Mnetgen ones,
+  the runs being those they made before (the commented-out instances of 256
+  nodes are gone)
+
+- the six batteries of `MILPSolver/QuadFunction` share
+  `batches/qf_battery.sh`, each only naming its family of instances and its
+  type, the runs being those they made before
+
+- the batteries of `CapacitatedFacilityLocationBlock` share
+  `batches/cfl_battery.sh`, the arguments, the runs of an instance for
+  every seed and the ORLib, Yang and TBED instances: each of them only says
+  its variants, its changes, its seeds and which instances it runs, the
+  runs being those it made before
+
+- the header and END boxes of the configuration files that lacked them or
+  had them with another name or the name glued to the dashes, the author
+  lines and the lines over 77 columns, the comments being rewrapped and
+  nothing else of the files changing
+
+- `TSSB_test` and `MSSB_test` are one main, `stochastic_test.{cpp,h}`, the
+  two `test.cpp` only saying which class they read and what they add (the
+  Benders form of `-b`, the round trip of the `Solution`); both take `-F`,
+  reading the instance once per variant of the `BlockConfig` and comparing
+  the copies with `SolveVariants()`, and `-R`
+
+- `MMCFND_test` takes the two formulations of `MMCFNetworkDesignBlock`
+  with `-F NDVar.txt` (pairs `BlockConfig` + `BlockSolverConfig`) instead
+  of `-m`/`-M`/`-b`/`-B`, its options being parsed by `common_utils`
+
+- `SingleFlowDCRBlock/batches/batch` runs each instance in both
+  formulations, the SOCP and the P/C one, with `-F DCRVar.txt`, whose
+  variants carry their `BlockSolverConfig` and their `-R`, and compares
+  them with each other; `batch-pc` is gone, and `batch-instances` runs the
+  two formulations in one run where it runs both
+
+- a variant of `-F` may be the vector of its `BlockConfig`, its
+  `BlockSolverConfig` and a `SimpleConfiguration<std::vector<int>>` saying
+  which of its `Solver` solve a relaxation, i.e., its own `-R`;
+  `attach_variant_Solvers()` of `common_utils` applies the
+  `BlockSolverConfig` of a copy and gives `SolveVariants()` the `-R` of
+  that copy, each copy taking out of it the `Solver` this build does not
+  have (before, a run of several copies took them out of `-R` once per
+  copy)
+
+- `SATBlock_test` and `SingleFlowDCRBlock_test` take `-F` [see
+  `SolveVariants()`], given which they read the instance once per
+  `BlockConfig` of the list; `SATBlock/batches/batch-structure` gives each
+  instance both structures in one run (`SATBVar.txt`: the relaxation of
+  `BPar-R.txt` and the decomposition of `BPar-D.txt`), each round of
+  Modification making the same change to both copies, and compares them
+  with each other; `get_BlockConfig_variants()` takes `optional`, for the
+  testers that may be given no `BlockConfig` at all
+
+- the tester of `CapacitatedFacilityLocationBlock` takes its configuration
+  from the list of `-F`, one per battery (`CFLBVar*.txt`): the pair
+  `BlockConfig` + `BlockSolverConfig` of the original `Block`, then one or
+  more R3Block, each the vector of the `Configuration` it is made with, its
+  `BlockConfig` and its `BlockSolverConfig`, with its own `UpdateSolver`;
+  the lower bounds of all their `Solver` are compared, not only those of
+  the first one, so that the flow relaxation is solved by every
+  `:MCFSolver` its `BlockSolverConfig` lists; its positional arguments are
+  options (`-t`, `-s`, `-e`, `-k`, `-n`, `-m`, `-q`, `-T`); the sub-folders
+  `cuts`, `MCF`, `LD`, `LDVScuts` and `Ben` with their copies of
+  `BPar1.txt`, `BPar2.txt`, `BSPar1.txt`, `BSPar2.txt` and `R3BCfg.txt` are
+  gone, the configurations being flat files named after what they configure
+  (`CFLBCfg-*.txt`, `CFLBSCfg-*.txt`, `MCFBCfg.txt`, `MCFBSCfg*.txt`,
+  `R3BCfg-copy.txt`, `R3BCfg-MCF.txt`), the identical ones merged
+
+- `compare_formulations` is a thin wrapper of `SolveVariants()`: it takes
+  `-F` and the variants of `MetaVar.txt`, each a pair `BlockConfig` +
+  `BlockSolverConfig`, instead of `-X`/`-Y`; its CMake target links
+  `UCBlock` and `MILPSolver` when they are in the build, without which it
+  could not read the instances of its batch
+
+- `UCBlock_test --scale` no longer builds the `BlockConfig` of the
+  formulations of the unit in code: it reads them from the lists
+  `UCBlock/TUBVar.txt` (the seven formulations, new) and
+  `UCBlock/TUBVar-PC.txt` (the seven with the Perspective Cuts) with
+  `read_BlockConfig_variants()`, and it is run in the directory of the
+  suite, which holds them
+
+- `b_config_Block()` of `common_utils` applies a clone of a plain
+  `BlockConfig`, as it already did for a meta one: `apply()` moves the
+  `Configuration` it holds into the `Block`, so the same `BlockConfig`
+  applied twice gave nothing the second time
+
+- the batteries of `UCBlock/batches-tub` that looped over the formulations
+  of the unit in bash (`batch`, `batch-acad-all`, `batch-acad-red`,
+  `batch-mustrun`, `batch-reserve`, `batch-reserve-red`, `batch-shutdown`)
+  run each instance once with `-F` and the list of its formulations
+  (`TUBVar-PC.txt`, `TUBVar-PC-3bin-T.txt` on the long horizons,
+  `TUBVar-mustrun.txt`, `TUBVar-shutdown.txt`); each run reports the
+  `Solver` of every formulation as before and, when they agree, the line
+  `formulations ... agree in <n> solves` before its verdict
+
+- the comments of `UCBlock/batches/batch-ac` and of the AC configurations
+  say what is solved: a convex relaxation of the AC model, whose McCormick
+  inequalities are not separated in a continuous solve, by GUROBI (not
+  SCIP); the 24h instances stay skipped, with the measured reason (the
+  `:MILPSolver` alone solves one in a few minutes, the Lagrangian chain does
+  not converge in 90 minutes and exceeds the sessions of the license)
+
+- `compare` of `ml_bench` prints a line when each side of an instance starts
+  and one when it ends, with its time and iterations or why it failed, so
+  that a side that does not end is seen while it runs
+
+- the tests that set up the instances of a module are named after the
+  target they build (`extract_<prefix>_<fmt>`, `run_<tool>`), set up the
+  fixture `<prefix>_<fmt>_extracted` or `<tool>_generated` and share the
+  lock `<prefix>_data`; `fetch_bk_data`, `fetch_sat_data` and
+  `fetch_canad_data` are now `extract_bk_txt`, `extract_sat_cnf` with
+  `extract_sat_wcnf`, and `extract_mmcf_Canad`, whose archive MMCFBlock
+  downloads as the modules do
+
+### Removed
+
+- `UCBlock/batches-tub/batch-acad-all`, which made the runs of
+  `batches-tub/batch` but those of Frank-Wolfe, so that ctest made them
+  twice
+
+### Fixed
+
+- `SVMBlock`: the usage line of `batch-fw` names the `BlockSolverConfig` it
+  takes as its second argument, before the log file
+
+- on Windows, the executables that copy their DLLs next to themselves
+  are linked one at a time (a job pool of Ninja), since two copies of the
+  same DLL into one directory collided (e.g., with the clang++ of MSYS2)
+
+- `cmake/FindCPLEX.cmake` drops the cached paths of CPLEX when one of them
+  does not exist any more (e.g., in a build directory configured once outside
+  and once inside a container, or after an upgrade), so that all of them are
+  searched again; the stale include directory was kept, since `find_path()`
+  does not search a cached one again, and the configuration stopped on
+  reading the version from a header that is not there
+
+- `MMCFBlock`: `mnetgen` has its own `drand48()` and `srand48()` on any
+  Windows, the C library of MinGW-w64 lacking them as that of MSVC does
+
+- `TwoStageStochasticBlock/TUBSCfg-DP.txt` declared no ComputeConfig and
+  wrote one all the same, empty, which SMS++ never read: it is gone, and
+  the dynamic programming Solver runs with its defaults as it did
+
+- the Frank-Wolfe decomposition with the network simplex of LEMON in
+  `batch` and `batch-dense` of MCFBlock runs the reduced lineup, as the one
+  with the network simplex of MCFClass does, through the new
+  `FatherBSPar-fast-lemon.txt`: `FatherBSPar-lemon.txt` gives the whole
+  lineup, whose Away-step and Blended Pairwise variants with an unbounded
+  active set did not end in hours on those instances
+
+- the makefiles of the tests and of the tools build also with g++: they
+  take the option that stops at the first error and the one of the
+  debugging information, which clang++ and g++ spell differently
+  (`-ferror-limit=1` and `-glldb` against `-fmax-errors=1` and `-ggdb`),
+  from `SMSppSWERR` and `SMSppSWDBG` of `lib/makefile-OS` of SMS++
+
+- the makefiles that include the one of LagrangianDualSolver include also
+  the one of BranchAndXSolver, whose branching rules LagrangianDualSolver
+  uses, and so build again
+
+- `BinaryKnapsackBlock/makefile` links CPLEX only through MILPSolver, which
+  adds it when it is there, and so builds without it
+
+- `MMCFBlock/MMCFClass` compiles MMCFCplex only if CPLEX is there
+  (`CPLEX_PRESENT` of `extlib`), and
+  `MMCFBlock/makefile` then leaves out `MMCF_test`, whose reference solver
+  is MMCFCplex, as CMake does
+
+- `MILPSolver/QuadFunction/MOSEKCfg-I.txt` asks MOSEK for the outer
+  approximation of the conic relaxations: with the nonlinear ones and the
+  few threads of a CI runner, MOSEK 11.0 declared optimal -33.7755 on
+  QPLib_10056, whose optimum is -33.8568, and `batchCL_I` failed
+
+- the SingleFlowDCRBlock tester checks the Solution of a Solver against
+  the problem only if the formulation of its copy does not declare it a
+  relaxation: with -F it read the -R of the command line, which is empty,
+  so the point of the P/C relaxation of `DCRForm.txt` was found to violate
+  the delay, and `batches/batch-instances` stopped at its first instance;
+  each check now also names the formulation of the Solver
+
+- the here-and-now `AbstractPath` of the network design `Variable` of the
+  two `s_5` instances of `TwoStageStochasticBlock/data-scenred` give the
+  position of each design line, not its line index: past the 11 lines out of
+  design they pointed to the wrong `Variable`, and the last 11 past the end
+  of the group, on which `TSSB_reduction_test` crashed
+
+- `batches-scenred/batch` of `TwoStageStochasticBlock` fails when the
+  tester fails on some instance, rather than always passing
+
+- the Benders form `benders_form.cpp` builds for `TSSB_test` and the check
+  of `TSSB_reduction_test` for here-and-now `Variable` shared by the
+  scenarios take the elements of a here-and-now `AbstractPath` selecting an
+  explicit, non-contiguous subset of a group, rather than the ones following
+  the first element
+
+- the `BundleSolver` of `BSPar-Inv.txt` of `TwoStageStochasticBlock` asks
+  1e-6 of relative accuracy, the tolerance within which `TSSB_BDS_test`
+  compares the ad hoc Benders form with the extensive optimum, not 1e-4,
+  where it could stop on the bound of the box of the variables above that
+  tolerance
+
+- the `BundleSolver` of `BSPar.txt` of `InvestmentBlock` asks 1e-5 of
+  relative accuracy, not 1e-4: `IB_test` reads its value as the optimum
+  and compares it with the reference within 1e-5, and the `BundleSolver`,
+  which now stops on the bound of the box of the variables, stops where
+  1e-4 asks, 1.7e-5 above the reference on `smspp_2n_2c_1g_1lext.nc` of
+  `batch-pypsa`
+
+- the Solver that an option names by its position, i.e., the heuristic that
+  -w of the stochastic testers reads by its upper bound, follows the Solver
+  that the build does not have as -E and -R do [see `name_Solver()`]: it
+  moves down past one before it, rather than landing on another Solver, and
+  if it is itself not there the warning says so and the run goes on as
+  without the option; and a `BlockSolverConfig` that adds its Solver to
+  those already registered to the Block (as the reference one of
+  `fw_test`) takes out of -E and -R the entries of its Solver after them,
+  not of the first ones. `BSPar-2S-IP-missing.txt` names the missing
+  Solver before the `PrimalProximalHeur`, and `batch-pypsa` of
+  `TwoStageStochasticBlock` runs it also with -w
+
+- with -F and a `BlockSolverConfig` naming a Solver that the build does not
+  have, the entry of that Solver in -E was taken out once per copy of the
+  Block rather than once, so that the tolerances of the Solver after it
+  landed on others (a single entry left applied to all of them): each copy
+  now filters -E anew out of what was given [see
+  `attach_formulation_Solvers()`]; the Solver of the sub-Block of a meta
+  `BlockSolverConfig` that are not in the build no longer take out entries
+  of -E and -R, which are positional on the Solver of the root alone, and
+  the warning names the `BlockSolverConfig` rather than the formulations.
+  `TwoStageStochasticBlock/batches/batch-pypsa` checks it on the thermal
+  instance (`BSPar-2S-IP-missing.txt`, with a Solver that no build has)
+
+- the meta `BlockSolverConfig` of the `LagBFunction` of `UCBlock` give the
+  `NuclearUnitBlock` its own entry, which fell on `*` since the match is on
+  the exact `classname()`: `NUBSCfg-DP.txt` (`NuclearUnitExtDPSolver`) in
+  `InnerBSCfg-DP.txt`, as `ThermalUnitBlock` has its dynamic programming,
+  and `TUBSCfg-CLP.txt` / `TUBSCfg-QCP.txt` in `InnerBSCfg.txt` /
+  `InnerBSCfg-AC.txt`, as `ThermalUnitBlock`
+
+- `MMCFBlock_test` passes only if every round of the online training of
+  its Solver passes, not only the last one
+
+- `SMS++/PolyhedralFunctionBlock/batch` exits with 1 on any failure: the
+  number of failures, which it returned, is 0 again from 256
+
+- the batteries say at their end which runs they skipped, i.e., exited with
+  77 since the build has none of their Solver [see `report_skipped` of
+  `batch_common.sh`], as the comment there said they did
+
+- `CapacitatedFacilityLocationBlock/CFLBSCfg-ldvscuts.txt` gives its
+  `GRBMILPSolver` the parameters of GUROBI (it gave those of CPLEX, which
+  stopped every run of `batch-ldvscuts`), the root node being solved with
+  its cut loop (`NodeLimit 1`); the battery stays off ctest, the gap
+  between the two bounds being larger than with CPLEX
+
+- `compare_formulations/BSCfg1.txt` and `BSCfg2.txt` attach a
+  `GRBMILPSolver` rather than a `HiGHSMILPSolver`, which cannot separate the
+  user cuts that `intCutSepPar 7` asks for, so that the batch failed on
+  every instance
+
+- `UCBlock/batches/batch-p4r` holds the solution the `LagrangianDualSolver`
+  reconstructs on `L_H_C_35` to the violation its convergence gives (`-V
+  0.5`, the largest entry of the residual being 0.157 MW on node injection
+  rows of right-hand side 0, under the `dblNZEps` test the bundle stops by),
+  where the default 0.1 made the battery fail on a correct reconstruction
+
+## [0.7.0] - 2026-10-09
+
+### Added
+
+- the tester of `LagBFunction` takes as its last argument, `detach`, whether
+  the Solver of NDOBlock are unregistered and registered again before each
+  `compute()`, which was the compile-time macro `DETACH_NDO`; `batch` and
+  `batch-easy` have rows with it, with all the changes between two calls
+
+- the suite `MultiKnapsackAssignBlock`, which cross-checks on the instances
+  of the module a `:MILPSolver` on the whole tree and the Lagrangian
+  decomposition into `BinaryKnapsackBlock` solved by the
+  `CoreDPBinaryKnapsackSolver`, the latter declared a relaxation
+
+- the tester of `LagBFunction` can write the transportation components with a
+  size Variable tau, their balances and capacities scaled by it, so that the
+  master problem scales them by its lambda and the easy components can be used
+  with the level and doubly stabilized master problems: the argument `size` of
+  the tester, the one before `detach`, is 0 for none, in which case the master
+  scales a copy of the inner Block if bit 5 of `intDoEasy` asks for it, 1 for a
+  Variable of the inner Block (`Block::set_owned_size_variable()`), which the
+  master ties to lambda, and 2 for lambda itself, given to the inner Block, a
+  `SizedTransportBlock`, by `Block::set_size_variable()`; bits 4 and 5 of
+  `intDoEasy` are taken from the configuration file, so that the file says
+  whether the master uses the size Variable and the copies
+  `batches/batch-easy`, with the path of `batch_common.sh` corrected, is a
+  ctest test, and its `sized` rows (in the default profile) run the three ways
+  of scaling with the proximal, level and doubly stabilized masters
+  (`NDOPar-Mirror.txt`, `NDOPar-Lvl.txt`, `NDOPar-DS.txt`, all with `intDoEasy`
+  33) and with the doubly stabilized one that leaves the easy components
+  unscaled (`NDOPar-DS-NoSize.txt`, `intDoEasy` 17), also with bit 12 (4096) of
+  the tester, by which the inner Block of an easy `LagBFunction` issues an
+  NBModification, which a copy in the master cannot follow and which puts the
+  inner Block back in its place
+
+- the testers of `PolyhedralFunction` and `LagBFunction` check every Solver
+  the BlockSolverConfig of NDOBlock attaches against the LP, one column each
+  in the per-instance line; the `ComputeConfig` of their `BundleSolver` is
+  the fragment `BSCfg.txt`. `PolyhedralFunction/NDOPar.txt` attaches three
+  `BundleSolver`, with the proximal stabilization and with the trust region
+  in the dual and in the primal master problem; `LagBFunction/NDOPar.txt`
+  attaches two, with the proximal stabilization and with the trust region,
+  both taking the easy components in their master problem
+
+- UCBlock/batch-pypsa runs the edge cases of the network of the UCBlock
+  data from 2026-10-03 with the PTDF, CYCLE and KIRCHHOFF formulations
+  against the optimum of PyPSA: parallel DC lines in the same and in
+  opposite directions, a triangle with a parallel side, DC components joined
+  by a link and nodes reached only by links with losses; until then the
+  instances of the battery had no susceptance, so that the three
+  formulations wrote the same transport model
+
+- `MMCFBlock/BSPar-ML-K-train.txt`, the configuration of the training of
+  `MMCFBlock_ML_bench`: `BSPar-ML-K.txt` with the online training of the
+  network on, both taking their `ComputeConfig` from `LDCfg-ML-K.txt`;
+  `train` stops with an error when the configuration has
+  `intMLTrainOnline` at 0, since the run would otherwise write weights
+  that learned nothing
+
+- bit 11 (2048) of the `LagBFunction` tester adds at runtime a dual pair to
+  a single `LagBFunction` on an x that it does not have, as one does when
+  dualizing a constraint born during the search, mirroring it on the LP
+  side; the x is a new coordinate of the master when no other component
+  has it, and one the master already has otherwise. `batches/batch` runs it
+  with the dense and the sparse setup (3583 and 4095), with and without
+  the linear objective and the PolyhedralFunction (`nf` = -2, -11, 0), and
+  with hard and easy components
+
+- the testers of `PolyhedralFunction` and `PolyhedralFunctionBlock` remove
+  dynamic Variable as well as adding them (`DYNAMIC_VAR_REMOVALS` is 1): in
+  the dual representation the coupling rows of the removed coordinates go
+  first, then the columns of the LP side, which the UpdateSolver mirrors on
+  the NDO side, and the Variables of both Blocks; the removal of the
+  `PolyhedralFunction` tester uses the positions that follow the static
+  Variable, and its ranged removal from the rows of the LP issues the
+  Modification it skipped
+
+- the `IntegralityBarrierSolver` of FrankWolfeSolver in the cross-check of
+  `SATBlock` (`BSPar.txt`), a heuristic on the MILP formulation whose oracle
+  is the `BlockSolverConfig` `IBLPBSCfg.txt`, a `:MILPSolver` on the linear
+  relaxation (`LPCfg.txt`) applied to the copy of the formulation
+  (`strLMOBSCfg` of `IBCfg.txt`), its Frank-Wolfe method looking at the
+  rounding of the iterate every iteration (`intEverykIt` 1 of `FWIBCfg.txt`)
+
+- `MMCFBlock/MMCFND_test` with `batches/batch-nd`: the network design problem
+  of `MMCFNetworkDesignBlock`, solved monolithic by the MILP Solver and in
+  Benders form, the two optimal values compared on the p33 instances with 3
+  and 5 commodities
+
+- the tester of `SATBlock` applies the BlockConfig of `-B`, e.g., giving
+  the `SATBlock` a structure out of the groups of its variables, and does
+  not check the solution of the Solver declared with `-R`; `batch-structure`
+  gives the instances of `smspp_satgen` both structures (`BPar-R.txt`,
+  `BPar-D.txt`) and cross-checks the Solver of `BSPar-LD.txt`, i.e., those of
+  `BSPar.txt` and the `LagrangianDualSolver` of the rows of the father,
+  whose bound has to be below their optimum, also after 3 rounds of
+  Modification that keep the structure
+
+- the suite of `SatellitesBlock`: its tester loads an instance of the
+  Satellite Constellation Design Problem into the `Block` given with `-b`
+  (`ConstellationBlock`, `DiscreteConstellationBlock` or `MultiTargetBlock`)
+  and cross-checks, with `SolveAll()`, a `:MILPSolver` on the whole tree with
+  the `LagrangianDualSolver`, whose sub-Block get their Solver by classname
+  from a meta-`BlockSolverConfig` (`DiscreteSatelliteSolver` or a
+  `:MILPSolver`); `batch` runs it on the instances of the module, against
+  their optimum, the Lagrangian dual being declared a relaxation, and
+  stopped after 50 iterations on `MultiTargetBlock` (`BSPar-target.txt`)
+
+- the suite of `SATBlock`: its tester reads a `SATBlock` out of a CNF, WCNF
+  or netCDF file and cross-checks, with `SolveAll()`, the Solver of its
+  physical representation (OLL, with CaDiCaL and with MiniSat) with those of
+  its abstract one, i.e., the `:MILPSolver` on its MILP formulation,
+  checking also on the clauses the solution each of them writes;
+  `batch-mse` runs it on the instances of the MaxSAT Evaluation 2024 the
+  module distributes, against their optimum, and `batch-groups` on
+  instances made of groups of clauses written by `smspp_satgen`
+
+- the tester of `SATBlock` changes the instance with `-n` rounds of
+  Modification drawn with the seed of `-e` (the costs of a fifth of the
+  variables moved by a step, as a Lagrangian term does, the weights of a
+  range of clauses, or clauses added), repeating the cross-check after each
+  with the Solver still registered, so that their reoptimization is tested;
+  `batch-groups` makes 5 rounds per instance
+
+- the suite of `SATBlock` cross-checks a `BranchAndXSolver` too, which
+  enumerates on the `SATSolver` with CaDiCaL, OLL stopping after 20 calls of
+  the SAT solver in each node (`BXCfg.txt`, `BXBSCfg.txt`, `OLLCfg-node.txt`)
+
+- `InvestmentBlock/batches/batch-pypsa` runs the modular network with one
+  scenario again with the inner UCBlock solved by the recursive Lagrangian
+  dual over its units (`InnerBCfg-LD.txt`), against the reference of PyPSA
+
+- the nested forms in the batteries:
+  `TwoStageStochasticBlock/batches/batch-pypsa` runs the Benders form of
+  the thermal instance with BendersDecompositionSolver whose subproblems
+  are solved by the recursive Lagrangian dual (`BSPar-BDS-2S-LD.txt`, a
+  relaxation), `batch-pypsa-modular` the same BDS with a bundle master
+  (`BSPar-BDS-2S-CVX-LD.txt`, `BDSCfg-CVX-LD.txt`), and
+  `InvestmentBlock/batches/batch-stochastic` runs the modular networks
+  again with the inner Block of the InvestmentFunction solved by the
+  recursive Lagrangian dual (`InnerBCfg-LD.txt`, `IBOCfg-LD.txt`,
+  `IFCfg-LD.txt`, `BSCfg-LD.txt`)
+
+- `TSSB_scenred_test` in the `TwoStageStochasticBlock` suite, the generic
+  tester of the scenario reduction of a `TwoStageStochasticBlock` read from
+  a file, which was the instance mode of the test of ScenarioReductionSolver
+  and linked from there the Blocks and the `:MILPSolver` that module does
+  not depend on; the `batches-scenred` batteries of `UCBlock` and
+  `CapacitatedFacilityLocationBlock` run it, and are labelled with
+  `ScenarioReductionSolver`, `StochasticBlock` and `TwoStageStochasticBlock`
+  as well
+
+- the tester of `UCBlock` takes `-V`, how much the point a relaxation
+  reconstructs may violate the rows it has dualised, the default being the
+  1e-1 that was written in the test
+
+- the same networks of pypsa2smspp in every form a module reads, each in
+  the batch of its module: one scenario of the modular family with the
+  design in the units in `UCBlock/batches/batch-pypsa` and under an
+  InvestmentBlock in `InvestmentBlock/batches/batch-pypsa`, the modular
+  family as an MSSB in `MultiStageStochasticBlock/batches/batch-pypsa`,
+  next to the TSSB of `batch-pypsa-modular`, and the thermal family, whose
+  scenarios are unit commitments, in `TwoStageStochasticBlock/batches/
+  batch-pypsa` with `BSPar-2S-LD-IP.txt`, i.e., a `:MILPSolver` on the
+  integer problem, the `PrimalProximalHeur` and the recursive Lagrangian
+  dual; on the modular family with a continuous design `batch-pypsa-modular`
+  also runs BDS whose subproblems are solved by the recursive dual
+  (`BSPar-BDS-2S-LD.txt`) and the recursive dual itself
+  (`BSPar-2S-LDrec-IP.txt`)
+
+- `TSSB_test -R`, which declares the Solver that solve a relaxation and
+  makes the tester cross-check the intervals of the bounds of all the
+  Solver, as the other testers do, instead of requiring two values to be
+  equal: a Lagrangian dual of a unit commitment is below the optimum by
+  the duality gap
+
 - `SingleFlowDCRBlock/batches/batch-instances`, the two formulations of
   the DCR problem on the instances of the module, i.e., on 10 flows of each
-  of 14 real networks, which the build of `SingleFlowDCRBlock` downloads and
-  a ctest fixture extracts before the batteries that read them
+  of 307 real and random networks, which the build of `SingleFlowDCRBlock`
+  downloads and a ctest fixture extracts before the batteries that read
+  them: the P/C one on all of them, the SOCP one on the 2969 that Gurobi
+  solves with each of the numerical focus settings 0, 2 and 3, the other
+  101 being listed in `socp-unstable.txt`; `batch-instances-cplex` solves
+  the SOCP formulation of those 101 with CPLEX, where CPLEX is available
 
 - `MultiFlowDCRBlock_test` and `SingleFlowDCRBlock/batches-multiflow/batch`,
   which compare on the instances with the first 2 to 5 flows of each network
@@ -24,10 +1395,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `UCBlock_test --pollutant` scales a unit with a `LagrangianDualSolver`
   attached, whose `LagBFunction` hold only the dual pairs of the rows their
-  sub-Block is in, and checks that the Lagrangian dual is the optimum of the
-  scaled instance, as it is when the unit is scaled before the Solver is
-  attached; the test is run next to the configurations of the batches, whose
-  `LDCfg.txt` it reads with a tighter threshold on the residual
+  sub-Block is in, and checks that the rows of that unit follow the scale and
+  that the Lagrangian dual is the optimum of the scaled instance, as it is when
+  the unit is scaled before the Solver is attached; the test is run next to the
+  configurations of the batches, whose `LDCfg.txt` it reads with a tighter
+  threshold on the residual
 
 - `TwoStageStochasticBlock/batches/batch-mmcf`: a stochastic multicommodity
   network design problem, i.e., a `TwoStageStochasticBlock` whose scenarios
@@ -42,14 +1414,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   against the MILP; the instances have complete recourse (`mmcf_tssb_gen
   -r`), which the Lagrangian subproblems need, and the knapsacks are solved
   by dynamic programming (`BKBSCfg-DP.txt`, in `InnerBSCfg.txt`)
-
-- `ParallelDPBinaryKnapsackSolver` is in the comparison of the
-  `BinaryKnapsackBlock` battery, as its 14th `Solver`, with the engine it
-  chooses by itself and 4 workers: it was the one `Solver` of that module that
-  no configuration named, hence the one whose code no battery ran. One
-  `Solver` per family in the configuration that family is meant to be used
-  with is what the batteries check, while which of its internal variants is
-  faster is a matter for a measurement
 
 - a configuration that names a `Solver` this build does not have no longer
   makes a run fail: the testers take those names out of the `BlockSolverConfig`
@@ -83,20 +1447,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - a batch of `LagBFunction` over the easy components, which nothing was
   exercising
+
 - a batch can set an algorithmic parameter in a `ComputeConfig` and time each
   run, so that a sweep over the values of one parameter is a batch and not a
   script written for the occasion; the two `batch-aggr` take the values of
   `intCmpAggrRule` that way
+
 - `batch-k` of the multicommodity suite, the knapsack formulation asked for
   as a structure, and `MMCFBlock_test` links the ML variant of the
   BundleSolver, which `batchML` attaches
+
 - a driver that runs the batteries backing the validation claim of the
   dynamic programming Solver of the thermal units, and the batteries require
   again the fixture that extracts the instances they read
-
-- `UCBlock_test --pollutant` scales a unit held by a `LagBFunction`, as a
-  `LagrangianDualSolver` holds it, and checks that the rows of that unit
-  follow the scale
 
 - the batteries of `UCBlock` run the instances once per value of the rule
   that forms the groups of the parallel inner loop, and cross-check the
@@ -127,6 +1490,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   regime of a small instance re-solved many times, over the hard instances of
   Jooken as well, and the benchmarks of the coverage declare the greedy
   relaxation each of their configurations attaches
+
 - the Frank-Wolfe decomposition is posed on the `BinaryKnapsackBlock` of that
   suite as well, in `batch-pisinger`, with the dynamic programme of each
   knapsack as the Linear Minimization Oracle: since no compact formulation
@@ -231,6 +1595,122 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- the tester of `LagBFunction` no longer writes `intDoEasy` of the
+  `BundleSolver` it attaches: whether they treat the `LagBFunction` as easy
+  components and which of their dual values they keep is in the
+  BlockSolverConfig `ndopar`, `NDOPar.txt` by default and `NDOPar-Hard.txt`
+  with positive #nt, and the rows of `batch` and `batch-easy` name the one
+  their changes want, out of `NDOPar-Hard.txt`, `NDOPar-Dual.txt` (all the
+  dual values) and `NDOPar-RC.txt` (the reduced costs), differential
+  overrides of `BSCfg.txt` as the `-Dual.txt` version of `NDOPar-Mirror.txt`,
+  `NDOPar-Lvl.txt`, `NDOPar-DS.txt` and `NDOPar-DS-NoSize.txt` are
+
+- the inner Solver of the `PrimalProximalHeur` and of the
+  `LagrangianDualRelaxationSolver` takes its iterations and its accuracy
+  from its own ComputeConfig, given with `str_LDSlv_ISCfg`:
+  `ISCfg-PPH.txt` in `UCBlock`, `TwoStageStochasticBlock` and
+  `SMS++/AbstractBlock`, and `ISCfg-LDRS.txt` in `UCBlock`, in place of
+  `intInnerMaxIter` and `dblInnerRelAcc`; `intMaxThread`, which the two
+  Solver now keep for the threads of their primal recovery, is 0 in their
+  configurations, as `intRecoveryThreads` was 1, and `UCBlock/PPHCfg-DP.txt`
+  is `PPHCfg.txt` with only what differs
+
+- `UCBlock/batches/batch-acad-s` cross-checks a `BranchAndXSolver` too, whose
+  nodes are solved by the `LagrangianDualRelaxationSolver` over the same
+  sub-Blocks that the dynamic programming solves exactly, as a fourth Solver
+  of `BSPar-DP-BX.txt` stopped on time, branching on the commitment variables
+  only (`vstrBranchGroups`); in CI it runs on the units of size 10 only, the
+  other ones being solved with `BSPar-DP.txt`, as each instance takes 2 to 8
+  minutes and a test is given an hour on the runner of the nightly pipeline.
+  `batch-bx-ld` and `BSPar-BX-LD.txt`, which ran it alone on four instances,
+  are gone, and the configurations of the Lagrangian Dual and of the
+  Branch-and-Bound are fragments (`LDCfg-DPe.txt`, `LDRSCfg-DP.txt`,
+  `BXLDCfg.txt`, `BXLDCfg-DP.txt`)
+
+- `UCBlock/batches/batch-acad-s` cross-checks a second `BranchAndXSolver`,
+  whose nodes are solved by the `LagrangianDualRelaxationSolverML` with the
+  branching rule learned online after 2 nodes of strong branching
+  (`LDRSCfg-DP-ML.txt`, `InnerBSCfg-BX-LD-DP-ML.txt`, `BXLDCfg-DP-ML.txt`),
+  in CI too on the units of size 10; a build without Torch leaves it out of
+  the run, and `UCBlock_test` links `LagrangianDualSolverML` when there is
+
+- in CI `MultiFlowDCRBlock` `batches-multiflow/batch` runs one instance in
+  10, and `SingleFlowDCRBlock` `batch-instances` the P/C formulation on one
+  instance in 10 and not the SOCP one, on which Gurobi stops on numerical
+  difficulties on the runner of the nightly pipeline, a different instance
+  at each run, while it solves them on the machines of ours
+
+- the meta BlockConfig and BlockSolverConfig of the tests accept the `"*"`
+  entry for the classnames they do not name, as those of tools do, and the
+  sub-Block of a Block are looked up after it has been configured
+
+- in CI, `MCFBlock/batches/batch` and `batch-dense` leave out the
+  Frank-Wolfe decomposition, a single run of which takes the best part of an
+  hour there (`batch-small` runs it on the small instances),
+  `LagBFunction/batches/batch` runs 3 seeds of the 20, and
+  `UCBlock/batches-tub/batch-reserve` one instance in 10 of each family, so
+  that each fits in the time limit of a test of the nightly pipeline
+
+- the report of `SolveAll()` starts on a line of its own, below whatever the
+  test printed before it, and pads the values to the widest of them, the
+  reference included, so that the values and the times of the Solver are
+  in columns whatever the length of their names and of their intervals
+
+- `LDCfg-easy.txt` and `BSPar-DP.txt` of `UCBlock` name the hard components
+  with `vstrNoEasy` of the inner `BundleSolver`, which replaces
+  `vstr_LDSl_NoEasy` of `LagrangianDualSolver`: which components are easy is
+  a concept of `BundleSolver`, and the classes listed are the same
+
+- `BDSCfg-LD.txt` recovers a feasible solution at the design of the master
+  (`strRecoveryBSC BSCfg1-IP.txt`), and the thermal run of
+  `TwoStageStochasticBlock/batches/batch-pypsa` checks the interval of
+  BendersDecompositionSolver, its bound below and that solution above,
+  against the reference instead of its bound alone
+
+- `BDSMCfg-INV.txt` declares the residual zero at 1e-6 instead of 1e-8:
+  with the subproblems solved by a Lagrangian dual, whose linearizations are
+  accurate to its own `dblRelAcc`, the bundle of the master reached the
+  optimum without ever certifying its lower bound, and
+  BendersDecompositionSolver reported `-inf`
+
+- the testers are named after the component they test:
+  `AbstractBlock_Box_test` is `LagrangianDualSolver_Box_test`, since what it
+  exercises is the `LagrangianDualSolver` (and the `PrimalProximalHeur` of
+  the same module) on a box-structured `AbstractBlock` whose `LagBFunction`
+  are solved by `BoxSolver`, and its battery is
+  `LagrangianDualSolver_Box_test/batches/batch-box`;
+  `BendersBFunction_test2` is `BendersBFunction_linearization_test`, whose
+  source is `test_linearization.cpp`, since it checks the linearizations the
+  `BendersBFunction` produces on small linear programs whose value is known
+
+- `PolyhedralFunctionBlock_prune_test` tests only
+  `PolyhedralFunctionBlock::remove_redundant_rows()`, which has to remove
+  both the dominated and the inactive row, while the geometric pruning of
+  `PolyhedralFunction::remove_parallel_rows()` is tested by
+  `PolyhedralFunction_prune_test`, on a convex function with the dominated
+  row after and before the dominating one and on a concave function, and
+  needs nothing but the core library
+
+- `GenerateRand()`, the random subset of `k` distinct indices out of
+  `0 ... m - 1` that eight testers copied (and the tester of `MMCFBlock`
+  kept commented out), is written once in `common_utils` and takes the
+  generator as argument, the order of the subset being optional as it was
+  in the testers of `MCFBlock` and of `CapacitatedFacilityLocationBlock`:
+  the draws from the generator are the same as before, so every battery
+  generates the same instances
+
+- the `TwoStageStochasticBlock` suite is configured before those of
+  `CapacitatedFacilityLocationBlock` and `UCBlock`, whose batteries of the
+  scenario reduction run its `TSSB_scenred_test`
+
+- `BendersBFunction_test` runs in the suite, on the 34 small instances of the
+  capacitated warehouse location problem (cap41 to cap134), the large ones
+  being left to a run by hand: it takes the instances as files as well as a
+  directory, prints one line per instance and exits with 1 when an instance
+  is KO, while it used to print KO and exit with 0; its directory has the
+  `SMS++` label, which `ctest -L "SMS\+\+"` selects (the label is read as a
+  regex, where the `+` are operators)
+
 - the `ComputeConfig` of the `:MILPSolver` of the `SingleFlowDCRBlock` suite
   is written once, in `MILPCfg.txt`, which `BSPar.txt`, `BSPar-pc.txt` and
   the configurations of the multi-flow problem include, Gurobi through
@@ -243,6 +1723,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `BSPar-BDS-LSVM.txt`) and `BSPar-LSVM-only.txt`; the three variants of
   `SMOCfg.txt` are overrides of it, and the `BSPar-SMO*.txt` have the header
   of every other configuration
+
+- the tester of `UCBlock` builds no configuration in code: it reads `-B` and
+  `-S` and applies them. The `LagrangianDualSolver` of `BSPar.txt` and
+  `BSPar-DP.txt` comes from `LDCfg-easy.txt`, which lists the hard
+  components by class (`vstrNoEasy` of the inner `BundleSolver`), the
+  parallel variants of `batch-ec-par` are `BSPar-par.txt` and
+  `BSPar-par-aggr.txt` rather than a config rewritten by the batch, and the
+  network formulations of `batch-pypsa` are `InnerBCfg-PTDF.txt` and
+  `InnerBCfg-CYCLE.txt`
+
+- the formulation of the unit of `TUDPS_test` is the BlockConfig given with
+  `-B`, one file per formulation (`TUBCfg-<form>.txt`, `-PC` with the
+  Perspective Cuts), which the batteries of `batches-tub` loop over; the
+  tester reads it back, as the changes it makes depend on it.
+  `TUBCfg-DP.txt` (DP with the cuts) is now `TUBCfg-DP-PC.txt`
+
+- the budget of rounds of the two capped runs of `CFL_BDS_test` is
+  `int_BDSlv_MaxRounds` in `BDSCfg-MILP.txt`, of which `BDSCfg-Pareto.txt`
+  is the override with the Pareto-optimal cuts; `BSPar-BDS-MILP.txt` and
+  `BSPar-BDS-Pareto.txt` include them
 
 - what the testers give an `InvestmentBlock` and its `InvestmentFunction`
   comes from the configuration files, the testers only reading and applying
@@ -297,9 +1797,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   problem lives with the suite of the Block it is posed on, and not with the
   one of a Solver: the monolithic form, the Lagrangian one and the Benders
   one are configured side by side there
+
 - the makefile asks for `-O3 -DNDEBUG` and nothing else, the macro of the
   patch for `boost::any` on macOS having no reason to be there since there is
   no `boost::any` left in the core
+
 - the tester of the copy of an `AbstractBlock` and the one of the reference
   of the multicommodity suite are named after what they are, the core having
   a target called as the first one was
@@ -321,6 +1823,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   directories from the arguments instead of the paths of whoever wrote them,
   the tester is named after the Solver it drives, and the folder of the
   facility location is named after the Block it holds
+
 - the tester of `BendersBFunction` reports and counts its checks instead of
   aborting at the first one that fails, so that one run says how many of them
   hold and not only that one does not
@@ -330,6 +1833,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   names the other suites give them, the inner Solver of the Lagrangian is
   called `BundleSolver`, which is the name the factory has, and the
   `BlockConfig` files are in the format of now
+
 - a run of the Frank-Wolfe tester attaches the reference and one
   `FrankWolfeSolver` per variant of the decomposition at once, cross-checking
   the variants against one another as well, the way the `BSPar` of a suite do
@@ -476,6 +1980,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `BendersDecompositionSolver`, which is not where a test that needs another
   Block to exist belongs
 
+- `SMS++/AbstractBlock` runs the validation of `BendersDecompositionSolver`
+  on a two-stage linear program written as an `AbstractBlock`, the tester
+  being `test_bds.cpp` (`AbstractBlock_BDS_test`, labelled
+  `SMS++;MILPSolver;BundleSolver;BendersDecompositionSolver`) and its
+  configurations `BSPar-BDS*.txt`, `BDSMCfg.txt`, `BDSMCfg-MILP.txt` and
+  `BDSSCfg.txt`, the master problem of the bundle using the `MPBCfg.txt` of
+  the suite: it comes from the test directory of the module, which is not
+  where a test belongs that needs a `BundleSolver` for the master and a
+  `:MILPSolver` for the subproblems and the reference, neither being a
+  dependency of the module
+
 - `batch-resilient` of `UCBlock`, `TwoStageStochasticBlock`,
   `MultiStageStochasticBlock` and `InvestmentBlock` is now `batch-pypsa`, and
   the instances it reads are in `data/nc4/pypsa-data` instead of
@@ -538,14 +2053,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   them called a duality gap an error. The reference value is the new argument
   that says which of the two cases one is in
 
-- `InvestmentBlock/MPBCfg.txt` leaves the presolve of the master at its
-  default: with it off the master of a design over several extendable lines
-  ends in "Bundle::FormD: unrecoverable MP failure"
-
-- the tester of `UCBlock` takes `-V`, how much the point a relaxation
-  reconstructs may violate the rows it has dualised, the default being the
-  1e-1 that was written in the test
-
 - `InvestmentBlock/batches/batch-pypsa` fails when it finds no instance at all,
   which is how a batch that has tested nothing was until now indistinguishable
   from one where everything went well
@@ -600,6 +2107,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+- the batteries `batch-aggr` of `MMCFBlock` and of
+  `CapacitatedFacilityLocationBlock`, which measure the times of the partial
+  aggregation of `BundleSolver` for a paper and check nothing (no `ctest`
+  runs them): they live with the other experiments of that paper; with them
+  go `cfg_set_par` and `run_timed` of `batch_common.sh`, which only they used
+
 - the options `-l`, `-n`, `-r` and `-s` of the tester of `InvestmentBlock`,
   which had no effect, and the functions only they or nobody called; the
   configurations of `InvestmentBlock` that the suite never read (`BSCfg.txt`
@@ -607,11 +2120,124 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `RBlockConfig1.txt`, `RBlockConfig2.txt`, `SimpleConfig1.txt`,
   `SimpleConfig2.txt`), copies of those of `compare_formulations`
 
+- the option `-f` of the tester of `UCBlock`, the formulation of the
+  `HydroSystemUnitBlock` and the rest of the configuration it built, which
+  `-B` and `-S` give; `OUBSCfg.txt` and `SRSCfg.txt`, which no test read
+
+- the option `-f` of `TUDPS_test` and the third argument of `CFL_BDS_test`
+  (the budget of rounds), which the configuration files give; the relaxation
+  that the tester of `QuadFunction` set on top of `LPPar_C.txt`, which
+  already asks for it
+
 ### Fixed
 
+- the variants of `FrankWolfeSolver` in one run of `fw_test` start from the
+  same point: a `FrankWolfeSolver` starts from the vertex its oracle gives
+  at the values it finds in the `Block`, which were those the previous
+  `Solver` had left, so that the same variant gave a different value
+  according to what ran before it and the comparison depended on the order
+  of the `BlockSolverConfig`; `SolveAll()` takes a `Solution` to write into
+  the `Block` before each `Solver`, and `fw_test` passes the one the father
+  has before any of them computes
+
+- `SolveAll()` takes the side of the bound of a Solver declared a relaxation
+  from the sense of the objective of the Block, which a Block without an
+  Objective of its own (its objective being the sum of those of its
+  sub-Block, as for `MultiKnapsackAssignBlock`) also gives, the bound of
+  such a maximization problem having been taken for a lower one
+
+- `SMS++/AbstractBlock/test_box` changes the RHS of the <= linking rows and
+  the LHS of the >= ones, and checks each against the value it set
+
+- the `CapacitatedFacilityLocationBlock` batteries require the fixture that
+  extracts data/txt, which they read, and the conversion to netCDF waits for
+  it
+
+- `UCBlock/MPBCfg.txt` asks Gurobi for `FeasibilityTol` 1e-8 rather than
+  the 1e-9 of the other `MPBCfg.txt`: the units of the Lagrangian relaxation
+  of the UC give no vertical rows, against which the tighter value is there,
+  and with it the master stopped with status 12 (numerical difficulties)
+  after the presolve, 18 times in a row on T-Ramp 10_0_4_w
+
+- the test `run_dmx2nc4` of `MCFBlock` and `MCFClassSolver_run_dmx2nc4` share
+  a `RESOURCE_LOCK`: they build the same target, and under `ctest -j` they
+  ran at the same time and wrote the same instances, leaving one of them
+  empty, so that `MCFBlock_test/batches/batch` failed on it
+
+- `check_relaxation_solutions()` does not hold to the dualised rows the
+  reconstruction of a Solver that stopped before converging (anything but
+  kOK, which `SolveAll()` now records, `last_status()`), since its residual
+  is not zero yet: on a slower machine the Lagrangian dual of L_B_N_9 stops
+  at its time limit, and its combination was taken for a wrong one
+
+- `TSSB_test/batches/batch-mmcf` requires the fixture `canad_fetched`, so
+  that the Canad instances its generator reads are there when it starts
+  rather than when `fetch_canad_data` happens to have run before it
+
+- `batch-p4r` declares the interval of the Lagrangian dual on L_B_N_1, 2.5e-3
+  wide while the bundle reports kOK, as it does for L_B_C_24
+
+- the tests of `BinaryKnapsackBlock` and `test_tudps` perturb the solution
+  they read back only in the Variable that are not fixed, as writing a
+  different value in a fixed `ColVariable` throws
+
+- the cross-check of `SolveAll()` declares the infeasibility unanimous when
+  all the Solver that are not relaxations say infeasible and those that
+  are have a one-sided bound, which is no claim of feasibility (the
+  Lagrangian dual of an infeasible problem with feasible subproblems grows
+  without ever proving it), rather than taking them for a disagreement, and
+  so for a Solver whose interval is the whole line, such as a heuristic that
+  has found nothing
+
+- a tester picks the `:Solver` it solves with through `first_Solver_of()` of
+  `common_utils`, which returns the first of the given names that the factory
+  holds and says on `std::cerr` which ones it has looked for, and what the
+  run gives up, when it holds none of them: `Solver::new_Solver()` throws on
+  a name that is not there, so `UCBlock_test --scale`, which asked the
+  factory for one name after the other, died with "CPXMILPSolver not present
+  in Solver factory" on every build without CPLEX, the pipeline comprised
+
+- the two fixtures that bring in the curated knapsack data, `fetch_bk_data`
+  and `run_bk2nc4`, hold the same `RESOURCE_LOCK`: run at once, as `ctest
+  -j2` did, they drive the build system on the same `txt.tgz`, which tar
+  then reads as an archive that ends too soon
+
+- the archive of the Canad instances of MMCFBlock is extracted by `cmake -E
+  tar`, which also works with the tar of macOS, where the option
+  `--warning=no-unknown-keyword` of GNU tar stopped the build
+
+- the tester of `MultiStageStochasticBlock` writes the round trip of the
+  `Solution` to a file of its own name, since the batteries of the suite
+  run in parallel in the same directory and read each other's file
+
+- a tester whose instance file is not there says so and stops with 1, where
+  `Block::load( std::string )` wrote on `std::cerr` and returned, leaving an
+  empty `Block` on which the run went on until something else broke: on
+  `CapacitatedFacilityLocationBlock` an exception about the number of
+  facilities being too small, which reached `std::terminate()` and dumped
+  core, hiding the missing file behind a message about the instance. The
+  check is `load_Block_or_exit()` of `common_utils`, used by the testers of
+  `CapacitatedFacilityLocationBlock` and `MCFBlock`; `CFL_BDS_test` keeps
+  skipping the comparison instead, the ORLib instances being downloaded by
+  the build and not always there
+
+- `CFLScenarioGenerator/batches-scenred/batch` asks for the fixture that
+  writes the netCDF instances it reads, without which it failed in a fresh
+  build tree
+
+- the tester of `CapacitatedFacilityLocationBlock` applied `BSPar1.txt` and
+  `BSPar2.txt` by itself, so that the `Solver` this build does not have were
+  not left out as the other testers leave them [see `s_config_Block()`], and
+  a run died on `MCFSolver<MCFCplex> not present in Solver factory` wherever
+  CPLEX is not there, the pipeline included
+
+- `InvestmentBlock/MPBCfg.txt` leaves the presolve of the master at its
+  default: with it off the master of a design over several extendable lines
+  ends in "Bundle::FormD: unrecoverable MP failure"
+
 - `MCFBlock/BSPar-static.txt`, the configuration with every Solver of a
-  MCFBlock whose graph does not change, which `batch`, `batch-small` and the
-  README of the suite read and which was not in the repository, so that
+  MCFBlock whose graph does not change, is in the repository: `batch`,
+  `batch-small` and the README of the suite read it, and without it
   `batch-small` stopped at its first run
 
 - `BinaryKnapsackBlock/batches/batch-jooken` and `batch-pisinger-large` run
@@ -832,7 +2458,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - First test release.
 
-[Unreleased]: https://gitlab.com/smspp/tests/-/compare/0.6.0...develop
+[Unreleased]: https://gitlab.com/smspp/tests/-/compare/0.9.0...develop
+[0.9.0]: https://gitlab.com/smspp/tests/-/compare/0.8.1...0.9.0
+[0.8.1]: https://gitlab.com/smspp/tests/-/compare/0.8.0...0.8.1
+[0.8.0]: https://gitlab.com/smspp/tests/-/compare/0.7.0...0.8.0
+[0.7.0]: https://gitlab.com/smspp/tests/-/compare/0.6.0...0.7.0
 [0.6.0]: https://gitlab.com/smspp/tests/-/compare/0.5.4...0.6.0
 [0.5.4]: https://gitlab.com/smspp/tests/-/compare/0.5.3...0.5.4
 [0.5.3]: https://gitlab.com/smspp/tests/-/compare/0.5.2...0.5.3

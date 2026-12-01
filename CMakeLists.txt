@@ -13,7 +13,7 @@
 #                         Dipartimento di Informatica                         #
 #                             Universita' di Pisa                             #
 # --------------------------------------------------------------------------- #
-cmake_minimum_required(VERSION 3.21)
+cmake_minimum_required(VERSION 3.24)
 cmake_policy(VERSION 3.15)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/DeriveVersion.cmake)
 smspp_derive_version(SMSPP_MODULE_VERSION)
@@ -38,20 +38,67 @@ include(TestLabels)
 # Utility function to standardize installation and runtime dependency handling
 # for SMS++ tests.
 function(smspp_install target_name)
-    if (WIN32 AND BUILD_SHARED_LIBS AND NOT DEFINED ENV{CONDA_BUILD})
-        # On Windows with shared libraries enabled copies all runtime DLL
-        # dependencies next to the executable in the build directory
-        # (POST_BUILD), using CMake's TARGET_RUNTIME_DLLS generator expression
-        add_custom_command(TARGET ${target_name} POST_BUILD
-                COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                $<TARGET_RUNTIME_DLLS:${target_name}>
-                $<TARGET_FILE_DIR:${target_name}>
-                COMMAND_EXPAND_LISTS
-                COMMENT "Copying runtime DLLs next to ${target_name}.exe")
-    endif ()
+    _smspp_import_modules(${target_name})
+    smspp_copy_runtime(${target_name})
 
     #[[install(TARGETS ${target_name}
             RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})]]
+endfunction()
+
+# The testers that import the C++20 modules of SMS++ instead of including
+# its headers: with SMSpp_TESTS_IMPORT ON, which needs SMSpp_BUILD_MODULE
+# [see SMS++], every tester whose sources test SMSPP_TESTS_IMPORT is built
+# with it defined and linked to the _module target of each of its libraries
+# that has one, so that the whole suite runs on the testers that import the
+# modules; with it OFF (the default), the testers include the headers.
+option(SMSpp_TESTS_IMPORT
+       "Build the testers importing the C++20 modules of SMS++" OFF)
+if (SMSpp_TESTS_IMPORT AND NOT SMSpp_BUILD_MODULE)
+    message(WARNING "SMSpp_TESTS_IMPORT needs SMSpp_BUILD_MODULE: turned off")
+    set(SMSpp_TESTS_IMPORT OFF)
+endif ()
+if (SMSpp_TESTS_IMPORT)
+    # the scan of the module dependencies, which cmake_policy(VERSION 3.15)
+    # leaves off, without which the testers find no module to import
+    cmake_policy(SET CMP0155 NEW)
+endif ()
+
+# Makes the tester target import the modules [see SMSpp_TESTS_IMPORT], if
+# one of its sources tests SMSPP_TESTS_IMPORT; smspp_install() calls it,
+# hence after the libraries of target are given.
+function(_smspp_import_modules target)
+    if (NOT SMSpp_TESTS_IMPORT)
+        return()
+    endif ()
+    get_target_property(sources ${target} SOURCES)
+    set(importing FALSE)
+    foreach (source ${sources})
+        if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/${source})
+            file(READ ${CMAKE_CURRENT_SOURCE_DIR}/${source} text)
+        elseif (EXISTS ${source})
+            file(READ ${source} text)
+        else ()
+            continue()
+        endif ()
+        string(FIND "${text}" "SMSPP_TESTS_IMPORT" at)
+        if (at GREATER -1)
+            set(importing TRUE)
+        endif ()
+    endforeach ()
+    if (NOT importing)
+        return()
+    endif ()
+    target_compile_definitions(${target} PRIVATE SMSPP_TESTS_IMPORT)
+    # the module of each library, if it has one, as a generator expression,
+    # since the umbrella adds SMS++ after the tests and its target does not
+    # exist yet here
+    get_target_property(libs ${target} LINK_LIBRARIES)
+    foreach (lib ${libs})
+        if (lib MATCHES "::")
+            target_link_libraries(${target} PRIVATE
+                                  $<TARGET_NAME_IF_EXISTS:${lib}_module>)
+        endif ()
+    endforeach ()
 endfunction()
 
 # Register a batch file as a ctest driving the given executable: every suite
@@ -75,19 +122,11 @@ function(add_batch_test exe batch)
             list(APPEND _others "")
         endif ()
     endforeach ()
-    if (UNIX)
-        add_test(NAME ${exe}/${batch}
-                 COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/${batch}
-                         ${CMAKE_CURRENT_BINARY_DIR}/${exe} ${_others}
-                 WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
-    elseif (WIN32)
-        add_test(NAME ${exe}/${batch}
-                 # using Git for Windows that includes Git Bash
-                 COMMAND "C:/Program Files/Git/bin/bash.exe"
-                         "${CMAKE_CURRENT_SOURCE_DIR}/${batch}"
-                         "$<TARGET_FILE:${exe}>" ${_others}
-                 WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
-    endif ()
+    add_test(NAME ${exe}/${batch}
+             COMMAND ${SMSpp_BASH}
+                     "${CMAKE_CURRENT_SOURCE_DIR}/${batch}"
+                     "$<TARGET_FILE:${exe}>" ${_others}
+             WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 endfunction()
 
 # ----- Settings ------------------------------------------------------------ #
@@ -95,25 +134,6 @@ endfunction()
 # using the ctest executable.
 # See: https://cmake.org/cmake/help/latest/manual/ctest.1.html
 include(CTest)
-
-# Since we are using the block factory, objects from linked libraries
-# may wrongly appear unused, and by default the linker does not include them,
-# so we have to force the linking.
-if (BUILD_SHARED_LIBS)
-    if (UNIX AND (NOT APPLE))
-        add_link_options("-Wl,--no-as-needed")
-    endif ()
-else ()
-    if (MSVC)
-        add_link_options("/WHOLEARCHIVE" "/FORCE:MULTIPLE")
-    else () # Unix
-        if (APPLE)
-            add_link_options("-Wl,-all_load")
-        else ()
-            add_link_options("-Wl,--whole-archive,--allow-multiple-definition")
-        endif ()
-    endif ()
-endif ()
 
 # ----- Tests --------------------------------------------------------------- #
 # One directory per module the tests are posed on, named after it, since a
@@ -129,22 +149,44 @@ add_subdirectory(MCFBlock)
 
 add_subdirectory(BinaryKnapsackBlock)
 
+# before the suites whose batteries run its tester of the scenario reduction,
+# which has to be a target when they are configured [see add_batch_test()]
+add_subdirectory(TwoStageStochasticBlock)
+
 add_subdirectory(CapacitatedFacilityLocationBlock)
 
 add_subdirectory(MMCFBlock)
 
 add_subdirectory(UCBlock)
 add_subdirectory(InvestmentBlock)
-add_subdirectory(TwoStageStochasticBlock)
 add_subdirectory(MultiStageStochasticBlock)
 
 add_subdirectory(LukFiBlock)
 
 add_subdirectory(SVMBlock)
 add_subdirectory(SingleFlowDCRBlock)
+add_subdirectory(SATBlock)
+add_subdirectory(SatellitesBlock)
+add_subdirectory(MultiKnapsackAssignBlock)
+add_subdirectory(GeneralizedAssignmentBlock)
+add_subdirectory(HQPBlock)
+add_subdirectory(CSPBlock)
+
+# the program that imports the C++20 module of every SMS++ module in the
+# build, which are there when SMSpp_BUILD_MODULE is ON [see SMS++]
+if (SMSpp_BUILD_MODULE)
+    add_subdirectory(import_modules)
+endif ()
 
 # the one tester that is posed on no Block in particular: it reads whichever
 # two the configurations name and compares the two formulations
 add_subdirectory(compare_formulations)
+
+# The classes of the modules register themselves in the factories from
+# static objects, which nothing here names: a shared library is kept by
+# what its module asks of the linker, while an archive has to be taken
+# whole [see SMSppModule.cmake of SMS++], for all the suites above, where
+# the modules have been found.
+smspp_keep_modules()
 
 # --------------------------------------------------------------------------- #

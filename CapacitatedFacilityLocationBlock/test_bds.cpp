@@ -32,6 +32,14 @@
 
 #include <boost/multi_array.hpp>
 
+// the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined
+// [see SMSpp_TESTS_IMPORT in CMakeLists.txt of the tests], else from the
+// headers
+#ifdef SMSPP_TESTS_IMPORT
+import smspp;
+import smspp.bendersdecompositionsolver;
+import smspp.capacitatedfacilitylocationblock;
+#else
 #include "AbstractBlock.h"
 #include "BendersDecompositionSolver.h"
 #include "BlockSolverConfig.h"
@@ -41,6 +49,7 @@
 #include "FRowConstraint.h"
 #include "LinearFunction.h"
 #include "Objective.h"
+#endif
 
 using namespace SMSpp_di_unipi_it;
 
@@ -116,7 +125,8 @@ static void add_transport( AbstractBlock * block , CFLB * B ,
 
  for( int i = 0 ; i < m ; ++i )
   for( int j = 0 ; j < n ; ++j )
-   obj->add_variable( & ( * x )[ i ][ j ] , B->get_Transportation_Cost( i , j ) );
+   obj->add_variable( & ( * x )[ i ][ j ] ,
+                      B->get_Transportation_Cost( i , j ) );
  for( int j = 0 ; j < n ; ++j )
   obj->add_variable( & ( * sl )[ j ] , M );
  }
@@ -192,11 +202,12 @@ static AbstractBlock * build_structured( CFLB * B , double M )
 static double solve( AbstractBlock * block , const std::string & cfg ,
 		     double & seconds , int * status = nullptr ,
 		     double * ub = nullptr , long * iters = nullptr ,
-		     long * cuts = nullptr , int rounds = 0 )
+		     long * cuts = nullptr )
 {
  auto c = Configuration::deserialize( cfg );
  auto bsc = dynamic_cast< BlockSolverConfig * >( c );
- if( ! bsc ) { std::cerr << cfg << " not a BlockSolverConfig\n"; std::exit( 1 ); }
+ if( ! bsc ) { std::cerr << cfg << " not a BlockSolverConfig\n";
+               std::exit( 1 ); }
  /* Whatever goes wrong, from the configuration being refused onwards, the
   * Block is given back what the Solver had taken from it before the error
   * travels on, so that the caller can go on using the Block. */
@@ -209,13 +220,6 @@ static double solve( AbstractBlock * block , const std::string & cfg ,
   bsc->apply( block );
   solver = block->get_registered_solvers().front();
 
-  /* Capping the rounds turns the run into a fixed budget of cuts, which is
-   * how the strength of a family of cuts is measured: whoever has the better
-   * bound after the same number of rounds has the stronger cuts. */
-
-  if( rounds > 0 )
-   solver->set_par( solver->int_par_str2idx( "int_BDSlv_MaxRounds" ) ,
-		    rounds );
   auto t0 = std::chrono::steady_clock::now();
   st = solver->compute( false );
   auto t1 = std::chrono::steady_clock::now();
@@ -251,7 +255,8 @@ static double solve( AbstractBlock * block , const std::string & cfg ,
  * set_Block(), and so does one that does not carry the required parameters.
  * In either case the regime is skipped rather than failed. */
 
-static double solve_by_bundle( AbstractBlock * block , const std::string & cfg ,
+static double solve_by_bundle( AbstractBlock * block ,
+			       const std::string & cfg ,
 			       double & seconds , int * status , double * ub ,
 			       bool & ran , double dflt )
 {
@@ -269,9 +274,9 @@ static double solve_by_bundle( AbstractBlock * block , const std::string & cfg ,
 
 /*--------------------------------------------------------------------------*/
 
-// solve the instance with CapacitatedFacilityLocationBlock's own ad-hoc Benders
-// decomposition ( BenForm: a hidden BendersBFunction over an inner MCFBlock,
-// hand-driven master and cut separation )
+// solve the instance with CapacitatedFacilityLocationBlock's own ad-hoc
+// Benders decomposition ( BenForm: a hidden BendersBFunction over an inner
+// MCFBlock, hand-driven master and cut separation )
 
 static double solve_benform( CFLB * B , double & seconds )
 {
@@ -358,19 +363,17 @@ int main( int argc , char ** argv )
   * arbitrary. Both runs have to end at the same value; the figures to compare
   * are the rounds, the cuts and the time. */
 
- /* How many rounds the two capped runs get: enough to tell the cuts apart,
-  * few enough that a pure cutting plane does not have to converge. */
-
- const int budget = ( argc > 3 ) ? std::stoi( argv[ 3 ] ) : 30;
+ // the two runs are capped to the same budget of rounds, which their
+ // configurations give [see BDSCfg-MILP.txt]
  auto root_m = build_structured( B , M );
  auto root_p = build_structured( B , M );
  double t_m , t_p;
  int st_m , st_p;
  long it_m = 0 , it_p = 0 , ct_m = 0 , ct_p = 0;
  const double v_m = solve( root_m , "BSPar-BDS-MILP.txt" , t_m , & st_m ,
-                           nullptr , & it_m , & ct_m , budget );
+                           nullptr , & it_m , & ct_m );
  const double v_p = solve( root_p , "BSPar-BDS-Pareto.txt" , t_p ,
-                           & st_p , nullptr , & it_p , & ct_p , budget );
+                           & st_p , nullptr , & it_p , & ct_p );
 
  // ----- compare ---------------------------------------------------------- #
  const double tol = 1e-5;

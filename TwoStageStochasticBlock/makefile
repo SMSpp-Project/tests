@@ -60,32 +60,30 @@ include $(TSSBkSDR)/makefile
 # main module (linking phase) - - - - - - - - - - - - - - - - - - - - - - - -
 
 # object files
-MOBJ =  $(CMMNUOBJ) $(BNDSLVOBJ) $(LgDSLVOBJ) $(TSSBkOBJ) $(StcBlkOBJ) $(UCBckOBJ) $(SMS++OBJ)
+MOBJ =  $(CMMNUOBJ) $(STCHTOBJ) $(BNDSLVOBJ) $(LgDSLVOBJ) $(TSSBkOBJ) \
+	$(StcBlkOBJ) $(UCBckOBJ) $(SMS++OBJ)
 
 # libraries
 MLIB =  $(SMS++LIB) $(BNDSLVLIB) $(LgDSLVLIB) $(UCBckLIB) $(StcBlkLIB)
 
-$(DIR)/$(NAME): $(MOBJ) $(DIR)/test.o $(DIR)/benders_form.o
+$(DIR)/$(NAME): $(MOBJ) $(DIR)/test.o
 	$(CC) -o $(DIR)/$(NAME) $+ $(MLIB) $(SW)
 
 # dependencies: every .o from its .cpp + every recursively included .h- - - -
 
 # include directives
-MINC =  $(SMS++INC) $(BNDSLVINC) $(LgDSLVINC) $(UCBckINC) $(StcBlkINC) $(TSSBkINC) $(CMMNUINC)
+MINC =  $(SMS++INC) $(BNDSLVINC) $(LgDSLVINC) $(UCBckINC) $(StcBlkINC) \
+	$(TSSBkINC) $(CMMNUINC)
 
 # includes
-MH =    $(SMS++H) $(BNDSLVH) $(LgDSLVH) $(UCBckH) $(StcBlkH) $(TSSBkH) $(CMMNUH)
+MH =    $(SMS++H) $(BNDSLVH) $(LgDSLVH) $(UCBckH) $(StcBlkH) $(TSSBkH) \
+	$(CMMNUH) $(STCHTH)
 
 # compile command
 
 
 $(DIR)/test.o: $(DIR)/test.cpp $(MH)
 	$(CC) -c $(DIR)/test.cpp -o $@ $(MINC) $(SW)
-
-# the Benders form the tester assembles, which no file format carries
-
-$(DIR)/benders_form.o: $(DIR)/benders_form.cpp $(MH)
-	$(CC) -c $(DIR)/benders_form.cpp -o $@ $(MINC) $(SW)
 
 # what a scenario reduction costs on the investment problem- - - - - - - - - -
 # the reduction is asked of ScenarioReductionSolver, which only this tester
@@ -104,9 +102,24 @@ $(DIR)/TSSB_reduction_test: $(MOBJ) $(SRSkOBJ) $(DIR)/test_reduction.o
 $(DIR)/test_reduction.o: $(DIR)/test_reduction.cpp $(MH) $(SRSkH)
 	$(CC) -c $(DIR)/test_reduction.cpp -o $@ $(MINC) $(SRSkINC) $(SW)
 
-.PHONY: reduction
+# the tester the batches-scenred batteries of the other suites run on the
+# instances their generators write: it reads whatever Block the file holds,
+# hence the Block of those instances and the :MILPSolver of the
+# configuration have to be among the modules included above
+
+scenred: SW = $(SW_RELEASE)
+scenred: $(DIR)/TSSB_scenred_test
+
+$(DIR)/TSSB_scenred_test: $(MOBJ) $(SRSkOBJ) $(DIR)/test_scenred.o
+	$(CC) -o $@ $(DIR)/test_scenred.o $(MOBJ) $(SRSkOBJ) $(MLIB) \
+	      $(SRSkLIB) $(SW)
+
+$(DIR)/test_scenred.o: $(DIR)/test_scenred.cpp $(MH) $(SRSkH)
+	$(CC) -c $(DIR)/test_scenred.cpp -o $@ $(MINC) $(SRSkINC) $(SW)
+
+.PHONY: reduction scenred
 
 clean::
-	rm -f $(DIR)/TSSB_reduction_test
+	rm -f $(DIR)/TSSB_reduction_test $(DIR)/TSSB_scenred_test
 
 ############################ End of makefile #################################

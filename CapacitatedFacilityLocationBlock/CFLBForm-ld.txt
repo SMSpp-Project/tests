@@ -1,0 +1,31 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - CFLBForm-ld.txt - - - - - - - - - - - - - - - -
+#
+# The formulations that batch-ld compares: the natural formulation with the
+# strong forcing constraints, solved by a :MILPSolver, against a copy in the
+# knapsack formulation whose Lagrangian dual is solved by a
+# LagrangianDualSolver.
+#
+# The formulation is the original Block, a pair of its BlockConfig and its
+# BlockSolverConfig, among whose Solver an R3BSolver solves it through an
+# R3Block of it [see -F of CFL_test].
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+SimpleConfiguration<std::vector<Configuration*>>  # exact type
+
+1  # number of formulations: the Block
+
+# now all the formulations - - - - - - - - - - - - - - - - - - - - - - - - -
+# the original Block
+SimpleConfiguration<std::pair<Configuration*,Configuration*>>
+
+*CFLBCfg-NF-SF.txt      # its BlockConfig
+*CFLBSCfg-ld.txt        # its BlockSolverConfig
+
+# end of the formulations - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END CFLBForm-ld.txt - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

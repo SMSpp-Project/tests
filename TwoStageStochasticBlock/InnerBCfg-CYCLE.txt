@@ -1,0 +1,21 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - InnerBCfg-CYCLE.txt - - - - - - - - - - - - - - -
+#
+# The "meta"-BlockConfig of InnerBCfg.txt with the CYCLE formulation of the
+# DCNetworkBlock [see DCNBCfg-CYCLE.txt], for the batteries that solve every
+# instance with a network with each formulation of it [see
+# InnerBForm-DCN.txt]: InnerBCfg.txt with the line of the DCNetworkBlock
+# overridden.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*InnerBCfg.txt +
+
+1  # the number of elements that change
+
+DCNetworkBlock          *DCNBCfg-CYCLE.txt
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - END InnerBCfg-CYCLE.txt - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

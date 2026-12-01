@@ -20,8 +20,9 @@
  * which is what is checked; the iterations and the times are reported.
  *
  * The same structure, assembled around an instance that is on file rather
- * than built out of the data, is what benders_form() gives and what the
- * tester of the suite cross-checks the Solver on.
+ * than built out of the data, is what
+ * TwoStageStochasticBlock::get_Benders_form() gives and what the tester of
+ * the suite cross-checks the Solver on.
  *
  * \author Antonio Frangioni \n
  *         Dipartimento di Informatica \n
@@ -42,6 +43,15 @@
 #include <iostream>
 #include <netcdf>
 
+// the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined
+// [see SMSpp_TESTS_IMPORT in CMakeLists.txt of the tests], else from the
+// headers
+#ifdef SMSPP_TESTS_IMPORT
+import smspp;
+import smspp.bendersdecompositionsolver;
+import smspp.investmentblock;
+import smspp.twostagestochasticblock;
+#else
 #include "AbstractBlock.h"
 #include "BendersDecompositionSolver.h"
 #include "BlockSolverConfig.h"
@@ -54,6 +64,7 @@
 #include "Objective.h"
 #include "OneVarConstraint.h"
 #include "TwoStageStochasticBlock.h"
+#endif
 
 using namespace SMSpp_di_unipi_it;
 using namespace netCDF;
@@ -64,7 +75,7 @@ using namespace netCDF;
 
 // the relative gap at which two of these solves are the same number: the ad
 // hoc form reads its objective back through a bundle whose required relative
-// accuracy is 1e-4, hence nothing tighter can be asked of the comparison
+// accuracy, in BSPar-Inv.txt, is the same 1e-6
 static constexpr double tolerance = 1e-6;
 
 /* The instance, the one in the repository unless another is named on the
@@ -455,5 +466,5 @@ int main( int argc , char ** argv )
  }
 
 /*--------------------------------------------------------------------------*/
-/*------------------------- End File test_bds.cpp -------------------------*/
+/*------------------------- End File test_bds.cpp --------------------------*/
 /*--------------------------------------------------------------------------*/
