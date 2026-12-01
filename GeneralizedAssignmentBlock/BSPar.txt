@@ -1,7 +1,7 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - BSPar.txt - - - - - - - - - - - - - - - - -
 #
-# BlockSolverConfig for a GeneralizedAssignmentBlock, registering the seven
+# BlockSolverConfig for a GeneralizedAssignmentBlock, registering the eight
 # Solver to be cross-checked:
 #
 #   - :MILPSolver            the abstract representation of the whole tree
@@ -22,6 +22,11 @@
 #   - PrimalProximalHeur     the same heuristic, which also solves the
 #                            restricted problem of the fixing penalties
 #                            (PPHCfg-pen.txt)
+#   - BranchAndXSolver       the same tree, the heuristic at the nodes
+#                            starting the recovery from the best assignment
+#                            and pricing it by the multipliers, the
+#                            restricted problem of the penalties at the
+#                            root only (BXCfg-rec.txt)
 #
 # The problem being an integer one, the Lagrangian dual is a relaxation of it
 # and the battery declares it so (-R ,r,r).
@@ -33,7 +38,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one
 
-7  # number of (the names of) Solver in this BlockSolverConfig
+8  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 GRBMILPSolver         # name of 1st Solver
@@ -46,8 +51,9 @@ RepairGeneralizedAssignmentSolver  # name of 4th Solver
 PrimalProximalHeur    # name of 5th Solver
 BranchAndXSolver      # name of 6th Solver
 PrimalProximalHeur    # name of 7th Solver
+BranchAndXSolver      # name of 8th Solver
 
-7  # number of ComputeConfig in this BlockSolverConfig
+8  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 *MILPCfg.txt          # ComputeConfig of the :MILPSolver
@@ -60,6 +66,9 @@ PrimalProximalHeur    # name of 7th Solver
 *BXCfg.txt            # ComputeConfig of the BranchAndXSolver
 *PPHCfg-pen.txt       # ComputeConfig of the PrimalProximalHeur with the
                       # restricted problem of the penalties
+*BXCfg-rec.txt        # ComputeConfig of the BranchAndXSolver whose
+                      # heuristic starts the recovery from the best
+                      # assignment
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - END BSPar.txt - - - - - - - - - - - - - - - -

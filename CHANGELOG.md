@@ -10,6 +10,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - the suite `GeneralizedAssignmentBlock` cross-checks also a
+  `BranchAndXSolver` whose heuristic starts the primal recovery from the
+  best assignment, prices it by the multipliers and solves the restricted
+  problem of the penalties at the root only (`BXCfg-rec.txt`,
+  `InnerBSCfg-LD-rec.txt`, `RepairBSCfg-imp.txt`), as the 8th Solver of
+  `BSPar.txt`
+
+- the suite `GeneralizedAssignmentBlock` cross-checks also a
   `PrimalProximalHeur` that solves the restricted problem of the fixing
   penalties (`PPHCfg-pen.txt`, `PenRecBSCfg.txt`), as the 7th Solver of
   `BSPar.txt`

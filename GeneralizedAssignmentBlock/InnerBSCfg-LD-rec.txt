@@ -1,0 +1,69 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - InnerBSCfg-LD-rec.txt - - - - - - - - - - - - - -
+#
+# BlockSolverConfig of the nodes of the BranchAndXSolver of BXCfg-rec.txt:
+# the LagrangianDualRelaxationSolver of LDRSCfg.txt, whose primal recovery
+# is the RepairGeneralizedAssignmentSolver of RepairBSCfg-imp.txt, started
+# from the best assignment found so far (intRecoveryStart) and priced by the
+# current multipliers (intRecoveryPrices), and which solves the restricted
+# problem of the penalties of PenRecBSCfg.txt only at the root
+# (intPenaltyRecoveryOnce).
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one
+
+1  # number of (the names of) Solver in this BlockSolverConfig
+
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+LagrangianDualRelaxationSolver  # name of 1st Solver
+
+1  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+*LDRSCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+3  # number of integer parameters
+
+# now all the integer parameters
+intRecoveryStart        1  # the recovery starts from the best one
+intRecoveryPrices       1  # the multipliers as the duals of "assign"
+intPenaltyRecoveryOnce  1  # the penalties at the root only
+
+1  # number of double parameters
+
+# now all the double parameters
+dblPenaltyRecoveryFrac  0.4  # the share of the binaries free
+
+2  # number of string parameters
+
+# now all the string parameters
+strRecoveryBSC          RepairBSCfg-imp.txt  # the recovery
+strPenaltyRecoveryBSC   PenRecBSCfg.txt      # the restricted problem
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - END InnerBSCfg-LD-rec.txt - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

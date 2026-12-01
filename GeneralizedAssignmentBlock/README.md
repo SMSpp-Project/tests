@@ -49,7 +49,15 @@ they answer is cross-checked:
 - the same `PrimalProximalHeur`, which after the Lagrangian dual also
   solves the restricted problem of the fixing penalties, the 40% of the
   binaries of smallest penalty at 1 kept free and the others fixed, by the
-  `:MILPSolver` of `PenRecBSCfg.txt` (`PPHCfg-pen.txt`).
+  `:MILPSolver` of `PenRecBSCfg.txt` (`PPHCfg-pen.txt`);
+
+- the same `BranchAndXSolver`, whose heuristic at the nodes starts the
+  `RepairGeneralizedAssignmentSolver` of `RepairBSCfg-imp.txt` from the
+  best assignment found so far (`intRecoveryStart`, `intStart`), prices its
+  candidates by the multipliers written as the duals of the assignment
+  constraints (`intRecoveryPrices`, `intPrices`) and solves the restricted
+  problem of the penalties at the root only (`intPenaltyRecoveryOnce`)
+  (`BXCfg-rec.txt`, `InnerBSCfg-LD-rec.txt`).
 
 The usage of the executable is the following:
 
