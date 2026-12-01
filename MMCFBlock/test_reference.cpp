@@ -35,9 +35,17 @@
 #include <fstream>
 #include <iomanip>
 
+// the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined
+// [see SMSpp_TESTS_IMPORT in CMakeLists.txt of the tests], else from the
+// headers
+#ifdef SMSPP_TESTS_IMPORT
+import smspp;
+import smspp.mmcfblock;
+#else
 #include "MMCFBlock.h"
 #include "BlockSolverConfig.h"
 #include "SMSTerminate.h"
+#endif
 
 #include "Graph.h"
 #include "MMCFCple.h"

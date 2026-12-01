@@ -626,7 +626,7 @@ void apply_solver_verbosity( Block * b );
 /// print the uniform per-instance log
 /** Reports what each Solver returned, on a line of its own:
  *
- *      <name of the Solver>  = <tok>   <t> s
+ *      <name of the Solver>  = <tok>   <t> s   <m> MB
  *      ...
  *      Ref                   = <r>     (|diff| = <d>)
  *      -> <verdict>
@@ -641,8 +641,14 @@ void apply_solver_verbosity( Block * b );
  *  @p times and @p value_tokens must have the same length (one entry per
  *  Solver), and so must @p names when it is given; a Ref is printed only if
  *  @p ref is not NaN, and the "(|diff| = ...)" detail only if @p diff is also
- *  not NaN. Used both by SolveAll() and by the tests that keep their own
- *  solve loop, so that every test prints the same thing.
+ *  not NaN. <m> is the entry of @p peaks, the peak of the resident memory
+ *  of the process while the Solver computed, in MB, which SolveAll() gives
+ *  where the system says it (Linux, by /proc/self/status) and which is not
+ *  printed where it is NaN or not given; it is the memory of the whole
+ *  process, the Block and whatever the Solver before had left included,
+ *  and it plays no part in the verdict. Used both by SolveAll() and by the
+ *  tests that keep their own solve loop, so that every test prints the same
+ *  thing.
  *
  *  With @p always == false the report is only printed when verbose (the -v
  *  option or the `verbose` environment variable) or on a KO verdict: this is
@@ -657,7 +663,8 @@ void print_instance_line( const std::vector< double > & times ,
                           double diff =
                            std::numeric_limits< double >::quiet_NaN() ,
                           bool always = false ,
-                          const std::vector< std::string > & names = {} );
+                          const std::vector< std::string > & names = {} ,
+                          const std::vector< double > & peaks = {} );
 
 /*--------------------------------------------------------------------------*/
 /// format a SolverReading as a value token ("v" or "[ lb , ub ]")
@@ -753,6 +760,7 @@ struct SolveRecord {
  std::vector< double > times;          ///< how long it took
  std::vector< std::string > tok;       ///< the token printed for it
  std::vector< std::string > names;     ///< its classname()
+ std::vector< double > peaks;          ///< its peak of memory, in MB
  };
 
 /*--------------------------------------------------------------------------*/

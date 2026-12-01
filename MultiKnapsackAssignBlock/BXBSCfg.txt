@@ -1,0 +1,33 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - -  BXBSCfg.txt  - - - - - - - - - - - - - - -
+#
+# The BlockSolverConfig that the BranchAndXSolver of BSPar.txt applies to
+# the MultiKnapsackAssignBlock [see strNameOfBlockSolverConfigurationFile in
+# BXCfg.txt]: the LagrangianDualRelaxationSolver, which gives the bounds of
+# the nodes and the branching Changes out of the Lagrangian dual of
+# LDCfg.txt, the bounds of the branching becoming dual pairs of the
+# LagBFunction (intApplyStrategy 0, its default), so that the
+# BinaryKnapsackBlock and their Solver are not touched.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one: values are being set
+
+1  # number of (the names of) Solver in this BlockSolverConfig
+
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+LagrangianDualRelaxationSolver  # 1st: the relaxation
+
+1  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+*LDCfg.txt
+
+# end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - -  END BXBSCfg.txt  - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
