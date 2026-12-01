@@ -23,6 +23,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   also serial from scratch, and their batteries run 2 steps in CI and 5
   otherwise
 
+### Changed
+
+- `GeneralizedAssignmentBlock`: the `LagrangianDualSolver` of `LDCfg.txt`
+  and `LDCfg-SG.txt`, and the `PrimalProximalHeur`, work on copies of the
+  sub-`Block` (`int_LDSlv_iBCopy` 1), since the `:MILPSolver` computed again
+  on the `Block` after them, as `-K` does, gave values unrelated to the
+  instance; the `LagrangianDualRelaxationSolver` of the `BranchAndXSolver`
+  still moves them (`LDRSCfg.txt`), its branching fixing them
+
 - `HQPBlock`: the Benders decomposition with the reformulation kept from a
   level to the next one, the only inner `Solver` of its `HQPSolver`
   (`intOneInner`) on an `HQPDistBlock` of its own, as the third formulation

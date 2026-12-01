@@ -21,7 +21,8 @@ ComputeConfig # exact type of the ComputeConfig object
 
 # now all the integer parameters
 # first those of LagrangianDualSolver proper
-int_LDSlv_iBCopy       0 # 1 if sub-Block must be R3B-copied
+int_LDSlv_iBCopy       1 # the sub-Block R3B-copied: the Block is shared
+                         # with the Solver that -K computes again
 int_LDSlv_NNMult       0 # the relaxed constraints are equalities, hence
                          # their multipliers are free
 # then those of SubGradSolver as its inner Solver
