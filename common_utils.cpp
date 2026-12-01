@@ -593,6 +593,39 @@ static double scale_of( double lb , double ub )
  }
 
 /*--------------------------------------------------------------------------*/
+/* The peak of the resident memory of the process, in MB, from the last
+ * reset_peak_memory(): the "VmHWM" of /proc/self/status, which writing 5 in
+ * /proc/self/clear_refs brings down to the resident memory of the moment.
+ * Where there is no /proc, or the peak cannot be brought down, there is no
+ * peak of a single solve, and peak_memory() is NaN. */
+
+static bool peak_reset = false;
+
+static double proc_status_MB( const std::string & key )
+{
+ std::ifstream status( "/proc/self/status" );
+ for( std::string line ; std::getline( status , line ) ; )
+  if( line.compare( 0 , key.size() , key ) == 0 )
+   return( std::strtod( line.c_str() + key.size() , nullptr ) / 1024 );
+ return( std::numeric_limits< double >::quiet_NaN() );
+ }
+
+static void reset_peak_memory( void )
+{
+ { std::ofstream( "/proc/self/clear_refs" ) << "5"; }
+ // right after the reset the peak is the resident memory, which grows by
+ // the few pages touched between the two readings at most
+ const double hwm = proc_status_MB( "VmHWM:" );
+ peak_reset = hwm <= proc_status_MB( "VmRSS:" ) + 1;
+ }
+
+static double peak_memory( void )
+{
+ return( peak_reset ? proc_status_MB( "VmHWM:" )
+                    : std::numeric_limits< double >::quiet_NaN() );
+ }
+
+/*--------------------------------------------------------------------------*/
 // the status the last SolveAll() got from each of its Solver
 
 static std::vector< int > last_statuses;
@@ -802,7 +835,8 @@ void print_instance_line( const std::vector< double > & times ,
                           const std::string & verdict ,
                           double diff ,
                           bool always ,
-                          const std::vector< std::string > & names )
+                          const std::vector< std::string > & names ,
+                          const std::vector< double > & peaks )
 {
  // the detailed per-round line (times, solver values, verdict) of a test
  // that re-solves in a loop of modification rounds is "extended" output:
@@ -850,6 +884,11 @@ void print_instance_line( const std::vector< double > & times ,
              << std::right;
    if( k < times.size() )
     std::cout << "   " << std::setw( int( u ) ) << tt[ k ] << " s";
+   if( ( k < peaks.size() ) && ( ! std::isnan( peaks[ k ] ) ) ) {
+    std::ostringstream os;
+    os << std::fixed << std::setprecision( 0 ) << peaks[ k ];
+    std::cout << "   " << std::setw( 7 ) << os.str() << " MB";
+    }
    std::cout << std::endl;
    }
 
@@ -1190,6 +1229,7 @@ bool SolveAll( Block * block ,
   // solve every Solver, timing each, then read the feasible ones - - - - - - -
   std::vector< int >    status( M );
   std::vector< double > times( M );
+  std::vector< double > peaks( M );
   std::vector< long >   iters( M );
   std::vector< bool >   hs( M );
   std::vector< SolverReading > rd( M );
@@ -1201,6 +1241,7 @@ bool SolveAll( Block * block ,
    // a Solver that throws has failed on this instance, and is reported as
    // such in the line of the others rather than ending them all
    bool thrown = false;
+   reset_peak_memory();
    auto t_start = std::chrono::system_clock::now();
    try {
     status[ k ] = S[ k ]->compute( false );
@@ -1212,6 +1253,7 @@ bool SolveAll( Block * block ,
     }
    auto t_end = std::chrono::system_clock::now();
    times[ k ] = std::chrono::duration< double >( t_end - t_start ).count();
+   peaks[ k ] = peak_memory();
    iters[ k ] = S[ k ]->get_elapsed_iterations();
    hs[ k ] = ( ( ( status[ k ] >= Solver::kOK )
                  && ( status[ k ] < Solver::kError )
@@ -1260,10 +1302,11 @@ bool SolveAll( Block * block ,
   for( std::size_t k = 0 ; k < M ; ++k )
    names[ k ] = S[ k ]->classname();
 
-  print_instance_line( times , tok , ref , verdict , diff , true , names );
+  print_instance_line( times , tok , ref , verdict , diff , true , names ,
+                       peaks );
 
   if( record )
-   *record = { rd , hs , status , times , tok , names };
+   *record = { rd , hs , status , times , tok , names , peaks };
 
   return( ok );
   }
@@ -1332,6 +1375,7 @@ bool SolveFormulations( const std::vector< Block * > & blocks ,
   all.status.insert( all.status.end() , rec.status.begin() ,
                      rec.status.end() );
   all.times.insert( all.times.end() , rec.times.begin() , rec.times.end() );
+  all.peaks.insert( all.peaks.end() , rec.peaks.begin() , rec.peaks.end() );
   all.tok.insert( all.tok.end() , rec.tok.begin() , rec.tok.end() );
   for( const auto & n : rec.names )
    all.names.push_back( names[ k ] + " " + n );
@@ -1345,7 +1389,7 @@ bool SolveFormulations( const std::vector< Block * > & blocks ,
                                  verdict , diff );
  std::cout << "formulations against each other:";
  print_instance_line( all.times , all.tok , ref , verdict , diff , true ,
-                      all.names );
+                      all.names , all.peaks );
 
  return( ok && cross );
  }

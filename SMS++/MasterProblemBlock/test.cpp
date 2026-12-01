@@ -38,6 +38,12 @@
  * centre, 8 t, 16 the box, 32 the lower bounds, 64 the level and 128 the
  * linear part.
  *
+ * With -r tol and the dual master problem, a copy of the master problem of
+ * the first Solver is given the lazy reference of tolerance tol [see
+ * MasterProblemBlock::set_xref_tol()], which is the same problem written at
+ * a point x_ref that lags behind x_bar, and is compared with it as any
+ * other Solver is.
+ *
  * \author Donato Meoli \n
  *         Dipartimento di Informatica \n
  *         Universita' di Pisa \n
@@ -57,8 +63,15 @@
 
 #include "common_utils.h"
 
+// the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined
+// [see SMSpp_TESTS_IMPORT in CMakeLists.txt of the tests], else from the
+// headers
+#ifdef SMSPP_TESTS_IMPORT
+import smspp;
+#else
 #include "BlockSolverConfig.h"
 #include "MasterProblemBlock.h"
+#endif
 
 /*--------------------------------------------------------------------------*/
 /*-------------------------------- USING -----------------------------------*/
@@ -82,6 +95,7 @@ static int boxmode = 0;   ///< 0 none, 1 half the variables, 2 all (-x)
 static int linpart = 0;   ///< 1: a linear part b (-b)
 static int dualmode = 0;  ///< 1: the dual master problem (-d)
 static int glbmode = 0;   ///< 1: a global lower bound (-g)
+static double xref = 0;   ///< tolerance of the lazy reference (-r)
 
 static const double vtol = 1e-6;  ///< relative tolerance on the value
 static const double dtol = 1e-5;  ///< relative tolerance on d
@@ -265,14 +279,16 @@ static void set_GLB( MasterProblemBlock * m )
  }
 
 /*--------------------------------------------------------------------------*/
-// the MasterProblemBlock of a BlockSolverConfig, with the data above
+// the MasterProblemBlock of a BlockSolverConfig, with the data above and
+// the lazy reference of tolerance tol
 
-static MasterProblemBlock * build( Configuration * bsc )
+static MasterProblemBlock * build( Configuration * bsc , double tol = 0 )
 {
  auto mpb = new MasterProblemBlock();
  mpb->configure( ! dualmode , ncmp * bsize , nvar , ncmp , {} , {} ,
 		 level ? MasterProblemBlock::kDoublyStabilized
 		       : MasterProblemBlock::kProximal );
+ mpb->set_xref_tol( tol );
  mpb->generate_abstract_variables();
  mpb->generate_abstract_constraints();
  if( linpart )
@@ -588,6 +604,9 @@ static bool process_specific_arg( int opt )
   case( 'b' ):
    Str2Sthg( optarg , linpart );
    return( true );
+  case( 'r' ):
+   Str2Sthg( optarg , xref );
+   return( true );
   default:
    return( false );
   }
@@ -611,7 +630,7 @@ int main( int argc , char ** argv )
 		    "                                    32 lower bounds, "
 		    "64 level,\n"
 		    "                                    128 linear part\n" );
- short_opts += "N:K:M:V:L:l:x:b:d:g:";
+ short_opts += "N:K:M:V:L:l:x:b:d:g:r:";
  const std::vector< option > my_opts = {
   { "nvar" , required_argument , nullptr , 'N' } ,
   { "ncmp" , required_argument , nullptr , 'K' } ,
@@ -622,7 +641,8 @@ int main( int argc , char ** argv )
   { "box" , required_argument , nullptr , 'x' } ,
   { "linear" , required_argument , nullptr , 'b' } ,
   { "dual" , required_argument , nullptr , 'd' } ,
-  { "global" , required_argument , nullptr , 'g' }
+  { "global" , required_argument , nullptr , 'g' } ,
+  { "xref" , required_argument , nullptr , 'r' }
   };
  long_opts.insert( std::prev( long_opts.end() ) , my_opts.begin() ,
 		   my_opts.end() );
@@ -640,7 +660,11 @@ int main( int argc , char ** argv )
 	 "variables [0]\n"
 	 "  -b, --linear <0|1>              a linear part [0]\n"
 	 "  -d, --dual <0|1>                the dual master problem [0]\n"
-	 "  -g, --global <0|1>              a global lower bound [0]\n";
+	 "  -g, --global <0|1>              a global lower bound [0]\n"
+	 "  -r, --xref <tol>                the first dual master also with "
+	 "the\n"
+	 "                                  lazy reference of tolerance tol "
+	 "[0]\n";
  process_args( argc , argv , process_specific_arg );
  require_solver_config();
 
@@ -683,6 +707,11 @@ int main( int argc , char ** argv )
    }
   masters.push_back(
     { mpb , bsc , mpb->get_registered_solvers().front()->classname() } );
+  // the same Solver on the lazy reference, right after the first one
+  if( ( masters.size() == 1 ) && dualmode && ( xref > 0 ) ) {
+   auto lazy = build( bsc , xref );
+   masters.push_back( { lazy , bsc , masters[ 0 ].name + "(xref)" } );
+   }
   }
  if( masters.size() < 2 ) {
   cout << "fewer than two Solver in this build: nothing to compare" << endl;

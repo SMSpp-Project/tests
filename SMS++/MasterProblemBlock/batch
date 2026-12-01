@@ -14,7 +14,10 @@
 #     and the fraction of vertical rows (verts)
 # and then over the master problems whose components start empty (empties,
 # triplets with M = 0), primal or dual, with and without a global lower
-# bound, lower bounds on the components, box and linear part.
+# bound, lower bounds on the components, box and linear part, and over the
+# dual master problems of the shapes, with and without box, linear part and
+# vertical rows, whose first Solver is also given the lazy reference of
+# tolerance xref [see -r of the tester].
 #
 # Tunable via environment variables:
 #   - shapes: list of "N:K:M" (default: "4:1:20 4:5:20 100:1:5 100:5:5")
@@ -26,6 +29,7 @@
 #   - nchg:  number of changes per round (default: 3)
 #   - pchg:  probability of each kind of change (default: 0.5)
 #   - seeds: number of random seeds per configuration (default: 1)
+#   - xref:  tolerance of the lazy reference (default: 1)
 
 SECONDS=0
 shapes=${shapes:-"4:1:20 4:5:20 100:1:5 100:5:5"}
@@ -40,6 +44,7 @@ iter=${iter:-10}
 nchg=${nchg:-3}
 pchg=${pchg:-0.5}
 seeds=${seeds:-1}
+xref=${xref:-1}
 
 MasterProblemBlock_test=${1:-./MasterProblemBlock_test}
 cases=0
@@ -92,6 +97,21 @@ for shape in $empties; do
             run_case -N $N -K $K -M $M -L $lb -l 0 -x $box -b $lin -V 0 \
               -d $D -g $G
           done
+        done
+      done
+    done
+  done
+done
+
+# the dual master problem, also on the lazy reference
+for shape in $shapes; do
+  IFS=: read -r N K M <<< "$shape"
+  for box in 0 2; do
+    for lin in 0 1; do
+      for vert in $verts; do
+        for (( seed = 0 ; seed < seeds ; seed++ )); do
+          run_case -N $N -K $K -M $M -L 0 -l 0 -x $box -b $lin -V $vert \
+            -d 1 -r $xref
         done
       done
     done
