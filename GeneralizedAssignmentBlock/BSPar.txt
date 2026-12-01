@@ -1,7 +1,7 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - BSPar.txt - - - - - - - - - - - - - - - - -
 #
-# BlockSolverConfig for a GeneralizedAssignmentBlock, registering the seven
+# BlockSolverConfig for a GeneralizedAssignmentBlock, registering the eight
 # Solver to be cross-checked:
 #
 #   - :MILPSolver            the abstract representation of the whole tree
@@ -17,6 +17,9 @@
 #   - RepairGeneralizedAssignmentSolver
 #                            the same, going on over the ejection chains
 #                            (RepairCfg-EC.txt)
+#   - RepairGeneralizedAssignmentSolver
+#                            the same, going on with the path relinking
+#                            (RepairCfg-PR.txt)
 #   - PrimalProximalHeur     the proximal heuristic on the same Lagrangian
 #                            dual, the repair heuristic as its primal
 #                            recovery (PPHCfg.txt)
@@ -33,7 +36,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one
 
-7  # number of (the names of) Solver in this BlockSolverConfig
+8  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 GRBMILPSolver         # name of 1st Solver
@@ -44,10 +47,11 @@ LagrangianDualSolver  # name of 2nd Solver
 LagrangianDualSolver  # name of 3rd Solver
 RepairGeneralizedAssignmentSolver  # name of 4th Solver
 RepairGeneralizedAssignmentSolver  # name of 5th Solver
-PrimalProximalHeur    # name of 6th Solver
-BranchAndXSolver      # name of 7th Solver
+RepairGeneralizedAssignmentSolver  # name of 6th Solver
+PrimalProximalHeur    # name of 7th Solver
+BranchAndXSolver      # name of 8th Solver
 
-7  # number of ComputeConfig in this BlockSolverConfig
+8  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 *MILPCfg.txt          # ComputeConfig of the :MILPSolver
@@ -59,6 +63,9 @@ BranchAndXSolver      # name of 7th Solver
 *RepairCfg-EC.txt     # ComputeConfig of the
                       # RepairGeneralizedAssignmentSolver with the
                       # ejection chains
+*RepairCfg-PR.txt     # ComputeConfig of the
+                      # RepairGeneralizedAssignmentSolver with the path
+                      # relinking
 *PPHCfg.txt           # ComputeConfig of the PrimalProximalHeur
 *BXCfg.txt            # ComputeConfig of the BranchAndXSolver
 
