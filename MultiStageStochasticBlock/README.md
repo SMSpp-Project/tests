@@ -64,7 +64,9 @@ instances in `batches/` (currently `UCBlock`).
 - `InnerBCfg.txt` — "meta"-`BlockConfig` mapping each inner-Block
   classname (`ThermalUnitBlock`, `DCNetworkBlock`, ...) to its own
   `BlockConfig` (`TUBCfg.txt`, `DCNBCfg.txt`, `ACBCfg.txt`,
-  `PFBCfg.txt`), applied recursively over the whole Block tree.
+  `PFBCfg.txt`, `ECNBCfg.txt`), applied recursively over the whole Block
+  tree; `InnerBCfg-PTDF.txt` and `InnerBCfg-CYCLE.txt` override the line of
+  the `DCNetworkBlock`.
 
 
 ## Authors

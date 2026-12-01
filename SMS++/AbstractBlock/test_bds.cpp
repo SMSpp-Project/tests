@@ -38,6 +38,13 @@
 
 #include <boost/multi_array.hpp>
 
+// the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined
+// [see SMSpp_TESTS_IMPORT in CMakeLists.txt of the tests], else from the
+// headers
+#ifdef SMSPP_TESTS_IMPORT
+import smspp;
+import smspp.bendersdecompositionsolver;
+#else
 #include "AbstractBlock.h"
 #include "BendersDecompositionSolver.h"
 #include "BlockSolverConfig.h"
@@ -47,6 +54,7 @@
 #include "LinearFunction.h"
 #include "Objective.h"
 #include "OneVarConstraint.h"
+#endif
 
 using namespace SMSpp_di_unipi_it;
 
@@ -689,6 +697,25 @@ int main( void )
    delete mono_w;
    }
 
+ // the root with an Objective of weight 3, as when the Block of the
+ // BendersDecompositionSolver is a sub-Block: the master is the problem
+ // times the weight and the value functions are in the scale of the
+ // problem, hence the bound is the one of the problem, with the MILP master
+ // and with its trust region, whose serious steps compare values of the
+ // problem
+ bool ok_rw = true;
+ for( const char * cfg : { "BSPar-BDS-MILP.txt" , "BSPar-BDS-TR.txt" } ) {
+  auto root_rw = build_structured();
+  root_rw->set_objective_weight( 3 );
+  int st_rw;
+  const double v_rw = solve_from_config( root_rw , cfg , st_rw );
+  const bool ok_c = ( rel( ref , v_rw ) <= tol );
+  ok_rw = ok_rw && ok_c;
+  std::cout << "root of weight 3, " << cfg << ": " << v_rw << "   ref = "
+            << ref << ( ok_c ? "   -> OK" : "   -> FAIL" ) << std::endl;
+  delete root_rw;
+  }
+
  auto mono_ns = build_monolithic( false );
  int st_ns_ref;
  const double ref_ns = solve_from_config( mono_ns , "BDSSCfg.txt" ,
@@ -1147,8 +1174,8 @@ int main( void )
 	       && ( rel( ref2 , ben_s2 ) <= tol );
  std::cout << "2-scenario: " << ( ok2 ? "-> OK" : "-> FAIL" ) << std::endl;
 
- const bool ok = ok1 && ok2 && ok_ns && ok_ng && ok_k && ok_vw && ok_u &&
-                ok_r && ok_t && ok_lc && ok_xm;
+ const bool ok = ok1 && ok2 && ok_ns && ok_ng && ok_k && ok_vw && ok_rw &&
+                ok_u && ok_r && ok_t && ok_lc && ok_xm;
 
  delete root_s2;
  delete root_m2;
