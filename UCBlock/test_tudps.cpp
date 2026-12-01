@@ -88,6 +88,14 @@
 
 #include <iomanip>
 
+// the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined
+// [see SMSpp_TESTS_IMPORT in CMakeLists.txt of the tests], else from the
+// headers
+#ifdef SMSPP_TESTS_IMPORT
+#include "common_utils.h"
+import smspp;
+import smspp.ucblock;
+#else
 #include "ThermalUnitBlock.h"
 
 // NuclearUnitBlock derives from ThermalUnitBlock; this same tester also drives
@@ -102,6 +110,7 @@
 #include "FRealObjective.h"
 
 #include "DQuadFunction.h"
+#endif
 
 /*--------------------------------------------------------------------------*/
 /*-------------------------------- USING -----------------------------------*/
@@ -823,7 +832,7 @@ static DQuadFunction * objective_function( void )
 // unit: either the range [ strt , strt + newcsts.size() ) or the subset nms
 // of the instants, and whether it is made via the abstract representation
 
-struct Change {
+struct CostChange {
  std::vector< double > newcsts;
  bool ranged = false;
  Index strt = 0;
@@ -836,9 +845,9 @@ struct Change {
 // draws a change of @p tochange costs, each computed by @p cost; in 50% of
 // the cases it is a ranged change, in the others a sparse change
 
-static Change draw_change( Index tochange , double ( *cost )( Index ) )
+static CostChange draw_change( Index tochange , double ( *cost )( Index ) )
 {
- Change chg;
+ CostChange chg;
  chg.newcsts.resize( tochange );
  chg.ranged = ( dis( rg ) <= 0.5 );
  if( chg.ranged ) {
@@ -859,7 +868,7 @@ static Change draw_change( Index tochange , double ( *cost )( Index ) )
 
 // makes the change @p chg of the fixed costs to the unit TUBlock
 
-static void change_fixed_costs( Change chg )
+static void change_fixed_costs( CostChange chg )
 {
  auto of = objective_function();
  const Index tochange = chg.newcsts.size();
@@ -917,7 +926,7 @@ static void change_fixed_costs( Change chg )
 
 // makes the change @p chg of the quadratic coefficients to the unit TUBlock
 
-static void change_quadratic_costs( Change chg )
+static void change_quadratic_costs( CostChange chg )
 {
  auto of = objective_function();
  const Index tochange = chg.newcsts.size();
@@ -1027,7 +1036,7 @@ static void change_quadratic_costs( Change chg )
 
 // makes the change @p chg of the linear coefficients to the unit TUBlock
 
-static void change_linear_costs( Change chg )
+static void change_linear_costs( CostChange chg )
 {
  auto of = objective_function();
  const Index tochange = chg.newcsts.size();

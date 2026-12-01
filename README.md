@@ -272,7 +272,18 @@ the `test` directory of the module itself.
   independent implementation of the null-space approach, hence with all the
   others, on random and degenerate hierarchies built by the tester, on a
   step of Model Predictive Control that changes the data of the same Block,
-  and on the instances that `HQPBlock` distributes.
+  and on the instances that `HQPBlock` distributes; the proton cases of
+  TROTS, the Radiotherapy Optimisation Test Set, are solved by MOSEK and
+  Gurobi as inner Solvers, compared with each other and with the solution
+  of TROTS, by a battery run by hand.
+
+- [`CSPBlock`](CSPBlock), a tester of the `Block` of the constraint
+  satisfaction and optimization problems of constraint programming, loaded
+  from FlatZinc: every `Solver` of the `BlockSolverConfig`, the
+  `FlatZincCSPSolver` running CP-SAT, Gecode and Chuffed through MiniZinc,
+  is cross-checked against the others and against the known optima of the
+  instances that `CSPBlock` distributes (RCPSP of PSPLIB, graph colouring,
+  Golomb rulers and quasigroup completion).
 
 ### Posed on no Block in particular
 
@@ -318,6 +329,13 @@ cmake ..
 cmake --build .
 ```
 
+With `-DSMSpp_TESTS_IMPORT=ON`, which needs the C++20 modules of SMS++
+(`SMSpp_BUILD_MODULE`, i.e., Clang and Ninja), the testers import the modules
+(`import smspp;`, `import smspp.ucblock;` and so on) instead of including
+the headers, and the suite runs on them as on the others; the tester of
+`InvestmentBlock`, built with OpenMP as its library, keeps the headers,
+since a module is imported only with the flags it was built with.
+
 ### Build and install with makefiles
 
 Carefully hand-crafted makefiles have also been developed for those unwilling
@@ -340,7 +358,7 @@ their default location, it should only be necessary to create the
 `../extlib/makefile-paths` out of the `extlib/makefile-default-paths-*` for
 your OS `*` and edit the relevant bits (commenting out all the rest).
 
-Check the [SMS++ installation wiki](https://gitlab.com/smspp/smspp-project/-/wikis/Customize-the-configuration#location-of-required-libraries)
+Check the [SMS++ installation wiki](https://gitlab.com/smspp/smspp-project/-/wikis/Customize-the-configuration#location-of-external-libraries)
 for further details.
 
 
@@ -351,6 +369,12 @@ corresponding directory in the copy of the directory tree in the build/ folder
 if you use CMake); look at the `README.md` in the folder and/or run it for
 instructions. In several cases a (bash) batch is available to run
 a default sequence of tests (this may take a while).
+
+The testers that cross-check several `Solver` print, next to the value each
+of them returns, its running time and, on Linux, the peak of the resident
+memory of the process while it computed (by `/proc/self/status`, the peak
+being brought down to the resident memory before each `Solver`), which
+plays no part in the verdict.
 
 In case you use CMake, you can see all the (bash) batch tests available by
 running:
@@ -399,15 +423,15 @@ conduct, and the process for submitting merge requests to us.
 
 ### Current Lead Authors
 
-- **Antonio Frangioni**  
-  Dipartimento di Informatica  
-  Università di Pisa
-
 - **Enrico Calandrini**  
   Dipartimento di Informatica  
   Universita' di Pisa
 
 - **Rafael Durbano Lobato**  
+  Dipartimento di Informatica  
+  Università di Pisa
+
+- **Antonio Frangioni**  
   Dipartimento di Informatica  
   Università di Pisa
 

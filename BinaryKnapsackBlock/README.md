@@ -21,9 +21,8 @@ attaches at once every `:Solver` that has to give the same answer.
 [BSPar.txt](BSPar.txt) is the pure-binary one: a `:MILPSolver` on the exact
 MIP, the full-table `DPBinaryKnapsackSolver`, once as it is and once not
 expanding the states that the Dantzig bound of the items left proves useless,
-and its core variant (which
-re-solves with all its reoptimization, `RECORDBinaryKnapsackSolver` doing the
-same when the build has RECORD), the
+and its core variant (which re-solves with all its reoptimization,
+`RECORDBinaryKnapsackSolver` doing the same when the build has RECORD), the
 `BranchAndXSolver` in each of its exploration modes, and the
 `GreedyRelaxationBinaryKnapsackSolver`. The last one solves a relaxation, so
 it is held to bracketing the optimum rather than to equality.
@@ -33,7 +32,11 @@ left out. [BSPar-fast.txt](BSPar-fast.txt) keeps one `:Solver` per family,
 without the full-table DP, for the instances on which the whole lineup would
 not finish. The rest are the harnesses of one path at a time, i.e., the lazy
 bounding protocol, the reoptimization, the diving and the thread scaling of
-the `BranchAndXSolver`. The `ComputeConfig` they share are the fragments
+the `BranchAndXSolver`; among them, [BSPar-par.txt](BSPar-par.txt) attaches
+the `BranchAndXSolver` with its own tree and with each scheme of PBeFS on 1,
+2, 4, 8 and 16 workers, on [BX-parCfg.txt](BX-parCfg.txt) (the base fragment
+with a time limit), so that one run of an instance gives the scaling of all
+the schemes. The `ComputeConfig` they share are the fragments
 [MILPCfg.txt](MILPCfg.txt), [DPCfg.txt](DPCfg.txt),
 [DPCfg-bnd.txt](DPCfg-bnd.txt), [CDPCfg.txt](CDPCfg.txt),
 [GRCfg.txt](GRCfg.txt) and
