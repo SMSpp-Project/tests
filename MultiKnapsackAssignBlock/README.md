@@ -42,6 +42,16 @@ and what they answer is cross-checked:
   since its last solve; in a single solve no node is solved twice, and it is
   held to the same interval.
 
+- the `R3BSolver` that solves a copy of the `MultiKnapsackAssignBlock` in
+  the surrogate formulation of Lalonde, Cote and Gendron (INFORMS Journal
+  on Computing, 2022), chosen by the `BlockConfig` `MKABCfg-srg.txt`, by
+  the same `LagrangianDualSolver` (`R3BSCfg-srg.txt` and
+  `MKABSCfg-srg.txt`): the profits go on the variables t_j of one more
+  `BinaryKnapsackBlock` with all the items and the sum of the capacities,
+  linked to the x by the constraints t_j <= sum_i x_ij, which are relaxed
+  as well. In theory its Lagrangian dual is not weaker than the one above; it is
+  declared a relaxation with `-R` and held to the same bound.
+
 The usage of the executable is the following:
 
        ./MultiKnapsackAssignBlock_test [options] <file>

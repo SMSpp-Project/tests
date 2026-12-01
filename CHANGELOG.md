@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- the surrogate formulation of `MultiKnapsackAssignBlock` in the suite
+  `MultiKnapsackAssignBlock`, as the 6th `Solver` of `BSPar.txt`: an
+  `R3BSolver` solves the Lagrangian dual of a copy in that formulation
+  (`R3BSCfg-srg.txt`, `MKABCfg-srg.txt` and `MKABSCfg-srg.txt`), declared a
+  relaxation with `-R`, whose bound must stay above the best solution of
+  the `:MILPSolver`
+
 - the arc formulation of `MMCFNetworkDesignBlock` in the battery `batch-nd`
   of `MMCFBlock`, as the 3rd formulation of `NDForm.txt`
   (`BPar-ND-Arc.txt`, solved by the `:MILPSolver` of `BSPar-ND.txt`), whose
