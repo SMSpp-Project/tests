@@ -16,7 +16,8 @@ BlockConfig # exact type of the Configuration object
 2  # version of the BlockConfig format
 
 # the Configuration for the structure, i.e., the tree of sub-Block
-*  # [none]
+SimpleConfiguration<int>
+1  # 0 = original formulation, 1 = surrogate formulation
 
 # static_constraints
 *  # [none]
@@ -25,8 +26,7 @@ BlockConfig # exact type of the Configuration object
 *  # [none]
 
 # static_variables
-SimpleConfiguration<int>
-1  # 0 = original formulation, 1 = surrogate formulation
+*  # [none]
 
 # dynamic_variables
 *  # [none]
