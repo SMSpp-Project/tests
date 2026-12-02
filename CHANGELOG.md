@@ -143,6 +143,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `MultiStageStochasticBlock`: the check of the weights through
+  serialization writes the `Block` by `Block::serialize( netCDF::NcFile & ,
+  int )`, which writes the data after all the variables are defined, in
+  linear rather than quadratic time [see `NcDeferredPuts` in the core]: on
+  the cases of Man0euVRE with 21 outer realizations it took some 35
+  minutes, against 3 of the solve.
+
 - the 4th Solver of `BSPar-BX.txt` of `SingleFlowDCRBlock` names the scheme
   `shared` of PBeFS, and the 5th takes the default, `stealing` as
   `BranchAndXSolver` now has it, so that the two schemes are still compared
