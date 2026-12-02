@@ -129,6 +129,26 @@ if (TARGET SMS++::InvestmentBlock AND TARGET SMS++::UCBlock AND
                  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
     endif ()
 
+    # the PyPSA-Eur network as SDDPBlocks of pypsa2smspp, simulated and
+    # trained by sddp_solver against the optimum of PyPSA on the same
+    # operational network [see batches-sddp/batch-pypsa]; the simulations
+    # with GUROBI only where it is in the build
+    if (TARGET sddp_solver)
+        list(APPEND CMAKE_MODULE_PATH ${SMSpp_CMAKE_DIR})
+        find_package(GUROBI QUIET)
+        add_test(NAME sddp_solver/batches-sddp/batch-pypsa
+                 COMMAND ${SMSpp_BASH}
+                         ${CMAKE_CURRENT_SOURCE_DIR}/batches-sddp/batch-pypsa
+                         $<TARGET_FILE:sddp_solver>
+                 WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+        set_tests_properties(sddp_solver/batches-sddp/batch-pypsa
+                             PROPERTIES FIXTURES_REQUIRED uc_nc4_extracted)
+        if (NOT GUROBI_FOUND)
+            set_tests_properties(sddp_solver/batches-sddp/batch-pypsa
+                    PROPERTIES ENVIRONMENT "SDDP_SIMS=SDDPSCfg-sddp-sim.txt")
+        endif ()
+    endif ()
+
     # the networks of UCBlock with the design in the units, converted by
     # design_converter, which is built in tools/, against the networks of
     # InvestmentBlock written with the design in an InvestmentBlock [see

@@ -20,6 +20,13 @@ With --tssb, the trees that the batch
 two-stage equivalent too, with the design in the UCBlock of each scenario
 and tied by the non-anticipativity constraint.
 
+With --det, the first scenario of the trees of DET is written as a
+deterministic capacity expansion too, in the two forms that
+`instance_generator.py` writes the Excel test networks in, the design in the
+UCBlock and in an InvestmentBlock over it, which the batches
+`UCBlock/batches/batch-pypsa` and `InvestmentBlock/batches/batch-pypsa` run,
+each held to the optimum of PyPSA on that scenario.
+
 With --carriers, every form is also written with the buses of each carrier
 of the network (AC, H2, gas, the CO2 ones, ...) in a carrier of the UCBlock
 (`multi_carrier=True` of the conversion), the links between two carriers
@@ -29,6 +36,8 @@ Usage:
     python tree_instance_generator.py <MSSB output directory>
                                       <InvestmentBlock output directory>
                                       [--tssb <TSSB output directory>]
+                                      [--det <UCBlock output directory>
+                                             <InvestmentBlock output dir>]
                                       [--carriers] [tree ...]
 
 with no tree, every tree of TREES is written.
@@ -80,6 +89,14 @@ TREES = {
 }
 
 
+# name of the tree -> the file name of its first scenario as a deterministic
+# network, in the UCBlock and in the InvestmentBlock form (written with --det)
+DET = {
+    "network_small_fewsectors__snap24__c3_d3_both":
+        "smspp_network_small_fewsectors__snap24.nc",
+}
+
+
 def write(network, tree, name, form, out_dir, file_name, multi_carrier):
     """
     Writes one form of a tree, returning the file it has written.
@@ -90,7 +107,9 @@ def write(network, tree, name, form, out_dir, file_name, multi_carrier):
     buses of each carrier are in a carrier of the UCBlock.
     """
     stochastic = {"parameters": PARAMETERS}
-    if form in ("tssb", "investment_tssb"):
+    if form in ("det", "investment_det"):
+        stochastic = None
+    elif form in ("tssb", "investment_tssb"):
         stochastic["stochastic_type"] = "tssb"
         stochastic["investment_outside"] = ( form == "investment_tssb" )
     else:
@@ -105,7 +124,7 @@ def write(network, tree, name, form, out_dir, file_name, multi_carrier):
         # the design variables of the plain tree are those of the UCBlock of
         # each scenario; with the investment outside they are the ones of the
         # InvestmentBlock above it, and the UCBlock carries none
-        capacity_expansion_ucblock=( form in ("mssb", "tssb") ),
+        capacity_expansion_ucblock=( form in ("mssb", "tssb", "det") ),
         multi_carrier=multi_carrier,
         workdir=str(OUT),
         stochastic_parameters=stochastic,
@@ -113,8 +132,10 @@ def write(network, tree, name, form, out_dir, file_name, multi_carrier):
         fp_temp="smspp_{name}_temp.nc",
         fp_log="smspp_{name}_log.txt",
         fp_solution="smspp_{name}_solution.nc",
-        pysmspp_options={"B": "TSSBCfg.txt"},
+        pysmspp_options={"B": "TSSBCfg.txt"} if stochastic else {},
     )
+    if stochastic is None:
+        transformation.configfile = "auto"
 
     # the instance is the file the run hands to SMS++, and it is that path
     # that writes the inner Block inside each StochasticBlock: what
@@ -149,12 +170,17 @@ def main(argv):
         k = args.index("--tssb")
         tssb_dir = Path(args[k + 1]).resolve()
         del args[k:k + 2]
+    det_dirs = None
+    if "--det" in args:
+        k = args.index("--det")
+        det_dirs = (Path(args[k + 1]).resolve(), Path(args[k + 2]).resolve())
+        del args[k:k + 3]
     carriers = "--carriers" in args
     wanted = set(args) - {"--carriers"}
     dirs = {"mssb": mssb_dir, "tssb": tssb_dir}
 
     OUT.mkdir(parents=True, exist_ok=True)
-    refs = {"mssb": [], "tssb": [], "investment": []}
+    refs = {"mssb": [], "tssb": [], "investment": [], "det": []}
 
     for name, forms in TREES.items():
         if wanted and ( name not in wanted ):
@@ -173,6 +199,20 @@ def main(argv):
         print(f"{name}: PyPSA = {obj_pypsa:.9e}  "
               f"({time.time() - start:.1f} s, {len(network.scenarios)} leaves)",
               flush=True)
+
+        if det_dirs is not None and name in DET:
+            first = network.get_scenario(list(network.scenarios)[0])
+            reference = first.copy()
+            reference.optimize(solver_name=SOLVER_NAME)
+            obj_det = float(reference.objective +
+                            getattr(reference, "objective_constant", 0.0))
+            for form, out_dir in zip(("det", "investment_det"), det_dirs):
+                written, value = write(first, tree, name, form, out_dir,
+                                       DET[name], False)
+                smspp = "no answer" if value is None else f"{value:.9e}"
+                print(f"    {form}: {written}, PyPSA = {obj_det:.9e}, "
+                      f"SMS++ = {smspp}", flush=True)
+            refs["det"].append(f"REF_OBJ[{DET[name]}]={obj_det:.9e}")
 
         for form, file_name in forms.items():
             if form == "tssb" and tssb_dir is None:
@@ -197,6 +237,9 @@ def main(argv):
     print("\n".join(refs["tssb"]))
     print("\n# InvestmentBlock/batches/batch-stochastic")
     print("\n".join(refs["investment"]))
+    print("\n# UCBlock/batches/batch-pypsa and InvestmentBlock/batches/"
+          "ref-pypsa")
+    print("\n".join(refs["det"]))
     return 0
 
 

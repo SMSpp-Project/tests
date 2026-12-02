@@ -215,10 +215,14 @@ the `test` directory of the module itself.
   `gen_sddp_initud.py` writes, where a thermal unit with a minimum up time
   is started up at the end of a stage, or one with a minimum down time is
   shut down there; where the `InvestmentFunction` cannot pass the state, a
-  known defect, its value is printed and not held to the reference. The
-  battery `batches-design/batch` converts by the tool `design_converter` each
-  network of the `UCBlock` archive written with the design in its units and
-  lines into an `InvestmentBlock`, and holds its value to the PyPSA objective
+  known defect, its value is printed and not held to the reference; the
+  battery `batches-sddp/batch-pypsa` simulates by `sddp_solver` the
+  `SDDPBlock`s of the PyPSA-Eur network, with HiGHS and with GUROBI on each
+  stage, and holds their mean to the optimum of PyPSA with one stage, and
+  to be no lower than it with four. The battery `batches-design/batch`
+  converts by the tool `design_converter` each network of the `UCBlock`
+  archive written with the design in its units and lines into an
+  `InvestmentBlock`, and holds its value to the PyPSA objective
   of the same network written by pypsa2smspp as an `InvestmentBlock`
   (`batches/ref-pypsa`, which `batch-pypsa` reads too).
 
@@ -245,7 +249,9 @@ the `test` directory of the module itself.
 - [`MultiStageStochasticBlock`](MultiStageStochasticBlock), a tester that loads
   a `MultiStageStochasticBlock` from a netCDF file, attaches a `:Solver`
   through a `BlockSolverConfig` and compares its result against a reference
-  objective value.
+  objective value; `batch-man0euvre` attaches two, HiGHS by the dual simplex
+  and GUROBI on the deterministic equivalent of the trees of the cases of
+  Man0euVRE, and compares them with each other too.
 
 - [`LukFiBlock`](LukFiBlock): a very simple main for running tests with
   [LukFiBlock](https://gitlab.com/smspp/lukfiblock). It just creates one
