@@ -73,6 +73,7 @@
 #include <getopt.h>
 #include <filesystem>
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <functional>
@@ -456,6 +457,19 @@ double get_obj_value( Solver * slvr , ObjGetter g );
 std::string fmt_obj( double v );
 
 /*--------------------------------------------------------------------------*/
+/// whether @p a and @p b are finite and agree up to the relative tolerance
+/** |a - b| <= t max( 1 , |a| , |b| ). The scale grows with an infinite
+ *  value as fast as the difference does, so without the finiteness test an
+ *  infinite value would agree with any finite one. */
+
+inline bool rel_close( double a , double b , double t )
+{
+ return( std::isfinite( a ) && std::isfinite( b ) &&
+         ( std::abs( a - b ) <=
+           t * std::max( { double( 1 ) , std::abs( a ) , std::abs( b ) } ) ) );
+ }
+
+/*--------------------------------------------------------------------------*/
 /// how a single Solver's result enters the per-instance cross-check
 /** The interval [ lb , ub ] that the Solver claims contains the optimum,
  *  plus the gap eps it is allowed to leave.
@@ -465,8 +479,10 @@ std::string fmt_obj( double v );
  *  about the quality of the answer, and it is what a heuristic returning
  *  ( -inf , ub ], or a relaxation returning [ lb , +inf ), is held to: how
  *  close its one bound has to come to the best opposite bound anybody
- *  proved, see cross_check(). eps = inf claims nothing, eps = NaN means
- *  "the tolerance the cross-check is called with". */
+ *  proved, see cross_check(). eps = inf claims nothing about the quality,
+ *  eps = NaN means "the tolerance the cross-check is called with". Neither
+ *  excuses the absence of the bound itself: a Solver that has a solution
+ *  owes a finite bound on the side it is read on [see cross_check()]. */
 
 struct SolverReading {
  /// which end of the interval is a bound on the optimum of THIS problem
@@ -716,7 +732,14 @@ std::string reading_token( const SolverReading & r );
  *  returns kLowPrecision, or that stopped on any other condition, promised
  *  nothing and owes nothing beyond correctness, exactly as one whose
  *  \f$\varepsilon_k\f$ is infinite. Infinite bounds are not compared,
- *  there being nothing to compare.
+ *  there being nothing to compare, which is why a Solver that has a
+ *  solution has to give at least one finite bound, whatever its status and
+ *  its \f$\varepsilon_k\f$: a relaxation the one on the side of
+ *  SolverReading::Valid it bounds this problem on, any other Solver one of
+ *  the two, and none of them a bound at the wrong infinity ( lb = +inf or
+ *  ub = -inf ), which would claim the problem infeasible while saying it
+ *  has a solution. Otherwise the whole line, which contradicts nobody,
+ *  would pass whatever the Solver was asked.
  *
  *  @p verdict_out receives the token ("OK(f)"/"OK(e)"/"OK(u)"/"OK"/"KO",
  *  where OK(f) means at least one reading pinned the optimum from both
@@ -1038,7 +1061,8 @@ bool check_relaxation_solutions( Block * block , double tol = 1e-1 ,
 
 /*--------------------------------------------------------------------------*/
 /// print "fo ~ Ref = ref (|diff| = ..., OK/KO)" and return whether OK
-/** Tolerance: |fo - ref| ≤ rel_tol × max(1, |fo|, |ref|).
+/** Tolerance: |fo - ref| ≤ rel_tol × max(1, |fo|, |ref|), with @p fo and
+ *  @p ref finite [see rel_close()].
  *  @p time1 and @p iters are pre-pended for output symmetry with SolveBoth. */
 
 bool CheckRefValue( double fo , double ref ,

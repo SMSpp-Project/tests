@@ -222,6 +222,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `cross_check()` fails a `Solver` that has a solution and gives no finite
+  bound on the side it is read on, whatever its status and its tolerance:
+  a relaxation declared by `-R` that ends at `[ -inf , inf ]`, an optimum
+  or a lower bound of `-inf` (the readings of the stochastic testers and of
+  the `InvestmentBlock` one) passed, the comparisons skipping the infinite
+  bounds; `cross_check_unit_test` checks the verdict on readings written by
+  hand
+
+- the comparisons of a value with another that scale the tolerance by the
+  values themselves (`CheckRefValue()`, the `TUDPS` tester, the pollutant
+  checks of the `UCBlock` one, the `BoxSolver` one and the network design
+  one of `MMCFBlock`) no longer take an infinite value to agree with any
+  other, testing first that both are finite (`rel_close()` of
+  `common_utils`)
+
 - `HQPBlock`: `batch-generated` carries also the labels of
   `BendersDecompositionSolver`, `BundleSolver` and `LagrangianDualSolver`
   when they are in the build, which its `HQPDistBlock` are solved by, so

@@ -51,6 +51,10 @@ MLIB =  $(SMS++LIB) $(UCBckLIB) $(MILPSLIB)
 $(DIR)/$(NAME): $(DIR)/test.o $(MOBJ)
 	$(CC) -o $(DIR)/$(NAME) $+ $(MLIB) $(SW)
 
+# the unit test of cross_check(), which needs SMS++ only
+$(DIR)/cross_check_test: $(DIR)/cross_check_test.o $(CMMNUOBJ) $(SMS++OBJ)
+	$(CC) -o $@ $+ $(SMS++LIB) $(SW)
+
 # dependencies: every .o from its .cpp + every recursively included .h- - - -
 
 # include directives
@@ -64,5 +68,8 @@ MH =    $(SMS++H) $(UCBckH) $(MILPSH) $(CMMNUH)
 
 $(DIR)/test.o: $(DIR)/test.cpp $(MH)
 	$(CC) -c $(DIR)/test.cpp -o $@ $(MINC) $(SW)
+
+$(DIR)/cross_check_test.o: $(DIR)/cross_check_test.cpp $(MH)
+	$(CC) -c $(DIR)/cross_check_test.cpp -o $@ $(MINC) $(SW)
 
 ############################ End of makefile #################################

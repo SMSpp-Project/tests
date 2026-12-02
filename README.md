@@ -290,7 +290,8 @@ the `test` directory of the module itself.
 - [`compare_formulations`](compare_formulations),  very simple tester for
   testing different formulations of some problem obtained by
   `BlockConfig`-uring in two different ways two copies of the same `:Block`
-  and solving them with two copies of the same `:Solver`.
+  and solving them with two copies of the same `:Solver`; next to it,
+  `cross_check_test`, the unit test of the verdict of `cross_check()`.
 
 - [`import_modules`](import_modules), built when `SMSpp_BUILD_MODULE` is
   `ON`: a program that imports the C++20 module of each SMS++ module in the
@@ -374,7 +375,11 @@ The testers that cross-check several `Solver` print, next to the value each
 of them returns, its running time and, on Linux, the peak of the resident
 memory of the process while it computed (by `/proc/self/status`, the peak
 being brought down to the resident memory before each `Solver`), which
-plays no part in the verdict.
+plays no part in the verdict. A `Solver` that has a solution owes a finite
+bound on the side it is read on (the one of a relaxation declared by `-R`,
+at least one of the two for any other `Solver`), whatever its status and the
+tolerance `-E` declares for it: an interval such as `[ -inf , inf ]`, which
+no comparison can contradict, makes the verdict `KO`.
 
 In case you use CMake, you can see all the (bash) batch tests available by
 running:
