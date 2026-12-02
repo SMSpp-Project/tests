@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `InvestmentBlock`: `batches-sddp/batch` asks the trainer of `sddp_solver`
+  for 3 simulations in the forward pass of an `SDDPBlock` with 2 scenarios
+  (`SDDPSCfg-sddp-many.txt`), which it must refuse, since the simulations
+  are drawn without replacement
+
 - `HQPBlock`: the Benders decomposition with the reformulation kept from a
   level to the next one, the only inner `Solver` of its `HQPSolver`
   (`intOneInner`) on an `HQPDistBlock` of its own, as the third formulation
