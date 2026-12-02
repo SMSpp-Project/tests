@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `InvestmentBlock/batches-sddp/batch-man0euvre`: the 12-day cases of
+  Man0euVRE as `SDDPBlock`s of pypsa2smspp at the capacities of the
+  two-stage optimum, with one stage and with 12 (data of `UCBlock`
+  2026-12-02b), simulated with HiGHS and with GUROBI as in `batch-pypsa` of
+  the same directory: with one stage the two must agree scenario by
+  scenario and their mean be the optimum of PyPSA, with 12 each mean must be
+  no lower than it, the two taking different releases of the water;
+  d12_s21 in the nightly, s52 and s105 under the label `berlin`
+
 - `MultiStageStochasticBlock/batches/batch-man0euvre`: the 12-day cases of
   Man0euVRE as scenario trees whose outer realizations are the climate
   years (`man0euvre_<case>_o<k>_mssb.nc`, written by

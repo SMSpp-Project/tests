@@ -219,8 +219,10 @@ the `test` directory of the module itself.
   battery `batches-sddp/batch-pypsa` simulates by `sddp_solver` the
   `SDDPBlock`s of the PyPSA-Eur network, with HiGHS and with GUROBI on each
   stage, and holds their mean to the optimum of PyPSA with one stage, and
-  to be no lower than it with four. The battery `batches-design/batch`
-  converts by the tool `design_converter` each network of the `UCBlock`
+  to be no lower than it with four, and `batches-sddp/batch-man0euvre` does
+  the same on the cases of Man0euVRE with one stage and with twelve. The
+  battery `batches-design/batch` converts by the tool `design_converter`
+  each network of the `UCBlock`
   archive written with the design in its units and lines into an
   `InvestmentBlock`, and holds its value to the PyPSA objective
   of the same network written by pypsa2smspp as an `InvestmentBlock`
