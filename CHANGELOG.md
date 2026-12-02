@@ -18,6 +18,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   no lower than it, the two taking different releases of the water;
   d12_s21 in the nightly, s52 and s105 under the label `berlin`
 
+- `UCBlock/batches/batch-man0euvre`: three scenarios (2020, 2030, 2040) of
+  the case d12 of Man0euVRE as `UCBlock`s with the expansion in their units and
+  lines (data of `UCBlock` 2026-12-02b), solved by a `GRBMILPSolver` and a
+  `HiGHSMILPSolver` (`BSPar-MILP-HiGHS.txt`), checked against each other and
+  against the optimum of PyPSA + HiGHS
+
 - `MultiStageStochasticBlock/batches/batch-man0euvre`: the 12-day cases of
   Man0euVRE as scenario trees whose outer realizations are the climate
   years (`man0euvre_<case>_o<k>_mssb.nc`, written by
