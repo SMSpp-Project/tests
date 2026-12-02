@@ -282,11 +282,13 @@ done
 
 # the simulations of a pass are drawn without replacement among the two
 # scenarios: asking for three, the trainer must stop with its reason rather
-# than simulate a scenario twice
+# than simulate a scenario twice; the exception aborts it, with no core
+# file and no message of the shell about it
 print_header "simulations beyond the scenarios"
 mkdir -p "${work}/many"
-( cd "${work}" && "${sddpexe}" "${cfg[@]}" -S SDDPSCfg-sddp-many.txt \
-      -d many sddp_warm.nc4 ) > "${work}/many.log" 2>&1
+{ ( ulimit -c 0; cd "${work}" && "${sddpexe}" "${cfg[@]}" \
+      -S SDDPSCfg-sddp-many.txt -d many sddp_warm.nc4 ) \
+      > "${work}/many.log" 2>&1; } 2> /dev/null
 rv=$?
 verdict="${GREEN}OK${NC}"
 if [ ${rv} -eq 0 ] || ! grep -q "intNbSimulForward is 3, but the" \
