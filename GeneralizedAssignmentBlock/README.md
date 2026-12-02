@@ -19,11 +19,9 @@ they answer is cross-checked:
   Lagrangian dual by a `BundleSolver` (`LDCfg.txt`), each
   `BinaryKnapsackBlock` getting its `Solver` by classname from the
   meta-`BlockSolverConfig` `SubBSPar.txt`, i.e., the
-  `CoreDPBinaryKnapsackSolver` of `KnapBSCfg.txt`, on copies of the
-  sub-`Block` (`int_LDSlv_iBCopy`), since the moved ones are left with an
-  `Objective` that the `:MILPSolver` computed again after them misreads.
-  The problem being an integer one, the Lagrangian dual is a relaxation of
-  it, which the battery declares with `-R`: its lower bound has to stay below the value of the
+  `CoreDPBinaryKnapsackSolver` of `KnapBSCfg.txt`. The problem being an
+  integer one, the Lagrangian dual is a relaxation of it, which the battery
+  declares with `-R`: its lower bound has to stay below the value of the
   best solution that the `:MILPSolver` finds;
 
 - the same `LagrangianDualSolver` with a `SubGradSolver` as the inner

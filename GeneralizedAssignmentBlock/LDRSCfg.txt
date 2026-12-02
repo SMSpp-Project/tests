@@ -14,10 +14,9 @@
 
 1  # f_diff == 1 ==> only the entries below are changed
 
-3  # number of integer parameters
+2  # number of integer parameters
 
 # now all the integer parameters
-int_LDSlv_iBCopy       0  # the branching fixes the sub-Blocks themselves
 intApplyStrategy       1  # branch by fixing in the sub-Blocks
 intHeurFreq            1  # the heuristic at every node
 
