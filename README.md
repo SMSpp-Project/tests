@@ -431,15 +431,17 @@ conduct, and the process for submitting merge requests to us.
   Dipartimento di Informatica  
   Universita' di Pisa
 
-- **Rafael Durbano Lobato**  
-  Dipartimento di Informatica  
-  Università di Pisa
-
 - **Antonio Frangioni**  
   Dipartimento di Informatica  
   Università di Pisa
 
 - **Donato Meoli**  
+  Dipartimento di Informatica  
+  Università di Pisa
+
+### Previous Lead Authors
+
+- **Rafael Durbano Lobato**  
   Dipartimento di Informatica  
   Università di Pisa
 
