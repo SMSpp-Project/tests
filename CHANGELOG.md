@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `InvestmentBlock`: `batches-sddp/batch` asks the trainer of `sddp_solver`
+  for 3 simulations in the forward pass of an `SDDPBlock` with 2 scenarios
+  (`SDDPSCfg-sddp-many.txt`), which it must refuse, since the simulations
+  are drawn without replacement
+
 - `InvestmentBlock/batches-sddp/batch-man0euvre`: the 12-day cases of
   Man0euVRE as `SDDPBlock`s of pypsa2smspp at the capacities of the
   two-stage optimum, with one stage and with 12 (data of `UCBlock`
