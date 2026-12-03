@@ -376,10 +376,11 @@ of them returns, its running time and, on Linux, the peak of the resident
 memory of the process while it computed (by `/proc/self/status`, the peak
 being brought down to the resident memory before each `Solver`), which
 plays no part in the verdict. A `Solver` that has a solution owes a finite
-bound on the side it is read on (the one of a relaxation declared by `-R`,
-at least one of the two for any other `Solver`), whatever its status and the
-tolerance `-E` declares for it: an interval such as `[ -inf , inf ]`, which
-no comparison can contradict, makes the verdict `KO`.
+bound on the side it is read on, whatever the tolerance `-E` declares for
+it: a relaxation declared by `-R` the one on its side whatever its status,
+any other `Solver` at least one of the two when it returns `kOK`. An
+interval such as `[ -inf , inf ]`, which no comparison can contradict, then
+makes the verdict `KO`.
 
 In case you use CMake, you can see all the (bash) batch tests available by
 running:

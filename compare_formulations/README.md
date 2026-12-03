@@ -39,10 +39,10 @@ the [CMakeLists.txt](CMakeLists.txt) to add more modules.
 The directory also holds `cross_check_test`, the unit test (`ctest -R
 cross_check_unit_test`) of the verdict that `cross_check()` of
 `common_utils` gives on readings written by hand, with no `Block` and no
-`Solver`: a `Solver` that has a solution and gives no finite bound on the
-side it is read on fails, whatever its status and its tolerance, while a
-heuristic returning `( -inf , ub ]` and a relaxation returning `[ lb , inf )`
-pass.
+`Solver`: a relaxation that has a solution and gives no finite bound on its
+side fails whatever its status and its tolerance, and so does any other
+`Solver` returning `kOK` with no finite bound, while a heuristic returning
+`( -inf , ub ]` and a relaxation returning `[ lb , inf )` pass.
 
 ## Authors
 

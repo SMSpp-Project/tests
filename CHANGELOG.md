@@ -223,12 +223,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - `cross_check()` fails a `Solver` that has a solution and gives no finite
-  bound on the side it is read on, whatever its status and its tolerance:
-  a relaxation declared by `-R` that ends at `[ -inf , inf ]`, an optimum
-  or a lower bound of `-inf` (the readings of the stochastic testers and of
-  the `InvestmentBlock` one) passed, the comparisons skipping the infinite
-  bounds; `cross_check_unit_test` checks the verdict on readings written by
-  hand
+  bound on the side it is read on, whatever its tolerance: a relaxation
+  declared by `-R` that ends at `[ -inf , inf ]`, whatever its status, a
+  `Solver` that returns `kOK` with no finite bound, and an optimum or a
+  lower bound at the wrong infinity (the readings of the stochastic testers,
+  of the `MMCFBlock` one and of the `InvestmentBlock` one) passed, the
+  comparisons skipping the infinite bounds; a `Solver` that is not a
+  relaxation and stopped on a limit having found nothing still passes.
+  `cross_check_unit_test` checks the verdict on readings written by hand
 
 - the comparisons of a value with another that scale the tolerance by the
   values themselves (`CheckRefValue()`, the `TUDPS` tester, the pollutant

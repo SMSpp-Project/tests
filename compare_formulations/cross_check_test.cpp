@@ -9,10 +9,11 @@
  * The cases are those of the infinite bounds, which no comparison of
  * cross_check() looks at: a Solver that says it has a solution and returns
  * no finite bound on the side it is read on, such as a relaxation ending at
- * [ -inf , inf ], fails whatever its status and its tolerance, while a
- * heuristic returning ( -inf , ub ] or a relaxation returning [ lb , inf )
- * passes, and so does a relaxation with no bound when all the others say
- * that the problem is infeasible.
+ * [ -inf , inf ], fails whatever its tolerance, while a heuristic returning
+ * ( -inf , ub ] or a relaxation returning [ lb , inf ) passes, and so do a
+ * Solver that is not a relaxation and stopped on a limit having found
+ * nothing, and a relaxation with no bound when all the others say that the
+ * problem is infeasible.
  *
  * \author Donato Meoli \n
  *         Dipartimento di Informatica \n
@@ -120,6 +121,9 @@ int main( void )
  expect( "relaxation [ -inf , inf ] stopped by a limit" ,
          { exact , { relaxation( -INF , INF ) , true , Solver::kStopTime } } ,
          z , "KO" );
+ expect( "relaxation [ -inf , ub ] of low precision" ,
+         { exact , { relaxation( -INF , z * ( 1 + 1e-6 ) ) , true ,
+                     Solver::kLowPrecision } } , z , "KO" );
  expect( "relaxation [ -inf , ub ] of a minimization problem" ,
          { exact , { relaxation( -INF , z ) } } , z , "KO" );
  expect( "relaxation [ inf , inf ] while having a solution" ,
@@ -140,9 +144,12 @@ int main( void )
          { exact , { SolverReading() } } , z , "KO" );
  expect( "the whole line from a Solver stopped by a limit" ,
          { exact , { SolverReading{ -INF , INF , INF } , true ,
-                     Solver::kStopTime } } , z , "KO" );
+                     Solver::kStopTime } } , z , "OK(f)" );
  expect( "an optimum of -inf" ,
          { exact , { SolverReading::exact( -INF ) } } , z , "KO" );
+ expect( "an optimum of +inf stopped by a limit" ,
+         { exact , { SolverReading::exact( INF ) , true ,
+                     Solver::kStopIter } } , z , "KO" );
  expect( "a lower bound of -inf, eps = inf" ,
          { exact , { SolverReading::lower_bound( -INF ) } } , z , "KO" );
  expect( "a lower bound of -inf alone, no reference" ,

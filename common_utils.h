@@ -733,10 +733,11 @@ std::string reading_token( const SolverReading & r );
  *  nothing and owes nothing beyond correctness, exactly as one whose
  *  \f$\varepsilon_k\f$ is infinite. Infinite bounds are not compared,
  *  there being nothing to compare, which is why a Solver that has a
- *  solution has to give at least one finite bound, whatever its status and
- *  its \f$\varepsilon_k\f$: a relaxation the one on the side of
- *  SolverReading::Valid it bounds this problem on, any other Solver one of
- *  the two, and none of them a bound at the wrong infinity ( lb = +inf or
+ *  solution has to give a finite bound whatever its \f$\varepsilon_k\f$:
+ *  a relaxation the one on the side of SolverReading::Valid it bounds this
+ *  problem on, whatever its status, any other Solver one of the two if it
+ *  returned kOK (one stopped on a limit having found nothing promised
+ *  nothing), and none of them a bound at the wrong infinity ( lb = +inf or
  *  ub = -inf ), which would claim the problem infeasible while saying it
  *  has a solution. Otherwise the whole line, which contradicts nobody,
  *  would pass whatever the Solver was asked.

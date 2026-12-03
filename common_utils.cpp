@@ -1013,11 +1013,13 @@ bool cross_check( const std::vector< SolverReading > & rd ,
    }
 
  /* Nor is an infinite value a bound where a finite one is owed: by a
-  * relaxation on the side it bounds this problem on, by any other Solver
-  * on at least one side, and by nobody at the wrong infinity, a lb = +INF
-  * or a ub = -INF claiming infeasibility from a Solver that says it has a
-  * solution. Every comparison below skips the infinite bounds, so the
-  * whole line would otherwise pass whatever the Solver was asked. */
+  * relaxation on the side it bounds this problem on, whatever its status,
+  * by any other Solver that returned kOK on at least one side (one that
+  * stopped on a limit having found nothing promised nothing), and by
+  * nobody at the wrong infinity, a lb = +INF or a ub = -INF claiming
+  * infeasibility from a Solver that says it has a solution. Every
+  * comparison below skips the infinite bounds, so the whole line would
+  * otherwise pass whatever the Solver was asked. */
  constexpr double INF = std::numeric_limits< double >::infinity();
  auto no_bound = [ & ]( std::size_t k ) {
   const auto & r = rd[ k ];
@@ -1026,7 +1028,8 @@ bool cross_check( const std::vector< SolverReading > & rd ,
   switch( r.valid ) {
    case( SolverReading::kLower ): return( ! std::isfinite( r.lb ) );
    case( SolverReading::kUpper ): return( ! std::isfinite( r.ub ) );
-   default: return( ( ! std::isfinite( r.lb ) ) &&
+   default: return( ( status[ k ] == Solver::kOK ) &&
+                    ( ! std::isfinite( r.lb ) ) &&
                     ( ! std::isfinite( r.ub ) ) );
    }
   };
