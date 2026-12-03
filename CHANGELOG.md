@@ -9,6 +9,60 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `InvestmentBlock/batches-sddp/batch-man0euvre`: the 12-day cases of
+  Man0euVRE as `SDDPBlock`s of pypsa2smspp at the capacities of the
+  two-stage optimum, with one stage and with 12 (data of `UCBlock`
+  2026-12-02b), simulated with HiGHS and with GUROBI as in `batch-pypsa` of
+  the same directory: with one stage the two must agree scenario by
+  scenario and their mean be the optimum of PyPSA, with 12 each mean must be
+  no lower than it, the two taking different releases of the water;
+  d12_s21 in the nightly, s52 and s105 under the label `berlin`
+
+- `UCBlock/batches/batch-man0euvre`: three scenarios (2020, 2030, 2040) of
+  the case d12 of Man0euVRE as `UCBlock`s with the expansion in their units and
+  lines (data of `UCBlock` 2026-12-02b), solved by a `GRBMILPSolver` and a
+  `HiGHSMILPSolver` (`BSPar-MILP-HiGHS.txt`), checked against each other and
+  against the optimum of PyPSA + HiGHS
+
+- `MultiStageStochasticBlock/batches/batch-man0euvre`: the 12-day cases of
+  Man0euVRE as scenario trees whose outer realizations are the climate
+  years (`man0euvre_<case>_o<k>_mssb.nc`, written by
+  `pypsa_instances/man0euvre_tree_generator.py`), the deterministic
+  equivalent solved by HiGHS and by GUROBI (`BSPar-MS-GRB.txt`,
+  `MILPCfg-GRB.txt`) and checked against the optimum of PyPSA on the flat
+  network; d12_s21 in the nightly, s52 and s105 under the label `berlin`;
+  `InvestmentBlock/batches/batch-man0euvre` runs the same trees with the
+  `InvestmentBlock` outside them (`man0euvre_<case>_o<k>_mssb_ib.nc`)
+
+- the first scenario of the PyPSA-Eur network of the stochastic batteries
+  (`smspp_network_small_fewsectors__snap24.nc`, written by
+  `tree_instance_generator.py --det`) in `UCBlock/batches/batch-pypsa` and
+  `InvestmentBlock/batches/batch-pypsa`, with its PyPSA reference; the
+  deterministic equivalent of `MultiStageStochasticBlock/batches/batch-pypsa`
+  is solved by GUROBI too (`BSPar-MS-GRB.txt`), the two being checked against
+  each other
+
+- `InvestmentBlock/batches-sddp/batch-pypsa`: the PyPSA-Eur network of the
+  stochastic batteries as `SDDPBlock`s of pypsa2smspp at the capacities of
+  its two-stage optimum (`pypsa_instances/sddp_instance_generator.py`),
+  whose simulations with one stage must give the optimum of PyPSA and with
+  4 stages must not be below it, every scenario being simulated with HiGHS
+  and with GUROBI as the `Solver` of a stage (`SDDPSCfg-sddp-sim-GRB.txt`,
+  `UCBSCfg-sddp-GRB.txt`, `MILPCfg-sddp-GRB.txt`), which must agree
+
+- `HQPBlock`: the Benders decomposition with the reformulation kept from a
+  level to the next one, the only inner `Solver` of its `HQPSolver`
+  (`intOneInner`) on an `HQPDistBlock` of its own, as the third formulation
+  of `HQPDistForms.txt` (`HQPDistBSCfg-bds-keep.txt`,
+  `InnerBSCfg-bds-keep.txt`), the 26th `HQPSolver` of `batch-generated`
+
+- the surrogate formulation of `MultiKnapsackAssignBlock` in the suite
+  `MultiKnapsackAssignBlock`, as the 6th `Solver` of `BSPar.txt`: an
+  `R3BSolver` solves the Lagrangian dual of a copy in that formulation
+  (`R3BSCfg-srg.txt`, `MKABCfg-srg.txt` and `MKABSCfg-srg.txt`), declared a
+  relaxation with `-R`, whose bound must stay above the best solution of
+  the `:MILPSolver`
+
 - the arc formulation of `MMCFNetworkDesignBlock` in the battery `batch-nd`
   of `MMCFBlock`, as the 3rd formulation of `NDForm.txt`
   (`BPar-ND-Arc.txt`, solved by the `:MILPSolver` of `BSPar-ND.txt`), whose
@@ -135,6 +189,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `MultiStageStochasticBlock`: the check of the weights through
+  serialization writes the `Block` by `Block::serialize( netCDF::NcFile & ,
+  int )`, which writes the data after all the variables are defined, in
+  linear rather than quadratic time [see `NcDeferredPuts` in the core]: on
+  the cases of Man0euVRE with 21 outer realizations the tester spent about
+  2200 seconds out of the solve, and spends about 90.
+
 - the 4th Solver of `BSPar-BX.txt` of `SingleFlowDCRBlock` names the scheme
   `shared` of PBeFS, and the 5th takes the default, `stealing` as
   `BranchAndXSolver` now has it, so that the two schemes are still compared
@@ -216,6 +277,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `cmake/FindCPLEX.cmake`, the one of the core being used
 
 ### Fixed
+
+- `HQPBlock`: `batch-generated` carries also the labels of
+  `BendersDecompositionSolver`, `BundleSolver` and `LagrangianDualSolver`
+  when they are in the build, which its `HQPDistBlock` are solved by, so
+  that the integration pipeline of each of them runs it
 
 - the UCBlock test takes the Solver of the UCBlock as a `Solver`, and asks
   for the dual solution only of a `CDASolver`, where it cast whatever
