@@ -1,5 +1,5 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - SDDPSCfg-sddp-sim-GRB.txt - - - - - - - - - - - -
+# - - - - - - - - - - - - SDDPSCfg-sddp-sim-GRB.txt - - - - - - - - - - - - -
 #
 # SDDPSCfg-sddp-sim.txt with GUROBI as the Solver of the UCBlock of a stage
 # [see UCBSCfg-sddp-GRB.txt], with which batches-sddp/batch-pypsa simulates
