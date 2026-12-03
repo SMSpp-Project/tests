@@ -37,3 +37,9 @@ REF_OBJ[smspp_3n_3c_1gext_1h_1bext_2l_carriers.nc]=1.501972958e+09
 # InvestmentBlock over the UCBlock, the same network UCBlock/batch-pypsa has
 # with the design in the units
 REF_OBJ[smspp_mod_t48_s1_b2c_det_investment.nc]=3.511271121e+07
+# the PyPSA-Eur network of the stochastic batteries (network_small_fewsectors,
+# 24 hours), the first scenario of its tree c3_d3_both as a deterministic
+# capacity expansion with the design in an InvestmentBlock over the UCBlock
+# (tree_instance_generator.py --det), the same network UCBlock/batch-pypsa
+# has with the design in the units
+REF_OBJ[smspp_network_small_fewsectors__snap24.nc]=2.540638371e+09

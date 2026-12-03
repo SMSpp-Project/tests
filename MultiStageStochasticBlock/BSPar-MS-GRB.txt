@@ -1,0 +1,32 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - -  BSPar-MS-GRB.txt - - - - - - - - - - - - - -
+#
+# The BlockSolverConfig of BSPar-MS.txt with a second :MILPSolver, GUROBI
+# [see MILPCfg-GRB.txt], on the same deterministic equivalent: the two are
+# checked against each other and against the reference [see
+# batches/batch-pypsa and batches/batch-man0euvre].
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one
+
+2  # number of (the names of) Solver in this BlockSolverConfig
+
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+HiGHSMILPSolver       # name of 1st Solver
+GRBMILPSolver         # name of 2nd Solver
+
+2  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig
+*MILPCfg.txt          # ComputeConfig of the HiGHSMILPSolver
+*MILPCfg-GRB.txt      # ComputeConfig of the GRBMILPSolver
+
+# end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - -  END BSPar-MS-GRB.txt - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

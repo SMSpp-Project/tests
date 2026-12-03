@@ -1,9 +1,13 @@
 # SMS++ System Tests
 
+[![Pipeline](https://gitlab.com/smspp/tests/badges/develop/pipeline.svg)](https://gitlab.com/smspp/tests/-/pipelines?ref=develop)
 [![Release](https://gitlab.com/smspp/tests/-/badges/release.svg)](https://gitlab.com/smspp/tests/-/releases)
-[![Documentation](https://img.shields.io/badge/docs-Doxygen-blue)](https://smspp.gitlab.io/smspp-project/)
+[![Doxygen](https://img.shields.io/badge/docs-Doxygen-blue)](https://smspp.gitlab.io/smspp-project/)
+[![Sphinx](https://img.shields.io/badge/docs-Sphinx-blue)](https://smspp.gitlab.io/smspp-project/sphinx/)
+[![Manual](https://img.shields.io/badge/docs-Manual-blue)](https://smspp.gitlab.io/smspp-project/manual/)
 [![C++ Standard](https://img.shields.io/badge/C%2B%2B-20-blue.svg)](https://en.cppreference.com/w/cpp/20)
 [![License: LGPL v3](https://img.shields.io/badge/License-LGPL_v3-blue.svg)](https://www.gnu.org/licenses/lgpl-3.0)
+[![Platforms](https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Windows-lightgrey)](https://github.com/SMSpp-Project/smspp-project/actions/workflows/platforms.yml)
 
 A set of system tests for the SMS++ core library and several other
 modules.
@@ -177,7 +181,9 @@ the `test` directory of the module itself.
   against PyPSA and on small instances with known optima, and the units that
   convert energy among carriers, `ConversionUnitBlock`, in
   `batch-conversion`, against PyPSA and against the known optima of
-  multi-energy instances), as well as for
+  multi-energy instances, and single scenarios of the EDF case Man0euVRE
+  with the expansion in the `UCBlock`, in `batch-man0euvre`, against PyPSA),
+  as well as for
   quite a lot of the mechanics of the SMS++ core library. The same suite runs
   `TUDPS_test`, which compares the specialised Dynamic Programming `:Solver`
   (`ThermalUnitExtDPSolver`, and `ThermalUnitDPSolver` with and without its
@@ -213,7 +219,12 @@ the `test` directory of the module itself.
   shut down there; where the `InvestmentFunction` cannot pass the state, a
   known defect, its value is printed and not held to the reference; then the
   trainer of `sddp_solver` must refuse more simulations than the scenarios.
-  The battery `batches-design/batch` converts by the tool `design_converter`
+  The battery `batches-sddp/batch-pypsa` simulates by `sddp_solver` the
+  `SDDPBlock`s of the PyPSA-Eur network, with HiGHS and with GUROBI on each
+  stage, and holds their mean to the optimum of PyPSA with one stage, and
+  to be no lower than it with four, and `batches-sddp/batch-man0euvre` does
+  the same on the cases of Man0euVRE with one stage and with twelve. The
+  battery `batches-design/batch` converts by the tool `design_converter`
   each network of the `UCBlock` archive written with the design in its units
   and lines into an `InvestmentBlock`, and holds its value to the PyPSA
   objective of the same network written by pypsa2smspp as an
@@ -242,7 +253,9 @@ the `test` directory of the module itself.
 - [`MultiStageStochasticBlock`](MultiStageStochasticBlock), a tester that loads
   a `MultiStageStochasticBlock` from a netCDF file, attaches a `:Solver`
   through a `BlockSolverConfig` and compares its result against a reference
-  objective value.
+  objective value; `batch-man0euvre` attaches two, HiGHS by the dual simplex
+  and GUROBI on the deterministic equivalent of the trees of the cases of
+  Man0euVRE, and compares them with each other too.
 
 - [`LukFiBlock`](LukFiBlock): a very simple main for running tests with
   [LukFiBlock](https://gitlab.com/smspp/lukfiblock). It just creates one
@@ -428,15 +441,17 @@ conduct, and the process for submitting merge requests to us.
   Dipartimento di Informatica  
   Universita' di Pisa
 
-- **Rafael Durbano Lobato**  
-  Dipartimento di Informatica  
-  Università di Pisa
-
 - **Antonio Frangioni**  
   Dipartimento di Informatica  
   Università di Pisa
 
 - **Donato Meoli**  
+  Dipartimento di Informatica  
+  Università di Pisa
+
+### Previous Lead Authors
+
+- **Rafael Durbano Lobato**  
   Dipartimento di Informatica  
   Università di Pisa
 
