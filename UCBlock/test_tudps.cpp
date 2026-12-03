@@ -571,9 +571,7 @@ static bool SolveAll( const std::vector< std::string > & names ,
    bool ok = false;
    std::string verdict = "KO";
    bool decided = false;
-   if( hs1st && hs2nd && ( abs( fo1st - fo2nd ) <= 1e-4 *
-			   std::max( double( 1 ) , std::max( abs( fo1st ) ,
-						   abs( fo2nd ) ) ) ) ) {
+   if( hs1st && hs2nd && rel_close( fo1st , fo2nd , 1e-4 ) ) {
     ok = true; verdict = "OK(f)"; decided = true;
 
     #if( CHECK_SOLUTIONS & 4 )
@@ -1116,9 +1114,7 @@ static bool CrossCheck( const std::vector< Reading > & rd )
  if( all_hs ) {
   ok = true;
   for( const auto & r : rd )
-   if( std::abs( r.fo - rd.front().fo ) > 1e-4 *
-       std::max( double( 1 ) , std::max( std::abs( r.fo ) ,
-					 std::abs( rd.front().fo ) ) ) )
+   if( ! rel_close( r.fo , rd.front().fo , 1e-4 ) )
     ok = false;
   if( ok )
    verdict = "OK(f)";

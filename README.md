@@ -217,18 +217,18 @@ the `test` directory of the module itself.
   `gen_sddp_initud.py` writes, where a thermal unit with a minimum up time
   is started up at the end of a stage, or one with a minimum down time is
   shut down there; where the `InvestmentFunction` cannot pass the state, a
-  known defect, its value is printed and not held to the reference; the
-  battery `batches-sddp/batch-pypsa` simulates by `sddp_solver` the
+  known defect, its value is printed and not held to the reference; then the
+  trainer of `sddp_solver` must refuse more simulations than the scenarios.
+  The battery `batches-sddp/batch-pypsa` simulates by `sddp_solver` the
   `SDDPBlock`s of the PyPSA-Eur network, with HiGHS and with GUROBI on each
   stage, and holds their mean to the optimum of PyPSA with one stage, and
   to be no lower than it with four, and `batches-sddp/batch-man0euvre` does
   the same on the cases of Man0euVRE with one stage and with twelve. The
   battery `batches-design/batch` converts by the tool `design_converter`
-  each network of the `UCBlock`
-  archive written with the design in its units and lines into an
-  `InvestmentBlock`, and holds its value to the PyPSA objective
-  of the same network written by pypsa2smspp as an `InvestmentBlock`
-  (`batches/ref-pypsa`, which `batch-pypsa` reads too).
+  each network of the `UCBlock` archive written with the design in its units
+  and lines into an `InvestmentBlock`, and holds its value to the PyPSA
+  objective of the same network written by pypsa2smspp as an
+  `InvestmentBlock` (`batches/ref-pypsa`, which `batch-pypsa` reads too).
 
 - [`TwoStageStochasticBlock`](TwoStageStochasticBlock), a tester that loads a
   `TwoStageStochasticBlock` from a netCDF file, attaches one or two `:Solver`
@@ -304,7 +304,8 @@ the `test` directory of the module itself.
 - [`compare_formulations`](compare_formulations),  very simple tester for
   testing different formulations of some problem obtained by
   `BlockConfig`-uring in two different ways two copies of the same `:Block`
-  and solving them with two copies of the same `:Solver`.
+  and solving them with two copies of the same `:Solver`; next to it,
+  `cross_check_test`, the unit test of the verdict of `cross_check()`.
 
 - [`import_modules`](import_modules), built when `SMSpp_BUILD_MODULE` is
   `ON`: a program that imports the C++20 module of each SMS++ module in the
@@ -388,7 +389,12 @@ The testers that cross-check several `Solver` print, next to the value each
 of them returns, its running time and, on Linux, the peak of the resident
 memory of the process while it computed (by `/proc/self/status`, the peak
 being brought down to the resident memory before each `Solver`), which
-plays no part in the verdict.
+plays no part in the verdict. A `Solver` that has a solution owes a finite
+bound on the side it is read on, whatever the tolerance `-E` declares for
+it: a relaxation declared by `-R` the one on its side whatever its status,
+any other `Solver` at least one of the two when it returns `kOK`. An
+interval such as `[ -inf , inf ]`, which no comparison can contradict, then
+makes the verdict `KO`.
 
 In case you use CMake, you can see all the (bash) batch tests available by
 running:

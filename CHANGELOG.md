@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `InvestmentBlock`: `batches-sddp/batch` asks the trainer of `sddp_solver`
+  for 3 simulations in the forward pass of an `SDDPBlock` with 2 scenarios
+  (`SDDPSCfg-sddp-many.txt`), which it must refuse, since the simulations
+  are drawn without replacement
+
 - `InvestmentBlock/batches-sddp/batch-man0euvre`: the 12-day cases of
   Man0euVRE as `SDDPBlock`s of pypsa2smspp at the capacities of the
   two-stage optimum, with one stage and with 12 (data of `UCBlock`
@@ -277,6 +282,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `cmake/FindCPLEX.cmake`, the one of the core being used
 
 ### Fixed
+
+- `cross_check()` fails a `Solver` that has a solution and gives no finite
+  bound on the side it is read on, whatever its tolerance: a relaxation
+  declared by `-R` that ends at `[ -inf , inf ]`, whatever its status, a
+  `Solver` that returns `kOK` with no finite bound, and an optimum or a
+  lower bound at the wrong infinity (the readings of the stochastic testers,
+  of the `MMCFBlock` one and of the `InvestmentBlock` one) passed, the
+  comparisons skipping the infinite bounds; a `Solver` that is not a
+  relaxation and stopped on a limit having found nothing still passes.
+  `cross_check_unit_test` checks the verdict on readings written by hand
+
+- the comparisons of a value with another that scale the tolerance by the
+  values themselves (`CheckRefValue()`, the `TUDPS` tester, the pollutant
+  checks of the `UCBlock` one, the `BoxSolver` one and the network design
+  one of `MMCFBlock`) no longer take an infinite value to agree with any
+  other, testing first that both are finite (`rel_close()` of
+  `common_utils`)
 
 - `HQPBlock`: `batch-generated` carries also the labels of
   `BendersDecompositionSolver`, `BundleSolver` and `LagrangianDualSolver`

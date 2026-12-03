@@ -105,7 +105,8 @@ MMCFNetworkDesignBlock * build( const std::string & inst , char frmt ,
 /*--------------------------------------------------------------------------*/
 
 bool close( double a , double b , double gap ) {
- return( std::abs( a - b ) <= gap * std::max( 1.0 , std::abs( b ) ) );
+ return( std::isfinite( a ) && std::isfinite( b ) &&
+         ( std::abs( a - b ) <= gap * std::max( 1.0 , std::abs( b ) ) ) );
  }
 
 /*--------------------------------------------------------------------------*/
