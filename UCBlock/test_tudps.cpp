@@ -414,6 +414,15 @@ static std::string token( bool hs , int rtrn , double fo )
 
 /*--------------------------------------------------------------------------*/
 
+// the tolerance of the comparison and the check of the schedules [see -a
+// and -f of the command line]
+
+double cmp_tol = 1e-4;   // relative tolerance of the comparison of the optima
+bool chk_feas = false;   // the schedule of each other Solver must satisfy the
+                         // rows of the formulation of the copy
+
+/*--------------------------------------------------------------------------*/
+
 // solves the unit TUBlock with all its Solver and compares each of them with
 // the 1st; @p names are what they are called in the report, the default
 // numbering if empty, and @p rd receives what the 1st one gave
@@ -668,9 +677,6 @@ Index & n_change = round_opts.n_change;
 Index & n_repeat = round_opts.n_repeat;
 double sd_cost = 0;   // the shut-down cost given to the unit, if any
 bool must_run = false;   // the unit is on at every instant of the horizon
-double cmp_tol = 1e-4;   // relative tolerance of the comparison of the optima
-bool chk_feas = false;   // the schedule of each other Solver must satisfy the
-                         // rows of the formulation of the copy
 
 const char * qcost_env = nullptr;  // the TUDPS_QCOST environment variable
 
