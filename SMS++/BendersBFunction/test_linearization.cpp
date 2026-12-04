@@ -1789,15 +1789,20 @@ int main( int argc , char ** argv )
  // reading command line parameters - - - - - - - - - - - - - - - - - - - - -
  // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
- if( argc < 2 ) {
+ docopt_desc = "SMS++ BendersBFunction linearization test.\n";
+ filename_optional = true;
+ process_args( argc , argv );
+
+ if( filename.empty() ) {
   std::cerr << "The path to the file containing the description of a "
    "BlockSolverConfig of the Solver for the master problem must be provided "
    "as argument." << std::endl;
-  std::cerr << "Usage: " << argv[ 0 ] << " PATH" << std::endl;
+  std::cerr << "Usage: " << argv[ 0 ] << " [ -v [ level ] ] PATH"
+            << std::endl;
   return( 1 );
  }
 
- solver_filename = argv[ 1 ];
+ solver_filename = filename;
 
  // the two runs are the same tests with the two orders of the data mapping
  run( false );

@@ -205,6 +205,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- no tester reads its verbosity from the environment any more: `run_test`
+  of `batch_common.sh` turns the shell variable `verbose` of the battery
+  (`verbose=2 ./batch ...`, `verbose=1 ctest ...`) into the option `-v` of
+  the tester, put before its arguments, and `run_cmd` runs without it a
+  program that is not a tester (`design_converter` in
+  `InvestmentBlock/batches-design/batch`), and the batteries that run a
+  tester by themselves, its output piped or parsed, put there the same
+  option by `verbose_opt` (`batch-jooken`, `batch-pisinger-large` and
+  `test.sh` of `BinaryKnapsackBlock`, `batch-mmcf` of
+  `TwoStageStochasticBlock`, the `batch` of `MasterProblemBlock` and of
+  `PolyhedralFunctionBlock`, `batch-weight` of `MILPSolver/ObjectiveWeight`,
+  `batch-mirror` of `AbstractBlock`); `IB_test`,
+  `BendersBFunction_test`, `BendersBFunction_linearization_test` and
+  `AbstractBlock_mirror_test` read their command line by `process_args()`,
+  their positional arguments being the same as before, hence they all
+  understand `-v [ level ]`
+
 - `TUDPS_test` takes the reserve cost, the reactive cost and the fixed
   modulations from the options `-s` (`--rescost`), `-o` (`--qcost`) and `-x`
   (`--fixmod`) instead of the environment variables `TUDPS_RESCOST`,

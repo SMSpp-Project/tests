@@ -671,17 +671,10 @@ SolverClassifier exact_getter( ObjGetter g )
 
 /*--------------------------------------------------------------------------*/
 
-// whether the extended output is on, either via -v or via the `verbose`
-// environment variable (`verbose=1 ./batch ...`, `verbose=1 ctest ...`),
-// which the tests that parse their arguments positionally, and so do not
-// understand -v, inherit as well
+// whether the extended output is on, i.e., -v has been given
 static bool tests_verbose()
 {
- static const bool env_on = []() {
-   const char * e = std::getenv( "verbose" );
-   return e && ( e[ 0 ] != '\0' ) && ( std::string( e ) != "0" );
-   }();
- return ( verbosity_level >= 1 ) || env_on;
+ return( verbosity_level >= 1 );
 }
 
 /*--------------------------------------------------------------------------*/
@@ -2267,13 +2260,6 @@ void process_args( int argc , char ** argv , bool ( *custom_arg )( int opt ) )
  exe = get_filename( argv[ 0 ] );
  f_argc = argc;
  f_argv = argv;
-
- // the `verbose` environment variable carries the level as well, so that a
- // battery, which has no way of passing -v to the test it runs, can ask for
- // the log of the Solver with `verbose=2 ./batch ...`; -v, where the test
- // understands it, is read afterwards and wins
- if( const char * e = std::getenv( "verbose" ) ; e && is_number( e ) )
-  verbosity_level = std::atoi( e );
 
  while( true ) {  // options
   const auto opt = getopt_long( argc , argv , short_opts.data() ,
