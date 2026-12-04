@@ -677,17 +677,10 @@ SolverClassifier exact_getter( ObjGetter g )
 
 /*--------------------------------------------------------------------------*/
 
-// whether the extended output is on, either via -v or via the `verbose`
-// environment variable (`verbose=1 ./batch ...`, `verbose=1 ctest ...`),
-// which the tests that parse their arguments positionally, and so do not
-// understand -v, inherit as well
+// whether the extended output is on, i.e., -v has been given
 static bool tests_verbose()
 {
- static const bool env_on = []() {
-   const char * e = std::getenv( "verbose" );
-   return e && ( e[ 0 ] != '\0' ) && ( std::string( e ) != "0" );
-   }();
- return ( verbosity_level >= 1 ) || env_on;
+ return( verbosity_level >= 1 );
 }
 
 /*--------------------------------------------------------------------------*/
@@ -1018,10 +1011,32 @@ bool cross_check( const std::vector< SolverReading > & rd ,
    return( false );
    }
 
+ /* Nor is an infinite value a bound where a finite one is owed: by a
+  * relaxation on the side it bounds this problem on, whatever its status,
+  * by any other Solver that returned kOK on at least one side (one that
+  * stopped on a limit having found nothing promised nothing), and by
+  * nobody at the wrong infinity, a lb = +INF or a ub = -INF claiming
+  * infeasibility from a Solver that says it has a solution. Every
+  * comparison below skips the infinite bounds, so the whole line would
+  * otherwise pass whatever the Solver was asked. */
+ constexpr double INF = std::numeric_limits< double >::infinity();
+ auto no_bound = [ & ]( std::size_t k ) {
+  const auto & r = rd[ k ];
+  if( ( r.lb == INF ) || ( r.ub == - INF ) )
+   return( true );
+  switch( r.valid ) {
+   case( SolverReading::kLower ): return( ! std::isfinite( r.lb ) );
+   case( SolverReading::kUpper ): return( ! std::isfinite( r.ub ) );
+   default: return( ( status[ k ] == Solver::kOK ) &&
+                    ( ! std::isfinite( r.lb ) ) &&
+                    ( ! std::isfinite( r.ub ) ) );
+   }
+  };
+
  // single Solver, no reference: just "did it find a solution?" (with the
  // lb <= ub sanity check when the reading is a bracket)
  if( ( M == 1 ) && std::isnan( ref ) ) {
-  bool ok = has_solution[ 0 ];
+  bool ok = has_solution[ 0 ] && ( ! no_bound( 0 ) );
   if( ok && std::isfinite( rd[ 0 ].lb ) && std::isfinite( rd[ 0 ].ub ) )
    ok = le( rd[ 0 ].lb , rd[ 0 ].ub , tol );
   verdict_out = ok ? "OK" : "KO";
@@ -1066,12 +1081,18 @@ bool cross_check( const std::vector< SolverReading > & rd ,
  // disagreeing with the feasible ones, too)
  if( nFeas < M ) { verdict_out = "KO"; return( false ); }
 
+ // all feasible, and each with the finite bound it owes
+ for( std::size_t k = 0 ; k < M ; ++k )
+  if( no_bound( k ) ) {
+   verdict_out = "KO";
+   return( false );
+   }
+
  // all feasible: the agreement check of common_utils.h. The optimum is not
  // known, so what every Solver is measured against is the best knowledge
  // the whole set of them provides, i.e. the largest of the lower bounds and
  // the smallest of the upper bounds (the reference value, when given, being
  // one more Solver that has both)
- constexpr double INF = std::numeric_limits< double >::infinity();
  double best_lb = - INF , best_ub = INF;
  for( std::size_t k = 0 ; k < M ; ++k ) {
   // the end of a relaxation's interval that bounds its own optimum and not
@@ -2006,12 +2027,8 @@ bool CheckRefValue( double fo , double ref ,
                     double rel_tol ,
                     double time1 , long iters )
 {
- double maxv = std::max( double( 1 ) ,
-                         std::max( std::abs( fo ) , std::abs( ref ) ) );
  double diff = std::abs( fo - ref );
- double tol = rel_tol * maxv;
-
- bool OK = ( diff <= tol );
+ bool OK = rel_close( fo , ref , rel_tol );
 
  std::cout << fixd << time1 << "\t" << iters << "\t"
            << def << fo
@@ -2356,13 +2373,6 @@ void process_args( int argc , char ** argv , bool ( *custom_arg )( int opt ) )
  exe = get_filename( argv[ 0 ] );
  f_argc = argc;
  f_argv = argv;
-
- // the `verbose` environment variable carries the level as well, so that a
- // battery, which has no way of passing -v to the test it runs, can ask for
- // the log of the Solver with `verbose=2 ./batch ...`; -v, where the test
- // understands it, is read afterwards and wins
- if( const char * e = std::getenv( "verbose" ) ; e && is_number( e ) )
-  verbosity_level = std::atoi( e );
 
  while( true ) {  // options
   const auto opt = getopt_long( argc , argv , short_opts.data() ,

@@ -34,6 +34,17 @@ they answer is cross-checked:
   and a local search with shift and swap moves (`RepairCfg.txt`), whose
   upper bound has to stay above the lower bounds of the others;
 
+- the same `RepairGeneralizedAssignmentSolver` going on, after the shift
+  and swap moves, over the ejection chains of up to 5 jobs, each job moving
+  only to the 10 agents of smallest reduced cost (`RepairCfg-EC.txt`), so
+  that the line of the battery puts the two heuristics side by side;
+
+- the same going on, after the ejection chains, with 20 iterations of path
+  relinking between the best assignment and a pool of the 10 best ones
+  (`RepairCfg-PR.txt`); it starts from the assignment the `Variable` hold,
+  if they hold one, and it prices the candidates by the duals of the
+  assignment constraints, if there are any;
+
 - a `PrimalProximalHeur` on the same Lagrangian dual, a few proximal
   iterations within 10 seconds, whose primal recovery is the
   `RepairGeneralizedAssignmentSolver` of `RepairBSCfg.txt` in place of a

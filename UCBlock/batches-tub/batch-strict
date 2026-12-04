@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+#
+# usage: batch-strict < exe file >
+#        < exe file > = path of the executable file, default ./TUDPS_test
+#
+# the dynamic programmes against the MILP of the TUDPS paper, strictly: the
+# MILP closes its relative gap to 1e-9 (BSCfg-strict.txt), the optima are
+# compared at 1e-6 instead of 1e-4 (-a), and the schedule of each dynamic
+# programme must satisfy the rows of the formulation (-f), so that one that
+# solves a laxer problem is caught even when its value is close. The MILP is
+# the T formulation with Perspective Cuts, with the reserves in their own
+# rows and in those that bound the active power (TUBForm-strict.txt), which
+# must give the same optimum. The instances are those of the other batteries
+# that carry reserves (plan4res and single-bus) and the academic ones, which
+# carry the ramps and the limits of the start-up and of the shut-down; then
+# the nuclear units, NuclearUnitExtDPSolver against the MILP with the
+# operating rules (BSCfg-nuc-strict.txt).
+
+# shared CLI/run helpers - - - - - - - - - - - - - - - - - - - - - - - - - -
+source "$(dirname "$0")/../../batch_common.sh"
+
+TUDPS_test=${1:-./TUDPS_test}
+par=BSCfg-strict.txt
+forms=TUBForm-strict.txt
+strict="-a 1e-6 -f"
+seed=0
+wchg=135    # change fixed + linear + quadratic costs (+128: also regen the
+            # abstract representation, exercising the Modification path)
+
+# in CI one instance in 10 of each family, as in batch-reserve
+if [ -n "$CI" ]; then every=10; else every=1; fi
+
+# plan4res units with spinning reserves - - - - - - - - - - - - - - - - - - -
+DATADIR=../../UCBlock/data/nc4/plan4res-data/1UC_TUB
+for fam in L_B_C_26 L_B_C_31 L_B_C_32 L_H_C_34; do
+  k=0
+  for f in "${DATADIR}"/${fam}_*.nc4; do
+    (( k++ % every )) && continue
+    run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k "$wchg" \
+        -F "$forms" -n 10 -m 10 -q 0.6 $strict
+  done
+done
+
+# single-bus units of the day and of the week, as the paper's ones - - - - -
+# (at the month the MILP does not close a gap of 1e-9 in reasonable time)
+DATADIR=../../UCBlock/data/nc4/1UC_Data/singlebus
+for f in "${DATADIR}"/96/*.nc4 "${DATADIR}"/672/*.nc4; do
+  run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 0 -F "$forms" $strict
+done
+
+# academic units, which have no reserves - - - - - - - - - - - - - - - - - -
+DATADIR=../../UCBlock/data/nc4/1UC_Data
+if [ -n "$CI" ]; then hlist="1 50 100"; else hlist=$(seq 1 100); fi
+for i in 24 96; do
+  for j in 1 12 16 23; do
+    for h in $hlist; do
+      run_test "$TUDPS_test" "${DATADIR}/${i}/S${j}ramp${h}_${i}.nc4" \
+          -S "$par" -e "$seed" -k "$wchg" -F "$forms" $strict
+    done
+  done
+done
+
+# nuclear units, with their operating rules - - - - - - - - - - - - - - - -
+# NuclearUnitExtDPSolver against the MILP on the T formulation with
+# Perspective Cuts and the tight forms of the rules (only the two ends of
+# them in CI), with and without priced reserves and fixed modulations
+npar=BSCfg-nuc-strict.txt
+nforms=NUBForm.txt
+[ -n "$CI" ] && nforms=NUBForm-CI.txt
+DATADIR=../../UCBlock/data/nc4/1UC_Data/singlebus-nuclear
+for f in "${DATADIR}"/*/*.nc4; do
+  run_test "$TUDPS_test" "$f" -S "$npar" -e "$seed" -k 0 -F "$nforms" $strict
+done
+RULESDIR=../../UCBlock/data/nc4/1UC_Data/nuclear/48
+if [ -n "$CI" ]; then
+  files=$( ls "${RULESDIR}"/*_seed1_NUB0_*.nc4 2>/dev/null )
+else
+  files=$( ls "${RULESDIR}"/*.nc4 2>/dev/null )
+fi
+for f in $files; do
+  run_test "$TUDPS_test" "$f" -S "$npar" -e "$seed" -k 0 -F "$nforms" -n 0 \
+      $strict
+  run_test "$TUDPS_test" "$f" -S "$npar" -e "$seed" -k 0 -F "$nforms" -n 0 \
+      -s -0.05 $strict
+  run_test "$TUDPS_test" "$f" -S "$npar" -e "$seed" -k 0 -F "$nforms" -n 0 \
+      -x 7 $strict
+done
+
+# the end - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
