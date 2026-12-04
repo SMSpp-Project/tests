@@ -59,7 +59,7 @@ they answer is cross-checked:
 
 - the same `BranchAndXSolver` keeping its tree across the calls of
   `compute()` (`intReoptimize`), and by the work stealing of PBeFS on 4
-  workers, keeping its tree and from scratch.
+  workers, keeping its tree (`intPBeFSIncremental`) and from scratch.
 
 The usage of the executable is the following:
 

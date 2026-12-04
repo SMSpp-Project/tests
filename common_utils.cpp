@@ -1534,8 +1534,10 @@ void print_tree_stats( [[maybe_unused]] Block * block ,
   if( ! bx )
    continue;
   const auto & r = bx->get_kept_tree_repair();
-  const bool kept = bx->get_int_par( BranchAndXSolver::intReoptimize );
   const bool pbefs = bx->get_int_par( BranchAndXSolver::intTreeExplorer );
+  const bool kept = bx->get_int_par( pbefs
+                                     ? BranchAndXSolver::intPBeFSIncremental
+                                     : BranchAndXSolver::intReoptimize );
   std::cout << "  tree #" << k << ( kept ? " kept" : " scratch" )
             << ( pbefs ? " PBeFS" : " own" )
             << ": nodes " << bx->get_evaluated_nodes()

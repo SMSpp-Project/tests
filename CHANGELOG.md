@@ -18,10 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and for each `BranchAndXSolver` the nodes it evaluated and what it did of
   its kept tree (`print_tree_stats()` of `common_utils`); `BSPar.txt` of
   `GeneralizedAssignmentBlock` and `BSPar-fast.txt` of `BinaryKnapsackBlock`
-  attach the `BranchAndXSolver` keeping its tree (`intReoptimize`), serial
-  and by the work stealing of PBeFS, and by PBeFS from scratch, the latter
-  also serial from scratch, and their batteries run 2 steps in CI and 5
-  otherwise
+  attach the `BranchAndXSolver` keeping its tree, serial (`intReoptimize`)
+  and by the work stealing of PBeFS (`intPBeFSIncremental`), and by PBeFS
+  from scratch, the latter also serial from scratch, and their batteries
+  run 2 steps in CI and 5 otherwise
 
 - `GeneralizedAssignmentBlock`: `BSPar.txt` also attaches the
   `RepairGeneralizedAssignmentSolver` that goes on over the ejection chains

@@ -11,8 +11,9 @@
 # incremental one), whose true bounds must BRACKET the optimum, and the
 # BranchAndXSolver in its best exploration mode (parallel depth-first);
 # then the BranchAndXSolver best-first, serial and by PBeFS on 4 workers by
-# work stealing, each keeping its tree across the compute() (intReoptimize)
-# and from scratch, which -K compares on the changes of the instances.
+# work stealing, each keeping its tree across the compute() (intReoptimize,
+# intPBeFSIncremental) and from scratch, which -K compares on the changes of
+# the instances.
 #
 # The per-solver ComputeConfig are the factored *Cfg.txt fragments shared
 # with
@@ -140,9 +141,9 @@ intReoptimize 1
 3  # number of integer parameters
 
 # now all the integer parameters
-intReoptimize   1
-intTreeExplorer 1
-intMaxThread    4
+intPBeFSIncremental 1
+intTreeExplorer     1
+intMaxThread        4
 
 0  # number of double parameters
 

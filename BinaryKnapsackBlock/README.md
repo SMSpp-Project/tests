@@ -36,11 +36,11 @@ continuous items, where the `BranchAndXSolver` has nothing to branch on and is
 left out. [BSPar-fast.txt](BSPar-fast.txt) keeps one `:Solver` per family,
 without the full-table DP, for the instances on which the whole lineup would
 not finish, and the `BranchAndXSolver` best-first, serial and by the work
-stealing of PBeFS, each keeping its tree (`intReoptimize`) and from scratch,
-which `-K` compares. The rest are the harnesses of one path at a time, i.e.,
-the lazy bounding protocol, the reoptimization, the diving and the thread
-scaling of the `BranchAndXSolver`; among them,
-[BSPar-par.txt](BSPar-par.txt) attaches
+stealing of PBeFS, each keeping its tree (`intReoptimize`, and
+`intPBeFSIncremental` for PBeFS) and from scratch, which `-K` compares. The
+rest are the harnesses of one path at a time, i.e., the lazy bounding
+protocol, the reoptimization, the diving and the thread scaling of the
+`BranchAndXSolver`; among them, [BSPar-par.txt](BSPar-par.txt) attaches
 the `BranchAndXSolver` with its own tree and with each scheme of PBeFS on 1,
 2, 4, 8 and 16 workers, on [BX-parCfg.txt](BX-parCfg.txt) (the base fragment
 with a time limit), so that one run of an instance gives the scaling of all
