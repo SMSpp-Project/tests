@@ -31,6 +31,8 @@
 #   - seeds: number of random seeds per configuration (default: 1)
 #   - xref:  tolerance of the lazy reference (default: 1)
 
+source "$(dirname "$0")/../../batch_common.sh"   # verbose_opt
+
 SECONDS=0
 shapes=${shapes:-"4:1:20 4:5:20 100:1:5 100:5:5"}
 empties=${empties:-"4:3:0 100:5:0"}
@@ -55,7 +57,7 @@ skipped=0
 run_case() {
   local args="-e $seed -k $what -n $iter -m $nchg -q $pchg $*"
   printf "[%s]: " "$args"
-  "$MasterProblemBlock_test" $args -S MPBSolvers.txt | tail -1
+  "$MasterProblemBlock_test" $(verbose_opt) $args -S MPBSolvers.txt | tail -1
   local retVal=${PIPESTATUS[0]}
   cases=$(( cases + 1 ))
   if [ $retVal -eq 77 ]; then

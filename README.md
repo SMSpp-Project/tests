@@ -1,9 +1,13 @@
 # SMS++ System Tests
 
+[![Pipeline](https://gitlab.com/smspp/tests/badges/develop/pipeline.svg)](https://gitlab.com/smspp/tests/-/pipelines?ref=develop)
 [![Release](https://gitlab.com/smspp/tests/-/badges/release.svg)](https://gitlab.com/smspp/tests/-/releases)
-[![Documentation](https://img.shields.io/badge/docs-Doxygen-blue)](https://smspp.gitlab.io/smspp-project/)
+[![Doxygen](https://img.shields.io/badge/docs-Doxygen-blue)](https://smspp.gitlab.io/smspp-project/)
+[![Sphinx](https://img.shields.io/badge/docs-Sphinx-blue)](https://smspp.gitlab.io/smspp-project/sphinx/)
+[![Manual](https://img.shields.io/badge/docs-Manual-blue)](https://smspp.gitlab.io/smspp-project/manual/)
 [![C++ Standard](https://img.shields.io/badge/C%2B%2B-20-blue.svg)](https://en.cppreference.com/w/cpp/20)
 [![License: LGPL v3](https://img.shields.io/badge/License-LGPL_v3-blue.svg)](https://www.gnu.org/licenses/lgpl-3.0)
+[![Platforms](https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Windows-lightgrey)](https://github.com/SMSpp-Project/smspp-project/actions/workflows/platforms.yml)
 
 A set of system tests for the SMS++ core library and several other
 modules.
@@ -177,7 +181,9 @@ the `test` directory of the module itself.
   against PyPSA and on small instances with known optima, and the units that
   convert energy among carriers, `ConversionUnitBlock`, in
   `batch-conversion`, against PyPSA and against the known optima of
-  multi-energy instances), as well as for
+  multi-energy instances, and single scenarios of the EDF case Man0euVRE
+  with the expansion in the `UCBlock`, in `batch-man0euvre`, against PyPSA),
+  as well as for
   quite a lot of the mechanics of the SMS++ core library. The same suite runs
   `TUDPS_test`, which compares the specialised Dynamic Programming `:Solver`
   (`ThermalUnitExtDPSolver`, and `ThermalUnitDPSolver` with and without its
@@ -211,12 +217,18 @@ the `test` directory of the module itself.
   `gen_sddp_initud.py` writes, where a thermal unit with a minimum up time
   is started up at the end of a stage, or one with a minimum down time is
   shut down there; where the `InvestmentFunction` cannot pass the state, a
-  known defect, its value is printed and not held to the reference. The
-  battery `batches-design/batch` converts by the tool `design_converter` each
-  network of the `UCBlock` archive written with the design in its units and
-  lines into an `InvestmentBlock`, and holds its value to the PyPSA objective
-  of the same network written by pypsa2smspp as an `InvestmentBlock`
-  (`batches/ref-pypsa`, which `batch-pypsa` reads too).
+  known defect, its value is printed and not held to the reference; then the
+  trainer of `sddp_solver` must refuse more simulations than the scenarios.
+  The battery `batches-sddp/batch-pypsa` simulates by `sddp_solver` the
+  `SDDPBlock`s of the PyPSA-Eur network, with HiGHS and with GUROBI on each
+  stage, and holds their mean to the optimum of PyPSA with one stage, and
+  to be no lower than it with four, and `batches-sddp/batch-man0euvre` does
+  the same on the cases of Man0euVRE with one stage and with twelve. The
+  battery `batches-design/batch` converts by the tool `design_converter`
+  each network of the `UCBlock` archive written with the design in its units
+  and lines into an `InvestmentBlock`, and holds its value to the PyPSA
+  objective of the same network written by pypsa2smspp as an
+  `InvestmentBlock` (`batches/ref-pypsa`, which `batch-pypsa` reads too).
 
 - [`TwoStageStochasticBlock`](TwoStageStochasticBlock), a tester that loads a
   `TwoStageStochasticBlock` from a netCDF file, attaches one or two `:Solver`
@@ -241,7 +253,9 @@ the `test` directory of the module itself.
 - [`MultiStageStochasticBlock`](MultiStageStochasticBlock), a tester that loads
   a `MultiStageStochasticBlock` from a netCDF file, attaches a `:Solver`
   through a `BlockSolverConfig` and compares its result against a reference
-  objective value.
+  objective value; `batch-man0euvre` attaches two, HiGHS by the dual simplex
+  and GUROBI on the deterministic equivalent of the trees of the cases of
+  Man0euVRE, and compares them with each other too.
 
 - [`LukFiBlock`](LukFiBlock): a very simple main for running tests with
   [LukFiBlock](https://gitlab.com/smspp/lukfiblock). It just creates one
@@ -290,7 +304,8 @@ the `test` directory of the module itself.
 - [`compare_formulations`](compare_formulations),  very simple tester for
   testing different formulations of some problem obtained by
   `BlockConfig`-uring in two different ways two copies of the same `:Block`
-  and solving them with two copies of the same `:Solver`.
+  and solving them with two copies of the same `:Solver`; next to it,
+  `cross_check_test`, the unit test of the verdict of `cross_check()`.
 
 - [`import_modules`](import_modules), built when `SMSpp_BUILD_MODULE` is
   `ON`: a program that imports the C++20 module of each SMS++ module in the
@@ -374,7 +389,12 @@ The testers that cross-check several `Solver` print, next to the value each
 of them returns, its running time and, on Linux, the peak of the resident
 memory of the process while it computed (by `/proc/self/status`, the peak
 being brought down to the resident memory before each `Solver`), which
-plays no part in the verdict.
+plays no part in the verdict. A `Solver` that has a solution owes a finite
+bound on the side it is read on, whatever the tolerance `-E` declares for
+it: a relaxation declared by `-R` the one on its side whatever its status,
+any other `Solver` at least one of the two when it returns `kOK`. An
+interval such as `[ -inf , inf ]`, which no comparison can contradict, then
+makes the verdict `KO`.
 
 In case you use CMake, you can see all the (bash) batch tests available by
 running:
@@ -394,6 +414,11 @@ or you can choose a specific one from the batch test list and run it with:
 ```sh
 ctest -V -R <batch-test-name> -C Release
 ```
+
+Every tester understands `-v [ level ]`, which asks for the log of each
+round and, from level 2, for that of each `Solver`; a battery passes it to
+the testers it runs when its shell variable `verbose` is set, e.g.,
+`verbose=2 ctest -V -R <batch-test-name>` or `verbose=1 ./batch ...`.
 
 Each test is also tagged, via CTest labels, with the modules it exercises, so
 you can run all and only the tests relevant to one module with:
@@ -427,15 +452,17 @@ conduct, and the process for submitting merge requests to us.
   Dipartimento di Informatica  
   Universita' di Pisa
 
-- **Rafael Durbano Lobato**  
-  Dipartimento di Informatica  
-  Università di Pisa
-
 - **Antonio Frangioni**  
   Dipartimento di Informatica  
   Università di Pisa
 
 - **Donato Meoli**  
+  Dipartimento di Informatica  
+  Università di Pisa
+
+### Previous Lead Authors
+
+- **Rafael Durbano Lobato**  
   Dipartimento di Informatica  
   Università di Pisa
 

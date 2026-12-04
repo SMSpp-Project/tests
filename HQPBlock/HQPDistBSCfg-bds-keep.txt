@@ -1,0 +1,74 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - HQPDistBSCfg-bds-keep.txt - - - - - - - - - - - - -
+#
+# The BlockSolverConfig of the third HQPDistBlock of the tester of HQPBlock,
+# with the structure kBenders as the second [see HQPDistForms.txt], with one
+# HQPSolver in the setting of HQPCfg.txt but with one inner Solver for all
+# the levels (intOneInner): the Benders decomposition of
+# InnerBSCfg-bds-keep.txt, which keeps its reformulation from a level to the
+# next one. It has an HQPDistBlock of its own, and it is the only inner
+# Solver, since a reformulation kept is done when the Solver is registered,
+# and the HQPDistBlock is then no longer the problem that the other Solver
+# registered to it expect, among which the inner Solver of the other levels.
+#
+# An HQPSolver whose inner Solver is not in the build is left out.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one: values are being set
+
+1  # number of (the names of) Solver in this BlockSolverConfig
+
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+HQPSolver  # 1st: Benders decomposition, reformulation kept
+
+1  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# 1: Benders decomposition, reformulation kept
+*HQPCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+1  # number of integer parameters
+
+# now all the integer parameters
+intOneInner  1  # one inner Solver for all the levels
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strInnerBSC  InnerBSCfg-bds-keep.txt  # the inner Solver
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - END HQPDistBSCfg-bds-keep.txt - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

@@ -68,4 +68,16 @@ set_tests_properties(HQPBlock_test/batches/batch-radial PROPERTIES
 # (the label map lives in cmake/TestLabels.cmake).
 smspp_label_tests()
 
+# The HQPDistBlock of batch-generated is solved also by the Benders
+# decomposition and by the Lagrangian dual, which the tester takes only when
+# they are in the build [see HQPDistBSCfg-bds.txt and HQPDistBSCfg.txt], so
+# the battery is labelled with them here rather than in the map of the
+# directory, which would skip the suite without them.
+set(_batch HQPBlock_test/batches/batch-generated)
+foreach (_mod BendersDecompositionSolver BundleSolver LagrangianDualSolver)
+    if (TEST ${_batch} AND TARGET SMS++::${_mod})
+        set_property(TEST ${_batch} APPEND PROPERTY LABELS ${_mod})
+    endif ()
+endforeach ()
+
 # --------------------------------------------------------------------------- #

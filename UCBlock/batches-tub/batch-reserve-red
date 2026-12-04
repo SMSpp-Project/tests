@@ -49,13 +49,12 @@ done
 
 # the units with both reserves, and the one of L_H_C_34 whose reserves are
 # the largest fraction of its output, with both reserves rewarded
-# (TUDPS_RESCOST), as when a Lagrangian dual prices the reserve requirements
+# (-s), as when a Lagrangian dual prices the reserve requirements
 for f in $( ls "${DATADIR}"/L_B_C_32_*.nc4 | head -n "${PER_FAMILY}" ) \
          $( ls "${DATADIR}"/L_H_C_34_*.nc4 | head -n "${PER_FAMILY}" ) \
          "${DATADIR}"/L_H_C_34_94.nc4; do
-  TUDPS_RESCOST=-2 \
-   run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k "$wchg" \
-       -F TUBForm-PC-3bin-T.txt -n "$rounds" -m "$nchg" -q "$pchg"
+  run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k "$wchg" \
+      -F TUBForm-PC-3bin-T.txt -n "$rounds" -m "$nchg" -q "$pchg" -s -2
 done
 
 # the end - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

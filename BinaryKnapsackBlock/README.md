@@ -14,7 +14,12 @@ changes: the profits and the weights are modified over a `Range` or a
 `.csv` instead, loading every instance of a class in one process rather than
 paying a start-up per instance. Those `.csv` carry the published optimum
 beside the data, so the same pass checks the `:Solver` against one another and
-all of them against a number nobody here computed.
+all of them against a number nobody here computed. With `-K k[,seed[,kind]]`
+each of those instances is then changed by `k` random steps, each of one to
+three changes of the capacity (`c`), of a weight (`w`) or of a profit (`p`),
+and solved again by all the `:Solver` after each of them; for each
+`BranchAndXSolver` a line gives the nodes it evaluated and what it did of the
+tree it kept [see `get_kept_tree_repair()`].
 
 The cross-check lineups are the `BSPar*`, and the principle is that a run
 attaches at once every `:Solver` that has to give the same answer.
@@ -30,9 +35,12 @@ it is held to bracketing the optimum rather than to equality.
 continuous items, where the `BranchAndXSolver` has nothing to branch on and is
 left out. [BSPar-fast.txt](BSPar-fast.txt) keeps one `:Solver` per family,
 without the full-table DP, for the instances on which the whole lineup would
-not finish. The rest are the harnesses of one path at a time, i.e., the lazy
-bounding protocol, the reoptimization, the diving and the thread scaling of
-the `BranchAndXSolver`; among them, [BSPar-par.txt](BSPar-par.txt) attaches
+not finish, and the `BranchAndXSolver` best-first, serial and by the work
+stealing of PBeFS, each keeping its tree (`intReoptimize`, and
+`intPBeFSIncremental` for PBeFS) and from scratch, which `-K` compares. The
+rest are the harnesses of one path at a time, i.e., the lazy bounding
+protocol, the reoptimization, the diving and the thread scaling of the
+`BranchAndXSolver`; among them, [BSPar-par.txt](BSPar-par.txt) attaches
 the `BranchAndXSolver` with its own tree and with each scheme of PBeFS on 1,
 2, 4, 8 and 16 workers, on [BX-parCfg.txt](BX-parCfg.txt) (the base fragment
 with a time limit), so that one run of an instance gives the scaling of all
@@ -57,8 +65,8 @@ The batteries are in [batches](batches), one per family of instances:
 
 - [batch-pisinger](batches/batch-pisinger), the curated Pisinger classes, each
   a single `.csv` carrying the published optimum, where the cross-check is
-  therefore also against a reference; it is the battery that runs the
-  decomposition as well;
+  therefore also against a reference, and then on the steps of `-K` (2 in
+  CI, 5 otherwise); it is the battery that runs the decomposition as well;
 
 - [batch-jooken](batches/batch-jooken) and
   [batch-pisinger-large](batches/batch-pisinger-large), which are not
