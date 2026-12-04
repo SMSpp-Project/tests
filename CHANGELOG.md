@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `UCBlock/batches-tub/batch-strict`: the dynamic programmes against the
+  MILP of the TUDPS paper with the MILP at a relative gap of 1e-9
+  (`BSCfg-strict.txt`), the optima compared at 1e-6 and the schedule of each
+  dynamic programme checked against the rows of the formulation, on the T
+  formulation with Perspective Cuts with the reserves in their own rows and
+  in those that bound the active power (`TUBForm-strict.txt`,
+  `TUBCfg-T-PC-TRes.txt`); `TUDPS_test` gets the options `-a` (relative
+  tolerance of the comparison, 1e-4 as before by default) and `-f` (the
+  schedule must satisfy the rows), and a Solver that stops before closing
+  its gap is compared on the interval between its bound and its value
+
 - `InvestmentBlock`: `batches-sddp/batch` asks the trainer of `sddp_solver`
   for 3 simulations in the forward pass of an `SDDPBlock` with 2 scenarios
   (`SDDPSCfg-sddp-many.txt`), which it must refuse, since the simulations
