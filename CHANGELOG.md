@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `UCBlock/batches-tub/batch-strict` checks the nuclear units as well:
+  `NuclearUnitExtDPSolver` against the MILP with the operating rules at a
+  gap of 1e-9 (`BSCfg-nuc-strict.txt`), with the optima compared at 1e-6
+  and the schedules checked against the rows
+
 - `UCBlock/batches-tub/batch-strict`: the dynamic programmes against the
   MILP of the TUDPS paper with the MILP at a relative gap of 1e-9
   (`BSCfg-strict.txt`), the optima compared at 1e-6 and the schedule of each
