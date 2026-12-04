@@ -11,11 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `GeneralizedAssignmentBlock`: `BSPar.txt` also attaches the
   `RepairGeneralizedAssignmentSolver` that goes on over the ejection chains
-  (`RepairCfg-EC.txt`), next to the one with the shift and swap moves alone
-
-- `GeneralizedAssignmentBlock`: `BSPar.txt` also attaches the
-  `RepairGeneralizedAssignmentSolver` that goes on with the path relinking
-  after the ejection chains (`RepairCfg-PR.txt`)
+  (`RepairCfg-EC.txt`), next to the one with the shift and swap moves alone,
+  and the one that goes on with the path relinking after the ejection chains
+  (`RepairCfg-PR.txt`)
 
 - `UCBlock/batches-tub/batch-strict` checks the nuclear units as well:
   `NuclearUnitExtDPSolver` against the MILP with the operating rules at a
