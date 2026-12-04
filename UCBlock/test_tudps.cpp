@@ -426,11 +426,11 @@ bool chk_feas = false;   // the schedule of each other Solver must satisfy the
 
 /*--------------------------------------------------------------------------*/
 
-// what a schedule that is not feasible in the formulation violates: the rows
-// and the Variable out of their bounds, the worst ones first, and the
-// schedule itself, so that the report says where the Solver is laxer
+// what the schedule in the Variable violates: the rows, by their violation
+// relative to their scale, and the Variable out of their bounds, the worst
+// ones first, so that a report says where a Solver is laxer
 
-static void print_violations( void )
+static std::vector< std::pair< double , std::string > > violations( void )
 {
  std::vector< std::pair< double , std::string > > v;
  TUBlock->for_each_constraint_group( [ & v ]( const BaseGroup & g ) {
@@ -442,11 +442,20 @@ static void print_violations( void )
      c.compute();
      if( c.abs_viol() <= 0 )
       return;
+     // relative to the scale of the row: a row whose terms are large and
+     // nearly cancel (e.g., a Perspective Cut, with right-hand side 0) is
+     // violated by the rounding of its terms, not by the schedule
+     const double val = c.get_function()->get_value();
+     double sc = std::max( 1.0 , std::abs( val ) );
+     if( std::isfinite( c.get_lhs() ) )
+      sc = std::max( sc , std::abs( double( c.get_lhs() ) ) );
+     if( std::isfinite( c.get_rhs() ) )
+      sc = std::max( sc , std::abs( double( c.get_rhs() ) ) );
      std::ostringstream s;
      s << std::setprecision( 12 ) << g.get_name() << "[" << i << "]: "
        << c.get_lhs() << " <= " << c.get_function()->get_value() << " <= "
        << c.get_rhs() << " (violated by " << c.abs_viol() << ")";
-     v.emplace_back( c.rel_viol() , s.str() );
+     v.emplace_back( c.abs_viol() / sc , s.str() );
      } );
    } );
  TUBlock->for_each_variable_group( [ & v ]( const BaseGroup & g ) {
@@ -467,7 +476,25 @@ static void print_violations( void )
    } );
  std::sort( v.begin() , v.end() , []( const auto & a , const auto & b ) {
    return( a.first > b.first ); } );
- for( std::size_t i = 0 ; ( i < v.size() ) && ( i < 15 ) ; ++i )
+ return( v );
+ }
+
+/*--------------------------------------------------------------------------*/
+
+// the relative violation of the formulation that a schedule is allowed: the
+// dynamic programmes are exact, hence it is far below the tolerances of the
+// :MILPSolver, and only the rounding of the rows passes
+
+static constexpr double FEAS_TOL = 1e-9;
+
+// prints what violates the formulation by more than FEAS_TOL, the worst
+// first, and the schedule
+
+static void print_violations(
+                const std::vector< std::pair< double , std::string > > & v )
+{
+ for( std::size_t i = 0 ; ( i < v.size() ) && ( i < 15 ) &&
+                          ( v[ i ].first > FEAS_TOL ) ; ++i )
   std::cerr << "  " << v[ i ].second << std::endl;
  std::cerr << "  schedule (t: u p):";
  auto p = TUBlock->get_active_power( 0 );
@@ -629,10 +656,11 @@ static bool SolveAll( const std::vector< std::string > & names ,
    if( chk_feas && hs2nd && Slvr2->has_var_solution() ) {
     Slvr2->get_var_solution();
     TUBlock->set_solution();
-    if( ! TUBlock->is_feasible() ) {
+    const auto v = violations();
+    if( ( ! v.empty() ) && ( v.front().first > FEAS_TOL ) ) {
      std::cerr << "Error: " << sname << " solution is not feasible in the "
 	       << "formulation" << std::endl;
-     print_violations();
+     print_violations( v );
      return( false );
      }
     }
