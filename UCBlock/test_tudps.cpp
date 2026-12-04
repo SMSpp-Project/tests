@@ -80,6 +80,7 @@
 /*------------------------------ INCLUDES ----------------------------------*/
 /*--------------------------------------------------------------------------*/
 
+#include <algorithm>
 #include <sstream>
 
 #include <chrono>
@@ -108,6 +109,8 @@ import smspp.ucblock;
 #include "common_utils.h"
 
 #include "FRealObjective.h"
+
+#include "FRowConstraint.h"
 
 #include "DQuadFunction.h"
 #endif
@@ -423,6 +426,60 @@ bool chk_feas = false;   // the schedule of each other Solver must satisfy the
 
 /*--------------------------------------------------------------------------*/
 
+// what a schedule that is not feasible in the formulation violates: the rows
+// and the Variable out of their bounds, the worst ones first, and the
+// schedule itself, so that the report says where the Solver is laxer
+
+static void print_violations( void )
+{
+ std::vector< std::pair< double , std::string > > v;
+ TUBlock->for_each_constraint_group( [ & v ]( const BaseGroup & g ) {
+   std::size_t k = 0;
+   g.for_each_as< FRowConstraint >( [ & ]( FRowConstraint & c ) {
+     const auto i = k++;
+     if( c.is_relaxed() || ( ! c.get_function() ) )
+      return;
+     c.compute();
+     if( c.abs_viol() <= 0 )
+      return;
+     std::ostringstream s;
+     s << std::setprecision( 12 ) << g.get_name() << "[" << i << "]: "
+       << c.get_lhs() << " <= " << c.get_function()->get_value() << " <= "
+       << c.get_rhs() << " (violated by " << c.abs_viol() << ")";
+     v.emplace_back( c.rel_viol() , s.str() );
+     } );
+   } );
+ TUBlock->for_each_variable_group( [ & v ]( const BaseGroup & g ) {
+   std::size_t k = 0;
+   g.for_each_as< ColVariable >( [ & ]( ColVariable & x ) {
+     const auto i = k++;
+     const double d = std::max( x.get_lb() - x.get_value() ,
+                                x.get_value() - x.get_ub() );
+     if( d <= 0 )
+      return;
+     std::ostringstream s;
+     s << std::setprecision( 12 ) << g.get_name() << "[" << i << "] = "
+       << x.get_value() << " out of [ " << x.get_lb() << " , "
+       << x.get_ub() << " ]";
+     v.emplace_back( d / std::max( 1.0 , std::abs( x.get_value() ) ) ,
+                     s.str() );
+     } );
+   } );
+ std::sort( v.begin() , v.end() , []( const auto & a , const auto & b ) {
+   return( a.first > b.first ); } );
+ for( std::size_t i = 0 ; ( i < v.size() ) && ( i < 15 ) ; ++i )
+  std::cerr << "  " << v[ i ].second << std::endl;
+ std::cerr << "  schedule (t: u p):";
+ auto p = TUBlock->get_active_power( 0 );
+ auto u = TUBlock->get_commitment( 0 );
+ for( Index t = 0 ; t < time_horizon ; ++t , ++p , ++u )
+  std::cerr << " " << t << ":" << u->get_value() << " "
+            << std::setprecision( 12 ) << p->get_value();
+ std::cerr << std::endl;
+ }
+
+/*--------------------------------------------------------------------------*/
+
 // solves the unit TUBlock with all its Solver and compares each of them with
 // the 1st; @p names are what they are called in the report, the default
 // numbering if empty, and @p rd receives what the 1st one gave
@@ -575,6 +632,7 @@ static bool SolveAll( const std::vector< std::string > & names ,
     if( ! TUBlock->is_feasible() ) {
      std::cerr << "Error: " << sname << " solution is not feasible in the "
 	       << "formulation" << std::endl;
+     print_violations();
      return( false );
      }
     }
