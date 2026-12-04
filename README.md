@@ -415,6 +415,11 @@ or you can choose a specific one from the batch test list and run it with:
 ctest -V -R <batch-test-name> -C Release
 ```
 
+Every tester understands `-v [ level ]`, which asks for the log of each
+round and, from level 2, for that of each `Solver`; a battery passes it to
+the testers it runs when its shell variable `verbose` is set, e.g.,
+`verbose=2 ctest -V -R <batch-test-name>` or `verbose=1 ./batch ...`.
+
 Each test is also tagged, via CTest labels, with the modules it exercises, so
 you can run all and only the tests relevant to one module with:
 

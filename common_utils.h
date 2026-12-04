@@ -667,7 +667,7 @@ void apply_solver_verbosity( Block * b );
  *  thing.
  *
  *  With @p always == false the report is only printed when verbose (the -v
- *  option or the `verbose` environment variable) or on a KO verdict: this is
+ *  option) or on a KO verdict: this is
  *  what the tests that re-solve in a loop of modification rounds use, so
  *  their default output stays terse. SolveAll() passes true instead, so the
  *  one cross-check per instance is always visible. */

@@ -17,6 +17,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `RepairGeneralizedAssignmentSolver` that goes on with the path relinking
   after the ejection chains (`RepairCfg-PR.txt`)
 
+- `UCBlock/batches-tub/batch-strict` checks the nuclear units as well:
+  `NuclearUnitExtDPSolver` against the MILP with the operating rules at a
+  gap of 1e-9 (`BSCfg-nuc-strict.txt`), with the optima compared at 1e-6
+  and the schedules checked against the rows
+
 - `UCBlock/batches-tub/batch-strict`: the dynamic programmes against the
   MILP of the TUDPS paper with the MILP at a relative gap of 1e-9
   (`BSCfg-strict.txt`), the optima compared at 1e-6 and the schedule of each
@@ -212,6 +217,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   former
 
 ### Changed
+
+- no tester reads its verbosity from the environment any more: `run_test`
+  of `batch_common.sh` turns the shell variable `verbose` of the battery
+  (`verbose=2 ./batch ...`, `verbose=1 ctest ...`) into the option `-v` of
+  the tester, put before its arguments, and `run_cmd` runs without it a
+  program that is not a tester (`design_converter` in
+  `InvestmentBlock/batches-design/batch`), and the batteries that run a
+  tester by themselves, its output piped or parsed, put there the same
+  option by `verbose_opt` (`batch-jooken`, `batch-pisinger-large` and
+  `test.sh` of `BinaryKnapsackBlock`, `batch-mmcf` of
+  `TwoStageStochasticBlock`, the `batch` of `MasterProblemBlock` and of
+  `PolyhedralFunctionBlock`, `batch-weight` of `MILPSolver/ObjectiveWeight`,
+  `batch-mirror` of `AbstractBlock`); `IB_test`,
+  `BendersBFunction_test`, `BendersBFunction_linearization_test` and
+  `AbstractBlock_mirror_test` read their command line by `process_args()`,
+  their positional arguments being the same as before, hence they all
+  understand `-v [ level ]`
+
+- `TUDPS_test` takes the reserve cost, the reactive cost and the fixed
+  modulations from the options `-s` (`--rescost`), `-o` (`--qcost`) and `-x`
+  (`--fixmod`) instead of the environment variables `TUDPS_RESCOST`,
+  `TUDPS_QCOST` and `TUDPS_FIXMOD`; `batch-nuclear` and `batch-reserve-red`
+  of `UCBlock/batches-tub` pass them
 
 - `MultiStageStochasticBlock`: the check of the weights through
   serialization writes the `Block` by `Block::serialize( netCDF::NcFile & ,

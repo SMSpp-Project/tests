@@ -9,6 +9,8 @@
 #
 # usage: batch-weight [ <tester> ]
 
+source "$(dirname "$0")/../../../batch_common.sh"   # verbose_opt
+
 exe="${1:-./MILPSolver_ObjectiveWeight_test}"
 fail=0
 for run in "207 BSPar.txt" "223 BSPar.txt" "235 BSPar-LP.txt" "463 BSPar.txt" \
@@ -18,7 +20,7 @@ for run in "207 BSPar.txt" "223 BSPar.txt" "235 BSPar-LP.txt" "463 BSPar.txt" \
   for s in 1 2 3 ; do
    for e in 1 2 3 ; do
     echo "-k $1 -S $2 -N $N -s $s -e $e"
-    "$exe" -S $2 -k $1 -N $N -s $s -e $e -n 10 -m 3
+    "$exe" $(verbose_opt) -S $2 -k $1 -N $N -s $s -e $e -n 10 -m 3
     rc=$?
     [ $rc -eq 77 ] && exit 77  # no Solver of the configuration in this build
     [ $rc -eq 0 ] || fail=1

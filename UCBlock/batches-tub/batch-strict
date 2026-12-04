@@ -12,7 +12,9 @@
 # rows and in those that bound the active power (TUBForm-strict.txt), which
 # must give the same optimum. The instances are those of the other batteries
 # that carry reserves (plan4res and single-bus) and the academic ones, which
-# carry the ramps and the limits of the start-up and of the shut-down.
+# carry the ramps and the limits of the start-up and of the shut-down; then
+# the nuclear units, NuclearUnitExtDPSolver against the MILP with the
+# operating rules (BSCfg-nuc-strict.txt).
 
 # shared CLI/run helpers - - - - - - - - - - - - - - - - - - - - - - - - - -
 source "$(dirname "$0")/../../batch_common.sh"
@@ -56,6 +58,32 @@ for i in 24 96; do
           -S "$par" -e "$seed" -k "$wchg" -F "$forms" $strict
     done
   done
+done
+
+# nuclear units, with their operating rules - - - - - - - - - - - - - - - -
+# NuclearUnitExtDPSolver against the MILP on the T formulation with
+# Perspective Cuts and the tight forms of the rules (only the two ends of
+# them in CI), with and without priced reserves and fixed modulations
+npar=BSCfg-nuc-strict.txt
+nforms=NUBForm.txt
+[ -n "$CI" ] && nforms=NUBForm-CI.txt
+DATADIR=../../UCBlock/data/nc4/1UC_Data/singlebus-nuclear
+for f in "${DATADIR}"/*/*.nc4; do
+  run_test "$TUDPS_test" "$f" -S "$npar" -e "$seed" -k 0 -F "$nforms" $strict
+done
+RULESDIR=../../UCBlock/data/nc4/1UC_Data/nuclear/48
+if [ -n "$CI" ]; then
+  files=$( ls "${RULESDIR}"/*_seed1_NUB0_*.nc4 2>/dev/null )
+else
+  files=$( ls "${RULESDIR}"/*.nc4 2>/dev/null )
+fi
+for f in $files; do
+  run_test "$TUDPS_test" "$f" -S "$npar" -e "$seed" -k 0 -F "$nforms" -n 0 \
+      $strict
+  run_test "$TUDPS_test" "$f" -S "$npar" -e "$seed" -k 0 -F "$nforms" -n 0 \
+      -s -0.05 $strict
+  run_test "$TUDPS_test" "$f" -S "$npar" -e "$seed" -k 0 -F "$nforms" -n 0 \
+      -x 7 $strict
 done
 
 # the end - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
