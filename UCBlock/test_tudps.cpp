@@ -414,6 +414,15 @@ static std::string token( bool hs , int rtrn , double fo )
 
 /*--------------------------------------------------------------------------*/
 
+// the tolerance of the comparison and the check of the schedules [see -a
+// and -f of the command line]
+
+double cmp_tol = 1e-4;   // relative tolerance of the comparison of the optima
+bool chk_feas = false;   // the schedule of each other Solver must satisfy the
+                         // rows of the formulation of the copy
+
+/*--------------------------------------------------------------------------*/
+
 // solves the unit TUBlock with all its Solver and compares each of them with
 // the 1st; @p names are what they are called in the report, the default
 // numbering if empty, and @p rd receives what the 1st one gave
@@ -556,6 +565,20 @@ static bool SolveAll( const std::vector< std::string > & names ,
       return( false );
    #endif
 
+   // the schedule of the other Solver, written in the Variable and completed
+   // with the auxiliary variables of the formulation, must satisfy its rows:
+   // a Solver that solves a laxer problem than the formulation is caught
+   // here even when its value is within the tolerance of the comparison
+   if( chk_feas && hs2nd && Slvr2->has_var_solution() ) {
+    Slvr2->get_var_solution();
+    TUBlock->set_solution();
+    if( ! TUBlock->is_feasible() ) {
+     std::cerr << "Error: " << sname << " solution is not feasible in the "
+	       << "formulation" << std::endl;
+     return( false );
+     }
+    }
+
    // this being a MIQP, the "abstract" Solver will have a limited
    // precision. in particular, variable lower bound constraints like
    // p >= l u can be slightly violated (with p ending up a bit lower
@@ -571,9 +594,19 @@ static bool SolveAll( const std::vector< std::string > & names ,
    bool ok = false;
    std::string verdict = "KO";
    bool decided = false;
-   if( hs1st && hs2nd && ( abs( fo1st - fo2nd ) <= 1e-4 *
-			   std::max( double( 1 ) , std::max( abs( fo1st ) ,
-						   abs( fo2nd ) ) ) ) ) {
+   // the optimum is in [ lo1st , fo1st ], lo1st being the lower bound of
+   // the 1st Solver when it stopped before closing its gap (e.g., on a
+   // time limit); the other Solver must give a value in that interval
+   double lo1st = fo1st;
+   if( rtrn1st != Solver::kOK ) {
+    const double lb = Slvr1->get_lb();
+    if( std::isfinite( lb ) && ( lb < fo1st ) )
+     lo1st = lb;
+    }
+   const double sc = cmp_tol * std::max( { double( 1 ) , std::abs( fo1st ) ,
+                                           std::abs( fo2nd ) } );
+   if( hs1st && hs2nd && std::isfinite( fo2nd ) &&
+       ( fo2nd >= lo1st - sc ) && ( fo2nd <= fo1st + sc ) ) {
     ok = true; verdict = "OK(f)"; decided = true;
 
     #if( CHECK_SOLUTIONS & 4 )
@@ -693,6 +726,8 @@ static bool process_specific_arg( int opt )
  switch( opt ) {
   case( 'd' ): Str2Sthg( optarg , sd_cost );   return( true );
   case( 'u' ): must_run = true;                return( true );
+  case( 'a' ): Str2Sthg( optarg , cmp_tol );  return( true );
+  case( 'f' ): chk_feas = true;                return( true );
   default:                                     return( false );
   }
  }
@@ -1116,9 +1151,7 @@ static bool CrossCheck( const std::vector< Reading > & rd )
  if( all_hs ) {
   ok = true;
   for( const auto & r : rd )
-   if( std::abs( r.fo - rd.front().fo ) > 1e-4 *
-       std::max( double( 1 ) , std::max( std::abs( r.fo ) ,
-					 std::abs( rd.front().fo ) ) ) )
+   if( ! rel_close( r.fo , rd.front().fo , cmp_tol ) )
     ok = false;
   if( ok )
    verdict = "OK(f)";
@@ -1196,10 +1229,12 @@ int main( int argc , char **argv )
   "                                    coefficients,\n"
   "                                    128 also via abstract\n"
   "                                    representation\n" );
- short_opts += "d:u";
+ short_opts += "d:ua:f";
  const std::vector< option > my_opts = {
-   { "sdcost"  , required_argument , nullptr , 'd' } ,
-   { "mustrun" , no_argument , nullptr , 'u' } };
+   { "sdcost"   , required_argument , nullptr , 'd' } ,
+   { "mustrun"  , no_argument , nullptr , 'u' } ,
+   { "accuracy" , required_argument , nullptr , 'a' } ,
+   { "feasible" , no_argument , nullptr , 'f' } };
  long_opts.insert( std::prev( long_opts.end() ) ,
                    my_opts.begin() , my_opts.end() );
  help += "  -d, --sdcost <v>                shut-down cost of the unit at\n"
@@ -1207,7 +1242,12 @@ int main( int argc , char **argv )
          "                                  having none [0]\n"
          "  -u, --mustrun                   the unit is on at every instant,\n"
          "                                  as a generator PyPSA does not\n"
-         "                                  commit\n";
+         "                                  commit\n"
+         "  -a, --accuracy <v>              relative tolerance of the\n"
+         "                                  comparison of the optima [1e-4]\n"
+         "  -f, --feasible                  the schedule of each other\n"
+         "                                  Solver must satisfy the rows of\n"
+         "                                  the formulation\n";
 
  process_args( argc , argv , process_specific_arg );
 
