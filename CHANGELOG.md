@@ -205,6 +205,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `TUDPS_test` takes the reserve cost, the reactive cost and the fixed
+  modulations from the options `-s` (`--rescost`), `-o` (`--qcost`) and `-x`
+  (`--fixmod`) instead of the environment variables `TUDPS_RESCOST`,
+  `TUDPS_QCOST` and `TUDPS_FIXMOD`; `batch-nuclear` and `batch-reserve-red`
+  of `UCBlock/batches-tub` pass them
+
 - `MultiStageStochasticBlock`: the check of the weights through
   serialization writes the `Block` by `Block::serialize( netCDF::NcFile & ,
   int )`, which writes the data after all the variables are defined, in

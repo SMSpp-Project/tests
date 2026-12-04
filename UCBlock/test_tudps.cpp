@@ -678,7 +678,11 @@ Index & n_repeat = round_opts.n_repeat;
 double sd_cost = 0;   // the shut-down cost given to the unit, if any
 bool must_run = false;   // the unit is on at every instant of the horizon
 
-const char * qcost_env = nullptr;  // the TUDPS_QCOST environment variable
+bool has_rescost = false;   // the spinning reserves are priced at res_cost
+double res_cost = 0;
+bool has_qcost = false;     // the reactive power is on and priced at q_cost
+double q_cost = 0;
+int fix_mod = 0;            // one modulation Variable out of fix_mod is fixed
 
 /*--------------------------------------------------------------------------*/
 
@@ -728,6 +732,12 @@ static bool process_specific_arg( int opt )
   case( 'u' ): must_run = true;                return( true );
   case( 'a' ): Str2Sthg( optarg , cmp_tol );  return( true );
   case( 'f' ): chk_feas = true;                return( true );
+  case( 's' ): Str2Sthg( optarg , res_cost );
+               has_rescost = true;              return( true );
+  case( 'o' ): Str2Sthg( optarg , q_cost );
+               has_qcost = true;                return( true );
+  case( 'x' ): Str2Sthg( optarg , fix_mod );
+               fix_mod = std::max( 1 , fix_mod );  return( true );
   default:                                     return( false );
   }
  }
@@ -735,8 +745,8 @@ static bool process_specific_arg( int opt )
 /*--------------------------------------------------------------------------*/
 
 // reads a copy of the unit, applies to it the (meta-)BlockConfig @p bconf
-// read from @p fn and gives it what the command line and the environment ask
-// for, building its abstract representation
+// read from @p fn and gives it what the command line asks for, building its
+// abstract representation
 
 static ThermalUnitBlock * read_unit( Configuration * bconf ,
 				     const std::string & fn )
@@ -763,11 +773,11 @@ static ThermalUnitBlock * read_unit( Configuration * bconf ,
  // no-op for instances with no PrimaryRho/SecondaryRho data.
  tub->set_reserve_vars( 3 );
 
- // env-gated validation of commitment-gated reactive power: with TUDPS_QCOST
- // set, enable q[t] (the standalone unit has no UCBlock parent to do it) and,
- // below, price it with a constant dualized reactive term, so the DP-vs-MILP
- // check exercises the box q in [Qmin_off+Qmin_on u, Qmax_off+Qmax_on u].
- if( qcost_env )
+ // validation of commitment-gated reactive power: with -o, enable q[t] (the
+ // standalone unit has no UCBlock parent to do it) and, below, price it with
+ // a constant dualized reactive term, so the DP-vs-MILP check exercises the
+ // box q in [Qmin_off+Qmin_on u, Qmax_off+Qmax_on u].
+ if( has_qcost )
   tub->set_reactive_power( true );
 
  // a unit that is on before the horizon and whose minimum up time is longer
@@ -797,15 +807,15 @@ static ThermalUnitBlock * read_unit( Configuration * bconf ,
                            Range( init_t , tub->get_time_horizon() ) );
   }
 
- // env-gated: price the spinning reserves with a constant (negative) cost, so
+ // with -s, price the spinning reserves with a constant (negative) cost, so
  // the reserve-rewarded multi-piece per-period cost path of the DP solvers is
  // exercised (for profiling the reserve overhead of the base solver). The
  // cost is given before the Objective is generated: a reserve whose cost is
  // zero then is not in it [see ThermalUnitBlock::generate_objective()],
  // and after the Variable are, which the cost needs
  tub->generate_abstract_variables();
- if( const char * rc = std::getenv( "TUDPS_RESCOST" ) ) {
-  std::vector< double > rcv( tub->get_time_horizon() , std::atof( rc ) );
+ if( has_rescost ) {
+  std::vector< double > rcv( tub->get_time_horizon() , res_cost );
   tub->set_primary_spinning_reserve_cost( Block::MF_dbl_sp( rcv ) ,
                                           Range( 0 , rcv.size() ) );
   tub->set_secondary_spinning_reserve_cost( Block::MF_dbl_sp( rcv ) ,
@@ -814,17 +824,16 @@ static ThermalUnitBlock * read_unit( Configuration * bconf ,
 
  tub->generate_objective( nullptr );
 
- // env-gated check of the fixed Variable of the operating rules: with
- // TUDPS_FIXMOD = k set, one modulation Variable out of k is fixed to 0 and
- // the one at the middle of the horizon to 1, which any instance can do (a
- // unit is never forced to modulate, and a modulation may move the output
- // by nothing), so that the DP and the MILP solve the same restricted
- // problem and must still agree
- if( const char * fixmod_env = std::getenv( "TUDPS_FIXMOD" ) )
+ // check of the fixed Variable of the operating rules: with -x k, one
+ // modulation Variable out of k is fixed to 0 and the one at the middle of
+ // the horizon to 1, which any instance can do (a unit is never forced to
+ // modulate, and a modulation may move the output by nothing), so that the
+ // DP and the MILP solve the same restricted problem and must still agree
+ if( fix_mod > 0 )
   if( auto NUBlock = dynamic_cast< NuclearUnitBlock * >( tub ) )
    if( auto m = NUBlock->get_modulation() ) {
     const Index hor = NUBlock->get_time_horizon();
-    const Index k = std::max( 1 , std::atoi( fixmod_env ) );
+    const Index k = fix_mod;
     for( Index t = 0 ; t < hor ; t += k )
      if( ! m[ t ].is_fixed() ) {
       m[ t ].set_value( 0 );
@@ -836,9 +845,8 @@ static ThermalUnitBlock * read_unit( Configuration * bconf ,
      }
     }
 
- if( qcost_env ) {
-  std::vector< double > qcost( tub->get_time_horizon() ,
-                               std::atof( qcost_env ) );
+ if( has_qcost ) {
+  std::vector< double > qcost( tub->get_time_horizon() , q_cost );
   tub->set_reactive_linear_term( Block::MF_dbl_sp( qcost ) ,
                                  Range( 0 , tub->get_time_horizon() ) );
   }
@@ -1229,12 +1237,15 @@ int main( int argc , char **argv )
   "                                    coefficients,\n"
   "                                    128 also via abstract\n"
   "                                    representation\n" );
- short_opts += "d:ua:f";
+ short_opts += "d:ua:fs:o:x:";
  const std::vector< option > my_opts = {
    { "sdcost"   , required_argument , nullptr , 'd' } ,
    { "mustrun"  , no_argument , nullptr , 'u' } ,
    { "accuracy" , required_argument , nullptr , 'a' } ,
-   { "feasible" , no_argument , nullptr , 'f' } };
+   { "feasible" , no_argument , nullptr , 'f' } ,
+   { "rescost"  , required_argument , nullptr , 's' } ,
+   { "qcost"    , required_argument , nullptr , 'o' } ,
+   { "fixmod"   , required_argument , nullptr , 'x' } };
  long_opts.insert( std::prev( long_opts.end() ) ,
                    my_opts.begin() , my_opts.end() );
  help += "  -d, --sdcost <v>                shut-down cost of the unit at\n"
@@ -1247,7 +1258,16 @@ int main( int argc , char **argv )
          "                                  comparison of the optima [1e-4]\n"
          "  -f, --feasible                  the schedule of each other\n"
          "                                  Solver must satisfy the rows of\n"
-         "                                  the formulation\n";
+         "                                  the formulation\n"
+         "  -s, --rescost <v>               cost of the spinning reserves at\n"
+         "                                  each instant, instead of the\n"
+         "                                  instance's\n"
+         "  -o, --qcost <v>                 the unit has reactive power,\n"
+         "                                  priced at v at each instant\n"
+         "  -x, --fixmod <k>                fixes to 0 one modulation\n"
+         "                                  Variable out of k and to 1 the\n"
+         "                                  one at the middle of the\n"
+         "                                  horizon\n";
 
  process_args( argc , argv , process_specific_arg );
 
@@ -1257,8 +1277,6 @@ int main( int argc , char **argv )
  // default Configuration [see get_formulations()]
 
  rg.seed( seed );  // seed the pseudo-random number generator
-
- qcost_env = std::getenv( "TUDPS_QCOST" );
 
  // read the Block, once per formulation - - - - - - - - - - - - - - - - - -
  // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
