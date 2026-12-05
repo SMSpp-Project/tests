@@ -308,11 +308,11 @@ static void set_GLB( MasterProblemBlock * m )
 static MasterProblemBlock * build( Configuration * bsc , double tol = 0 )
 {
  auto mpb = new MasterProblemBlock();
- if( ! wvec.empty() )
-  mpb->set_metric( wvec );
  mpb->configure( ! dualmode , ncmp * bsize , nvar , ncmp , {} , {} ,
 		 level ? MasterProblemBlock::kDoublyStabilized
 		       : MasterProblemBlock::kProximal );
+ if( ! wvec.empty() )
+  mpb->set_metric( wvec );
  mpb->set_xref_tol( tol );
  mpb->generate_abstract_variables();
  mpb->generate_abstract_constraints();
