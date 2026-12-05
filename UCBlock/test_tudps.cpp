@@ -80,6 +80,7 @@
 /*------------------------------ INCLUDES ----------------------------------*/
 /*--------------------------------------------------------------------------*/
 
+#include <algorithm>
 #include <sstream>
 
 #include <chrono>
@@ -108,6 +109,8 @@ import smspp.ucblock;
 #include "common_utils.h"
 
 #include "FRealObjective.h"
+
+#include "FRowConstraint.h"
 
 #include "DQuadFunction.h"
 #endif
@@ -414,6 +417,96 @@ static std::string token( bool hs , int rtrn , double fo )
 
 /*--------------------------------------------------------------------------*/
 
+// the tolerance of the comparison and the check of the schedules [see -a
+// and -f of the command line]
+
+double cmp_tol = 1e-4;   // relative tolerance of the comparison of the optima
+bool chk_feas = false;   // the schedule of each other Solver must satisfy the
+                         // rows of the formulation of the copy
+
+/*--------------------------------------------------------------------------*/
+
+// what the schedule in the Variable violates: the rows, by their violation
+// relative to their scale, and the Variable out of their bounds, the worst
+// ones first, so that a report says where a Solver is laxer
+
+static std::vector< std::pair< double , std::string > > violations( void )
+{
+ std::vector< std::pair< double , std::string > > v;
+ TUBlock->for_each_constraint_group( [ & v ]( const BaseGroup & g ) {
+   std::size_t k = 0;
+   g.for_each_as< FRowConstraint >( [ & ]( FRowConstraint & c ) {
+     const auto i = k++;
+     if( c.is_relaxed() || ( ! c.get_function() ) )
+      return;
+     c.compute();
+     if( c.abs_viol() <= 0 )
+      return;
+     // relative to the scale of the row: a row whose terms are large and
+     // nearly cancel (e.g., a Perspective Cut, with right-hand side 0) is
+     // violated by the rounding of its terms, not by the schedule
+     const double val = c.get_function()->get_value();
+     double sc = std::max( 1.0 , std::abs( val ) );
+     if( std::isfinite( c.get_lhs() ) )
+      sc = std::max( sc , std::abs( double( c.get_lhs() ) ) );
+     if( std::isfinite( c.get_rhs() ) )
+      sc = std::max( sc , std::abs( double( c.get_rhs() ) ) );
+     std::ostringstream s;
+     s << std::setprecision( 12 ) << g.get_name() << "[" << i << "]: "
+       << c.get_lhs() << " <= " << c.get_function()->get_value() << " <= "
+       << c.get_rhs() << " (violated by " << c.abs_viol() << ")";
+     v.emplace_back( c.abs_viol() / sc , s.str() );
+     } );
+   } );
+ TUBlock->for_each_variable_group( [ & v ]( const BaseGroup & g ) {
+   std::size_t k = 0;
+   g.for_each_as< ColVariable >( [ & ]( ColVariable & x ) {
+     const auto i = k++;
+     const double d = std::max( x.get_lb() - x.get_value() ,
+                                x.get_value() - x.get_ub() );
+     if( d <= 0 )
+      return;
+     std::ostringstream s;
+     s << std::setprecision( 12 ) << g.get_name() << "[" << i << "] = "
+       << x.get_value() << " out of [ " << x.get_lb() << " , "
+       << x.get_ub() << " ]";
+     v.emplace_back( d / std::max( 1.0 , std::abs( x.get_value() ) ) ,
+                     s.str() );
+     } );
+   } );
+ std::sort( v.begin() , v.end() , []( const auto & a , const auto & b ) {
+   return( a.first > b.first ); } );
+ return( v );
+ }
+
+/*--------------------------------------------------------------------------*/
+
+// the relative violation of the formulation that a schedule is allowed: the
+// dynamic programmes are exact, hence it is far below the tolerances of the
+// :MILPSolver, and only the rounding of the rows passes
+
+static constexpr double FEAS_TOL = 1e-9;
+
+// prints what violates the formulation by more than FEAS_TOL, the worst
+// first, and the schedule
+
+static void print_violations(
+                const std::vector< std::pair< double , std::string > > & v )
+{
+ for( std::size_t i = 0 ; ( i < v.size() ) && ( i < 15 ) &&
+                          ( v[ i ].first > FEAS_TOL ) ; ++i )
+  std::cerr << "  " << v[ i ].second << std::endl;
+ std::cerr << "  schedule (t: u p):";
+ auto p = TUBlock->get_active_power( 0 );
+ auto u = TUBlock->get_commitment( 0 );
+ for( Index t = 0 ; t < time_horizon ; ++t , ++p , ++u )
+  std::cerr << " " << t << ":" << u->get_value() << " "
+            << std::setprecision( 12 ) << p->get_value();
+ std::cerr << std::endl;
+ }
+
+/*--------------------------------------------------------------------------*/
+
 // solves the unit TUBlock with all its Solver and compares each of them with
 // the 1st; @p names are what they are called in the report, the default
 // numbering if empty, and @p rd receives what the 1st one gave
@@ -556,6 +649,22 @@ static bool SolveAll( const std::vector< std::string > & names ,
       return( false );
    #endif
 
+   // the schedule of the other Solver, written in the Variable and completed
+   // with the auxiliary variables of the formulation, must satisfy its rows:
+   // a Solver that solves a laxer problem than the formulation is caught
+   // here even when its value is within the tolerance of the comparison
+   if( chk_feas && hs2nd && Slvr2->has_var_solution() ) {
+    Slvr2->get_var_solution();
+    TUBlock->set_solution();
+    const auto v = violations();
+    if( ( ! v.empty() ) && ( v.front().first > FEAS_TOL ) ) {
+     std::cerr << "Error: " << sname << " solution is not feasible in the "
+	       << "formulation" << std::endl;
+     print_violations( v );
+     return( false );
+     }
+    }
+
    // this being a MIQP, the "abstract" Solver will have a limited
    // precision. in particular, variable lower bound constraints like
    // p >= l u can be slightly violated (with p ending up a bit lower
@@ -571,9 +680,19 @@ static bool SolveAll( const std::vector< std::string > & names ,
    bool ok = false;
    std::string verdict = "KO";
    bool decided = false;
-   if( hs1st && hs2nd && ( abs( fo1st - fo2nd ) <= 1e-4 *
-			   std::max( double( 1 ) , std::max( abs( fo1st ) ,
-						   abs( fo2nd ) ) ) ) ) {
+   // the optimum is in [ lo1st , fo1st ], lo1st being the lower bound of
+   // the 1st Solver when it stopped before closing its gap (e.g., on a
+   // time limit); the other Solver must give a value in that interval
+   double lo1st = fo1st;
+   if( rtrn1st != Solver::kOK ) {
+    const double lb = Slvr1->get_lb();
+    if( std::isfinite( lb ) && ( lb < fo1st ) )
+     lo1st = lb;
+    }
+   const double sc = cmp_tol * std::max( { double( 1 ) , std::abs( fo1st ) ,
+                                           std::abs( fo2nd ) } );
+   if( hs1st && hs2nd && std::isfinite( fo2nd ) &&
+       ( fo2nd >= lo1st - sc ) && ( fo2nd <= fo1st + sc ) ) {
     ok = true; verdict = "OK(f)"; decided = true;
 
     #if( CHECK_SOLUTIONS & 4 )
@@ -645,7 +764,11 @@ Index & n_repeat = round_opts.n_repeat;
 double sd_cost = 0;   // the shut-down cost given to the unit, if any
 bool must_run = false;   // the unit is on at every instant of the horizon
 
-const char * qcost_env = nullptr;  // the TUDPS_QCOST environment variable
+bool has_rescost = false;   // the spinning reserves are priced at res_cost
+double res_cost = 0;
+bool has_qcost = false;     // the reactive power is on and priced at q_cost
+double q_cost = 0;
+int fix_mod = 0;            // one modulation Variable out of fix_mod is fixed
 
 /*--------------------------------------------------------------------------*/
 
@@ -693,6 +816,14 @@ static bool process_specific_arg( int opt )
  switch( opt ) {
   case( 'd' ): Str2Sthg( optarg , sd_cost );   return( true );
   case( 'u' ): must_run = true;                return( true );
+  case( 'a' ): Str2Sthg( optarg , cmp_tol );  return( true );
+  case( 'f' ): chk_feas = true;                return( true );
+  case( 's' ): Str2Sthg( optarg , res_cost );
+               has_rescost = true;              return( true );
+  case( 'o' ): Str2Sthg( optarg , q_cost );
+               has_qcost = true;                return( true );
+  case( 'x' ): Str2Sthg( optarg , fix_mod );
+               fix_mod = std::max( 1 , fix_mod );  return( true );
   default:                                     return( false );
   }
  }
@@ -700,8 +831,8 @@ static bool process_specific_arg( int opt )
 /*--------------------------------------------------------------------------*/
 
 // reads a copy of the unit, applies to it the (meta-)BlockConfig @p bconf
-// read from @p fn and gives it what the command line and the environment ask
-// for, building its abstract representation
+// read from @p fn and gives it what the command line asks for, building its
+// abstract representation
 
 static ThermalUnitBlock * read_unit( Configuration * bconf ,
 				     const std::string & fn )
@@ -728,11 +859,11 @@ static ThermalUnitBlock * read_unit( Configuration * bconf ,
  // no-op for instances with no PrimaryRho/SecondaryRho data.
  tub->set_reserve_vars( 3 );
 
- // env-gated validation of commitment-gated reactive power: with TUDPS_QCOST
- // set, enable q[t] (the standalone unit has no UCBlock parent to do it) and,
- // below, price it with a constant dualized reactive term, so the DP-vs-MILP
- // check exercises the box q in [Qmin_off+Qmin_on u, Qmax_off+Qmax_on u].
- if( qcost_env )
+ // validation of commitment-gated reactive power: with -o, enable q[t] (the
+ // standalone unit has no UCBlock parent to do it) and, below, price it with
+ // a constant dualized reactive term, so the DP-vs-MILP check exercises the
+ // box q in [Qmin_off+Qmin_on u, Qmax_off+Qmax_on u].
+ if( has_qcost )
   tub->set_reactive_power( true );
 
  // a unit that is on before the horizon and whose minimum up time is longer
@@ -762,15 +893,15 @@ static ThermalUnitBlock * read_unit( Configuration * bconf ,
                            Range( init_t , tub->get_time_horizon() ) );
   }
 
- // env-gated: price the spinning reserves with a constant (negative) cost, so
+ // with -s, price the spinning reserves with a constant (negative) cost, so
  // the reserve-rewarded multi-piece per-period cost path of the DP solvers is
  // exercised (for profiling the reserve overhead of the base solver). The
  // cost is given before the Objective is generated: a reserve whose cost is
  // zero then is not in it [see ThermalUnitBlock::generate_objective()],
  // and after the Variable are, which the cost needs
  tub->generate_abstract_variables();
- if( const char * rc = std::getenv( "TUDPS_RESCOST" ) ) {
-  std::vector< double > rcv( tub->get_time_horizon() , std::atof( rc ) );
+ if( has_rescost ) {
+  std::vector< double > rcv( tub->get_time_horizon() , res_cost );
   tub->set_primary_spinning_reserve_cost( Block::MF_dbl_sp( rcv ) ,
                                           Range( 0 , rcv.size() ) );
   tub->set_secondary_spinning_reserve_cost( Block::MF_dbl_sp( rcv ) ,
@@ -779,17 +910,16 @@ static ThermalUnitBlock * read_unit( Configuration * bconf ,
 
  tub->generate_objective( nullptr );
 
- // env-gated check of the fixed Variable of the operating rules: with
- // TUDPS_FIXMOD = k set, one modulation Variable out of k is fixed to 0 and
- // the one at the middle of the horizon to 1, which any instance can do (a
- // unit is never forced to modulate, and a modulation may move the output
- // by nothing), so that the DP and the MILP solve the same restricted
- // problem and must still agree
- if( const char * fixmod_env = std::getenv( "TUDPS_FIXMOD" ) )
+ // check of the fixed Variable of the operating rules: with -x k, one
+ // modulation Variable out of k is fixed to 0 and the one at the middle of
+ // the horizon to 1, which any instance can do (a unit is never forced to
+ // modulate, and a modulation may move the output by nothing), so that the
+ // DP and the MILP solve the same restricted problem and must still agree
+ if( fix_mod > 0 )
   if( auto NUBlock = dynamic_cast< NuclearUnitBlock * >( tub ) )
    if( auto m = NUBlock->get_modulation() ) {
     const Index hor = NUBlock->get_time_horizon();
-    const Index k = std::max( 1 , std::atoi( fixmod_env ) );
+    const Index k = fix_mod;
     for( Index t = 0 ; t < hor ; t += k )
      if( ! m[ t ].is_fixed() ) {
       m[ t ].set_value( 0 );
@@ -801,9 +931,8 @@ static ThermalUnitBlock * read_unit( Configuration * bconf ,
      }
     }
 
- if( qcost_env ) {
-  std::vector< double > qcost( tub->get_time_horizon() ,
-                               std::atof( qcost_env ) );
+ if( has_qcost ) {
+  std::vector< double > qcost( tub->get_time_horizon() , q_cost );
   tub->set_reactive_linear_term( Block::MF_dbl_sp( qcost ) ,
                                  Range( 0 , tub->get_time_horizon() ) );
   }
@@ -1116,9 +1245,7 @@ static bool CrossCheck( const std::vector< Reading > & rd )
  if( all_hs ) {
   ok = true;
   for( const auto & r : rd )
-   if( std::abs( r.fo - rd.front().fo ) > 1e-4 *
-       std::max( double( 1 ) , std::max( std::abs( r.fo ) ,
-					 std::abs( rd.front().fo ) ) ) )
+   if( ! rel_close( r.fo , rd.front().fo , cmp_tol ) )
     ok = false;
   if( ok )
    verdict = "OK(f)";
@@ -1196,10 +1323,15 @@ int main( int argc , char **argv )
   "                                    coefficients,\n"
   "                                    128 also via abstract\n"
   "                                    representation\n" );
- short_opts += "d:u";
+ short_opts += "d:ua:fs:o:x:";
  const std::vector< option > my_opts = {
-   { "sdcost"  , required_argument , nullptr , 'd' } ,
-   { "mustrun" , no_argument , nullptr , 'u' } };
+   { "sdcost"   , required_argument , nullptr , 'd' } ,
+   { "mustrun"  , no_argument , nullptr , 'u' } ,
+   { "accuracy" , required_argument , nullptr , 'a' } ,
+   { "feasible" , no_argument , nullptr , 'f' } ,
+   { "rescost"  , required_argument , nullptr , 's' } ,
+   { "qcost"    , required_argument , nullptr , 'o' } ,
+   { "fixmod"   , required_argument , nullptr , 'x' } };
  long_opts.insert( std::prev( long_opts.end() ) ,
                    my_opts.begin() , my_opts.end() );
  help += "  -d, --sdcost <v>                shut-down cost of the unit at\n"
@@ -1207,7 +1339,21 @@ int main( int argc , char **argv )
          "                                  having none [0]\n"
          "  -u, --mustrun                   the unit is on at every instant,\n"
          "                                  as a generator PyPSA does not\n"
-         "                                  commit\n";
+         "                                  commit\n"
+         "  -a, --accuracy <v>              relative tolerance of the\n"
+         "                                  comparison of the optima [1e-4]\n"
+         "  -f, --feasible                  the schedule of each other\n"
+         "                                  Solver must satisfy the rows of\n"
+         "                                  the formulation\n"
+         "  -s, --rescost <v>               cost of the spinning reserves at\n"
+         "                                  each instant, instead of the\n"
+         "                                  instance's\n"
+         "  -o, --qcost <v>                 the unit has reactive power,\n"
+         "                                  priced at v at each instant\n"
+         "  -x, --fixmod <k>                fixes to 0 one modulation\n"
+         "                                  Variable out of k and to 1 the\n"
+         "                                  one at the middle of the\n"
+         "                                  horizon\n";
 
  process_args( argc , argv , process_specific_arg );
 
@@ -1217,8 +1363,6 @@ int main( int argc , char **argv )
  // default Configuration [see get_formulations()]
 
  rg.seed( seed );  // seed the pseudo-random number generator
-
- qcost_env = std::getenv( "TUDPS_QCOST" );
 
  // read the Block, once per formulation - - - - - - - - - - - - - - - - - -
  // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

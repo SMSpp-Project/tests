@@ -13,17 +13,129 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `BranchAndXSolver` whose heuristic starts the primal recovery from the
   best assignment, prices it by the multipliers and solves the restricted
   problem of the penalties at the root only (`BXCfg-rec.txt`,
-  `InnerBSCfg-LD-rec.txt`, `RepairBSCfg-imp.txt`), as the 8th Solver of
+  `InnerBSCfg-LD-rec.txt`, `RepairBSCfg-imp.txt`), as the 13th Solver of
   `BSPar.txt`
 
 - the suite `GeneralizedAssignmentBlock` cross-checks also a
   `PrimalProximalHeur` that solves the restricted problem of the fixing
-  penalties (`PPHCfg-pen.txt`, `PenRecBSCfg.txt`), as the 7th Solver of
+  penalties (`PPHCfg-pen.txt`, `PenRecBSCfg.txt`), as the 12th Solver of
   `BSPar.txt`
 
-- the test of `GeneralizedAssignmentBlock` is labelled also with the core,
-  `BinaryKnapsackBlock`, `BranchAndXSolver` and `SubGradSolver`, which its
-  battery uses, so that their CI runs it
+- `UCBlock_test/thermal`: the setters of the data of ThermalUnitBlock (maximum
+  power, availability, costs, initial power and up/down time, replicate), by
+  range and by subset, in the seven formulations with and without the
+  perspective cuts, each checked against the optimum of the changed instance
+  written by serialize() and read again; an initial up/down time that would
+  make Variable appear must be refused
+
+- `-K k[,seed[,kind]]` of the testers of `GeneralizedAssignmentBlock` and of
+  `BinaryKnapsackBlock` (on the instances of `-C`): after the first solve,
+  `k` steps of one to three random changes made by the methods of the
+  `Block` that issue a `Modification` (the capacities and the costs of the
+  agents, the capacity, the weights and the profits of the knapsack), each
+  followed by a new `compute()` of every `Solver` and by the cross-check,
+  and for each `BranchAndXSolver` the nodes it evaluated and what it did of
+  its kept tree (`print_tree_stats()` of `common_utils`); `BSPar.txt` of
+  `GeneralizedAssignmentBlock` and `BSPar-fast.txt` of `BinaryKnapsackBlock`
+  attach the `BranchAndXSolver` keeping its tree, serial (`intReoptimize`)
+  and by the work stealing of PBeFS (`intPBeFSIncremental`), and by PBeFS
+  from scratch, the latter also serial from scratch, and their batteries
+  run 2 steps in CI and 5 otherwise
+
+- `GeneralizedAssignmentBlock`: `BSPar.txt` also attaches the
+  `RepairGeneralizedAssignmentSolver` that goes on over the ejection chains
+  (`RepairCfg-EC.txt`), next to the one with the shift and swap moves alone,
+  and the one that goes on with the path relinking after the ejection chains
+  (`RepairCfg-PR.txt`)
+
+- `UCBlock/batches-tub/batch-strict` checks the nuclear units as well:
+  `NuclearUnitExtDPSolver` against the MILP with the operating rules at a
+  gap of 1e-9 (`BSCfg-nuc-strict.txt`), with the optima compared at 1e-6
+  and the schedules checked against the rows
+
+- `UCBlock/batches-tub/batch-strict`: the dynamic programmes against the
+  MILP of the TUDPS paper with the MILP at a relative gap of 1e-9
+  (`BSCfg-strict.txt`), the optima compared at 1e-6 and the schedule of each
+  dynamic programme checked against the rows of the formulation, on the T
+  formulation with Perspective Cuts with the reserves in their own rows and
+  in those that bound the active power (`TUBForm-strict.txt`,
+  `TUBCfg-T-PC-TRes.txt`); `TUDPS_test` gets the options `-a` (relative
+  tolerance of the comparison, 1e-4 as before by default) and `-f` (the
+  schedule must satisfy the rows), and a Solver that stops before closing
+  its gap is compared on the interval between its bound and its value
+
+- `InvestmentBlock`: `batches-sddp/batch` asks the trainer of `sddp_solver`
+  for 3 simulations in the forward pass of an `SDDPBlock` with 2 scenarios
+  (`SDDPSCfg-sddp-many.txt`), which it must refuse, since the simulations
+  are drawn without replacement
+
+- `InvestmentBlock/batches-sddp/batch-man0euvre`: the 12-day cases of
+  Man0euVRE as `SDDPBlock`s of pypsa2smspp at the capacities of the
+  two-stage optimum, with one stage and with 12 (data of `UCBlock`
+  2026-12-02b), simulated with HiGHS and with GUROBI as in `batch-pypsa` of
+  the same directory: with one stage the two must agree scenario by
+  scenario and their mean be the optimum of PyPSA, with 12 each mean must be
+  no lower than it, the two taking different releases of the water;
+  d12_s21 in the nightly, s52 and s105 under the label `berlin`
+
+- `UCBlock/batches/batch-man0euvre`: three scenarios (2020, 2030, 2040) of
+  the case d12 of Man0euVRE as `UCBlock`s with the expansion in their units and
+  lines (data of `UCBlock` 2026-12-02b), solved by a `GRBMILPSolver` and a
+  `HiGHSMILPSolver` (`BSPar-MILP-HiGHS.txt`), checked against each other and
+  against the optimum of PyPSA + HiGHS
+
+- `MultiStageStochasticBlock/batches/batch-man0euvre`: the 12-day cases of
+  Man0euVRE as scenario trees whose outer realizations are the climate
+  years (`man0euvre_<case>_o<k>_mssb.nc`, written by
+  `pypsa_instances/man0euvre_tree_generator.py`), the deterministic
+  equivalent solved by HiGHS and by GUROBI (`BSPar-MS-GRB.txt`,
+  `MILPCfg-GRB.txt`) and checked against the optimum of PyPSA on the flat
+  network; d12_s21 in the nightly, s52 and s105 under the label `berlin`;
+  `InvestmentBlock/batches/batch-man0euvre` runs the same trees with the
+  `InvestmentBlock` outside them (`man0euvre_<case>_o<k>_mssb_ib.nc`)
+
+- the first scenario of the PyPSA-Eur network of the stochastic batteries
+  (`smspp_network_small_fewsectors__snap24.nc`, written by
+  `tree_instance_generator.py --det`) in `UCBlock/batches/batch-pypsa` and
+  `InvestmentBlock/batches/batch-pypsa`, with its PyPSA reference; the
+  deterministic equivalent of `MultiStageStochasticBlock/batches/batch-pypsa`
+  is solved by GUROBI too (`BSPar-MS-GRB.txt`), the two being checked against
+  each other
+
+- `InvestmentBlock/batches-sddp/batch-pypsa`: the PyPSA-Eur network of the
+  stochastic batteries as `SDDPBlock`s of pypsa2smspp at the capacities of
+  its two-stage optimum (`pypsa_instances/sddp_instance_generator.py`),
+  whose simulations with one stage must give the optimum of PyPSA and with
+  4 stages must not be below it, every scenario being simulated with HiGHS
+  and with GUROBI as the `Solver` of a stage (`SDDPSCfg-sddp-sim-GRB.txt`,
+  `UCBSCfg-sddp-GRB.txt`, `MILPCfg-sddp-GRB.txt`), which must agree
+
+- `HQPBlock`: the Benders decomposition with the reformulation kept from a
+  level to the next one, the only inner `Solver` of its `HQPSolver`
+  (`intOneInner`) on an `HQPDistBlock` of its own, as the third formulation
+  of `HQPDistForms.txt` (`HQPDistBSCfg-bds-keep.txt`,
+  `InnerBSCfg-bds-keep.txt`), the 26th `HQPSolver` of `batch-generated`
+
+- the surrogate formulation of `MultiKnapsackAssignBlock` in the suite
+  `MultiKnapsackAssignBlock`, as the 6th `Solver` of `BSPar.txt`: an
+  `R3BSolver` solves the Lagrangian dual of a copy in that formulation
+  (`R3BSCfg-srg.txt`, `MKABCfg-srg.txt` and `MKABSCfg-srg.txt`), declared a
+  relaxation with `-R`, whose bound must stay above the best solution of
+  the `:MILPSolver`
+
+- the arc formulation of `MMCFNetworkDesignBlock` in the battery `batch-nd`
+  of `MMCFBlock`, as the 3rd formulation of `NDForm.txt`
+  (`BPar-ND-Arc.txt`, solved by the `:MILPSolver` of `BSPar-ND.txt`), whose
+  optimum must be the one of the monolithic formulation; `MMCFND_test`
+  compares every formulation after the first two with the monolithic one
+
+- `BinaryKnapsackBlock`: `BSPar.txt` and `BSPar-mixed.txt` also attach the
+  `DPBinaryKnapsackSolver` that prunes the states by bounds
+  (`DPCfg-bnd.txt`), which must give the same optimum as the full table
+
+- `UCBlock`: `BSCfg.txt`, the lineup of the batteries of `batches-tub`, also
+  attaches the `ThermalUnitDPSolver`, with the whole graph and searched by
+  bounds in topological order and in A* order (`intBoundPrune` 0, 1 and 2)
 
 - `SMSpp_TESTS_IMPORT` (`OFF` by default, and only with
   `SMSpp_BUILD_MODULE`): the testers import the C++20 modules of SMS++ and
@@ -79,12 +191,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   tree and the Lagrangian dual of the assignment constraints, solved by a
   `BundleSolver` and by a `SubGradSolver`, with free multipliers
 
-- the heuristics of the suite `GeneralizedAssignmentBlock`: the
-  `RepairGeneralizedAssignmentSolver` alone, a `PrimalProximalHeur` whose
-  primal recovery is the `RepairGeneralizedAssignmentSolver` and a
-  `BranchAndXSolver` whose `LagrangianDualRelaxationSolver` runs that
-  heuristic at every node, as the 4th to 6th Solver of `BSPar.txt`
-
 - the batches of the UCBlock suite solve the instances also with the
   balance rows of the networks in the `UCBlock` [see
   `UCBlock/InnerBCfg-balance.txt` and `UCBlock/UCBCfg-balance.txt`]:
@@ -136,15 +242,48 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `BendersDecompositionSolver` is in the build, the second where the
   Lagrangian duals and `MultiStageStochasticBlock` are too
 
+- `InvestmentBlock`: `batches-sddp/batch` also solves the hydro-thermal
+  SDDPBlock again with its scenarios changed by 1 %, 5 % and 20 %: the cuts
+  moved (`SDDPSCfg-sddp-warm.txt`) must reach the lower bound of the cuts
+  removed (`SDDPSCfg-sddp.txt`) in no more iterations, and the cuts kept
+  (`SDDPSCfg-sddp-keep.txt`), whose bound need not be valid, are shown
+
+- `BinaryKnapsackBlock`: `BSPar.txt` and `BSPar-reopt.txt` also re-seed
+  best-first with `intReoptimize` 2 (the frontier bounded by shifting), with
+  the eager and with the lazy protocol, as the 35th and 36th Solver of the
+  former
+
 ### Changed
 
-- the `BranchAndXSolver` of `batch` of `GeneralizedAssignmentBlock` stops
-  at 10 nodes (`intMaxNodes`) rather than at 10 seconds, the time limit
-  being only a safety, so that the cross-check does not depend on the
-  speed of the machine
+- no tester reads its verbosity from the environment any more: `run_test`
+  of `batch_common.sh` turns the shell variable `verbose` of the battery
+  (`verbose=2 ./batch ...`, `verbose=1 ctest ...`) into the option `-v` of
+  the tester, put before its arguments, and `run_cmd` runs without it a
+  program that is not a tester (`design_converter` in
+  `InvestmentBlock/batches-design/batch`), and the batteries that run a
+  tester by themselves, its output piped or parsed, put there the same
+  option by `verbose_opt` (`batch-jooken`, `batch-pisinger-large` and
+  `test.sh` of `BinaryKnapsackBlock`, `batch-mmcf` of
+  `TwoStageStochasticBlock`, the `batch` of `MasterProblemBlock` and of
+  `PolyhedralFunctionBlock`, `batch-weight` of `MILPSolver/ObjectiveWeight`,
+  `batch-mirror` of `AbstractBlock`); `IB_test`,
+  `BendersBFunction_test`, `BendersBFunction_linearization_test` and
+  `AbstractBlock_mirror_test` read their command line by `process_args()`,
+  their positional arguments being the same as before, hence they all
+  understand `-v [ level ]`
 
-- `batch` of `GeneralizedAssignmentBlock` runs in CI only on the instances
-  with 100 jobs, as the other batteries keep the small ones
+- `TUDPS_test` takes the reserve cost, the reactive cost and the fixed
+  modulations from the options `-s` (`--rescost`), `-o` (`--qcost`) and `-x`
+  (`--fixmod`) instead of the environment variables `TUDPS_RESCOST`,
+  `TUDPS_QCOST` and `TUDPS_FIXMOD`; `batch-nuclear` and `batch-reserve-red`
+  of `UCBlock/batches-tub` pass them
+
+- `MultiStageStochasticBlock`: the check of the weights through
+  serialization writes the `Block` by `Block::serialize( netCDF::NcFile & ,
+  int )`, which writes the data after all the variables are defined, in
+  linear rather than quadratic time [see `NcDeferredPuts` in the core]: on
+  the cases of Man0euVRE with 21 outer realizations the tester spent about
+  2200 seconds out of the solve, and spends about 90.
 
 - the 4th Solver of `BSPar-BX.txt` of `SingleFlowDCRBlock` names the scheme
   `shared` of PBeFS, and the 5th takes the default, `stealing` as
@@ -219,11 +358,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   inner Solver of a LagrangianDualSolver, in the master of a BundleSolver
   and in the R3Block of an R3BSolver
 
+- `BinaryKnapsackBlock`: `-v` sets the log of the Solver, as in the other
+  testers
+
 ### Removed
 
 - `cmake/FindCPLEX.cmake`, the one of the core being used
 
 ### Fixed
+
+- `cross_check()` fails a `Solver` that has a solution and gives no finite
+  bound on the side it is read on, whatever its tolerance: a relaxation
+  declared by `-R` that ends at `[ -inf , inf ]`, whatever its status, a
+  `Solver` that returns `kOK` with no finite bound, and an optimum or a
+  lower bound at the wrong infinity (the readings of the stochastic testers,
+  of the `MMCFBlock` one and of the `InvestmentBlock` one) passed, the
+  comparisons skipping the infinite bounds; a `Solver` that is not a
+  relaxation and stopped on a limit having found nothing still passes.
+  `cross_check_unit_test` checks the verdict on readings written by hand
+
+- the comparisons of a value with another that scale the tolerance by the
+  values themselves (`CheckRefValue()`, the `TUDPS` tester, the pollutant
+  checks of the `UCBlock` one, the `BoxSolver` one and the network design
+  one of `MMCFBlock`) no longer take an infinite value to agree with any
+  other, testing first that both are finite (`rel_close()` of
+  `common_utils`)
+
+- `HQPBlock`: `batch-generated` carries also the labels of
+  `BendersDecompositionSolver`, `BundleSolver` and `LagrangianDualSolver`
+  when they are in the build, which its `HQPDistBlock` are solved by, so
+  that the integration pipeline of each of them runs it
 
 - the UCBlock test takes the Solver of the UCBlock as a `Solver`, and asks
   for the dual solution only of a `CDASolver`, where it cast whatever
@@ -277,6 +441,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Gurobi giving on them a lower bound above the cost of the exactly
   feasible solution of the `SingleFlowDCRBendersSolver` by more than its
   gap; the README and the batteries count 106 instances there
+
+- `BinaryKnapsackBlock`: the tester holds the greedy relaxation to the
+  width of its bracket that it is sure to have, the profit of the critical
+  item, when that is larger than the one its `-E` declares, since no
+  relative tolerance bounds it when the optimum is (close to) 0, as with
+  `-d 0.01` and no item that fits the capacity
 
 ## [0.9.0] - 2026-11-16
 

@@ -1,8 +1,8 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - BSPar.txt - - - - - - - - - - - - - - - - -
 #
-# BlockSolverConfig for a GeneralizedAssignmentBlock, registering the eight
-# Solver to be cross-checked:
+# BlockSolverConfig for a GeneralizedAssignmentBlock, registering the
+# thirteen Solver to be cross-checked:
 #
 #   - :MILPSolver            the abstract representation of the whole tree
 #                            (MILPCfg.txt)
@@ -14,18 +14,30 @@
 #   - RepairGeneralizedAssignmentSolver
 #                            the repair heuristic, guided by the point the
 #                            Variables hold (RepairCfg.txt)
+#   - RepairGeneralizedAssignmentSolver
+#                            the same, going on over the ejection chains
+#                            (RepairCfg-EC.txt)
+#   - RepairGeneralizedAssignmentSolver
+#                            the same, going on with the path relinking
+#                            (RepairCfg-PR.txt)
 #   - PrimalProximalHeur     the proximal heuristic on the same Lagrangian
 #                            dual, the repair heuristic as its primal
 #                            recovery (PPHCfg.txt)
 #   - BranchAndXSolver       the Lagrangian dual of the nodes, the same
 #                            heuristic at each of them (BXCfg.txt)
-#   - PrimalProximalHeur     the same heuristic, which also solves the
-#                            restricted problem of the fixing penalties
+#   - BranchAndXSolver       the same, keeping its tree across the compute()
+#                            (intReoptimize), as -K re-solves
+#   - BranchAndXSolver       the same, the tree explored by PBeFS on 4
+#                            workers by work stealing and kept
+#                            (intPBeFSIncremental)
+#   - BranchAndXSolver       the same by PBeFS, not kept
+#   - PrimalProximalHeur     the heuristic of PPHCfg.txt, which also solves
+#                            the restricted problem of the fixing penalties
 #                            (PPHCfg-pen.txt)
-#   - BranchAndXSolver       the same tree, the heuristic at the nodes
-#                            starting the recovery from the best assignment
-#                            and pricing it by the multipliers, the
-#                            restricted problem of the penalties at the
+#   - BranchAndXSolver       the tree of BXCfg.txt, the heuristic at the
+#                            nodes starting the recovery from the best
+#                            assignment and pricing it by the multipliers,
+#                            the restricted problem of the penalties at the
 #                            root only (BXCfg-rec.txt)
 #
 # The problem being an integer one, the Lagrangian dual is a relaxation of it
@@ -38,7 +50,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one
 
-8  # number of (the names of) Solver in this BlockSolverConfig
+13  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 GRBMILPSolver         # name of 1st Solver
@@ -48,12 +60,17 @@ GRBMILPSolver         # name of 1st Solver
 LagrangianDualSolver  # name of 2nd Solver
 LagrangianDualSolver  # name of 3rd Solver
 RepairGeneralizedAssignmentSolver  # name of 4th Solver
-PrimalProximalHeur    # name of 5th Solver
-BranchAndXSolver      # name of 6th Solver
+RepairGeneralizedAssignmentSolver  # name of 5th Solver
+RepairGeneralizedAssignmentSolver  # name of 6th Solver
 PrimalProximalHeur    # name of 7th Solver
 BranchAndXSolver      # name of 8th Solver
+BranchAndXSolver      # name of 9th Solver
+BranchAndXSolver      # name of 10th Solver
+BranchAndXSolver      # name of 11th Solver
+PrimalProximalHeur    # name of 12th Solver
+BranchAndXSolver      # name of 13th Solver
 
-8  # number of ComputeConfig in this BlockSolverConfig
+13  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 *MILPCfg.txt          # ComputeConfig of the :MILPSolver
@@ -62,8 +79,132 @@ BranchAndXSolver      # name of 8th Solver
                       # SubGradSolver inside
 *RepairCfg.txt        # ComputeConfig of the
                       # RepairGeneralizedAssignmentSolver
+*RepairCfg-EC.txt     # ComputeConfig of the
+                      # RepairGeneralizedAssignmentSolver with the
+                      # ejection chains
+*RepairCfg-PR.txt     # ComputeConfig of the
+                      # RepairGeneralizedAssignmentSolver with the path
+                      # relinking
 *PPHCfg.txt           # ComputeConfig of the PrimalProximalHeur
 *BXCfg.txt            # ComputeConfig of the BranchAndXSolver
+
+# 9: the BranchAndXSolver keeping its tree
+*BXCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+1  # number of integer parameters
+
+# now all the integer parameters
+intReoptimize   1
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 10: the BranchAndXSolver by PBeFS, keeping its tree
+*BXCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+3  # number of integer parameters
+
+# now all the integer parameters
+intPBeFSIncremental 1
+intTreeExplorer     1
+intMaxThread        4
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strPBeFSScheme stealing
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 11: the BranchAndXSolver by PBeFS, from scratch
+*BXCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+2  # number of integer parameters
+
+# now all the integer parameters
+intTreeExplorer 1
+intMaxThread    4
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strPBeFSScheme stealing
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
 *PPHCfg-pen.txt       # ComputeConfig of the PrimalProximalHeur with the
                       # restricted problem of the penalties
 *BXCfg-rec.txt        # ComputeConfig of the BranchAndXSolver whose

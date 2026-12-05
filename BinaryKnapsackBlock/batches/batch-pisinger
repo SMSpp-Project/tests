@@ -62,8 +62,13 @@ if [ "${#csvs[@]}" -eq 0 ]; then
 fi
 
 # sweep: each .csv class is solved, in one process, by every attached solver -
+# and then each instance is changed by the random steps of -K, each changing
+# the capacity, a weight or a profit one to three times, and solved again,
+# which compares the BranchAndXSolver keeping its tree with those that do
+# not; the steps are few in CI
+if [ -n "${CI:-}" ]; then steps=2; else steps=5; fi
 for csv in "${csvs[@]}"; do
-  run_test "$exe" -S "$par" -E "$EPS" -C "$csv"
+  run_test "$exe" -S "$par" -E "$EPS" -K "$steps,1" -C "$csv"
 done
 
 # the same knapsacks, decomposed by Frank-Wolfe - - - - - - - - - - - - - - - -

@@ -37,9 +37,12 @@ if (TARGET SMS++::GeneralizedAssignmentBlock)
         target_link_libraries(GeneralizedAssignmentBlock_test
                               PRIVATE SMS++::SubGradSolver)
     endif ()
+    # the trees of its BranchAndXSolver are reported by -K
     if (TARGET SMS++::BranchAndXSolver)
         target_link_libraries(GeneralizedAssignmentBlock_test
                               PRIVATE SMS++::BranchAndXSolver)
+        target_compile_definitions(GeneralizedAssignmentBlock_test
+                                   PRIVATE HAVE_BranchAndXSolver)
     endif ()
 
     smspp_install(GeneralizedAssignmentBlock_test)

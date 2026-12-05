@@ -11,16 +11,18 @@
  * y, the value of the Benders cut at y is compared with the cost of the flow
  * at y, i.e., the value of the monolithic formulation with the y fixed
  * minus the fixed costs: the cut must never be above it, and it should be
- * close to it.
+ * close to it. Each further formulation (e.g., the arc one, as a MILP) is
+ * solved by the first of its Solver, whose optimal value must be the one of
+ * the monolithic formulation.
  *
  * Usage:
  *
  *   MMCFND_test -F formulations [-t frmt] [-r samples] [-e seed] [-g gap]
  *               < instance >
  *
- * formulations is the list of the two formulations [see
- * read_formulations()], each a pair of its BlockConfig and its
- * BlockSolverConfig, in any order, frmt is the format of MMCFBlock::load()
+ * formulations is the list of the formulations [see read_formulations()],
+ * each a pair of its BlockConfig and its BlockSolverConfig, the first two
+ * being the monolithic and the Benders ones in any order, frmt is the format of MMCFBlock::load()
  * ('s' for the Canad instances, the default), gap the relative tolerance of
  * the comparisons (1e-5 by default).
  *
@@ -103,7 +105,8 @@ MMCFNetworkDesignBlock * build( const std::string & inst , char frmt ,
 /*--------------------------------------------------------------------------*/
 
 bool close( double a , double b , double gap ) {
- return( std::abs( a - b ) <= gap * std::max( 1.0 , std::abs( b ) ) );
+ return( std::isfinite( a ) && std::isfinite( b ) &&
+         ( std::abs( a - b ) <= gap * std::max( 1.0 , std::abs( b ) ) ) );
  }
 
 /*--------------------------------------------------------------------------*/
@@ -153,14 +156,14 @@ int main( int argc , char ** argv )
          "  -e, --seed <n>                  seed of the y [0]\n"
          "  -g, --gap <x>                   relative tolerance [1e-5]\n"
          "\n"
-         "The formulations (-F) are the two formulations, each a pair of its\n"
-         "BlockConfig and its BlockSolverConfig.\n";
+         "The formulations (-F) are pairs of a BlockConfig and a\n"
+         "BlockSolverConfig, the monolithic and the Benders ones first.\n";
  process_args( argc , argv , process_specific_arg );
  const std::string inst( filename );
 
  auto forms = get_formulations();
- if( forms.configs.size() != 2 ) {
-  std::cerr << argv[ 0 ] << ": the formulations are the two formulations"
+ if( forms.configs.size() < 2 ) {
+  std::cerr << argv[ 0 ] << ": the formulations are at least two"
             << std::endl;
   return( 1 );
   }
@@ -173,6 +176,10 @@ int main( int argc , char ** argv )
                   solver_config_of( forms , 0 ) );
  auto f1 = build( inst , frmt , forms.configs[ 1 ] ,
                   solver_config_of( forms , 1 ) );
+ std::vector< MMCFNetworkDesignBlock * > others;
+ for( Index i = 2 ; i < forms.configs.size() ; ++i )
+  others.push_back( build( inst , frmt , forms.configs[ i ] ,
+                           solver_config_of( forms , i ) ) );
  delete forms.owner;
  const bool first_mono =
   f0->get_formulation() == MMCFNetworkDesignBlock::kMonolithic;
@@ -197,6 +204,20 @@ int main( int argc , char ** argv )
  ok &= same;
  std::cout << inst << " | Benders = " << v2 << " (" << st2 << ") -> "
            << ( same ? "OK" : "KO" ) << std::endl;
+
+ // the further formulations, by the first of their Solver - - - - - - - - -
+ for( auto blk : others ) {
+  auto slv = blk->get_registered_solvers().front();
+  const int st = slv->compute();
+  const double v = slv->get_var_value();
+  const bool eq = ( st1 == Solver::kOK ) && ( st == Solver::kOK ) &&
+                  close( v , v1 , gap );
+  ok &= eq;
+  std::cout << inst << " | formulation " << blk->get_formulation() << " = "
+            << v << " (" << st << ") -> " << ( eq ? "OK" : "KO" )
+            << std::endl;
+  cleanup( blk );
+  }
 
  // the cuts at random y- - - - - - - - - - - - - - - - - - - - - - - - - -
  const Index m = mono->get_MMCFBlock()->get_NArcs();
