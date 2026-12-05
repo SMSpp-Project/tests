@@ -1,7 +1,7 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - BSPar.txt - - - - - - - - - - - - - - - - -
 #
-# BlockSolverConfig for a MultiKnapsackAssignBlock, registering the five
+# BlockSolverConfig for a MultiKnapsackAssignBlock, registering the six
 # Solver to be cross-checked:
 #
 #   - :MILPSolver            the abstract representation of the whole tree
@@ -16,9 +16,12 @@
 #   - BranchAndXSolver       the same, with intDeltaCutOff in its
 #                            relaxation (BXCfg-delta.txt), which fences no
 #                            node in a single solve
+#   - R3BSolver              the Lagrangian dual of a copy in the surrogate
+#                            formulation of Lalonde, Cote and Gendron,
+#                            solved by a BundleSolver (R3BSCfg-srg.txt)
 #
 # The problem being an integer one, the Lagrangian dual is a relaxation of it
-# and the battery declares it so (-R ,r,r), while each Branch-and-Bound
+# and the battery declares it so (-R ,r,r,,,r), while each Branch-and-Bound
 # solves the problem itself.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -28,7 +31,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one
 
-5  # number of (the names of) Solver in this BlockSolverConfig
+6  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 GRBMILPSolver         # name of 1st Solver
@@ -39,8 +42,9 @@ LagrangianDualSolver  # name of 2nd Solver
 LagrangianDualSolver  # name of 3rd Solver
 BranchAndXSolver      # name of 4th Solver
 BranchAndXSolver      # name of 5th Solver
+R3BSolver             # name of 6th Solver
 
-5  # number of ComputeConfig in this BlockSolverConfig
+6  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 *MILPCfg.txt          # ComputeConfig of the :MILPSolver
@@ -50,6 +54,7 @@ BranchAndXSolver      # name of 5th Solver
 *BXCfg.txt            # ComputeConfig of the BranchAndXSolver
 *BXCfg-delta.txt      # ComputeConfig of the BranchAndXSolver with
                       # intDeltaCutOff
+*R3BSCfg-srg.txt      # ComputeConfig of the R3BSolver
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - END BSPar.txt - - - - - - - - - - - - - - - -

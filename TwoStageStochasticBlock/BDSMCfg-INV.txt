@@ -4,10 +4,10 @@
 # A txt description of a BlockSolverConfig for the master problem of the
 # Benders decomposition on the instances in which the expansion is actually
 # built: a Block having a single BundleSolver attached, which drives the
-# (stabilized) cutting-plane loop. It is BDSMCfg.txt with the two parameters
-# that the scale of these instances asks for, i.e. the initial value of t and
-# the accuracy required; with the ones of BDSMCfg.txt the bundle stops short
-# of the optimum on three of the four.
+# (stabilized) cutting-plane loop. It is BDSMCfg.txt with the parameters that
+# the scale of these instances asks for, i.e. the initial value of t, the
+# accuracy required and the threshold of the residual; with the ones of
+# BDSMCfg.txt the bundle stops short of the optimum on three of the four.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -30,13 +30,18 @@ ComputeConfig # exact type of the ComputeConfig object
 1  # f_diff == 0 ==> all non-provided parameters are set to the default value
    # f_diff == 1 ==> all non-provided parameters are not changed
 
-13  # number of integer parameters
+14  # number of integer parameters
 
 # now all the integer parameters
 intMPStbl         0 # stabilization: 0 = proximal, 1 = level,
                     # 2 = doubly stabilized
 intMaxIter   100000 # MaxIter, max number of iterations for each call
 intLogVerb        0 # LogVerb, log verbosity of main Bundle algorithm
+intWZNorm        10 # how || residual || is measured: 2 = Euclidean norm,
+                    # plus 8 = the threshold dblNZEps scales with the
+                    # norm of the first full subgradient, as the design
+                    # Variable have no finite upper bound and only a
+                    # residual 0 certifies the lower bound
 intBPar1         20 # discard items when they have been useless for <this>
                     # iterations
 intBPar2        400 # max bundle size per component
@@ -64,12 +69,12 @@ dblRelAcc      1e-8 # relative accuracy required to solution: with 1e-6 the
                     # scenarios
                     # differ the most, and gives an upper bound instead of a
                     # value
-dblNZEps       1e-6 # stopping parameter: threshold to declare 0 the
+dblNZEps       1e-8 # stopping parameter: threshold to declare 0 the
                     # || residual ||, below which the lower bound is
-                    # certified: with 1e-8 it is not reached when the
-                    # subproblems are solved by a Lagrangian dual, whose
-                    # linearizations are accurate to its own dblRelAcc,
-                    # and the Solver reports the optimum without a bound
+                    # certified: with 1e-6 the bundle stops short of the
+                    # optimum on two instances, with 1e-9 the threshold
+                    # is not reached on hydroinflow and the Solver
+                    # reports the optimum without a bound
 dbltStar       1e+4 # stopping parameter: multiplied to || residual || to
                     # estimate gap
 dblBPar5          4 # first parameter for dynamic max n. of items per

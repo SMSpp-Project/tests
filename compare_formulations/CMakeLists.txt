@@ -22,6 +22,13 @@ foreach (module UCBlock MILPSolver)
     endif ()
 endforeach ()
 
+# the unit test of the verdict of cross_check() on readings written by hand,
+# which needs no Block and no Solver
+add_executable(cross_check_test cross_check_test.cpp ../common_utils.cpp)
+target_include_directories(cross_check_test PRIVATE ..)
+target_link_libraries(cross_check_test PRIVATE SMS++::SMS++)
+add_test(NAME cross_check_unit_test COMMAND cross_check_test)
+
 # Tag this directory's tests with their per-module CI labels
 # (the label map lives in cmake/TestLabels.cmake).
 smspp_label_tests()

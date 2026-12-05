@@ -73,6 +73,7 @@
 #include <getopt.h>
 #include <filesystem>
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <functional>
@@ -456,6 +457,19 @@ double get_obj_value( Solver * slvr , ObjGetter g );
 std::string fmt_obj( double v );
 
 /*--------------------------------------------------------------------------*/
+/// whether @p a and @p b are finite and agree up to the relative tolerance
+/** |a - b| <= t max( 1 , |a| , |b| ). The scale grows with an infinite
+ *  value as fast as the difference does, so without the finiteness test an
+ *  infinite value would agree with any finite one. */
+
+inline bool rel_close( double a , double b , double t )
+{
+ return( std::isfinite( a ) && std::isfinite( b ) &&
+         ( std::abs( a - b ) <=
+           t * std::max( { double( 1 ) , std::abs( a ) , std::abs( b ) } ) ) );
+ }
+
+/*--------------------------------------------------------------------------*/
 /// how a single Solver's result enters the per-instance cross-check
 /** The interval [ lb , ub ] that the Solver claims contains the optimum,
  *  plus the gap eps it is allowed to leave.
@@ -465,8 +479,10 @@ std::string fmt_obj( double v );
  *  about the quality of the answer, and it is what a heuristic returning
  *  ( -inf , ub ], or a relaxation returning [ lb , +inf ), is held to: how
  *  close its one bound has to come to the best opposite bound anybody
- *  proved, see cross_check(). eps = inf claims nothing, eps = NaN means
- *  "the tolerance the cross-check is called with". */
+ *  proved, see cross_check(). eps = inf claims nothing about the quality,
+ *  eps = NaN means "the tolerance the cross-check is called with". Neither
+ *  excuses the absence of the bound itself: a Solver that has a solution
+ *  owes a finite bound on the side it is read on [see cross_check()]. */
 
 struct SolverReading {
  /// which end of the interval is a bound on the optimum of THIS problem
@@ -651,7 +667,7 @@ void apply_solver_verbosity( Block * b );
  *  thing.
  *
  *  With @p always == false the report is only printed when verbose (the -v
- *  option or the `verbose` environment variable) or on a KO verdict: this is
+ *  option) or on a KO verdict: this is
  *  what the tests that re-solve in a loop of modification rounds use, so
  *  their default output stays terse. SolveAll() passes true instead, so the
  *  one cross-check per instance is always visible. */
@@ -716,7 +732,15 @@ std::string reading_token( const SolverReading & r );
  *  returns kLowPrecision, or that stopped on any other condition, promised
  *  nothing and owes nothing beyond correctness, exactly as one whose
  *  \f$\varepsilon_k\f$ is infinite. Infinite bounds are not compared,
- *  there being nothing to compare.
+ *  there being nothing to compare, which is why a Solver that has a
+ *  solution has to give a finite bound whatever its \f$\varepsilon_k\f$:
+ *  a relaxation the one on the side of SolverReading::Valid it bounds this
+ *  problem on, whatever its status, any other Solver one of the two if it
+ *  returned kOK (one stopped on a limit having found nothing promised
+ *  nothing), and none of them a bound at the wrong infinity ( lb = +inf or
+ *  ub = -inf ), which would claim the problem infeasible while saying it
+ *  has a solution. Otherwise the whole line, which contradicts nobody,
+ *  would pass whatever the Solver was asked.
  *
  *  @p verdict_out receives the token ("OK(f)"/"OK(e)"/"OK(u)"/"OK"/"KO",
  *  where OK(f) means at least one reading pinned the optimum from both
@@ -876,6 +900,47 @@ void add_round_options( const std::string & wchg_help );
 bool process_round_option( int opt );
 
 /*--------------------------------------------------------------------------*/
+/// the sequence of Modification of -K k[,seed[,kind]]
+/** After the first solve the tester applies k steps to its Block, each one
+ *  or a few random changes made by the public methods of the Block that
+ *  issue a Modification, the generator of step s being seeded with seed + s;
+ *  kind is a string of letters, each one a change the tester can make (all
+ *  of them if empty). After each step every Solver is computed again and
+ *  cross-checked, and the tree of each BranchAndXSolver is reported [see
+ *  print_tree_stats()]. */
+
+struct ModSeqOptions {
+ Block::Index steps = 0;       ///< number of steps after the first solve
+ unsigned long seed = 1;       ///< the seed of the generator of step 0
+ std::string kind;             ///< what can be changed, empty = all
+ };
+
+extern ModSeqOptions modseq_opts;  ///< the options of -K
+
+/// adds -K, the help of its kind being @p kind_help
+void add_modseq_option( const std::string & kind_help );
+
+/// handles -K, false if @p opt is not it
+bool process_modseq_option( int opt );
+
+/// whether -K allows the change @p c
+bool modseq_allows( char c );
+
+/// one step of -K on @p block, by @p rg: returns what it changed
+using ModSeqStep = std::function< std::string( Block * block ,
+                                               std::mt19937 & rg ) >;
+
+/// the nodes and the kept tree of each BranchAndXSolver of @p block
+/** For each BranchAndXSolver among the Solver of @p block (those registered
+ *  by @p bsc, if given, in its order), one line with its position, the
+ *  nodes evaluated by its last compute() and what this did of the kept
+ *  tree: the leaves, those searched again, the tests that excluded a leaf
+ *  and whether it searched from the root. Nothing in a build without
+ *  BranchAndXSolver. */
+
+void print_tree_stats( Block * block , BlockSolverConfig * bsc = nullptr );
+
+/*--------------------------------------------------------------------------*/
 /// the main of a tester that loads a Block out of a file and cross-checks
 /// its Solver
 /** The Block is a new @p classname, or the one -b names if @p any_class,
@@ -885,11 +950,15 @@ bool process_round_option( int opt );
  *  SolveFormulations() within the tolerance @p tol, and with the reference
  *  objective value of -r. A run whose BlockSolverConfig names no Solver of
  *  this build has nothing to do and returns 77. @p desc is the description
- *  of the tester in its help. Returns the exit code of the tester. */
+ *  of the tester in its help. Given @p step, the tester also takes -K, whose
+ *  steps @p step makes on each copy [see ModSeqOptions], the help of the
+ *  kind being @p kind_help; the optimum of -r is then that of the first
+ *  solve only. Returns the exit code of the tester. */
 
 int load_solve_test( int argc , char ** argv , const std::string & desc ,
                      const std::string & classname , bool any_class = false ,
-                     double tol = 1e-6 );
+                     double tol = 1e-6 , const ModSeqStep & step = nullptr ,
+                     const std::string & kind_help = "" );
 
 /*--------------------------------------------------------------------------*/
 /// the (meta-)BlockConfig of a run: the list of -F, or the one of -B
@@ -1038,7 +1107,8 @@ bool check_relaxation_solutions( Block * block , double tol = 1e-1 ,
 
 /*--------------------------------------------------------------------------*/
 /// print "fo ~ Ref = ref (|diff| = ..., OK/KO)" and return whether OK
-/** Tolerance: |fo - ref| ≤ rel_tol × max(1, |fo|, |ref|).
+/** Tolerance: |fo - ref| ≤ rel_tol × max(1, |fo|, |ref|), with @p fo and
+ *  @p ref finite [see rel_close()].
  *  @p time1 and @p iters are pre-pended for output symmetry with SolveBoth. */
 
 bool CheckRefValue( double fo , double ref ,

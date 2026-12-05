@@ -1,0 +1,52 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - BPar-ND-Arc.txt - - - - - - - - - - - - - - -
+#
+# A txt description of a BlockConfig for MMCFNetworkDesignBlock in the arc
+# formulation: the MMCFBlock is its sub-Block, with one BinaryKnapsackBlock
+# per arc holding the flows of the arc and its design Variable, and the
+# whole problem is in the abstract representation, whose MILP must give the
+# optimum of the monolithic formulation [see nd_test.cpp].
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockConfig # exact type of the Configuration object
+
+1  # the BlockConfig is a "differential" one
+
+2  # version of the BlockConfig format
+# the Configuration for the structure, i.e., the tree of sub-Block
+
+*  # [none]
+# static_constraints
+
+*  # [none]
+# dynamic_constraints
+
+*  # [none]
+# static_variables
+
+SimpleConfiguration<int>
+3  # 3 = arc (formulation)
+# dynamic_variables
+
+*  # [none]
+# objective
+
+*  # [none]
+# is_feasible
+
+*  # [none]
+# is_optimal
+
+*  # [none]
+# solution
+
+*  # [none]
+# extra
+
+*  # [none]
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - END BPar-ND-Arc.txt - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

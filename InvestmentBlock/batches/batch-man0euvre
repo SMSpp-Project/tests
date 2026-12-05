@@ -13,8 +13,12 @@
 # 21, 52 and 105 scenarios, the last three being the ones presented in
 # Berlin), each solved in every formulation of the list and checked against
 # the optimum of PyPSA + HiGHS on the same network, the objective constant
-# included; the two largest ones are in the archive man0euvre of UCBlock,
-# whose directory MAN0EUVRE_DIR gives [see CMakeLists.txt]
+# included; the 12-day cases are also run with the InvestmentBlock over the
+# scenario tree of MultiStageStochasticBlock/batches/batch-man0euvre, whose
+# extensive form is that of the flat network, held to the same reference
+# [see pypsa_instances/man0euvre_tree_generator.py]. The two largest ones
+# are in the archive man0euvre of UCBlock, whose directory MAN0EUVRE_DIR
+# gives [see CMakeLists.txt]
 
 # shared CLI/run helpers - - - - - - - - - - - - - - - - - - - - - - - - - -
 source "$(dirname "$0")/../../batch_common.sh"
@@ -29,6 +33,10 @@ REF_OBJ[man0euvre_d2_s3_ib.nc]=1.9157803319e+10
 REF_OBJ[man0euvre_d12_s21_ib.nc]=5.1751526045307e+10
 REF_OBJ[man0euvre_d12_s52_ib.nc]=4.5017820099946e+10
 REF_OBJ[man0euvre_d12_s105_ib.nc]=4.5387194852802e+10
+# the trees, o<k> being the number of outer realizations
+REF_OBJ[man0euvre_d12_s21_o3_mssb_ib.nc]=5.1751526045307e+10
+REF_OBJ[man0euvre_d12_s52_o21_mssb_ib.nc]=4.5017820099946e+10
+REF_OBJ[man0euvre_d12_s105_o21_mssb_ib.nc]=4.5387194852802e+10
 
 # run all the instances - - - - - - - - - - - - - - - - - - - - - - - - - - -
 dir="${MAN0EUVRE_DIR:-../../UCBlock/data/nc4/pypsa-data/man0euvre}"

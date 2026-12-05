@@ -22,10 +22,12 @@ python instance_generator.py <UCBlock output> <InvestmentBlock output>
 |---|---|
 | `instance_generator.py` | every Excel test network, in both the UCBlock and the InvestmentBlock form, from one seeded build (the InvestmentBlock form with `InvestmentBlock-BS2`); with `--carriers`, those with buses that are not electric also in the carrier form, `<case>_carriers` |
 | `pollutant_generator.py` | one of them with the global constraints of PyPSA on the dispatch, which pypsa2smspp translates into the pollutant budgets of UCBlock |
-| `tree_instance_generator.py` | the scenario trees of the stochastic batches, from the networks `gen_tree_instance.py` of pypsa2smspp writes; with `--tssb`, also the flat two-stage equivalent of a tree, and with `--carriers`, every form also in the carrier form, `<file>_carriers` |
+| `tree_instance_generator.py` | the scenario trees of the stochastic batches, from the networks `gen_tree_instance.py` of pypsa2smspp writes; with `--tssb`, also the flat two-stage equivalent of a tree, with `--det`, the first scenario of a tree as a deterministic network in the UCBlock and the InvestmentBlock form, and with `--carriers`, every form also in the carrier form, `<file>_carriers` |
 | `nuclear_generator.py` | a single-bus network whose nuclear generator is written as a ThermalUnitBlock and then as a NuclearUnitBlock with one family of operating rules at a time; PyPSA has no such rules, so the reference is the optimum of SMS++ itself |
 | `references/gen_pypsaeur_nuclear.py` | the same from a PyPSA-Eur network |
 | `references/gen_modular_tssb.py`, `emit_modular_tssb.py`, `solve_modular_tssb.py` | a two-stage family whose first stage builds whole modules of solar and wind, its conversion and its PyPSA reference |
+| `man0euvre_tree_generator.py` | the 12-day cases of Man0euVRE (the networks of the workflow cases-man0euvre of RESILIENT-instances) as scenario trees whose outer realizations are the climate years, with the design in the UCBlock of each scenario and in an InvestmentBlock over the tree, held to the optimum of the flat network |
+| `sddp_instance_generator.py` | the flat networks of the trees as SDDPBlocks at the capacities of their two-stage optimum, with one stage and with stages of 6 hours, and the mean optimum of their scenarios by PyPSA |
 | `references/extensive_thermal_tssb.py` | the deterministic equivalent of the thermal two-stage family of pypsa2smspp (`gen_thermal_tssb.py`), solved by PyPSA |
 
 ## The configuration of the InvestmentBlock

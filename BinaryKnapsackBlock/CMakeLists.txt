@@ -25,9 +25,12 @@ if (TARGET SMS++::BinaryKnapsackBlock)
                               SMS++::MILPSolver)
     endif ()
 
+    # the trees of its BranchAndXSolver are reported by -K
     if (TARGET SMS++::BranchAndXSolver)
         target_link_libraries(BinaryKnapsackBlock_test PRIVATE
                               SMS++::BranchAndXSolver)
+        target_compile_definitions(BinaryKnapsackBlock_test PRIVATE
+                                   HAVE_BranchAndXSolver)
     endif ()
 
     smspp_install(BinaryKnapsackBlock_test)
