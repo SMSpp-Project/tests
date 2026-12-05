@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `UCBlock_test/thermal`: the setters of the data of ThermalUnitBlock (maximum
+  power, availability, costs, initial power and up/down time, replicate), by
+  range and by subset, in the seven formulations with and without the
+  perspective cuts, each checked against the optimum of the changed instance
+  written by serialize() and read again; an initial up/down time that would
+  make Variable appear must be refused
+
 - `-K k[,seed[,kind]]` of the testers of `GeneralizedAssignmentBlock` and of
   `BinaryKnapsackBlock` (on the instances of `-C`): after the first solve,
   `k` steps of one to three random changes made by the methods of the

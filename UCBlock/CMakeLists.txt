@@ -66,6 +66,8 @@ if (TARGET SMS++::UCBlock)
         add_test(NAME UCBlock_test/pollutant
                  COMMAND UCBlock_test --pollutant
                  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+        # the setters of the data of ThermalUnitBlock, in every formulation,
+        # against the changed instance written and read again
         add_test(NAME UCBlock_test/thermal
                  COMMAND UCBlock_test --thermal
                  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})

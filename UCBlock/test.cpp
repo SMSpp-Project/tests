@@ -27,14 +27,16 @@
  * the setters of ThermalUnitBlock on an instance it writes itself: eight time
  * instants of demand, two thermal units with ramps, start-up and shut-down
  * limits, minimum up and down times and different initial conditions, and a
- * SlackUnitBlock. For each formulation of the units (3bin, T, pt, DP, SU, SD,
- * SUSD, and 3bin with the perspective cuts) and for each setter of the data
- * of a unit, by range and by subset, the instance is solved, the data are
- * changed with the :MILPSolver attached and the instance is solved again;
+ * SlackUnitBlock. For each formulation of the units (the seven that
+ * TUBForm.txt lists, and the same with the perspective cuts of
+ * TUBForm-PC.txt) and for each setter of the data of a unit, by range and by
+ * subset, the instance is solved, the data are changed with the :MILPSolver
+ * attached and the instance is solved again;
  * this optimum must be that of the changed instance written by serialize()
- * and read from scratch. Changing the initial up/down time changes the
- * structure of the formulation, and set_init_updown_time() must refuse it
- * once the Variable have been generated.
+ * and read from scratch. The initial up/down time is changed so that the unit
+ * stays in the same state, which keeps the Variable; one that switches it off
+ * would make Variable appear, and set_init_updown_time() must refuse it once
+ * they have been generated.
  *
  * Called as UCBlock_test --pollutant, with no other argument, the tester
  * instead checks the pollutant budget constraints of UCBlock.
@@ -1441,12 +1443,6 @@ static int test( void )
 
 namespace thermal {
 
-/// the formulations of ThermalUnitBlock, as in its BlockConfig [see TUBCfg.txt]
-
-static const std::vector< std::pair< int , const char * > > Formulations = {
- { 0 , "3bin" } , { 1 , "T" } , { 2 , "pt" } , { 3 , "DP" } , { 4 , "SU" } ,
- { 5 , "SD" } , { 6 , "SUSD" } , { 8 , "3bin+PC" } };
-
 /// the data of the two thermal units [see the file comment]
 
 struct Unit {
@@ -1512,25 +1508,15 @@ static std::string write( void )
  }
 
 /*--------------------------------------------------------------------------*/
-/// loads the instance with the given formulation of the thermal units, and
-/// attaches the :MILPSolver to it, asking for an exact optimum
+/// loads the instance, gives both thermal units the BlockConfig bc (one of
+/// those of TUBForm.txt and TUBForm-PC.txt) and attaches the :MILPSolver
 
-static UCBlock * load( const std::string & path , int formulation )
+static UCBlock * load( const std::string & path , Configuration * bc )
 {
  auto uc = pollutant::load( path );
- for( Block::Index u = 0 ; u < 2 ; ++u ) {
-  auto bc = new BlockConfig;
-  bc->f_static_variables_Configuration =
-                                  new SimpleConfiguration< int >( formulation );
-  uc->get_unit_block( u )->set_BlockConfig( bc );
-  }
+ for( Block::Index u = 0 ; u < 2 ; ++u )
+  b_config_Block( uc->get_unit_block( u ) , bc , "" );
  pollutant::attach( uc );
- auto solver = uc->get_registered_solvers().front();
- for( const char * par : { "dblRelAcc" , "dblAbsAcc" } ) {
-  const auto idx = solver->dbl_par_str2idx( par );
-  if( idx < Inf< Solver::idx_type >() )
-   solver->set_par( idx , 1e-9 );
-  }
  return( uc );
  }
 
@@ -1545,46 +1531,51 @@ struct Change {
 static std::vector< Change > changes( void )
 {
  using V = std::vector< double >;
- auto modb = []( void ) { return( eModBlck ); };
- return( {
-  { "set_maximum_power( range )" , [ & ]( ThermalUnitBlock * tub ) {
+ return {
+  { "set_maximum_power( range )" , []( ThermalUnitBlock * tub ) {
     static const V v = { 80 , 70 , 90 };
-    tub->set_maximum_power( v.begin() , Block::Range( 2 , 5 ) , modb() ,
-                            modb() ); } } ,
-  { "set_maximum_power( subset )" , [ & ]( ThermalUnitBlock * tub ) {
+    tub->set_maximum_power( v , Block::Range( 2 , 5 ) , eModBlck ,
+                            eModBlck ); } } ,
+  { "set_maximum_power( subset )" , []( ThermalUnitBlock * tub ) {
     static const V v = { 75 , 85 };
-    tub->set_maximum_power( v.begin() , Block::Subset( { 1 , 4 } ) , true ,
-                            modb() , modb() ); } } ,
-  { "set_availability( range )" , [ & ]( ThermalUnitBlock * tub ) {
+    tub->set_maximum_power( v , Block::Subset( { 1 , 4 } ) , true ,
+                            eModBlck , eModBlck ); } } ,
+  { "set_availability( range )" , []( ThermalUnitBlock * tub ) {
     static const V v = { 0.5 , 0.6 };
-    tub->set_availability( v.begin() , Block::Range( 3 , 5 ) , modb() ,
-                           modb() ); } } ,
-  { "set_availability( subset )" , [ & ]( ThermalUnitBlock * tub ) {
+    tub->set_availability( v , Block::Range( 3 , 5 ) , eModBlck ,
+                           eModBlck ); } } ,
+  { "set_availability( subset )" , []( ThermalUnitBlock * tub ) {
     static const V v = { 0.7 , 0.4 };
-    tub->set_availability( v.begin() , Block::Subset( { 2 , 6 } ) , true ,
-                           modb() , modb() ); } } ,
-  { "set_startup_costs( range )" , [ & ]( ThermalUnitBlock * tub ) {
+    tub->set_availability( v , Block::Subset( { 2 , 6 } ) , true ,
+                           eModBlck , eModBlck ); } } ,
+  { "set_startup_costs( range )" , []( ThermalUnitBlock * tub ) {
     static const V v = { 50 , 60 , 70 , 80 , 90 , 100 , 110 , 120 };
-    tub->set_startup_costs( v.begin() , Block::Range( 0 , 8 ) , modb() ,
-                            modb() ); } } ,
-  { "set_const_term( subset )" , [ & ]( ThermalUnitBlock * tub ) {
+    tub->set_startup_costs( v , Block::Range( 0 , 8 ) , eModBlck ,
+                            eModBlck ); } } ,
+  { "set_const_term( subset )" , []( ThermalUnitBlock * tub ) {
     static const V v = { 500 , 400 };
-    tub->set_const_term( v.begin() , Block::Subset( { 3 , 5 } ) , true ,
-                         modb() , modb() ); } } ,
-  { "set_linear_term( range )" , [ & ]( ThermalUnitBlock * tub ) {
+    tub->set_const_term( v , Block::Subset( { 3 , 5 } ) , true ,
+                         eModBlck , eModBlck ); } } ,
+  { "set_linear_term( range )" , []( ThermalUnitBlock * tub ) {
     static const V v = { 40 , 45 , 50 };
-    tub->set_linear_term( v.begin() , Block::Range( 2 , 5 ) , modb() ,
-                          modb() ); } } ,
-  { "set_quad_term( subset )" , [ & ]( ThermalUnitBlock * tub ) {
+    tub->set_linear_term( v , Block::Range( 2 , 5 ) , eModBlck ,
+                          eModBlck ); } } ,
+  { "set_quad_term( subset )" , []( ThermalUnitBlock * tub ) {
     static const V v = { 0.1 , 0.2 };
-    tub->set_quad_term( v.begin() , Block::Subset( { 3 , 4 } ) , true ,
-                        modb() , modb() ); } } ,
-  { "set_initial_power( range )" , [ & ]( ThermalUnitBlock * tub ) {
+    tub->set_quad_term( v , Block::Subset( { 3 , 4 } ) , true ,
+                        eModBlck , eModBlck ); } } ,
+  { "set_initial_power( range )" , []( ThermalUnitBlock * tub ) {
     const V v = { tub->get_min_power( 0 ) + 5 };
-    tub->set_initial_power( v.begin() , Block::Range( 0 , 1 ) , modb() ,
-                            modb() ); } } ,
-  { "scale" , [ & ]( ThermalUnitBlock * tub ) {
-    static_cast< UnitBlock * >( tub )->scale( 1.5 , modb() , modb() ); } } } );
+    tub->set_initial_power( v , Block::Range( 0 , 1 ) , eModBlck ,
+                            eModBlck ); } } ,
+  { "set_init_updown_time( same state )" , []( ThermalUnitBlock * tub ) {
+    // two more instants in the same state, which leaves the Variable alone
+    const int init = tub->get_init_up_down_time();
+    const std::vector< int > v = { init > 0 ? init + 2 : init - 2 };
+    tub->set_init_updown_time( v , Block::Range( 0 , 1 ) , eModBlck ,
+                               eModBlck ); } } ,
+  { "replicate" , []( ThermalUnitBlock * tub ) {
+    tub->replicate( 2 , eModBlck , eModBlck ); } } };
  }
 
 /*--------------------------------------------------------------------------*/
@@ -1592,17 +1583,11 @@ static std::vector< Change > changes( void )
 
 static int test( void )
 {
- for( const auto & name : pollutant::SolverNames )
-  if( auto solver = Solver::new_Solver( name ) ) {
-   delete solver;
-   pollutant::solver_name = name;
-   break;
-   }
-
- if( pollutant::solver_name.empty() ) {
-  std::cout << "no :MILPSolver in this build, nothing to check" << std::endl;
+ pollutant::solver_name = first_Solver_of( pollutant::SolverNames ,
+				           "the checks of the thermal setters" );
+ if( pollutant::solver_name.empty() )
   return( 0 );
-  }
+
  std::cout << "solving with " << pollutant::solver_name << std::endl;
 
  pollutant::dir = std::filesystem::temp_directory_path() /
@@ -1611,54 +1596,62 @@ static int test( void )
  const auto path = write();
  const auto copy = ( pollutant::dir / "thermal-copy.nc4" ).string();
 
- for( const auto & [ formulation , fname ] : Formulations ) {
-  std::cout << fname << std::endl;
-  for( const auto & change : changes() )
-   for( Block::Index u = 0 ; u < 2 ; ++u ) {
-    const std::string what = std::string( change.name ) + " on unit " +
-                             std::to_string( u );
-    double v1 = std::numeric_limits< double >::quiet_NaN();
-    double v2 = v1;
-    try {
-     // the change with the Solver attached
-     auto uc = load( path , formulation );
-     pollutant::solve( uc );
-     change.apply( static_cast< ThermalUnitBlock * >(
-                                               uc->get_unit_block( u ) ) );
-     v1 = pollutant::solve( uc );
-     static_cast< Block * >( uc )->serialize( copy , eBlockFile );
-     pollutant::release( uc );
+ // the seven formulations of the units, without and with the perspective
+ // cuts, read from the directory the test is run in
+ auto plain = read_formulations( "TUBForm.txt" );
+ auto cuts = read_formulations( "TUBForm-PC.txt" );
+ for( auto vl : { plain , cuts } )
+  for( auto formulation : vl->f_value ) {
+   std::cout << scaling::formulation( formulation ) << std::endl;
+   for( const auto & change : changes() )
+    for( Block::Index u = 0 ; u < 2 ; ++u ) {
+     const std::string what = std::string( change.name ) + " on unit " +
+                              std::to_string( u );
+     double v1 = std::numeric_limits< double >::quiet_NaN();
+     double v2 = v1;
+     try {
+      // the change with the Solver attached
+      auto uc = load( path , formulation );
+      pollutant::solve( uc );
+      change.apply( static_cast< ThermalUnitBlock * >(
+                                                uc->get_unit_block( u ) ) );
+      v1 = pollutant::solve( uc );
+      static_cast< Block * >( uc )->serialize( copy , eBlockFile );
+      pollutant::release( uc );
 
-     // the changed data read from scratch
-     auto fresh = load( copy , formulation );
-     v2 = pollutant::solve( fresh );
-     pollutant::release( fresh );
+      // the changed data read from scratch
+      auto fresh = load( copy , formulation );
+      v2 = pollutant::solve( fresh );
+      pollutant::release( fresh );
 
-     pollutant::check( pollutant::near( v1 , v2 ) ,
-                       what + ": " + std::to_string( v1 ) + " == " +
-                       std::to_string( v2 ) );
+      pollutant::check( pollutant::near( v1 , v2 ) ,
+                        what + ": " + std::to_string( v1 ) + " == " +
+                        std::to_string( v2 ) );
+      }
+     catch( std::exception & e ) {
+      pollutant::check( false , what + ": " + e.what() );
+      }
      }
-    catch( std::exception & e ) {
-     pollutant::check( false , what + ": " + e.what() );
-     }
+
+    // an initial up/down time that switches the unit off makes Variable
+   // appear, which is refused once they are generated
+   auto uc = load( path , formulation );
+   pollutant::solve( uc );
+   bool refused = false;
+   try {
+    const std::vector< int > v = { -5 };
+    static_cast< ThermalUnitBlock * >( uc->get_unit_block( 0 ) )->
+     set_init_updown_time( v , Block::Range( 0 , 1 ) , eModBlck ,
+                           eModBlck );
     }
-
-  // the initial up/down time changes the structure, which is refused
-  auto uc = load( path , formulation );
-  pollutant::solve( uc );
-  bool refused = false;
-  try {
-   const std::vector< int > v = { 5 };
-   static_cast< ThermalUnitBlock * >( uc->get_unit_block( 0 ) )->
-    set_init_updown_time( v.begin() , Block::Range( 0 , 1 ) , eModBlck ,
-                          eModBlck );
+   catch( std::logic_error & ) {
+    refused = true;
+    }
+   pollutant::check( refused , "set_init_updown_time() is refused" );
+   pollutant::release( uc );
    }
-  catch( std::logic_error & ) {
-   refused = true;
-   }
-  pollutant::check( refused , "set_init_updown_time() is refused" );
-  pollutant::release( uc );
-  }
+ delete plain;
+ delete cuts;
 
  std::filesystem::remove_all( pollutant::dir );
 
