@@ -1541,11 +1541,11 @@ static std::vector< Change > changes( void )
     tub->set_maximum_power( v , Block::Subset( { 1 , 4 } ) , true ,
                             eModBlck , eModBlck ); } } ,
   { "set_availability( range )" , []( ThermalUnitBlock * tub ) {
-    static const V v = { 0.5 , 0.6 };
+    static const V v = { 0.8 , 0.9 };
     tub->set_availability( v , Block::Range( 3 , 5 ) , eModBlck ,
                            eModBlck ); } } ,
   { "set_availability( subset )" , []( ThermalUnitBlock * tub ) {
-    static const V v = { 0.7 , 0.4 };
+    static const V v = { 0.9 , 0.75 };
     tub->set_availability( v , Block::Subset( { 2 , 6 } ) , true ,
                            eModBlck , eModBlck ); } } ,
   { "set_startup_costs( range )" , []( ThermalUnitBlock * tub ) {
