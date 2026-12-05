@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `-w` of the tester of `MasterProblemBlock`, a diagonal metric of the
+  proximal term given to every master problem [see
+  `MasterProblemBlock::set_metric()`], and the change 256 of its rounds,
+  a new metric with the cuts kept as they are; `batch` runs the shapes
+  with it, primal and dual, and its changes are 511 by default
+
 - `UCBlock_test/thermal`: the setters of the data of ThermalUnitBlock (maximum
   power, availability, costs, initial power and up/down time, replicate), by
   range and by subset, in the seven formulations with and without the

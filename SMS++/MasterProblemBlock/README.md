@@ -7,8 +7,9 @@ masters of [PolyhedralFunctionBlock](../PolyhedralFunctionBlock), those that
 the build has) with the first one, in the status, in the value of the master
 problem and in the step, while the master problem is changed as a bundle
 method changes it (cuts added and removed, serious steps, t, the box, the
-lower bounds, the level and the linear part); what is generated and what is
-compared is described at the head of `test.cpp`.
+lower bounds, the level, the linear part and the diagonal metric of the
+proximal term); what is generated and what is compared is described at the
+head of `test.cpp`.
 
 The usage of the executable is the following:
 
@@ -25,15 +26,18 @@ The usage of the executable is the following:
        -g, --global <0|1>  a global lower bound [0]
        -r, --xref <tol>    the first dual master also with the lazy
                            reference of tolerance tol [0]
+       -w, --metric <0|1>  a diagonal metric of the proximal term, not
+                           with -l [0]
 
 besides the options -e, -k, -n, -m and -q of the rounds of changes.
 
 `batch` sweeps all these axes, with short cuts (4 variables, 20 cuts) and
 long ones (100 variables, 5 cuts) and with one component or five, one seed
 each, the dual master problems also with the lazy reference of tolerance 1,
-and is the test of the CI; `batch-long` runs the same sweep on larger
-master problems (up to 1000 variables or 200 cuts), over 5 seeds and 50
-rounds, to be run by hand.
+the primal and dual ones also with a diagonal metric, and is the test of
+the CI; `batch-long` runs the same sweep on larger master problems (up to
+1000 variables or 200 cuts), over 5 seeds and 50 rounds, to be run by
+hand.
 
 A makefile is also provided that builds the executable including the
 `MILPSolver` and `BDMinQuadSolver` modules (and, obviously, the core SMS++

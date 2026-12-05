@@ -17,14 +17,16 @@
 # bound, lower bounds on the components, box and linear part, and over the
 # dual master problems of the shapes, with and without box, linear part and
 # vertical rows, whose first Solver is also given the lazy reference of
-# tolerance xref [see -r of the tester].
+# tolerance xref [see -r of the tester], and last over the master problems
+# of the shapes, primal and dual, whose proximal term has a diagonal metric
+# [see -w of the tester].
 #
 # Tunable via environment variables:
 #   - shapes: list of "N:K:M" (default: "4:1:20 4:5:20 100:1:5 100:5:5")
 #   - empties: list of "N:K:M" with M = 0 (default: "4:3:0 100:5:0")
 #   - lbs, levels, boxes, lins, verts: the values of each axis (defaults:
 #     "0 1", "0 1", "0 1 2", "0 1", "0 0.3")
-#   - what:  bit-mask of changes (default: 255, all of them)
+#   - what:  bit-mask of changes (default: 511, all of them)
 #   - iter:  number of rounds (default: 10)
 #   - nchg:  number of changes per round (default: 3)
 #   - pchg:  probability of each kind of change (default: 0.5)
@@ -41,7 +43,7 @@ levels=${levels:-"0 1"}
 boxes=${boxes:-"0 1 2"}
 lins=${lins:-"0 1"}
 verts=${verts:-"0 0.3"}
-what=${what:-255}
+what=${what:-511}
 iter=${iter:-10}
 nchg=${nchg:-3}
 pchg=${pchg:-0.5}
@@ -114,6 +116,20 @@ for shape in $shapes; do
         for (( seed = 0 ; seed < seeds ; seed++ )); do
           run_case -N $N -K $K -M $M -L 0 -l 0 -x $box -b $lin -V $vert \
             -d 1 -r $xref
+        done
+      done
+    done
+  done
+done
+# the diagonal metric of the proximal term, primal and dual
+for shape in $shapes; do
+  IFS=: read -r N K M <<< "$shape"
+  for D in 0 1; do
+    for box in 0 2; do
+      for lin in 0 1; do
+        for (( seed = 0 ; seed < seeds ; seed++ )); do
+          run_case -N $N -K $K -M $M -L 0 -l 0 -x $box -b $lin -V 0 \
+            -d $D -w 1
         done
       done
     done

@@ -35,8 +35,15 @@
  * same way and solved again; what is changed is coded bit-wise in -k: 1
  * cuts added, 2 cuts removed, 4 the centre moved to x_bar + d of the first
  * Solver (the serious step), with the values F_k( x_bar ) at the new
- * centre, 8 t, 16 the box, 32 the lower bounds, 64 the level and 128 the
- * linear part.
+ * centre, 8 t, 16 the box, 32 the lower bounds, 64 the level, 128 the
+ * linear part and 256 the metric.
+ *
+ * With -w 1 the proximal term has the diagonal metric w of
+ * MasterProblemBlock::set_metric(), i.e., it is
+ * \f$ ( 1 / 2t ) \sum_j d_j^2 / w_j \f$, with the w_j drawn between 0.1
+ * and 10 on a logarithmic scale; the value and the closed form of the step
+ * below have it too. It is only given with the proximal stabilization,
+ * i.e., without -l.
  *
  * With -r tol and the dual master problem, a copy of the master problem of
  * the first Solver is given the lazy reference of tolerance tol [see
@@ -96,6 +103,7 @@ static int linpart = 0;   ///< 1: a linear part b (-b)
 static int dualmode = 0;  ///< 1: the dual master problem (-d)
 static int glbmode = 0;   ///< 1: a global lower bound (-g)
 static double xref = 0;   ///< tolerance of the lazy reference (-r)
+static int metric = 0;    ///< 1: a diagonal metric of the proximal term (-w)
 
 static const double vtol = 1e-6;  ///< relative tolerance on the value
 static const double dtol = 1e-5;  ///< relative tolerance on d
@@ -124,6 +132,7 @@ static std::vector< double > F;       ///< F_k( x_bar )
 static std::vector< double > LB;      ///< the lower bounds
 static std::vector< double > L , Ub;   ///< the box
 static std::vector< double > bvec;    ///< the linear part
+static std::vector< double > wvec;    ///< the metric, empty if none
 static double t = 1;                  ///< the proximal parameter
 static double lev = Inf< double >();  ///< the level
 static double GLB = -Inf< double >();  ///< the global lower bound
@@ -196,6 +205,19 @@ static Cut new_cut( int k )
  }
 
 /*--------------------------------------------------------------------------*/
+// weights between 0.1 and 10 on a logarithmic scale, if there is a metric
+
+static void new_metric( void )
+{
+ wvec.clear();
+ if( metric && ( ! level ) ) {
+  wvec.resize( nvar );
+  for( auto & wj : wvec )
+   wj = std::pow( 10.0 , U( rg ) );
+  }
+ }
+
+/*--------------------------------------------------------------------------*/
 
 static void new_box( void )
 {
@@ -263,6 +285,7 @@ static void generate( void )
    bj = 0.5 * U( rg );
  t = 0.1 + 10 * Z( rg );
  new_level();
+ new_metric();
  }
 
 /*--------------------------------------------------------------------------*/
@@ -285,6 +308,8 @@ static void set_GLB( MasterProblemBlock * m )
 static MasterProblemBlock * build( Configuration * bsc , double tol = 0 )
 {
  auto mpb = new MasterProblemBlock();
+ if( ! wvec.empty() )
+  mpb->set_metric( wvec );
  mpb->configure( ! dualmode , ncmp * bsize , nvar , ncmp , {} , {} ,
 		 level ? MasterProblemBlock::kDoublyStabilized
 		       : MasterProblemBlock::kProximal );
@@ -428,12 +453,20 @@ static void change( void )
    bj = 0.5 * U( rg );
   on_all( [ & ]( MasterProblemBlock * m ) { m->set_linear_part( bvec ); } );
   }
+
+ // a new metric, as a bundle method may give it at a serious step, with
+ // the cuts kept as they are
+ if( ( ! wvec.empty() ) && happens( 256 ) ) {
+  new_metric();
+  on_all( [ & ]( MasterProblemBlock * m ) { m->set_metric( wvec ); } );
+  }
  }
 
 /*--------------------------------------------------------------------------*/
 // the value of the master problem at the step d, out of the data of the
 // tester and not of the Solver: max( GLB , b d + sum_k max( LB_k ,
-// max_i b_i + g_i x ) ) + || d ||^2 / 2 t at x = x_bar + d, the max
+// max_i b_i + g_i x ) ) + sum_j d_j^2 / 2 t w_j at x = x_bar + d (w = 1
+// without a metric), the max
 // including F_k( x_bar ) for a fictitious bound, and the largest violation
 // by x of a vertical row or of the box, relative to the largest | x_j |
 // (and 1)
@@ -445,7 +478,7 @@ static double value_of( const std::vector< double > & d , double & viol )
  for( int j = 0 ; j < nvar ; ++j ) {
   x[ j ] += d[ j ];
   v += bvec[ j ] * d[ j ];
-  dd += d[ j ] * d[ j ];
+  dd += d[ j ] * d[ j ] / ( wvec.empty() ? 1.0 : wvec[ j ] );
   viol = std::max( { viol , L[ j ] - x[ j ] , x[ j ] - Ub[ j ] } );
   }
  double xn = 1;
@@ -470,6 +503,17 @@ static double value_of( const std::vector< double > & d , double & viol )
   v = std::max( v , GLB );
  viol /= xn;  // relative to the size of x
  return( v + dd / ( 2 * t ) );
+ }
+
+/*--------------------------------------------------------------------------*/
+// the largest weight of the metric, 1 without one
+
+static double wmax( void )
+{
+ double m = 1;
+ for( double wj : wvec )
+  m = std::max( m , wj );
+ return( m );
  }
 
 /*--------------------------------------------------------------------------*/
@@ -533,17 +577,18 @@ static bool solve( const std::string & what )
     dd = std::max( dd , std::abs( m.d[ j ] - ref.d[ j ] ) );
     dn = std::max( dn , std::abs( ref.d[ j ] ) );
     }
-   // d = - t z*, and z* is as accurate as the Solver: the error on d is
-   // measured against t as well, as for the closed form below
-   same = same && ( dd <= dtol * std::max( { 1.0 , dn , t } ) );
+   // d = - t W z*, and z* is as accurate as the Solver: the error on d is
+   // measured against t times the largest weight as well, as for the
+   // closed form below
+   same = same && ( dd <= dtol * std::max( { 1.0 , dn , t * wmax() } ) );
    }
   verdict += same ? " OK" : " KO";
   AllPassed &= same;
   }
  // with no cuts at all and no level, the step is known in closed form:
  // with the global lower bound the model is that bound alone and d = 0,
- // otherwise the stabilization alone gives the projection of - t b on the
- // box [see MasterProblemBlock::solve_master()]
+ // otherwise the stabilization alone gives the projection of - t W b on
+ // the box [see MasterProblemBlock::solve_master()]
  if( cuts.empty() && ( ! level ) && ( ! lbmode ) )
   for( const auto & m : masters ) {
    if( m.na || ( ( m.status != Solver::kOK ) &&
@@ -551,13 +596,14 @@ static bool solve( const std::string & what )
     continue;
    double dd = 0;
    for( int j = 0 ; j < nvar ; ++j ) {
-    double dj = glbmode ? 0 : - t * bvec[ j ];
+    double dj = glbmode ? 0
+			: - t * ( wvec.empty() ? 1.0 : wvec[ j ] ) * bvec[ j ];
     if( boxmode )
      dj = std::min( std::max( dj , L[ j ] - x_bar[ j ] ) ,
 		    Ub[ j ] - x_bar[ j ] );
     dd = std::max( dd , std::abs( m.d[ j ] - dj ) );
     }
-   if( dd > dtol * std::max( 1.0 , t ) ) {
+   if( dd > dtol * std::max( 1.0 , t * wmax() ) ) {
     verdict += " " + m.name + " d is not the closed form";
     AllPassed = false;
     }
@@ -607,6 +653,9 @@ static bool process_specific_arg( int opt )
   case( 'r' ):
    Str2Sthg( optarg , xref );
    return( true );
+  case( 'w' ):
+   Str2Sthg( optarg , metric );
+   return( true );
   default:
    return( false );
   }
@@ -622,15 +671,16 @@ int main( int argc , char ** argv )
 
  docopt_desc = "SMS++ Solver of a MasterProblemBlock test.\n";
  filename_optional = true;
- round_opts = { 0 , 255 , 20 , 3 , 0.5 };
+ round_opts = { 0 , 511 , 20 , 3 , 0.5 };
  add_round_options( "                                    1 cuts added, "
 		    "2 cuts removed,\n"
 		    "                                    4 serious step, "
 		    "8 t, 16 box,\n"
 		    "                                    32 lower bounds, "
 		    "64 level,\n"
-		    "                                    128 linear part\n" );
- short_opts += "N:K:M:V:L:l:x:b:d:g:r:";
+		    "                                    128 linear part,\n"
+		    "                                    256 metric\n" );
+ short_opts += "N:K:M:V:L:l:x:b:d:g:r:w:";
  const std::vector< option > my_opts = {
   { "nvar" , required_argument , nullptr , 'N' } ,
   { "ncmp" , required_argument , nullptr , 'K' } ,
@@ -642,7 +692,8 @@ int main( int argc , char ** argv )
   { "linear" , required_argument , nullptr , 'b' } ,
   { "dual" , required_argument , nullptr , 'd' } ,
   { "global" , required_argument , nullptr , 'g' } ,
-  { "xref" , required_argument , nullptr , 'r' }
+  { "xref" , required_argument , nullptr , 'r' } ,
+  { "metric" , required_argument , nullptr , 'w' }
   };
  long_opts.insert( std::prev( long_opts.end() ) , my_opts.begin() ,
 		   my_opts.end() );
@@ -664,7 +715,10 @@ int main( int argc , char ** argv )
 	 "  -r, --xref <tol>                the first dual master also with "
 	 "the\n"
 	 "                                  lazy reference of tolerance tol "
-	 "[0]\n";
+	 "[0]\n"
+	 "  -w, --metric <0|1>              a diagonal metric of the "
+	 "proximal\n"
+	 "                                  term, not with -l [0]\n";
  process_args( argc , argv , process_specific_arg );
  require_solver_config();
 
