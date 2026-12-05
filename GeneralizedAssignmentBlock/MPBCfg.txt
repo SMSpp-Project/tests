@@ -39,8 +39,8 @@ intRelaxIntVars 1 # nonzero if the continuous relaxation is solved
 intCutSepPar    7 # separate user cuts + lazy constraints
 intMaxThread    1 # single-threaded for deterministic master reproducibility
 # All specific CPLEX parameter (uncomment based on Solver)
-#CPXPARAM_LPMethod                4   # 0 = auto, 1 = primal, 2 = dual, 4 =
-                                      # barrier, 6 = concurrent
+#CPXPARAM_QPMethod                4   # the master is a QP: 0 = auto,
+                                      # 1 = primal, 2 = dual, 4 = barrier
 #CPXPARAM_Preprocessing_Presolve  0   # disable presolve for reproducibility
 #CPXPARAM_Emphasis_Numerical      1   # numerical precision emphasis
 
