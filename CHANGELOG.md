@@ -15,8 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   integer variables, bounded continuous ones, a maximization, two kinds of
   infeasible instance), and cross-checks the `FASTQPAMILPSolver`, with its
   defaults and three variants, against `GRBMILPSolver` and `CPXMILPSolver`
-  (`BSPar.txt`), checking the solution each of them writes on the data; the
-  batteries `batch-paper` and `batch-edge`
+  (`BSPar.txt`), checking the solution each of them writes on the data, and
+  the `FASTQPAMILPSolver` by its check of the optimality conditions
+  (`dblKKTTol`), which on a problem with no integer variable checks its dual
+  solution too; the batteries `batch-paper` and `batch-edge`
 - `SMSpp_TESTS_IMPORT` (`OFF` by default, and only with
   `SMSpp_BUILD_MODULE`): the testers import the C++20 modules of SMS++ and
   of the modules they test instead of including their headers

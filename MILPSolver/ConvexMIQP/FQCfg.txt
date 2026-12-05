@@ -2,9 +2,10 @@
 # - - - - - - - - - - - - - - - - FQCfg.txt - - - - - - - - - - - - - - - - -
 #
 # A ComputeConfig for the FASTQPAMILPSolver, the branch-and-bound on the
-# duals of the continuous relaxations with FAST-QPA, with its defaults
-# and a time limit; the variants of BSPar.txt are differential overrides
-# of it.
+# duals of the continuous relaxations with FAST-QPA, with its defaults,
+# a time limit and the check of the optimality conditions, which on a
+# problem with no integer variable checks the dual solution too; the
+# variants of BSPar.txt are differential overrides of it.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -18,10 +19,11 @@ ComputeConfig # exact type of the ComputeConfig object
 # now all the integer parameters
 intLogVerb  0  # silence the solver
 
-1  # number of double parameters
+2  # number of double parameters
 
 # now all the double parameters
-dblMaxTime  60  # seconds
+dblMaxTime  60    # seconds
+dblKKTTol   1e-6  # the check of the optimality conditions
 
 0  # number of string parameters
 
