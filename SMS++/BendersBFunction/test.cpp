@@ -232,17 +232,22 @@ int main( int argc , char ** argv )
  // reading command line parameters - - - - - - - - - - - - - - - - - - - - -
  // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
- if( argc < 2 ) {
+ docopt_desc = "SMS++ BendersBFunction test on the CWL instances.\n";
+ filename_optional = true;
+ process_args( argc , argv );
+
+ if( optind >= argc ) {
   std::cerr << "The instances, as the directory containing them or as the "
             << "files, must be provided as arguments." << std::endl;
-  std::cerr << "Usage: " << argv[ 0 ] << " PATH [ PATH ... ]" << std::endl;
+  std::cerr << "Usage: " << argv[ 0 ] << " [ -v [ level ] ] PATH [ PATH ... ]"
+            << std::endl;
   return( 1 );
  }
 
- // each argument is an instance file, or a directory each file of which is
- // one, save manual.txt and readme.txt
+ // each positional argument is an instance file, or a directory each file of
+ // which is one, save manual.txt and readme.txt
  std::vector< std::filesystem::path > instances;
- for( int i = 1 ; i < argc ; ++i )
+ for( int i = optind ; i < argc ; ++i )
   if( std::filesystem::is_directory( argv[ i ] ) ) {
    for( const auto & file : std::filesystem::directory_iterator( argv[ i ] ) )
     if( ( file.path().filename() != "manual.txt" ) &&

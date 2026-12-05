@@ -1,0 +1,25 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - TUBForm-strict.txt  - - - - - - - - - - - - - -
+#
+# The formulations of the BlockConfig of a ThermalUnitBlock that the strict
+# battery compares: the T formulation with Perspective Cuts, with the
+# spinning reserves in their own rows (TUBCfg-T-PC.txt) and in the rows that
+# bound the active power (TUBCfg-T-PC-TRes.txt), which must give the same
+# optimum [see batch-strict].
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+SimpleConfiguration<std::vector<Configuration*>>  # exact type
+
+2  # number of formulations
+
+# now all the formulations - - - - - - - - - - - - - - - - - - - - - - - - -
+*TUBCfg-T-PC.txt        # 1st formulation: T-PC
+*TUBCfg-T-PC-TRes.txt   # 2nd formulation: T-PC with the reserves in T
+
+# end of the formulations - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END TUBForm-strict.txt  - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

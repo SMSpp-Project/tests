@@ -567,9 +567,7 @@ static bool SolveBoth( void )
    bool ok = false;
    std::string verdict = "KO";
    bool decided = false;
-   if( hs1st && hs2nd && ( abs( fo1st - fo2nd ) <= 2e-6 *
-			   max( double( 1 ) , max( abs( fo1st ) ,
-						   abs( fo2nd ) ) ) ) ) {
+   if( hs1st && hs2nd && rel_close( fo1st , fo2nd , 2e-6 ) ) {
     ok = true; verdict = "OK(f)"; decided = true;
     }
 

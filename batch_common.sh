@@ -97,14 +97,12 @@ print_header() {
 #   - tees stdout/stderr to $mlf if set (else stdout only)
 #   - exits 1 if the invocation returns non-zero
 #
-# The extended per-round log is enabled uniformly, for every test, via the
-# `verbose` environment variable (e.g. `verbose=1 ./batch ...` or
-# `verbose=1 ctest ...`): the test binaries read it from the inherited
-# environment, so it works regardless of whether a test understands the -v
-# option. Do NOT append -v here: tests that parse positional arguments by hand
-# would mis-read it. A number asks for that level, `verbose=2 ./batch ...`
-# being what gives the log of each Solver, which is the only way to have it
-# from inside a battery.
+# The extended per-round log is asked for by the shell variable `verbose`
+# (e.g. `verbose=1 ./batch ...` or `verbose=1 ctest ...`), which run_test
+# turns into the -v option of the tester, put before its arguments: a number
+# asks for that level, `verbose=2 ./batch ...` giving the log of each Solver,
+# and 0 or nothing for none. A program that is not a tester, and so does not
+# understand -v, is run by run_cmd, which does all the rest the same.
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # the Frank-Wolfe decomposition of the same instance
@@ -177,10 +175,12 @@ report_skipped() {
 }
 trap report_skipped EXIT
 
-run_test() {
-    local _exe=$1
-    shift
-    print_header "$*"
+# Usage: run_logged <header> <exe> <args...>
+# the run of run_test and run_cmd, under the header given
+run_logged() {
+    local _hdr=$1 _exe=$2
+    shift 2
+    print_header "${_hdr}"
     if [ -z "${mlf}" ]; then
         "${_exe}" "$@"
     else
@@ -189,11 +189,35 @@ run_test() {
     local _rv=$?
     if [ ${_rv} -eq 77 ]; then
         SKIPPED_RUNS=$(( SKIPPED_RUNS + 1 ))
-        SKIPPED_NAMES+=( "$*" )
+        SKIPPED_NAMES+=( "${_hdr}" )
         return 0
     fi
     if [ ${_rv} -ne 0 ]; then
         exit 1
     fi
+}
+
+# Usage: verbose_opt
+# prints the -v option that the shell variable `verbose` asks for, or nothing:
+# run_test puts it before the arguments of the tester, and a battery that runs
+# a tester by itself (its output piped or parsed) writes $(verbose_opt) there
+verbose_opt() {
+    case "${verbose:-0}" in
+        0) ;;
+        *[!0-9]*) printf '%s\n' -v ;;
+        *) printf '%s\n' "-v${verbose}" ;;
+    esac
+}
+
+run_test() {
+    local _exe=$1
+    shift
+    run_logged "$*" "${_exe}" $(verbose_opt) "$@"
+}
+
+run_cmd() {
+    local _exe=$1
+    shift
+    run_logged "$*" "${_exe}" "$@"
 }
 

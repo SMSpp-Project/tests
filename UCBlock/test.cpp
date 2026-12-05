@@ -325,7 +325,8 @@ static void check( bool ok , const std::string & what )
 
 static bool near( double a , double b )
 {
- return( std::abs( a - b ) <= Eps * std::max( 1.0 , std::abs( b ) ) );
+ return( std::isfinite( a ) && std::isfinite( b ) &&
+         ( std::abs( a - b ) <= Eps * std::max( 1.0 , std::abs( b ) ) ) );
  }
 
 /*--------------------------------------------------------------------------*/
@@ -960,7 +961,8 @@ static void check( bool ok , const std::string & what )
 
 static bool near( double a , double b )
 {
- return( std::abs( a - b ) <= Eps * std::max( 1.0 , std::abs( b ) ) );
+ return( std::isfinite( a ) && std::isfinite( b ) &&
+         ( std::abs( a - b ) <= Eps * std::max( 1.0 , std::abs( b ) ) ) );
  }
 
 /*--------------------------------------------------------------------------*/

@@ -24,10 +24,10 @@
 # again and the rules that a start-up brings into play are exercised too;
 # each unit has spinning
 # reserves and reactive power, and is run in four regimes: energy only, a
-# rewarded spinning reserve (TUDPS_RESCOST), a priced reactive power
-# (TUDPS_QCOST) and a few rounds of changes of the costs, plus a run with
-# part of the modulation variables fixed (TUDPS_FIXMOD). In CI only the first
-# unit of the first seed of each family is run.
+# rewarded spinning reserve (-s), a priced reactive power (-o) and a few
+# rounds of changes of the costs, plus a run with part of the modulation
+# variables fixed (-x). In CI only the first unit of the first seed of each
+# family is run.
 
 # shared CLI/run helpers - - - - - - - - - - - - - - - - - - - - - - - - - -
 source "$(dirname "$0")/../../batch_common.sh"
@@ -66,12 +66,12 @@ fi
 
 for f in $files; do
   run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 0 -F "$forms" -n 0
-  TUDPS_RESCOST=-0.05 \
-   run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 0 -F "$forms" -n 0
-  TUDPS_QCOST=-0.01 \
-   run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 0 -F "$forms" -n 0
-  TUDPS_FIXMOD=7 \
-   run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 0 -F "$forms" -n 0
+  run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 0 -F "$forms" -n 0 \
+   -s -0.05
+  run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 0 -F "$forms" -n 0 \
+   -o -0.01
+  run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 0 -F "$forms" -n 0 \
+   -x 7
   run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 7 -F "$forms" -n 5
 done
 

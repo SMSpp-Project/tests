@@ -1,0 +1,202 @@
+#!/usr/bin/env bash
+#
+# usage: batch-pypsa < exe file > < par file > < log file >
+#        < exe file > = path of sddp_solver, default ./sddp_solver
+#        < par file > = BlockSolverConfig of the training, default
+#                       SDDPSCfg-sddp.txt
+#        < log file > = name of log file, default no log
+#
+# the PyPSA-Eur network of the stochastic batches (network_small_fewsectors,
+# 24 hours, the 9 scenarios of the trees c3_d3_both and c3_d3_hydro, whose
+# hydro inflow changes too) as pypsa2smspp writes it as an SDDPBlock, the
+# hydro units being the state: at the capacities of the optimum of the
+# two-stage problem, the capital costs zeroed (an SDDPBlock has no
+# first-stage design) and the scenarios equally likely (SDDPSolver takes them
+# so), each SDDPBlock in a directory of its own with the UCBlocks of its
+# stages [see pypsa_instances/sddp_instance_generator.py]. In <name>_sddp1,
+# one stage, the simulation of a scenario with null cuts is the operational
+# problem of that scenario, hence the mean over the scenarios must be the
+# optimum of PyPSA + HiGHS on the same network; in <name>_sddp4, 4 stages of
+# 6 hours, the ParallelSDDPSolver trains the cuts and the scenarios are
+# simulated on them, a policy that does not see the stages to come, hence
+# the mean must not be below that optimum. Every scenario is simulated twice,
+# with HiGHS (SDDPSCfg-sddp-sim.txt) and with GUROBI
+# (SDDPSCfg-sddp-sim-GRB.txt) as the Solver of the UCBlock of a stage, and
+# the two must agree. The instances are in the data of UCBlock, whose
+# directory SDDP_PYPSA_DIR gives
+
+# shared CLI/run helpers - - - - - - - - - - - - - - - - - - - - - - - - - -
+source "$(dirname "$0")/../../batch_common.sh"
+DEFAULT_EXE=./sddp_solver
+DEFAULT_PAR=SDDPSCfg-sddp.txt
+parse_batch_args "$@"
+
+# the absolute paths of the executable and of the suite, where the
+# configurations are, since sddp_solver is run in a directory of its own
+[[ "${exe}" == */* ]] && exe="$( cd "$( dirname "${exe}" )" && pwd )/$( \
+    basename "${exe}" )"
+suite="$( cd "$( dirname "$0" )/.." && pwd )"
+
+# reference objective values dictionary - - - - - - - - - - - - - - - - - - -
+# each entry: [ network ] = PyPSA + HiGHS on the operational network, i.e.,
+# the mean cost of operation at the capacities of the two-stage optimum
+declare -A REF_OBJ
+P=smspp_network_small_fewsectors__snap24
+REF_OBJ[${P}__c3_d3_both]=2.4083651378893e+08
+REF_OBJ[${P}__c3_d3_hydro]=2.8509319854048e+08
+
+# the Solver of the UCBlock of a stage in the simulations, compared; the
+# second one only where GUROBI is in the build [see CMakeLists.txt]
+read -r -a SIMS <<< \
+     "${SDDP_SIMS:-SDDPSCfg-sddp-sim.txt SDDPSCfg-sddp-sim-GRB.txt}"
+
+# relative tolerance on the values compared
+EPS="${EPS:-1e-9}"
+
+# one thread, unless the caller says otherwise
+export OMP_NUM_THREADS="${OMP_NUM_THREADS:-1}"
+
+work="$( mktemp -d )"
+trap 'rm -rf "${work}"; report_skipped' EXIT
+
+# output - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+say() {
+    if [ -z "${mlf}" ]; then
+        printf "%b\n" "$*"
+    else
+        printf "%b\n" "$*" >> "${mlf}"
+    fi
+}
+
+# runs sddp_solver in the working directory, its output in the given log
+run_tool() {
+    local _log=$1
+    shift
+    ( cd "${work}" && "${exe}" "$@" ) > "${work}/${_log}" \
+        2> "${work}/${_log}.err"
+    local _rv=$?
+    if [ ${_rv} -ne 0 ]; then
+        say "${RED}sddp_solver $* returned ${_rv}${NC}" >&2
+        cat "${work}/${_log}" "${work}/${_log}.err" >&2
+        exit 1
+    fi
+}
+
+# the value after the given label in a log
+value_of() {
+    grep -m1 "^$2" "${work}/$1" | awk '{ print $NF }'
+}
+
+# whether a is within EPS of b, or above b if the third argument is "ge"
+agree() {
+    awk -v a="$1" -v b="$2" -v e="${EPS}" -v ge="$3" 'BEGIN {
+        m = ( b < 0 ? -b : b ); if( m < 1 ) m = 1
+        d = a - b; if( ge == "ge" ) exit( ( d >= -e * m ) ? 0 : 1 )
+        if( d < 0 ) d = -d; exit( ( d <= e * m ) ? 0 : 1 ) }'
+}
+
+# the upper bounds of the simulations of all the scenarios of the SDDPBlock
+# in the given directory, on the given cuts, with the given BlockSolverConfig
+simulate() {
+    local _dir=$1 _cuts=$2 _ns=$3 _scfg=$4 _ub _sub i
+    _sub=$( basename "${_dir}" )
+    for (( i = 0 ; i < _ns ; i++ )); do
+        run_tool "sim_${_sub}_${_scfg}_${i}.log" -s -i ${i} "${cfg[@]}" \
+                 -p "${_dir}/" -S "${_scfg}" -l "${_cuts}" -d "${_sub}" \
+                 "${_dir}/SDDPBlock.nc4"
+        _ub=$( value_of "sim_${_sub}_${_scfg}_${i}.log" "Upper bound:" )
+        [ -n "${_ub}" ] || { say "${RED}no upper bound${NC}" >&2; exit 1; }
+        printf "%s " "${_ub}"
+    done
+}
+
+# the mean of the given values
+mean() {
+    awk 'BEGIN { for( i = 1 ; i < ARGC ; i++ ) s += ARGV[ i ]
+                 printf "%.13e", s / ( ARGC - 1 ) }' "$@"
+}
+
+# simulates the scenarios with each BlockSolverConfig of SIMS, checks that
+# they agree scenario by scenario, and prints the mean of the first ones
+simulate_all() {
+    local _dir=$1 _cuts=$2 _ns=$3 _first _other i
+    read -r -a _first <<< "$( simulate "${_dir}" "${_cuts}" "${_ns}" \
+                                       "${SIMS[0]}" )"
+    [ ${#_first[@]} -eq "${_ns}" ] || return 1
+    for _scfg in "${SIMS[@]:1}"; do
+        read -r -a _other <<< "$( simulate "${_dir}" "${_cuts}" "${_ns}" \
+                                           "${_scfg}" )"
+        [ ${#_other[@]} -eq "${_ns}" ] || return 1
+        for (( i = 0 ; i < _ns ; i++ )); do
+            if ! agree "${_other[$i]}" "${_first[$i]}"; then
+                say "  ${RED}scenario ${i}: ${_scfg} ${_other[$i]}," \
+                    "${SIMS[0]} ${_first[$i]}${NC}" >&2
+                return 1
+            fi
+        done
+    done
+    mean "${_first[@]}"
+}
+
+# run all the instances - - - - - - - - - - - - - - - - - - - - - - - - - - -
+dir="${SDDP_PYPSA_DIR:-../../UCBlock/data/nc4/pypsa-data/sddp}"
+[[ "${dir}" == /* ]] || dir="$( cd "${dir}" 2> /dev/null && pwd )"
+cfg=( -c "${suite}/" -B InnerBCfg-sddp.txt )
+failed=0
+n=0
+for what in "${dir}"/smspp_*_sddp1; do
+    # skip if pattern did not match any instance
+    if [ ! -f "$what/SDDPBlock.nc4" ]; then
+      continue
+    fi
+    net=$(basename "$what" _sddp1)
+    ref=${REF_OBJ[$net]}
+    if [ -z "$ref" ]; then
+      echo "No reference objective defined for network: $net"
+      exit 1
+    fi
+    # c<n>_d<m> in the name: n climate years times m demands each
+    ns=$( sed -E 's/.*_c([0-9]+)_d([0-9]+).*/\1 \2/' <<< "${net}" | \
+          awk '{ print $1 * $2 }' )
+    n=$(( n + 1 ))
+    print_header "${net} ${ref}"
+
+    # one stage: the operational problem of each scenario
+    mkdir -p "${work}/${net}_sddp1"
+    verdict="${GREEN}OK${NC}"
+    if one=$( simulate_all "$what" "$what/zero_cuts.nc4" "${ns}" ); then
+        agree "${one}" "${ref}" || { verdict="${RED}KO${NC}"; failed=1; }
+    else
+        verdict="${RED}KO: a Solver failed or they differ${NC}"; failed=1
+    fi
+    say "  1 stage: mean of ${ns} simulations ${one}  Ref ${ref}" \
+        "-> ${verdict}"
+
+    # 4 stages: training, then the scenarios on its cuts
+    four="${dir}/${net}_sddp4"
+    [ -f "${four}/SDDPBlock.nc4" ] || continue
+    mkdir -p "${work}/${net}_sddp4"
+    run_tool "train_${net}.log" "${cfg[@]}" -p "${four}/" -S "${par}" \
+             -d "${net}_sddp4" "${four}/SDDPBlock.nc4"
+    solve=$( grep -m1 "^Solve 0" "${work}/train_${net}.log" )
+    verdict="${GREEN}OK${NC}"
+    if mean=$( simulate_all "${four}" \
+                   "${net}_sddp4/BellmanValuesOUT.nc4" "${ns}" ); then
+        agree "${mean}" "${ref}" ge || { verdict="${RED}KO${NC}"; failed=1; }
+    else
+        verdict="${RED}KO: a Solver failed or they differ${NC}"; failed=1
+    fi
+    say "  4 stages: ${solve#*: }"
+    say "  4 stages: mean of ${ns} simulations ${mean}  Ref ${ref}" \
+        "-> ${verdict}"
+done
+
+# a directory with no instance is an archive that is not there
+if [ "$n" -eq 0 ]; then
+  echo "No instance in $dir"
+  exit 1
+fi
+
+# the end - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+exit ${failed}

@@ -223,8 +223,12 @@ static AbstractBlock * build_toy( void )
 
 int main( int argc , char ** argv )
 {
- if( argc > 1 )
-  solver_name = argv[ 1 ];
+ docopt_desc = "SMS++ AbstractBlock::mirror() test.\n";
+ filename_optional = true;   // the positional is the name of the Solver
+ process_args( argc , argv );
+
+ if( ! filename.empty() )
+  solver_name = filename;
  else
   solver_name = first_Solver_of( SolverNames ,
                                  "the checks of the mirrored Block" );

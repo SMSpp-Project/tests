@@ -47,9 +47,11 @@ if (TARGET SMS++::MultiStageStochasticBlock)
 
     # Add a test for each batch file (batch-ec for the two-stage MSSB
     # instances, batch-ec-3s for the three-stage ones, batch-pypsa for the
-    # multi-stage counterpart of the PyPSA family)
-    file(GLOB BATCH_FILES "${CMAKE_CURRENT_SOURCE_DIR}/batches/batch-ec*"
-                          "${CMAKE_CURRENT_SOURCE_DIR}/batches/batch-pypsa")
+    # multi-stage counterpart of the PyPSA family, batch-man0euvre for the
+    # trees of the cases of Man0euVRE)
+    set(BATCH_DIR "${CMAKE_CURRENT_SOURCE_DIR}/batches")
+    file(GLOB BATCH_FILES "${BATCH_DIR}/batch-ec*" "${BATCH_DIR}/batch-pypsa"
+                          "${BATCH_DIR}/batch-man0euvre")
     foreach (BATCH_FILE ${BATCH_FILES})
         # Remove the source directory prefix to get the batch name
         string(REPLACE "${CMAKE_CURRENT_SOURCE_DIR}/" "" BATCH_NAME
@@ -65,11 +67,30 @@ if (TARGET SMS++::MultiStageStochasticBlock)
         # subdirectory just adds a dependency without redefining the test.
         set_tests_properties(MSSB_test/${BATCH_NAME}
                              PROPERTIES FIXTURES_REQUIRED uc_nc4_extracted)
+        # the two largest cases of batch-man0euvre, in an archive of their
+        # own [see the CMakeLists.txt of UCBlock], are a test apart,
+        # labelled berlin alone [see below]
+        if (BATCH_NAME MATCHES "batch-man0euvre")
+            add_test(NAME MSSB_test/${BATCH_NAME}/berlin
+                     COMMAND ${SMSpp_BASH}
+                             "${BATCH_FILE}" "$<TARGET_FILE:MSSB_test>"
+                     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+            set_tests_properties(MSSB_test/${BATCH_NAME}/berlin PROPERTIES
+                    FIXTURES_REQUIRED uc_man0euvre_extracted
+                    ENVIRONMENT "MAN0EUVRE_DIR=../../UCBlock/data/man0euvre")
+        endif ()
     endforeach ()
 endif ()
 
 # Tag this directory's tests with their per-module CI labels
 # (the label map lives in cmake/TestLabels.cmake).
 smspp_label_tests()
+
+# The cases of Man0euVRE presented in Berlin are run on demand (ctest -L
+# berlin), neither by the CI nor by the nightly, which leave the label out
+if (TEST MSSB_test/batches/batch-man0euvre/berlin)
+    set_tests_properties(MSSB_test/batches/batch-man0euvre/berlin
+                         PROPERTIES LABELS berlin)
+endif ()
 
 # --------------------------------------------------------------------------- #

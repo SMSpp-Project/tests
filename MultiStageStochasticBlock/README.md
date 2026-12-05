@@ -61,6 +61,10 @@ instances in `batches/` (currently `UCBlock`).
   (default `GRBMILPSolver`) on the deterministic equivalent.
 - `MILPCfg.txt` — `ComputeConfig` of the `:MILPSolver` (continuous
   relaxation, used to match the `EnergyCommunity.jl` linear reference).
+- `BSPar-MS-GRB-dual.txt` — the `HiGHSMILPSolver` of `MILPCfg.txt` with the
+  dual simplex in place of the interior point method, and the
+  `GRBMILPSolver` of `MILPCfg-GRB.txt`, checked against each other on the
+  trees of Man0euVRE (`batches/batch-man0euvre`).
 - `InnerBCfg.txt` — "meta"-`BlockConfig` mapping each inner-Block
   classname (`ThermalUnitBlock`, `DCNetworkBlock`, ...) to its own
   `BlockConfig` (`TUBCfg.txt`, `DCNBCfg.txt`, `ACBCfg.txt`,

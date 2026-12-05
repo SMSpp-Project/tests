@@ -83,7 +83,12 @@ formulation of `HQPDistForms.txt`, given with `-F`, a pair of a
   without it, as it is and with the `Objective` of each level at value
   about 1 (`intLevelScale`), and in the convex regime, whose master is a
   `BundleSolver` with the trust region (`InnerBSCfg-bds-box.txt`,
-  `BDSMCfg-box.txt`), with the same scale.
+  `BDSMCfg-box.txt`), with the same scale;
+
+- F2, the structure of F1 with the `HQPSolver` of
+  `HQPDistBSCfg-bds-keep.txt`, the Benders decomposition of
+  `InnerBSCfg-bds-keep.txt`, which keeps its reformulation from a level to
+  the next one, and which therefore wants an `HQPDistBlock` of its own.
 
 The `HQPSolver` of each formulation follow those of the `HQPBlock`, and
 those of the previous formulation, in the positions of `-E`, `-X` and

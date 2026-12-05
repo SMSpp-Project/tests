@@ -129,6 +129,52 @@ if (TARGET SMS++::InvestmentBlock AND TARGET SMS++::UCBlock AND
                  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
     endif ()
 
+    # the PyPSA-Eur network as SDDPBlocks of pypsa2smspp, simulated and
+    # trained by sddp_solver against the optimum of PyPSA on the same
+    # operational network [see batches-sddp/batch-pypsa]; the simulations
+    # with GUROBI only where it is in the build
+    if (TARGET sddp_solver)
+        list(APPEND CMAKE_MODULE_PATH ${SMSpp_CMAKE_DIR})
+        find_package(GUROBI QUIET)
+        add_test(NAME sddp_solver/batches-sddp/batch-pypsa
+                 COMMAND ${SMSpp_BASH}
+                         ${CMAKE_CURRENT_SOURCE_DIR}/batches-sddp/batch-pypsa
+                         $<TARGET_FILE:sddp_solver>
+                 WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+        set_tests_properties(sddp_solver/batches-sddp/batch-pypsa
+                             PROPERTIES FIXTURES_REQUIRED uc_nc4_extracted)
+        if (NOT GUROBI_FOUND)
+            set_tests_properties(sddp_solver/batches-sddp/batch-pypsa
+                    PROPERTIES ENVIRONMENT "SDDP_SIMS=SDDPSCfg-sddp-sim.txt")
+        endif ()
+
+        # the cases of Man0euVRE as SDDPBlocks, in the same way [see
+        # batches-sddp/batch-man0euvre]: d12_s21 from the data of UCBlock,
+        # the two largest cases from its archive man0euvre, in a test apart
+        # labelled berlin alone [see below]
+        set(_batch ${CMAKE_CURRENT_SOURCE_DIR}/batches-sddp/batch-man0euvre)
+        set(_env "")
+        if (NOT GUROBI_FOUND)
+            set(_env "SDDP_SIMS=SDDPSCfg-sddp-sim.txt")
+        endif ()
+        add_test(NAME sddp_solver/batches-sddp/batch-man0euvre
+                 COMMAND ${SMSpp_BASH} ${_batch} $<TARGET_FILE:sddp_solver>
+                 WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+        set_tests_properties(sddp_solver/batches-sddp/batch-man0euvre
+                             PROPERTIES FIXTURES_REQUIRED uc_nc4_extracted)
+        if (_env)
+            set_tests_properties(sddp_solver/batches-sddp/batch-man0euvre
+                                 PROPERTIES ENVIRONMENT "${_env}")
+        endif ()
+        add_test(NAME sddp_solver/batches-sddp/batch-man0euvre/berlin
+                 COMMAND ${SMSpp_BASH} ${_batch} $<TARGET_FILE:sddp_solver>
+                 WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+        list(APPEND _env "MAN0EUVRE_DIR=../../UCBlock/data/man0euvre")
+        set_tests_properties(sddp_solver/batches-sddp/batch-man0euvre/berlin
+                PROPERTIES FIXTURES_REQUIRED uc_man0euvre_extracted
+                ENVIRONMENT "${_env}")
+    endif ()
+
     # the networks of UCBlock with the design in the units, converted by
     # design_converter, which is built in tools/, against the networks of
     # InvestmentBlock written with the design in an InvestmentBlock [see
@@ -154,6 +200,10 @@ smspp_label_tests()
 # berlin), neither by the CI nor by the nightly, which leave the label out
 if (TEST IB_test/batches/batch-man0euvre/berlin)
     set_tests_properties(IB_test/batches/batch-man0euvre/berlin
+                         PROPERTIES LABELS berlin)
+endif ()
+if (TEST sddp_solver/batches-sddp/batch-man0euvre/berlin)
+    set_tests_properties(sddp_solver/batches-sddp/batch-man0euvre/berlin
                          PROPERTIES LABELS berlin)
 endif ()
 

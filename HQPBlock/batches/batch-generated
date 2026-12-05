@@ -51,6 +51,10 @@
 # between the slacks and the regularization leaves its slacks free by about
 # 1e-6 within that gap, which the next level, built on them, turns into up
 # to 2e-4 on its value (e.g., the last level of the kinds of levels).
+#
+# The 26th, the only one of HQPDistBSCfg-bds-keep.txt, is the 23rd with the
+# reformulation kept from a level to the next one, on an HQPDistBlock of its
+# own, and it is held to the same tolerances.
 
 # run from the test directory so HQPBlock_test reads its config files
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -64,7 +68,7 @@ DEFAULT_PAR=BSPar.txt
 parse_batch_args "$@"
 
 run_test "$exe" -S "$par" -F HQPDistForms.txt \
-  -E ,,,,,,1e-5,1e-5,1e-5,1e-5,1e-5,1e-5,,,,,,,,,5e-5,,1e-5,1e-5,3e-4 \
-  -X ,,,,,,,,,,,,,,,,,,,,,,1e-2,,3e-3 -I 1:13,4:14
+  -E ,,,,,,1e-5,1e-5,1e-5,1e-5,1e-5,1e-5,,,,,,,,,5e-5,,1e-5,1e-5,3e-4,1e-5 \
+  -X ,,,,,,,,,,,,,,,,,,,,,,1e-2,,3e-3,1e-2 -I 1:13,4:14
 
 # the end - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
