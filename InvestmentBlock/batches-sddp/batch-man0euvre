@@ -66,7 +66,11 @@ read -r -a SIMS <<< \
 # the BlockSolverConfig of the training, compared; the second one only where
 # the Lagrangian dual and its master problem, GUROBI, are in the build [see
 # CMakeLists.txt]
-read -r -a TRAINS <<< "${SDDP_TRAINS:-${par} SDDPSCfg-sddp-LD.txt}"
+# the training with the Lagrangian dual is left to the local runs, since on
+# 12 stages it takes longer than a CI runner allows
+trains="${par} SDDPSCfg-sddp-LD.txt"
+[ -n "$CI" ] && trains="${par}"
+read -r -a TRAINS <<< "${SDDP_TRAINS:-${trains}}"
 
 # relative tolerance on the values compared
 EPS="${EPS:-1e-9}"

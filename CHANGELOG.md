@@ -17,7 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   HiGHS and GUROBI as on the others: the backward and forward values of a
   training must be finite, and the mean of the simulations no lower than the
   optimum of PyPSA; only where GUROBI, which solves the master problem of
-  the dual, is in the build
+  the dual, is in the build, and in `batch-man0euvre` only outside CI, where
+  the 12 stages take longer than a runner allows
 
 - `UCBlock_test/thermal`: the setters of the data of ThermalUnitBlock (maximum
   power, availability, costs, initial power and up/down time, replicate), by
@@ -252,6 +253,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   former
 
 ### Changed
+
+- `InvestmentBlock/batches-sddp/batch-pypsa` holds the simulations on the
+  cuts of 4 stages, as `batch-man0euvre` those of 12, only to a mean of each
+  Solver no lower than the optimum of PyPSA, no longer to HiGHS and GUROBI
+  agreeing scenario by scenario: the stages have more than one optimal
+  release of the water, from which the two Solvers may take different ones
 
 - no tester reads its verbosity from the environment any more: `run_test`
   of `batch_common.sh` turns the shell variable `verbose` of the battery

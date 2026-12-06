@@ -21,8 +21,12 @@
 # simulated on them, a policy that does not see the stages to come, hence
 # the mean must not be below that optimum. Every scenario is simulated twice,
 # with HiGHS (SDDPSCfg-sddp-sim.txt) and with GUROBI
-# (SDDPSCfg-sddp-sim-GRB.txt) as the Solver of the UCBlock of a stage, and
-# the two must agree. The cuts of <name>_sddp4 are trained twice, with HiGHS
+# (SDDPSCfg-sddp-sim-GRB.txt) as the Solver of the UCBlock of a stage: with
+# one stage the two must agree scenario by scenario, while with 4 the
+# stages have more than one optimal release of the water, from which the
+# two Solvers may take different ones, and the next stages follow different
+# paths, so that each mean is only held not to be below the optimum, as in
+# batch-man0euvre. The cuts of <name>_sddp4 are trained twice, with HiGHS
 # in both passes (the < par file >) and with the Lagrangian dual of the
 # UCBlock in the backward pass (SDDPSCfg-sddp-LD.txt), and the scenarios are
 # simulated on each set of cuts. The stages are linear programs (pypsa2smspp
@@ -30,8 +34,8 @@
 # only within the accuracy of the bundle, and its cuts differ from those of
 # HiGHS by as much and lead to another policy; the policy is simulated by
 # HiGHS and GUROBI all the same, hence its cost is that of a policy that
-# does not see the stages to come, and it is held to the same checks at the
-# same EPS: the two Solvers agree and the mean is not below the optimum. A
+# does not see the stages to come, and it is held to the same check at the
+# same EPS: each mean is not below the optimum. A
 # training also has to give finite backward and forward values. The
 # instances are in the data of UCBlock, whose directory SDDP_PYPSA_DIR gives
 
@@ -160,6 +164,19 @@ simulate_all() {
     mean "${_first[@]}"
 }
 
+# the mean of the simulations of the scenarios with each BlockSolverConfig of
+# SIMS, one per line
+simulate_each() {
+    local _dir=$1 _cuts=$2 _ns=$3 _ubs
+    for _scfg in "${SIMS[@]}"; do
+        read -r -a _ubs <<< "$( simulate "${_dir}" "${_cuts}" "${_ns}" \
+                                         "${_scfg}" )"
+        [ ${#_ubs[@]} -eq "${_ns}" ] || return 1
+        mean "${_ubs[@]}"
+        echo
+    done
+}
+
 # run all the instances - - - - - - - - - - - - - - - - - - - - - - - - - - -
 dir="${SDDP_PYPSA_DIR:-../../UCBlock/data/nc4/pypsa-data/sddp}"
 [[ "${dir}" == /* ]] || dir="$( cd "${dir}" 2> /dev/null && pwd )"
@@ -204,24 +221,28 @@ for what in "${dir}"/smspp_*_sddp1; do
         run_tool "train_${out}.log" "${cfg[@]}" -p "${four}/" \
                  -S "${train}" -d "${out}" "${four}/SDDPBlock.nc4"
         solve=$( grep -m1 "^Solve 0" "${work}/train_${out}.log" )
-        verdict="${GREEN}OK${NC}"
-        mean=""
         read -r bw fw <<< "$( awk '{ for( i = 1 ; i < NF ; i++ ) {
             if( $i == "backward" ) b = $( i + 1 )
             if( $i == "forward" ) f = $( i + 1 ) }
             print b, f }' <<< "${solve}" )"
-        if ! finite "${bw}" || ! finite "${fw}"; then
-            verdict="${RED}KO: not finite${NC}"; failed=1
-        elif mean=$( simulate_all "${four}" "${out}/BellmanValuesOUT.nc4" \
-                         "${ns}" ); then
-            agree "${mean}" "${ref}" ge || \
-                { verdict="${RED}KO${NC}"; failed=1; }
-        else
-            verdict="${RED}KO: a Solver failed or they differ${NC}"; failed=1
-        fi
         say "  4 stages, ${train}: ${solve#*: }"
-        say "  4 stages, ${train}: mean of ${ns} simulations ${mean}  Ref" \
-            "${ref} -> ${verdict}"
+        if ! finite "${bw}" || ! finite "${fw}"; then
+            say "  4 stages, ${train}: ${RED}KO: not finite${NC}"; failed=1
+        elif means=$( simulate_each "${four}" \
+                          "${out}/BellmanValuesOUT.nc4" "${ns}" ); then
+            k=0
+            while read -r mean; do
+                verdict="${GREEN}OK${NC}"
+                agree "${mean}" "${ref}" ge || \
+                    { verdict="${RED}KO${NC}"; failed=1; }
+                say "  4 stages, ${train}, ${SIMS[$k]}: mean of ${ns}" \
+                    "simulations ${mean}  Ref ${ref} -> ${verdict}"
+                k=$(( k + 1 ))
+            done <<< "${means}"
+        else
+            say "  4 stages, ${train}: ${RED}KO: a Solver failed${NC}"
+            failed=1
+        fi
     done
 done
 
