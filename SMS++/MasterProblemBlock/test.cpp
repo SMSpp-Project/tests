@@ -54,6 +54,8 @@
  * a point x_ref that lags behind x_bar, and is compared with it as any
  * other Solver is.
  *
+ * With -v 2, the time of the solves of each Solver is printed at the end.
+ *
  * \author Donato Meoli \n
  *         Dipartimento di Informatica \n
  *         Universita' di Pisa \n
@@ -65,6 +67,7 @@
 /*--------------------------------------------------------------------------*/
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <iomanip>
 #include <iostream>
@@ -150,6 +153,7 @@ struct Master
  std::string name;
  bool na = false;  ///< true if its Solver does not handle the master
  int status = 0;
+ double secs = 0;   ///< the time of its solves
  double value = 0;  ///< the value of the master problem at d
  double viol = 0;   ///< the violation of the rows and of the box by d
  std::vector< double > d;
@@ -523,7 +527,10 @@ static bool solve( const std::string & what )
   if( m.na )
    continue;
   try {
+   const auto start = std::chrono::steady_clock::now();
    m.status = m.mpb->solve_master();
+   m.secs += std::chrono::duration< double >(
+			    std::chrono::steady_clock::now() - start ).count();
    }
   catch( const std::invalid_argument & e ) {
    m.na = true;
@@ -794,6 +801,10 @@ int main( int argc , char ** argv )
   change();
   AllPassed &= solve( "round " + std::to_string( rep ) );
   }
+
+ if( verbosity_level > 1 )
+  for( const auto & m : masters )
+   cout << m.name << ": " << m.secs << " s" << endl;
 
  // clang-format off
  if( AllPassed )

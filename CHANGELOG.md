@@ -30,8 +30,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   stabilized, trust region), `-l 1` being `-s 2`, the step is checked against
   the level and the trust region too, only the value is compared on the
   linear master of the trust region, and a master with no solution matches
-  the `kStopIter` or the error of a `Solver` that cannot tell it; `batch`
-  sweeps the four stabilizations on the primal and on the dual master
+  the `kStopIter` or the error of a `Solver` that cannot tell it, and with
+  `-v 2` the time of the solves of each `Solver` is printed at the end;
+  `batch` sweeps the four stabilizations on the primal and on the dual
+  master, takes the list of `Solver` as its `< par file >` (`MPBSolvers.txt`
+  by default), and the CI gives it `MPBSolvers-ci.txt` (the reference with
+  DAQP, HiGHS and BDMinQuad); the new `batch-qp`, also in the CI, compares
+  all the backends of `MPBSolvers.txt` on a smaller sweep (one shape, no
+  linear part nor vertical rows, 3 rounds)
 
 - `UCBlock_test/thermal`: the setters of the data of ThermalUnitBlock (maximum
   power, availability, costs, initial power and up/down time, replicate), by

@@ -1,11 +1,17 @@
 #!/usr/bin/env bash
 #
-# usage: batch < exe file >
+# usage: batch < exe file > < par file > < log file >
 #        < exe file > = path of the executable file,
 #        default ./MasterProblemBlock_test
+#        < par file > = the list of BlockSolverConfig of the Solver to
+#        compare, default $solvers or MPBSolvers.txt (all the backends);
+#        the CI gives MPBSolvers-ci.txt, the reference GRBMILPSolver with
+#        DAQPMILPSolver, HiGHSMILPSolver and BDMinQuadSolver, since all the
+#        backends on all the sweep take hours [see batch-qp]
+#        < log file > = name of log file, default no log
 #
-# Tester batch for the Solver of a MasterProblemBlock, those of
-# MPBSolvers.txt against the first one. Sweeps over:
+# Tester batch for the Solver of a MasterProblemBlock, those of the
+# < par file > against the first one. Sweeps over:
 #   - the shape of the master problem: one component or several, short
 #     cuts (few variables, many cuts) or long ones (many variables, few
 #     cuts), given as triplets "N K M" (variables, components, cuts of each)
@@ -17,12 +23,14 @@
 # triplets with M = 0), primal or dual, with and without a global lower
 # bound, lower bounds on the components, box and linear part, and over the
 # dual master problems of the shapes, with each stabilization, with and
-# without box, linear part and vertical rows, whose first Solver is also
-# given the lazy reference of tolerance xref [see -r of the tester].
+# without box, with the linear parts (lins) and the vertical rows (verts),
+# whose first Solver is also given the lazy reference of tolerance xref
+# [see -r of the tester].
 #
 # Tunable via environment variables:
 #   - shapes: list of "N:K:M" (default: "4:1:20 4:5:20 100:1:5 100:5:5")
-#   - empties: list of "N:K:M" with M = 0 (default: "4:3:0 100:5:0")
+#   - empties: list of "N:K:M" with M = 0 (default: "4:3:0 100:5:0"; set
+#     and empty, none)
 #   - lbs, stabs, boxes, lins, verts: the values of each axis (defaults:
 #     "0 1", "0 1 2 4", "0 1 2", "0 1", "0 0.3")
 #   - what:  bit-mask of changes (default: 255, all of them)
@@ -31,12 +39,19 @@
 #   - pchg:  probability of each kind of change (default: 0.5)
 #   - seeds: number of random seeds per configuration (default: 1)
 #   - xref:  tolerance of the lazy reference (default: 1)
+#   - verbose: the -v of the tester [see verbose_opt of batch_common.sh],
+#     whose whole output is then shown, e.g., with 2 the time of the solves
+#     of each Solver at the end of each case
 
 source "$(dirname "$0")/../../batch_common.sh"   # verbose_opt
 
+DEFAULT_EXE=./MasterProblemBlock_test
+DEFAULT_PAR=${solvers:-MPBSolvers.txt}
+parse_batch_args "$@"
+
 SECONDS=0
 shapes=${shapes:-"4:1:20 4:5:20 100:1:5 100:5:5"}
-empties=${empties:-"4:3:0 100:5:0"}
+empties=${empties-"4:3:0 100:5:0"}
 lbs=${lbs:-"0 1"}
 stabs=${stabs:-"0 1 2 4"}
 boxes=${boxes:-"0 1 2"}
@@ -49,7 +64,6 @@ pchg=${pchg:-0.5}
 seeds=${seeds:-1}
 xref=${xref:-1}
 
-MasterProblemBlock_test=${1:-./MasterProblemBlock_test}
 cases=0
 failures=0
 skipped=0
@@ -58,7 +72,14 @@ skipped=0
 run_case() {
   local args="-e $seed -k $what -n $iter -m $nchg -q $pchg $*"
   printf "[%s]: " "$args"
-  "$MasterProblemBlock_test" $(verbose_opt) $args -S MPBSolvers.txt | tail -1
+  # the verdict alone, unless the log is asked for [see verbose_opt]
+  local show="tail -1"
+  [ "${verbose:-0}" != 0 ] && show=cat
+  if [ -n "$mlf" ]; then
+    "$exe" $(verbose_opt) $args -S "$par" | tee -a "$mlf" | $show
+  else
+    "$exe" $(verbose_opt) $args -S "$par" | $show
+  fi
   local retVal=${PIPESTATUS[0]}
   cases=$(( cases + 1 ))
   if [ $retVal -eq 77 ]; then
@@ -111,7 +132,7 @@ for shape in $shapes; do
   IFS=: read -r N K M <<< "$shape"
   for stab in $stabs; do
     for box in 0 2; do
-      for lin in 0 1; do
+      for lin in $lins; do
         for vert in $verts; do
           for (( seed = 0 ; seed < seeds ; seed++ )); do
             run_case -N $N -K $K -M $M -L 0 -s $stab -x $box -b $lin \

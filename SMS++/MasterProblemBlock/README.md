@@ -42,10 +42,19 @@ besides the options -e, -k, -n, -m and -q of the rounds of changes.
 `batch` sweeps all these axes, with short cuts (4 variables, 20 cuts) and
 long ones (100 variables, 5 cuts) and with one component or five, one seed
 each, the four stabilizations on the primal and on the dual master problems,
-the latter also with the lazy reference of tolerance 1, and is the test of
-the CI; `batch-long` runs the same sweep on larger
-master problems (up to 1000 variables or 200 cuts), over 5 seeds and 50
-rounds, to be run by hand.
+the latter also with the lazy reference of tolerance 1 (576 cases); it
+compares the `Solver` of the file of its second argument, `MPBSolvers.txt`
+by default, and the CI gives it `MPBSolvers-ci.txt`, the reference with
+`DAQPMILPSolver`, `HiGHSMILPSolver` and `BDMinQuadSolver`, since all the
+backends on all the sweep take hours. `batch-qp`, also in the CI, compares
+all the backends of `MPBSolvers.txt` on a smaller sweep: the four
+stabilizations on the primal and on the dual master problems of one
+component with short cuts, with and without lower bounds and box, no
+linear part and no vertical row, 3 rounds (24 cases). `batch-long` runs the
+sweep of `batch` on larger master problems (up to 1000 variables or 200
+cuts), over 5 seeds and 50 rounds, to be run by hand. With `verbose=2` the
+batteries show the whole output of the tester, which ends each case with
+the time of the solves of each `Solver`.
 
 A makefile is also provided that builds the executable including the
 `MILPSolver` and `BDMinQuadSolver` modules (and, obviously, the core SMS++
