@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- the suite `PlanningBlock`, which cross-checks a `:MILPSolver` and a
+  `LagrangianDualSolver` with a `BundleSolver` and an `MCFSolver` in each
+  `MCFBlock` on the structures of a `PlanningBlock`: the continuous
+  relaxations with no time index and over a horizon, which both solve, and
+  the integer problem over a horizon, with the cost of the optimal plan
+
 - `UCBlock_test/thermal`: the setters of the data of ThermalUnitBlock (maximum
   power, availability, costs, initial power and up/down time, replicate), by
   range and by subset, in the seven formulations with and without the

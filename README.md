@@ -299,6 +299,15 @@ the `test` directory of the module itself.
   instances that `CSPBlock` distributes (RCPSP of PSPLIB, graph colouring,
   Golomb rulers and quasigroup completion).
 
+- [`PlanningBlock`](PlanningBlock), a tester of the `Block` of the
+  classical planning tasks in the finite-domain representation, loaded from
+  the file `output.sas` of Fast Downward, with one `MCFBlock` per state
+  variable: a `:MILPSolver` on the whole tree and a `LagrangianDualSolver`
+  relaxing the rows that link the `MCFBlock`s and the operators are
+  cross-checked on the continuous relaxations, which they both solve, and
+  on the integer problem over a horizon, of which the Lagrangian dual is a
+  relaxation, on the tasks of the unit test of the module.
+
 ### Posed on no Block in particular
 
 - [`compare_formulations`](compare_formulations),  very simple tester for

@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+#
+# usage: batch < exe file > < par file > < log file >
+#        < exe file > = path of the executable, default PlanningBlock_test
+#        < par file > = BlockSolverConfig file, default BSPar.txt
+#        < log file > = name of log file, default no log
+#
+# Cross-check on the planning tasks of the unit test of PlanningBlock: a
+# gripper with two balls and one hand, whose optimal plan costs 7 and has 7
+# steps, and a line of 5 cells crossed by unit steps or by a jump of cost 3
+# from any cell, whose optimal plan costs 3. On the continuous relaxation of
+# the structure with no time index (BCfg-S.txt, the state equation
+# heuristic) and of that over a horizon of 7 steps (BCfg-T-LP.txt) the
+# :MILPSolver and the Lagrangian dual solve the same problem, and their
+# values have to agree; on the integer problem over 7 steps (BCfg-T.txt)
+# the :MILPSolver gives the optimal plan, whose cost is given with -r, and
+# the Lagrangian dual, declared a relaxation with -R, a lower bound on it.
+
+# run from the test directory so the tester reads its config files
+here="$(cd "$(dirname "$0")" && pwd)"
+cd "$here/.." || exit 1
+
+# shared CLI/run helpers - - - - - - - - - - - - - - - - - - - - - - - - - -
+source "$here/../../batch_common.sh"
+
+DEFAULT_EXE=./PlanningBlock_test
+DEFAULT_PAR=BSPar.txt
+parse_batch_args "$@"
+
+data=../../PlanningBlock/test
+
+for i in "gripper 7" "line 3"; do
+  set -- $i
+  run_test "$exe" -S "$par" -B BCfg-S.txt "${data}/$1.sas" < /dev/null
+  run_test "$exe" -S "$par" -B BCfg-T-LP.txt "${data}/$1.sas" < /dev/null
+  run_test "$exe" -S "$par" -B BCfg-T.txt -R ,r -r "$2" "${data}/$1.sas" \
+           < /dev/null
+done
+
+# the end - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
