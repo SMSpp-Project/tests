@@ -12,6 +12,7 @@ if (NOT hasParent)
     find_package(MILPSolver)
     find_package(BendersDecompositionSolver)
     find_package(MMCFBlock)
+    find_package(PlanningBlock)
 endif ()
 
 # The reduction of whatever TwoStageStochasticBlock a file holds: the tester
@@ -231,6 +232,33 @@ if (TARGET SMS++::TwoStageStochasticBlock AND TARGET SMS++::MMCFBlock AND
     # extract_mmcf_Canad test of the MMCFBlock suite downloads
     set_tests_properties(TSSB_test/batches/batch-mmcf
                          PROPERTIES FIXTURES_REQUIRED mmcf_Canad_extracted)
+endif ()
+
+# A stochastic planning task: a TwoStageStochasticBlock whose scenarios are
+# PlanningBlock over a horizon, with uncertain costs or initial state and,
+# possibly, a prefix of the plan decided before the scenario is known,
+# solved by the MILP on the deterministic equivalent and by the Lagrangian
+# dual over the scenarios, cross-checked [see batches/batch-planning]. The
+# instances are written by planning_tssb_gen out of the tasks of the unit
+# test of PlanningBlock; as for the network design problem, the tester
+# links PlanningBlock and the batch runs only where the Solver are there.
+if (TARGET SMS++::TwoStageStochasticBlock AND TARGET SMS++::PlanningBlock AND
+    TARGET SMS++::LagrangianDualSolver AND TARGET SMS++::BundleSolver AND
+    TARGET SMS++::MILPSolver)
+
+    target_link_libraries(TSSB_test PRIVATE SMS++::PlanningBlock)
+
+    add_executable(planning_tssb_gen planning_tssb_gen.cpp)
+    target_link_libraries(planning_tssb_gen PRIVATE
+                          SMS++::PlanningBlock
+                          SMS++::TwoStageStochasticBlock)
+
+    add_test(NAME TSSB_test/batches/batch-planning
+             COMMAND ${SMSpp_BASH}
+                     ${CMAKE_CURRENT_SOURCE_DIR}/batches/batch-planning
+                     $<TARGET_FILE:TSSB_test>
+                     $<TARGET_FILE:planning_tssb_gen>
+             WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 endif ()
 
 # What a scenario reduction costs on the investment problem: the instance is

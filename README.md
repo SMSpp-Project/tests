@@ -248,7 +248,12 @@ the `test` directory of the module itself.
   `CSSCScenarioReductionSolver` and reports the gap of the reduced problem;
   it registers no test of its own, being run by the `batches-scenred`
   batteries of the `UCBlock` and `CapacitatedFacilityLocationBlock` suites on
-  the instances their generators write.
+  the instances their generators write. Its `batch-planning` solves the
+  stochastic planning tasks that `planning_tssb_gen` writes out of a task of
+  `PlanningBlock`, with uncertain costs, availability of the operators or
+  initial state and a prefix of the plan shared by the scenarios, by the
+  MILP on the deterministic equivalent and by the Lagrangian dual over the
+  scenarios.
 
 - [`MultiStageStochasticBlock`](MultiStageStochasticBlock), a tester that loads
   a `MultiStageStochasticBlock` from a netCDF file, attaches a `:Solver`

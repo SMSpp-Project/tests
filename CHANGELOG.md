@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `TwoStageStochasticBlock/planning_tssb_gen` writes a stochastic planning
+  task as a `TwoStageStochasticBlock` whose scenarios are the `PlanningBlock`
+  of a task, changed through the methods factory in the costs, the
+  availability of the operators or the initial state, with the operators
+  of the first k steps as the here-and-now `Variable`; `batch-planning`
+  cross-checks on the gripper task the MILP on the deterministic equivalent
+  and the Lagrangian dual over the scenarios, which agree, and
+  `InnerBCfg.txt` gives the `PlanningBlock` the structure over a horizon
+  (`PBCfg-T.txt`)
 - the suite `PlanningBlock`, which cross-checks a `:MILPSolver` and a
   `LagrangianDualSolver` with a `BundleSolver` and an `MCFSolver` in each
   `MCFBlock` on the structures of a `PlanningBlock`: the continuous
