@@ -14,11 +14,14 @@
  * kTimeExpanded, with a horizon of at least the steps of the stages: -T
  * gives it that structure over T steps in the file, so that every copy read
  * back from it builds the same one, or else the BlockConfig of the run has
- * to give it.
+ * to give it. With no step in the first stage, -x gives it instead the
+ * structure kStatic, i.e., the state equation of each scenario, which is
+ * the second stage of the design (-d) that a Benders decomposition solves
+ * as a linear program.
  *
  *   planning_stochastic_gen -i <task.sas> -o <output.nc4> [-m <modes>]
  *                           [-n <scenarios>] [-k <prefix>] [-d <design>]
- *                           [-L <outer> -K <second>] [-T <horizon>]
+ *                           [-L <outer> -K <second>] [-T <horizon> | -x]
  *                           [-v <variation>] [-p <failure>] [-r <walk>]
  *                           [-s <seed>]
  *
@@ -86,7 +89,7 @@ void usage( const char * exe )
 {
  std::cerr << "usage: " << exe << " -i <task.sas> -o <output.nc4>"
            << " [-m <modes>] [-n <scenarios>] [-k <prefix>] [-d <design>]"
-           << " [-L <outer> -K <second>] [-T <horizon>] [-v <variation>]"
+           << " [-L <outer> -K <second>] [-T <horizon> | -x] [-v <variation>]"
            << " [-p <failure>]"
            << " [-r <walk>] [-s <seed>]" << std::endl;
  exit( 1 );
@@ -228,8 +231,10 @@ int main( int argc , char ** argv )
  int N = 10 , k = 0 , r = 3 , L = 0 , K = 0 , T = 0;
  double v = 0.2 , p = 0.05 , design = 0;
  unsigned seed = 1;
+ bool untimed = false;
+ const char * opts = "i:o:m:n:k:d:L:K:T:xv:p:r:s:h";
  int opt;
- while( ( opt = getopt( argc , argv , "i:o:m:n:k:d:L:K:T:v:p:r:s:h" ) ) != -1 )
+ while( ( opt = getopt( argc , argv , opts ) ) != -1 )
   switch( opt ) {
    case 'i': input = optarg; break;
    case 'o': output = optarg; break;
@@ -240,6 +245,7 @@ int main( int argc , char ** argv )
    case 'L': L = std::atoi( optarg ); break;
    case 'K': K = std::atoi( optarg ); break;
    case 'T': T = std::atoi( optarg ); break;
+   case 'x': untimed = true; break;
    case 'v': v = std::atof( optarg ); break;
    case 'p': p = std::atof( optarg ); break;
    case 'r': r = std::atoi( optarg ); break;
@@ -250,6 +256,7 @@ int main( int argc , char ** argv )
      ( v < 0 ) || ( v >= 1 ) || ( p < 0 ) || ( p > 1 ) || ( r < 0 ) ||
      ( design < 0 ) || ( L < 0 ) || ( ( L > 0 ) && ( K <= k ) ) ||
      ( T < 0 ) || ( ( T > 0 ) && ( T < std::max( k , K ) ) ) ||
+     ( untimed && ( ( T > 0 ) || ( k > 0 ) || ( L > 0 ) ) ) ||
      ( modes.find_first_not_of( "cfi" ) != std::string::npos ) )
   usage( argv[ 0 ] );
 
@@ -270,9 +277,10 @@ int main( int argc , char ** argv )
    dc[ o ] = design * pb.get_Op( o ).f_cost;
   pb.set_design_costs( std::move( dc ) );
   }
- if( T > 0 ) {
+ if( ( T > 0 ) || untimed ) {
   SimpleConfiguration< std::pair< int , double > > sc(
-				 { PlanningBlock::kTimeExpanded , double( T ) } );
+	 { untimed ? PlanningBlock::kStatic : PlanningBlock::kTimeExpanded ,
+	   double( T ) } );
   pb.set_structure( & sc );
   }
 

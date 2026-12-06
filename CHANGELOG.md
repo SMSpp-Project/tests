@@ -23,7 +23,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   deterministic equivalent of three stages, as the continuous relaxation
   and as the integer problem (`BSPar-MS-IP.txt`), against the values of the
   deterministic task when the costs do not change; both batteries carry the
-  label `PlanningBlock` too
+  label `PlanningBlock` too. With -x the PlanningBlock has the structure
+  with no time index, and `batch-planning` of the suite
+  `TwoStageStochasticBlock` solves the design with linear second stages
+  (`PBCfg-relax.txt` in `InnerBCfg.txt`) on its Benders form by the MILP
+  and by `BendersDecompositionSolver`, with a MILP master and in the convex
+  regime, which all give the optimum
 - the suite `PlanningBlock`, which cross-checks a `:MILPSolver` and a
   `LagrangianDualSolver` with a `BundleSolver` and an `MCFSolver` in each
   `MCFBlock` on the structures of a `PlanningBlock`: the continuous
