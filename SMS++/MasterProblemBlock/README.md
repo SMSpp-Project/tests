@@ -11,17 +11,19 @@ generated and what is compared is described at the head of `test.cpp`.
 
 The other `Solver` are the `:MILPSolver` that solve a convex QP, each by
 an `MPBCfg-<backend>.txt` of this directory (an override of `QPCfg.txt`,
-whose comment says what it changes and why) or by `MPBCfg-DAQP.txt` of
-PolyhedralFunctionBlock, and the `BDMinQuadSolver` of `MPBCfg-BDMQ.txt`
-there; those that the build has not are left out, and a `Solver` that does
-not handle a master problem (e.g., `BDMinQuadSolver` on the dual one) is
-reported as "n.a.". The image of the CI has all of them but `CPXMILPSolver`
-and `PERMONMILPSolver`, and the batteries of GitHub build without
-`MOSEKMILPSolver`. `HiGHSMILPSolver`, `SCIPMILPSolver` and `PIPSMILPSolver`
-are not compared, since they fail on master problems that the others solve
-(steps off by 1e-4 and QPs not solved by the active set of HiGHS, the
-spatial branching of SCIP ending with an error of its LP, the factorization
-of PIPS-IPM++ failing): the comment of `MPBSolvers.txt` gives the details.
+whose comment says what it changes and why), and the `BDMinQuadSolver` of
+`MPBCfg-BDMQ.txt` of PolyhedralFunctionBlock; those that the build has not
+are left out, and a `Solver` that does not handle a master problem (e.g.,
+`BDMinQuadSolver` on the dual one) is reported as "n.a.". The image of the
+CI has all of them but `CPXMILPSolver` and `PERMONMILPSolver`, and the
+batteries of GitHub build without `MOSEKMILPSolver`. `HiGHSMILPSolver`,
+`SCIPMILPSolver`, `PIPSMILPSolver`, `QuadProgMILPSolver` and
+`QPMADMILPSolver` are not compared, since they fail on master problems that
+the others solve (steps off by 1e-4 and QPs not solved by the active set of
+HiGHS, the spatial branching of SCIP ending with an error of its LP, the
+factorization of PIPS-IPM++ failing, a finite step given by the regularized
+Hessian of quadprog and qpmad on an unbounded dual master): the comment of
+`MPBSolvers.txt` gives the details.
 
 The usage of the executable is the following:
 

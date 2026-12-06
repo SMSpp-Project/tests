@@ -34,7 +34,9 @@
  * in the step d; the value is computed by the tester out of d and of its
  * data, which d is also checked to satisfy (the vertical rows, the box, the
  * level and the trust region). The trust region gives a linear master,
- * whose optimal d need not be unique: there only the value is compared. A
+ * whose optimal d need not be unique: there only the value is compared;
+ * the value of the level master is || d ||^2 / 2, which is off by about
+ * | d | times the error on d: there only d is compared. A
  * master that the first Solver finds infeasible or unbounded (an empty
  * level set, in the primal or in the dual form) is matched by the same
  * status, or by kStopIter or an error of a Solver that cannot tell (e.g.,
@@ -582,8 +584,11 @@ static bool solve( const std::string & what )
   same = same && ( ok == rok ) &&
 	 ( ok || ( m.status == ref.status ) || untold );
   if( same && ok ) {
-   same = std::abs( m.value - ref.value ) <=
-	  vtol * std::max( 1.0 , std::abs( ref.value ) );
+   // the value of the level master is || d ||^2 / 2, a function of d
+   // alone, which is compared below to its own tolerance
+   if( stab != MasterProblemBlock::kLevel )
+    same = std::abs( m.value - ref.value ) <=
+	   vtol * std::max( 1.0 , std::abs( ref.value ) );
    double dd = 0 , dn = 0;
    for( int j = 0 ; j < nvar ; ++j ) {
     dd = std::max( dd , std::abs( m.d[ j ] - ref.d[ j ] ) );

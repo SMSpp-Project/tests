@@ -2,10 +2,11 @@
 # - - - - - - - - - - - - -  MPBCfg-QuadProg.txt  - - - - - - - - - - - - - -
 #
 # A BlockSolverConfig for the QuadProgMILPSolver of the MasterProblemBlock
-# compared by MPBSolvers.txt: quadprog needs a positive definite Hessian,
-# and that of a master problem is singular, hence it is regularized on
-# its diagonal; a regularization eps moves d by about t eps | v |, which
-# with 1e-8 is below the tolerance of the tester.
+# of a list of master problems that are bounded, which MPBSolvers.txt
+# is not [see its comment]: quadprog needs a positive definite Hessian, and
+# that of a master problem is singular, hence it is regularized on its
+# diagonal; a regularization eps moves d by about t eps | v |, which with
+# 1e-8 is below the tolerance of the tester.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

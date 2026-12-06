@@ -3,7 +3,9 @@
 #
 # A BlockSolverConfig for the HPIPMMILPSolver of the MasterProblemBlock
 # compared by MPBSolvers.txt: its robust mode stops at 100 iterations,
-# which a degenerate master may need more of.
+# which a degenerate master may need more of, and its tolerance 1e-8 on
+# the residuals gives steps d of the dual master off by 2e-5, hence
+# 1e-10.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -33,10 +35,10 @@ HPIPMMILPSolver       # name of Solver
 # now all the integer parameters
 intMaxIter  1000  # the limit on the iterations of HPIPM
 
-0  # number of double parameters
+1  # number of double parameters
 
 # now all the double parameters
-# [none]
+dblFAccSol  1e-10  # the tolerance on the residuals
 
 0  # number of string parameters
 

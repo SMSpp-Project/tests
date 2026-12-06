@@ -16,7 +16,7 @@ SimpleConfiguration<std::vector<Configuration*>>  # exact type
 
 # now all the BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - -
 *../PolyhedralFunctionBlock/MPBCfg.txt        # GRBMILPSolver, the reference
-*../PolyhedralFunctionBlock/MPBCfg-DAQP.txt   # DAQPMILPSolver
+*MPBCfg-DAQP.txt                              # DAQPMILPSolver
 *../PolyhedralFunctionBlock/MPBCfg-BDMQ.txt   # BDMinQuadSolver
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

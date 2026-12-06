@@ -5,8 +5,10 @@
 # compared by MPBSolvers.txt: the Hessian of a master problem is singular
 # (on the values of the components in the primal one, on the multipliers
 # of more cuts than variables in the dual one, all of it on the LP of the
-# trust region), hence qpOASES is told so and regularizes it by its
-# epsRegularisation, relative to the norm of the Hessian.
+# trust region), hence qpOASES is told so; it is not regularized, since
+# the regularized problem of an unbounded one, as the dual master of an
+# empty level set, has a finite solution, which qpOASES then gives as
+# optimal (it is regularized anyway if qpOASES cycles).
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -35,7 +37,7 @@ QPOASESMILPSolver     # name of Solver
 
 # now all the integer parameters
 intQPOASESHessianType  2  # the Hessian is semidefinite
-intQPOASESEnableReg    1  # it is regularized
+intQPOASESEnableReg    0  # it is not regularized
 
 0  # number of double parameters
 

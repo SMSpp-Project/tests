@@ -5,10 +5,10 @@
 # BlockSolverConfig each: the first, the GRBMILPSolver of MPBCfg.txt of
 # PolyhedralFunctionBlock, is the reference of the others, i.e., the
 # :MILPSolver that solve a convex QP, by the MPBCfg-<backend>.txt of this
-# directory and MPBCfg-DAQP.txt of PolyhedralFunctionBlock, and the
-# BDMinQuadSolver of MPBCfg-BDMQ.txt of PolyhedralFunctionBlock; the tester
-# leaves out those that the build does not have. Three :MILPSolver are not
-# here, since they fail on master problems that the others solve:
+# directory, and the BDMinQuadSolver of MPBCfg-BDMQ.txt of
+# PolyhedralFunctionBlock; the tester leaves out those that the build does
+# not have. Five :MILPSolver are not here, since they fail on master
+# problems that the others solve:
 # - HiGHSMILPSolver: its active set QP solver gives steps d off by 1e-4
 #   with values within 1e-9 (proximal and doubly stabilized masters),
 #   throws std::runtime_error on others, and ends the dual master of the
@@ -19,23 +19,27 @@
 #   an error of its LP (<-6>);
 # - PIPSMILPSolver: MUMPS cannot factorize its system (INFOG(1) = -10, a
 #   singular matrix) on most master problems, which ends the program, and
-#   its presolve declares infeasible the dual master of the trust region
+#   its presolve declares infeasible the dual master of the trust region;
+# - QuadProgMILPSolver and QPMADMILPSolver: they need the regularization of
+#   the singular Hessian, whose problem is bounded also when the master is
+#   not, hence on the dual master of an empty level set, unbounded, they
+#   give as optimal a step that violates the rows by 0.1 to 0.5; their
+#   MPBCfg-QuadProg.txt and MPBCfg-QPMAD.txt are for a list of master
+#   problems that are bounded
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 SimpleConfiguration<std::vector<Configuration*>>  # exact type
 
-14  # number of BlockSolverConfig
+12  # number of BlockSolverConfig
 
 # now all the BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - -
 *../PolyhedralFunctionBlock/MPBCfg.txt        # GRBMILPSolver, the reference
 *MPBCfg-CPX.txt                               # CPXMILPSolver
 *MPBCfg-MOSEK.txt                             # MOSEKMILPSolver
-*../PolyhedralFunctionBlock/MPBCfg-DAQP.txt   # DAQPMILPSolver
+*MPBCfg-DAQP.txt                              # DAQPMILPSolver
 *MPBCfg-QPOASES.txt                           # QPOASESMILPSolver
-*MPBCfg-QuadProg.txt                          # QuadProgMILPSolver
-*MPBCfg-QPMAD.txt                             # QPMADMILPSolver
 *MPBCfg-Clarabel.txt                          # ClarabelMILPSolver
 *MPBCfg-OSQP.txt                              # OSQPMILPSolver
 *MPBCfg-PIQP.txt                              # PIQPMILPSolver
