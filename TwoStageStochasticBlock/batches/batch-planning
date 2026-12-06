@@ -12,7 +12,9 @@
 # not specific to network design), cross-checked: with uncertain costs and
 # the first 2 steps shared by the scenarios, the Lagrangian dual is a lower
 # bound (-R); with uncertain costs and initial state and no shared step,
-# the scenarios are independent, and the two give the same value.
+# the scenarios are independent, and the two give the same value; with
+# uncertain costs and the operators to build decided before (-d), the
+# Lagrangian dual is again a lower bound.
 
 source "$( dirname "$0" )/../../batch_common.sh"   # verbose_opt
 
@@ -40,5 +42,6 @@ run() {
 
 run prefix "-m c -n 3 -k 2 -s 1" "-R ,r" || fail=1
 run waitsee "-m ci -n 3 -k 0 -r 2 -s 2" "" || fail=1
+run design "-m c -n 3 -d 2 -s 3" "-R ,r" || fail=1
 
 exit $fail

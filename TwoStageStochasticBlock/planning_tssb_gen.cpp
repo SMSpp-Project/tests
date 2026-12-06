@@ -11,12 +11,16 @@
  * (mode f, PlanningBlock::chg_available) and the initial state (mode i,
  * PlanningBlock::chg_init). The here-and-now decisions are the operators of
  * the first k steps of the structure kTimeExpanded, i.e., a prefix of the
- * plan shared by all the scenarios; the BlockConfig of the run has to give
- * that structure, with a horizon of at least k steps.
+ * plan shared by all the scenarios, and, with -d, the design Variable of
+ * the operators, whose design cost is d times their cost [see
+ * PlanningBlock::set_design_costs()], i.e., which operators are built
+ * before the scenario is known; the BlockConfig of the run has to give
+ * kTimeExpanded, with a horizon of at least k steps.
  *
  *   planning_tssb_gen -i <task.sas> -o <output.nc4> [-m <modes>]
- *                     [-n <scenarios>] [-k <prefix>] [-v <variation>]
- *                     [-p <failure>] [-r <walk>] [-s <seed>]
+ *                     [-n <scenarios>] [-k <prefix>] [-d <design>]
+ *                     [-v <variation>] [-p <failure>] [-r <walk>]
+ *                     [-s <seed>]
  *
  * In a scenario, the cost of each operator is its cost times a multiplier
  * drawn uniformly in [ 1 - v , 1 + v ] (mode c), each operator fails, i.e.,
@@ -60,7 +64,7 @@ using Index = Block::Index;
 static void usage( const char * exe )
 {
  std::cerr << "usage: " << exe << " -i <task.sas> -o <output.nc4>"
-           << " [-m <modes>] [-n <scenarios>] [-k <prefix>]"
+           << " [-m <modes>] [-n <scenarios>] [-k <prefix>] [-d <design>]"
            << " [-v <variation>] [-p <failure>] [-r <walk>] [-s <seed>]"
            << std::endl;
  exit( 1 );
@@ -110,16 +114,17 @@ int main( int argc , char ** argv )
 {
  std::string input , output , modes = "c";
  int N = 10 , k = 0 , r = 3;
- double v = 0.2 , p = 0.05;
+ double v = 0.2 , p = 0.05 , design = 0;
  unsigned seed = 1;
  int opt;
- while( ( opt = getopt( argc , argv , "i:o:m:n:k:v:p:r:s:h" ) ) != -1 )
+ while( ( opt = getopt( argc , argv , "i:o:m:n:k:d:v:p:r:s:h" ) ) != -1 )
   switch( opt ) {
    case 'i': input = optarg; break;
    case 'o': output = optarg; break;
    case 'm': modes = optarg; break;
    case 'n': N = std::atoi( optarg ); break;
    case 'k': k = std::atoi( optarg ); break;
+   case 'd': design = std::atof( optarg ); break;
    case 'v': v = std::atof( optarg ); break;
    case 'p': p = std::atof( optarg ); break;
    case 'r': r = std::atoi( optarg ); break;
@@ -128,6 +133,7 @@ int main( int argc , char ** argv )
    }
  if( input.empty() || output.empty() || ( N < 1 ) || ( k < 0 ) ||
      ( v < 0 ) || ( v >= 1 ) || ( p < 0 ) || ( p > 1 ) || ( r < 0 ) ||
+     ( design < 0 ) ||
      ( modes.find_first_not_of( "cfi" ) != std::string::npos ) )
   usage( argv[ 0 ] );
 
@@ -142,6 +148,12 @@ int main( int argc , char ** argv )
  pb.load( in );
  const Index nv = pb.get_NVars();
  const Index no = pb.get_NOps();
+ if( design > 0 ) {
+  std::vector< double > dc( no );
+  for( Index o = 0 ; o < no ; ++o )
+   dc[ o ] = design * pb.get_Op( o ).f_cost;
+  pb.set_design_costs( std::move( dc ) );
+  }
 
  // the scenarios: for each mode in the order of <modes>, its data - - - - -
 
@@ -200,20 +212,24 @@ int main( int argc , char ** argv )
  g.putAtt( "type" , "TwoStageStochasticBlock" );
  g.addDim( "NumberScenarios" , N );
 
- // one path per x_{o,t} of the prefix: a 'B' node selecting the
- // AbstractBlock of the operators, which comes after the nv MCFBlock of
+ // one path per x_{o,t} of the prefix and per z_o: a 'B' node selecting
+ // the AbstractBlock of the operators, which comes after the nv MCFBlock of
  // kTimeExpanded, and a 'V' node selecting the element o + t * no of its
- // static group 0
- if( k > 0 ) {
-  std::vector< std::vector< Node > > paths;
-  for( Index t = 0 ; t < Index( k ) ; ++t )
-   for( Index o = 0 ; o < no ; ++o ) {
-    const unsigned int x = o + t * no;
-    paths.push_back( { { 'B' , ( unsigned int ) nv , 0 , 0 } ,
-		       { 'V' , 0 , x , x + 1 } } );
-    }
+ // static group 0 (the x) or the element o of its static group 1 (the z)
+ std::vector< std::vector< Node > > paths;
+ for( Index t = 0 ; t < Index( k ) ; ++t )
+  for( Index o = 0 ; o < no ; ++o ) {
+   const unsigned int x = o + t * no;
+   paths.push_back( { { 'B' , ( unsigned int ) nv , 0 , 0 } ,
+		      { 'V' , 0 , x , x + 1 } } );
+   }
+ if( design > 0 )
+  for( Index o = 0 ; o < no ; ++o )
+   paths.push_back( { { 'B' , ( unsigned int ) nv , 0 , 0 } ,
+		      { 'V' , 1 , ( unsigned int ) o ,
+			( unsigned int ) o + 1 } } );
+ if( ! paths.empty() )
   put_paths( g.addGroup( "StaticAbstractPath" ) , paths );
-  }
 
  // the StochasticBlock: the PlanningBlock and one mapping per mode, from
  // its slice of the scenario to all the operators or variables
@@ -271,7 +287,8 @@ int main( int argc , char ** argv )
 
  std::cout << output << ": " << nv << " variables, " << no
            << " operators, " << N << " scenarios (" << modes
-           << "), prefix of " << k << " steps" << std::endl;
+           << "), prefix of " << k << " steps"
+           << ( design > 0 ? ", design" : "" ) << std::endl;
  return( 0 );
  }
 
