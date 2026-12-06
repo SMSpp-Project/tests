@@ -317,6 +317,12 @@ the `test` directory of the module itself.
   relaxation, and the same `:MILPSolver` with a `BendersDecompositionSolver`
   on the star topology, whose master holds the center and whose
   subproblems are the leaves, on the tasks of the unit test of the module.
+  Its `planning_sddp_gen` writes a task split into stages as an
+  `SDDPBlock`, each stage a `PlanningBlock` with a future cost on its final
+  state, and `batches/batch-sddp` trains the cuts by `sddp_solver` with
+  linear stages solved by HiGHS: deterministic, the lower bound is the
+  continuous relaxation over the whole horizon, and with random costs the
+  value that CPLEX gives as well.
 
 ### Posed on no Block in particular
 

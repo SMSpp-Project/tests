@@ -37,6 +37,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and the same `:MILPSolver` with a `BendersDecompositionSolver` on the
   star topology over a horizon, whose master holds the center and whose
   subproblems are the leaves
+- `PlanningBlock/planning_sddp_gen` writes a planning task split into
+  stages as an `SDDPBlock`, the problem of each stage being the
+  `PlanningBlock` with a future cost on its final state, the one-hot
+  encoding of the values of the variables, and its scenarios being
+  multipliers of the costs of the operators at each stage;
+  `batches/batch-sddp` trains the cuts by `sddp_solver` with linear stages
+  solved by HiGHS, whose lower bound must be the continuous relaxation over
+  the whole horizon on the gripper and the line split in 2 to 5 stages, and
+  the reference value on the gripper with 5 scenarios
 
 - `UCBlock_test/thermal`: the setters of the data of ThermalUnitBlock (maximum
   power, availability, costs, initial power and up/down time, replicate), by
