@@ -102,6 +102,11 @@ the `test` directory of the module itself.
   (such as `MILPSolver` and its derived classes `CPXMILPSolver` ,
   `SCIPMILPSolver` , `GRBMILPSolver` and `HiGHSMILPSolver`).
 
+- [`ConvexMIQP`](MILPSolver/ConvexMIQP), the random strictly convex MIQPs
+  generated from a seed on which the `FASTQPAMILPSolver` is cross-checked
+  against `GRBMILPSolver` and `CPXMILPSolver`, together with the check of its
+  optimality conditions.
+
 - [`ObjectiveWeight`](MILPSolver/ObjectiveWeight), the weight of the
   `Objective` of a Block in the `:MILPSolver`: a random tree of
   `AbstractBlock` with a weight on each `Objective` is checked against its
