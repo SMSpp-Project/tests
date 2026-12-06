@@ -9,16 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `TwoStageStochasticBlock/planning_tssb_gen` writes a stochastic planning
-  task as a `TwoStageStochasticBlock` whose scenarios are the `PlanningBlock`
-  of a task, changed through the methods factory in the costs, the
-  availability of the operators or the initial state, with the operators
-  of the first k steps, or with -d the design `Variable` of the operators,
-  as the here-and-now `Variable`; `batch-planning`
-  cross-checks on the gripper task the MILP on the deterministic equivalent
-  and the Lagrangian dual over the scenarios, which agree, and
-  `InnerBCfg.txt` gives the `PlanningBlock` the structure over a horizon
-  (`PBCfg-T.txt`)
+- `TwoStageStochasticBlock/planning_stochastic_gen` writes a stochastic
+  planning task as a `TwoStageStochasticBlock`, or with -L as a
+  `MultiStageStochasticBlock` of three stages, whose scenarios are the
+  `PlanningBlock` of a task, with its structure over a horizon (-T),
+  changed through the methods factory in the costs, the availability of
+  the operators or the initial state; the here-and-now `Variable` are the
+  operators of the first steps of each stage and, with -d, the design
+  `Variable` of the operators. `batch-planning` of the suite
+  `TwoStageStochasticBlock` cross-checks on the gripper task the MILP on
+  the deterministic equivalent and the Lagrangian dual over the scenarios,
+  and that of the suite `MultiStageStochasticBlock` HiGHS and GUROBI on the
+  deterministic equivalent of three stages, as the continuous relaxation
+  and as the integer problem (`BSPar-MS-IP.txt`), against the values of the
+  deterministic task when the costs do not change; both batteries carry the
+  label `PlanningBlock` too
 - the suite `PlanningBlock`, which cross-checks a `:MILPSolver` and a
   `LagrangianDualSolver` with a `BundleSolver` and an `MCFSolver` in each
   `MCFBlock` on the structures of a `PlanningBlock`: the continuous

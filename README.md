@@ -249,18 +249,21 @@ the `test` directory of the module itself.
   it registers no test of its own, being run by the `batches-scenred`
   batteries of the `UCBlock` and `CapacitatedFacilityLocationBlock` suites on
   the instances their generators write. Its `batch-planning` solves the
-  stochastic planning tasks that `planning_tssb_gen` writes out of a task of
-  `PlanningBlock`, with uncertain costs, availability of the operators or
-  initial state and a prefix of the plan shared by the scenarios, by the
-  MILP on the deterministic equivalent and by the Lagrangian dual over the
-  scenarios.
+  stochastic planning tasks that `planning_stochastic_gen` writes out of a
+  task of `PlanningBlock`, with uncertain costs, availability of the
+  operators or initial state, and a prefix of the plan or the operators to
+  build shared by the scenarios, by the MILP on the deterministic
+  equivalent and by the Lagrangian dual over the scenarios.
 
 - [`MultiStageStochasticBlock`](MultiStageStochasticBlock), a tester that loads
   a `MultiStageStochasticBlock` from a netCDF file, attaches a `:Solver`
   through a `BlockSolverConfig` and compares its result against a reference
   objective value; `batch-man0euvre` attaches two, HiGHS by the dual simplex
   and GUROBI on the deterministic equivalent of the trees of the cases of
-  Man0euVRE, and compares them with each other too.
+  Man0euVRE, and compares them with each other too, and `batch-planning`
+  does the same on the stochastic planning tasks of three stages that
+  `planning_stochastic_gen` writes, as the continuous relaxation and as the
+  integer problem.
 
 - [`LukFiBlock`](LukFiBlock): a very simple main for running tests with
   [LukFiBlock](https://gitlab.com/smspp/lukfiblock). It just creates one

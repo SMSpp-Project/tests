@@ -239,7 +239,7 @@ endif ()
 # possibly, a prefix of the plan decided before the scenario is known,
 # solved by the MILP on the deterministic equivalent and by the Lagrangian
 # dual over the scenarios, cross-checked [see batches/batch-planning]. The
-# instances are written by planning_tssb_gen out of the tasks of the unit
+# instances are written by planning_stochastic_gen out of the tasks of the unit
 # test of PlanningBlock; as for the network design problem, the tester
 # links PlanningBlock and the batch runs only where the Solver are there.
 if (TARGET SMS++::TwoStageStochasticBlock AND TARGET SMS++::PlanningBlock AND
@@ -248,8 +248,8 @@ if (TARGET SMS++::TwoStageStochasticBlock AND TARGET SMS++::PlanningBlock AND
 
     target_link_libraries(TSSB_test PRIVATE SMS++::PlanningBlock)
 
-    add_executable(planning_tssb_gen planning_tssb_gen.cpp)
-    target_link_libraries(planning_tssb_gen PRIVATE
+    add_executable(planning_stochastic_gen planning_stochastic_gen.cpp)
+    target_link_libraries(planning_stochastic_gen PRIVATE
                           SMS++::PlanningBlock
                           SMS++::TwoStageStochasticBlock)
 
@@ -257,7 +257,7 @@ if (TARGET SMS++::TwoStageStochasticBlock AND TARGET SMS++::PlanningBlock AND
              COMMAND ${SMSpp_BASH}
                      ${CMAKE_CURRENT_SOURCE_DIR}/batches/batch-planning
                      $<TARGET_FILE:TSSB_test>
-                     $<TARGET_FILE:planning_tssb_gen>
+                     $<TARGET_FILE:planning_stochastic_gen>
              WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 endif ()
 

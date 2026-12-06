@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # usage: batch-planning < exe file > < generator >
 #        < exe file >  = path of the executable, default ./TSSB_test
-#        < generator > = path of planning_tssb_gen, default
-#                        ./planning_tssb_gen
+#        < generator > = path of planning_stochastic_gen, default
+#                        ./planning_stochastic_gen
 #
 # A stochastic planning task, i.e., a TwoStageStochasticBlock whose
 # scenarios are the PlanningBlock of the gripper task of the unit test of
-# PlanningBlock over 8 steps (PBCfg-T.txt, through InnerBCfg.txt), solved
+# PlanningBlock over 8 steps (planning_stochastic_gen -T 8), solved
 # by the MILP on the deterministic equivalent and by the Lagrangian dual
 # over the scenarios, each solved as a MILP (BSPar-MMCF-LD.txt, which is
 # not specific to network design), cross-checked: with uncertain costs and
@@ -19,7 +19,7 @@
 source "$( dirname "$0" )/../../batch_common.sh"   # verbose_opt
 
 exe="${1:-./TSSB_test}"
-gen="${2:-./planning_tssb_gen}"
+gen="${2:-./planning_stochastic_gen}"
 
 # the configuration files are in the suite, the batch in its batches/
 # directory, the tasks in the test directory of the module
@@ -36,12 +36,12 @@ run() {
   "$gen" -i "$data/gripper.sas" -o "$tmp/$name.nc4" $args > /dev/null ||
     return 1
   echo "== gripper ($args)"
-  "$exe" $(verbose_opt) -B InnerBCfg.txt -S BSPar-MMCF-LD.txt $rel \
-         "$tmp/$name.nc4" || fail=1
+  "$exe" $(verbose_opt) -S BSPar-MMCF-LD.txt $rel "$tmp/$name.nc4" ||
+    fail=1
   }
 
-run prefix "-m c -n 3 -k 2 -s 1" "-R ,r" || fail=1
-run waitsee "-m ci -n 3 -k 0 -r 2 -s 2" "" || fail=1
-run design "-m c -n 3 -d 2 -s 3" "-R ,r" || fail=1
+run prefix "-m c -n 3 -k 2 -T 8 -s 1" "-R ,r" || fail=1
+run waitsee "-m ci -n 3 -k 0 -r 2 -T 8 -s 2" "" || fail=1
+run design "-m c -n 3 -d 2 -T 8 -s 3" "-R ,r" || fail=1
 
 exit $fail
