@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `MSSB_test -b` solves the nested Benders form of a
+  `MultiStageStochasticBlock`, the option being `add_Benders_form_option()`
+  of `stochastic_test`, which `TSSB_test` uses as well; `batch-planning` of
+  the suite `MultiStageStochasticBlock` solves the design of the gripper on
+  it, over three stages with two levels of Benders (`BSPar-NBDS.txt`) and
+  over four with one per level (`BSPar-NBDS-4.txt`), against the MILP.
+  `planning_stochastic_gen` takes lists in -L and -K, one entry per stage
+  below the first, and with -g a soft goal
+
 - `TwoStageStochasticBlock/planning_stochastic_gen` writes a stochastic
   planning task as a `TwoStageStochasticBlock`, or with -L as a
   `MultiStageStochasticBlock` of three stages, whose scenarios are the

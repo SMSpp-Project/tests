@@ -1,0 +1,40 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - -  BDSSCfg-NB2.txt  - - - - - - - - - - - - - - -
+#
+# As BDSSCfg-NB.txt, one level higher: its subproblems are solved by the
+# BendersDecompositionSolver of BDSSCfg-NB.txt [see BSPar-NBDS-4.txt].
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+0  # the BlockSolverConfig is not a "differential" one
+
+1  # number of (the names of) Solver in this BlockSolverConfig
+
+BendersDecompositionSolver # the inner Benders
+
+1  # number of ComputeConfig in this BlockSolverConfig
+
+*BDSCfg-MMCF.txt +
+1  # f_diff == 1 ==> only the entries listed below are changed
+
+1  # number of integer parameters
+
+int_BDSlv_Restore  0  # the reformulation is kept
+
+0  # number of double parameters
+
+1  # number of string parameters
+
+str_Bsub_BSCfg  BDSSCfg-NB.txt  # BlockSolverConfig of the subproblems
+
+0  # number of vector-of-int parameters
+0  # number of vector-of-double parameters
+0  # number of vector-of-string parameters
+*  # [none]
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - -  END BDSSCfg-NB2.txt  - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

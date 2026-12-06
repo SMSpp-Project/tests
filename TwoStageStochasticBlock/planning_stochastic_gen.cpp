@@ -21,14 +21,19 @@
  *
  *   planning_stochastic_gen -i <task.sas> -o <output.nc4> [-m <modes>]
  *                           [-n <scenarios>] [-k <prefix>] [-d <design>]
- *                           [-L <outer> -K <second>] [-T <horizon> | -x]
+ *                           [-L <outer>[,...] -K <second>[,...]]
+ *                           [-T <horizon> | -x]
  *                           [-v <variation>] [-p <failure>] [-r <walk>]
- *                           [-s <seed>]
+ *                           [-s <seed>] [-g <penalty>]
  *
  * Two stages: the here-and-now decisions are the operators of the first k
  * steps, i.e., a prefix of the plan shared by the n scenarios, and, with
  * -d, the design Variable of the operators, whose design cost is d times
- * their cost [see PlanningBlock::set_design_costs()].
+ * their cost [see PlanningBlock::set_design_costs()]. With -g the goal is
+ * soft, each variable that misses it costing the penalty [see
+ * PlanningBlock::set_goal_penalty()], so that every scenario has a solution
+ * whatever the here-and-now decisions, as a Benders decomposition with no
+ * feasibility cut needs.
  *
  * Three stages (-L): the uncertainty is revealed twice, first among L outer
  * scenarios and then among n inner ones for each of them, whose data
@@ -37,7 +42,11 @@
  * L * n leaves, and the second stage is the operators of the first K > k
  * steps, shared by the leaves of the same outer scenario. Each outer
  * scenario is a TwoStageStochasticBlock with its own leaves, i.e., the
- * "baked" format of MultiStageStochasticBlock.
+ * "baked" format of MultiStageStochasticBlock. More stages are asked with
+ * lists, e.g., -L 2,3 -K 3,5: 2 scenarios of the second stage, each with 3
+ * of the third, each with n leaves, the second stage being the operators of
+ * the first 3 steps and the third those of the first 5, i.e., each outer
+ * scenario but the last level is a MultiStageStochasticBlock in turn.
  *
  * In a scenario (a leaf), the cost of each operator is its cost times a
  * multiplier drawn uniformly in [ 1 - v , 1 + v ], once per stage (mode
@@ -65,8 +74,10 @@
 
 #include <algorithm>
 #include <fstream>
+#include <functional>
 #include <iostream>
 #include <random>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -89,9 +100,10 @@ void usage( const char * exe )
 {
  std::cerr << "usage: " << exe << " -i <task.sas> -o <output.nc4>"
            << " [-m <modes>] [-n <scenarios>] [-k <prefix>] [-d <design>]"
-           << " [-L <outer> -K <second>] [-T <horizon> | -x] [-v <variation>]"
+           << " [-L <outer>[,...] -K <second>[,...]] [-T <horizon> | -x]"
+           << " [-v <variation>]"
            << " [-p <failure>]"
-           << " [-r <walk>] [-s <seed>]" << std::endl;
+           << " [-r <walk>] [-s <seed>] [-g <penalty>]" << std::endl;
  exit( 1 );
  }
 
@@ -228,11 +240,19 @@ void put_tssb( netCDF::NcGroup g , const PlanningBlock & pb ,
 int main( int argc , char ** argv )
 {
  std::string input , output , modes = "c";
- int N = 10 , k = 0 , r = 3 , L = 0 , K = 0 , T = 0;
- double v = 0.2 , p = 0.05 , design = 0;
+ int N = 10 , k = 0 , r = 3 , T = 0;
+ std::vector< int > Ls , Ks;  // the scenarios and the steps of each stage
+ const auto list = []( const char * a ) {
+  std::vector< int > v;
+  std::stringstream ss( a );
+  for( std::string t ; std::getline( ss , t , ',' ) ; )
+   v.push_back( std::atoi( t.c_str() ) );
+  return( v );
+  };
+ double v = 0.2 , p = 0.05 , design = 0 , pen = 0;
  unsigned seed = 1;
  bool untimed = false;
- const char * opts = "i:o:m:n:k:d:L:K:T:xv:p:r:s:h";
+ const char * opts = "i:o:m:n:k:d:L:K:T:xv:p:r:s:g:h";
  int opt;
  while( ( opt = getopt( argc , argv , opts ) ) != -1 )
   switch( opt ) {
@@ -242,21 +262,27 @@ int main( int argc , char ** argv )
    case 'n': N = std::atoi( optarg ); break;
    case 'k': k = std::atoi( optarg ); break;
    case 'd': design = std::atof( optarg ); break;
-   case 'L': L = std::atoi( optarg ); break;
-   case 'K': K = std::atoi( optarg ); break;
+   case 'L': Ls = list( optarg ); break;
+   case 'K': Ks = list( optarg ); break;
    case 'T': T = std::atoi( optarg ); break;
    case 'x': untimed = true; break;
    case 'v': v = std::atof( optarg ); break;
    case 'p': p = std::atof( optarg ); break;
    case 'r': r = std::atoi( optarg ); break;
    case 's': seed = std::atoi( optarg ); break;
+   case 'g': pen = std::atof( optarg ); break;
    default: usage( argv[ 0 ] );
    }
+ // the steps of the stages increase, and each stage has scenarios
+ bool stages = ( Ls.size() == Ks.size() );
+ for( Index d = 0 ; stages && ( d < Ls.size() ) ; ++d )
+  stages = ( Ls[ d ] > 0 ) && ( Ks[ d ] > ( d ? Ks[ d - 1 ] : k ) );
+ const int Kmax = Ks.empty() ? k : Ks.back();
  if( input.empty() || output.empty() || ( N < 1 ) || ( k < 0 ) ||
      ( v < 0 ) || ( v >= 1 ) || ( p < 0 ) || ( p > 1 ) || ( r < 0 ) ||
-     ( design < 0 ) || ( L < 0 ) || ( ( L > 0 ) && ( K <= k ) ) ||
-     ( T < 0 ) || ( ( T > 0 ) && ( T < std::max( k , K ) ) ) ||
-     ( untimed && ( ( T > 0 ) || ( k > 0 ) || ( L > 0 ) ) ) ||
+     ( design < 0 ) || ( pen < 0 ) || ( ! stages ) ||
+     ( T < 0 ) || ( ( T > 0 ) && ( T < Kmax ) ) ||
+     ( untimed && ( ( T > 0 ) || ( k > 0 ) || ( ! Ls.empty() ) ) ) ||
      ( modes.find_first_not_of( "cfi" ) != std::string::npos ) )
   usage( argv[ 0 ] );
 
@@ -277,6 +303,7 @@ int main( int argc , char ** argv )
    dc[ o ] = design * pb.get_Op( o ).f_cost;
   pb.set_design_costs( std::move( dc ) );
   }
+ pb.set_goal_penalty( pen );
  if( ( T > 0 ) || untimed ) {
   SimpleConfiguration< std::pair< int , double > > sc(
 	 { untimed ? PlanningBlock::kStatic : PlanningBlock::kTimeExpanded ,
@@ -367,7 +394,7 @@ int main( int argc , char ** argv )
  f.putAtt( "SMS++_file_type" , netCDF::NcInt() , 1 );
  auto g = f.addGroup( "Block_0" );
 
- if( L == 0 ) {  // two stages
+ if( Ls.empty() ) {  // two stages
   std::vector< std::vector< double > > scenarios;
   for( int i = 0 ; i < N ; ++i ) {
    const auto d = draw( true );
@@ -376,33 +403,52 @@ int main( int argc , char ** argv )
   put_tssb( g , pb , here_and_now( nv , no , k , design > 0 ) , modes ,
 	    scenarios );
   }
- else {  // three stages: one TwoStageStochasticBlock per outer scenario
-  g.putAtt( "type" , "MultiStageStochasticBlock" );
-  auto nsb = g.addDim( "NumberSubBlocks" , L );
-  std::vector< double > prob( L , 1.0 / L );
-  g.addVar( "SubBlockProbabilities" , netCDF::NcDouble() , nsb ).putVar(
-							       prob.data() );
-  const auto first = here_and_now( nv , no , k , design > 0 );
-  if( ! first.empty() )
-   put_paths( g.addGroup( "StaticAbstractPath" ) , first );
-
-  for( int l = 0 ; l < L ; ++l ) {
-   const auto outer = draw( true );
-   std::vector< std::vector< double > > scenarios;
-   for( int i = 0 ; i < N ; ++i ) {
-    const auto inner = draw( false );
-    scenarios.push_back( leaf( { & outer , & inner } ) );
+ else {
+  /* more stages: a MultiStageStochasticBlock per level of Ls, whose static
+   * paths are the operators of the steps of its stage, and a
+   * TwoStageStochasticBlock with n leaves below the last one; the draws are
+   * taken in the order of the tree, depth first */
+  std::vector< const Draw * > path;
+  std::function< void( netCDF::NcGroup , Index ) > node =
+   [ & ]( netCDF::NcGroup gr , Index d ) {
+   const int steps = d ? Ks[ d - 1 ] : k;
+   if( d == Ls.size() ) {  // the last level: the leaves
+    std::vector< std::vector< double > > scenarios;
+    for( int i = 0 ; i < N ; ++i ) {
+     const auto in = draw( false );
+     path.push_back( & in );
+     scenarios.push_back( leaf( path ) );
+     path.pop_back();
+     }
+    put_tssb( gr , pb , here_and_now( nv , no , steps , design > 0 ) ,
+	      modes , scenarios );
+    return;
     }
-   put_tssb( g.addGroup( "Block_" + std::to_string( l ) ) , pb ,
-	     here_and_now( nv , no , K , design > 0 ) , modes , scenarios );
-   }
+   gr.putAtt( "type" , "MultiStageStochasticBlock" );
+   auto nsb = gr.addDim( "NumberSubBlocks" , Ls[ d ] );
+   std::vector< double > prob( Ls[ d ] , 1.0 / Ls[ d ] );
+   gr.addVar( "SubBlockProbabilities" , netCDF::NcDouble() , nsb ).putVar(
+							       prob.data() );
+   const auto here = here_and_now( nv , no , steps , design > 0 );
+   if( ! here.empty() )
+    put_paths( gr.addGroup( "StaticAbstractPath" ) , here );
+   for( int l = 0 ; l < Ls[ d ] ; ++l ) {
+    const auto dr = draw( d == 0 );
+    path.push_back( & dr );
+    node( gr.addGroup( "Block_" + std::to_string( l ) ) , d + 1 );
+    path.pop_back();
+    }
+   };
+  node( g , 0 );
   }
 
- std::cout << output << ": " << nv << " variables, " << no << " operators, "
-           << ( L ? std::to_string( L ) + " x " : std::string() ) << N
-           << " scenarios (" << modes << "), first stage of " << k
-           << " steps" << ( L ? ", second of " + std::to_string( K ) : "" )
-           << ( design > 0 ? ", design" : "" ) << std::endl;
+ std::cout << output << ": " << nv << " variables, " << no << " operators, ";
+ for( auto l : Ls )
+  std::cout << l << " x ";
+ std::cout << N << " scenarios (" << modes << "), stages of " << k;
+ for( auto K : Ks )
+  std::cout << ", " << K;
+ std::cout << " steps" << ( design > 0 ? ", design" : "" ) << std::endl;
  return( 0 );
  }
 

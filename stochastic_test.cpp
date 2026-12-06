@@ -34,6 +34,17 @@
 
 #include "stochastic_test.h"
 
+// the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined,
+// else from the headers
+#ifdef SMSPP_TESTS_IMPORT
+import smspp.twostagestochasticblock;
+#else
+#include "AbstractBlock.h"
+#include "TwoStageStochasticBlock.h"
+#endif
+
+#include <map>
+
 /*--------------------------------------------------------------------------*/
 
 using namespace SMSpp_di_unipi_it;
@@ -298,6 +309,75 @@ int SMSpp_di_unipi_it::stochastic_test( int argc , char ** argv ,
   }
 
  return( AllPassed ? 0 : 1 );
+ }
+
+/*--------------------------------------------------------------------------*/
+
+void SMSpp_di_unipi_it::add_Benders_form_option( StochasticTester & t )
+{
+ static bool BenForm = false;  // the Solver attached to the Benders form
+
+ // the TwoStageStochasticBlock of each Benders form, which the form is given
+ // back to before it is deleted
+ static std::map< Block * , TwoStageStochasticBlock * > owner;
+
+ t.short_opts += "b";
+ t.long_opts.push_back( { "benders" , no_argument , nullptr , 'b' } );
+ t.help += "  -b, --benders                   solve the Benders form of the "
+           "instance [off]\n";
+ auto handle = t.handle;
+ t.handle = [ handle ]( int opt ) {
+  if( opt != 'b' )
+   return( handle ? handle( opt ) : false );
+  BenForm = true;
+  return( true );
+  };
+
+ /* The Benders form is assembled around the Block the file gives, and it is
+  * that Block, not this one, that the Solver are attached to: the two
+  * describe the same problem, so a :MILPSolver reading the assembled one
+  * whole is still solving the extensive form and is the reference of the
+  * cross-check. */
+ t.transform = []( Block * b ) -> Block * {
+  if( ! BenForm )
+   return( b );
+
+  b->generate_abstract_variables();
+  b->generate_abstract_constraints();
+  b->generate_objective();
+
+  auto tssb = static_cast< TwoStageStochasticBlock * >( b );
+  Block * root = tssb->get_Benders_form();
+  if( ! root )
+   std::cout << std::endl
+             << "Error: the Block has no Benders form [see "
+                "get_Benders_form()]" << std::endl;
+  else
+   owner[ root ] = tssb;
+  return( root );
+  };
+
+ // the check of the tester is for the Block read, not for its form, which
+ // holds its leaves without being a Block that can be written or copied
+ auto check = t.check;
+ if( check )
+  t.check = [ check ]( Block * b ) {
+   return( owner.count( b ) ? true : check( b ) );
+   };
+
+ // the Benders form holds the leaves of the TwoStageStochasticBlock, which
+ // have to go back to it before either is deleted
+ t.release = []( Block * b ) {
+  auto it = owner.find( b );
+  if( it == owner.end() ) {
+   delete b;
+   return;
+   }
+  b->unregister_Solvers( true );
+  it->second->give_back_Benders_form( static_cast< AbstractBlock * >( b ) );
+  delete it->second;
+  owner.erase( it );
+  };
  }
 
 /*--------------------------------------------------------------------------*/
