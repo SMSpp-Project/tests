@@ -20,6 +20,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the dual, is in the build, and in `batch-man0euvre` only outside CI, where
   the 12 stages take longer than a runner allows
 
+- `SMS++/MasterProblemBlock`: `MPBSolvers.txt` compares with the
+  `GRBMILPSolver` of the reference every `:MILPSolver` that solves a convex
+  QP (CPLEX, MOSEK, HiGHS, SCIP, DAQP, qpOASES, quadprog, qpmad, Clarabel,
+  OSQP, PIQP, ProxQP, HPIPM, PERMON, PIPS-IPM++), each by an
+  `MPBCfg-<backend>.txt`, a differential override of `QPCfg.txt` with the
+  tolerances that the comparison needs; `-s` of the tester chooses the
+  stabilization as `intMPStbl` of `BundleSolver` (proximal, level, doubly
+  stabilized, trust region), `-l 1` being `-s 2`, the step is checked against
+  the level and the trust region too, only the value is compared on the
+  linear master of the trust region, and a master with no solution matches
+  the `kStopIter` or the error of a `Solver` that cannot tell it; `batch`
+  sweeps the four stabilizations on the primal and on the dual master
+
 - `UCBlock_test/thermal`: the setters of the data of ThermalUnitBlock (maximum
   power, availability, costs, initial power and up/down time, replicate), by
   range and by subset, in the seven formulations with and without the
@@ -371,6 +384,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `cmake/FindCPLEX.cmake`, the one of the core being used
 
 ### Fixed
+
+- `SMS++/MasterProblemBlock`: the level of the doubly stabilized master is
+  given in the frame of the stability centre, as the global lower bound,
+  rather than in that of the data, where it did not ask for the decrease it
+  is meant to
 
 - `cross_check()` fails a `Solver` that has a solution and gives no finite
   bound on the side it is read on, whatever its tolerance: a relaxation

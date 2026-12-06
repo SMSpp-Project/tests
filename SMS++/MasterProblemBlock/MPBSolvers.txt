@@ -2,22 +2,37 @@
 # - - - - - - - - - - - - - - - MPBSolvers.txt  - - - - - - - - - - - - - - -
 #
 # The Solver of the MasterProblemBlock that the tester compares, one
-# BlockSolverConfig each, those of the masters of the battery of
-# PolyhedralFunctionBlock: the first, the GRBMILPSolver of MPBCfg.txt, is
-# the reference of the others, the DAQPMILPSolver of MPBCfg-DAQP.txt and
-# the BDMinQuadSolver of MPBCfg-BDMQ.txt; the tester leaves out those that
-# the build does not have
+# BlockSolverConfig each: the first, the GRBMILPSolver of MPBCfg.txt of
+# PolyhedralFunctionBlock, is the reference of the others, i.e., every
+# other :MILPSolver that solves a convex QP, by the MPBCfg-<backend>.txt of
+# this directory and MPBCfg-DAQP.txt of PolyhedralFunctionBlock, and the
+# BDMinQuadSolver of MPBCfg-BDMQ.txt of PolyhedralFunctionBlock; the tester
+# leaves out those that the build does not have
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 SimpleConfiguration<std::vector<Configuration*>>  # exact type
 
-3  # number of BlockSolverConfig
+17  # number of BlockSolverConfig
 
 # now all the BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - -
 *../PolyhedralFunctionBlock/MPBCfg.txt        # GRBMILPSolver, the reference
+*MPBCfg-CPX.txt                               # CPXMILPSolver
+*MPBCfg-MOSEK.txt                             # MOSEKMILPSolver
+*MPBCfg-HiGHS.txt                             # HiGHSMILPSolver
+*MPBCfg-SCIP.txt                              # SCIPMILPSolver
 *../PolyhedralFunctionBlock/MPBCfg-DAQP.txt   # DAQPMILPSolver
+*MPBCfg-QPOASES.txt                           # QPOASESMILPSolver
+*MPBCfg-QuadProg.txt                          # QuadProgMILPSolver
+*MPBCfg-QPMAD.txt                             # QPMADMILPSolver
+*MPBCfg-Clarabel.txt                          # ClarabelMILPSolver
+*MPBCfg-OSQP.txt                              # OSQPMILPSolver
+*MPBCfg-PIQP.txt                              # PIQPMILPSolver
+*MPBCfg-ProxQP.txt                            # ProxQPMILPSolver
+*MPBCfg-HPIPM.txt                             # HPIPMMILPSolver
+*MPBCfg-PERMON.txt                            # PERMONMILPSolver
+*MPBCfg-PIPS.txt                              # PIPSMILPSolver
 *../PolyhedralFunctionBlock/MPBCfg-BDMQ.txt   # BDMinQuadSolver
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

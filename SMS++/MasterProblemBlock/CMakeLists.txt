@@ -18,8 +18,9 @@ target_include_directories(MasterProblemBlock_test PRIVATE ../..)
 target_link_libraries(MasterProblemBlock_test PRIVATE SMS++::SMS++
                       SMS++::MILPSolver)
 
-# the Solver of the third entry of MPBSolvers.txt, which the tester leaves
-# out when the build does not have it
+# the Solver of the last entry of MPBSolvers.txt, which the tester leaves
+# out when the build does not have it, as it does with each backend of
+# MILPSolver that the build has not
 if (TARGET SMS++::BDMinQuadSolver)
     target_link_libraries(MasterProblemBlock_test PRIVATE
                           SMS++::BDMinQuadSolver)
