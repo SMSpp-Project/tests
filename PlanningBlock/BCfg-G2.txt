@@ -1,0 +1,54 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - -  BCfg-G2.txt  - - - - - - - - - - - - - - - -
+#
+# A BlockConfig for a PlanningBlock giving it the structure kGroups over the
+# interesting patterns of at most two variables (SYS2), all continuous: the
+# problem is the optimal cost partitioning over their projections, which
+# the :MILPSolver and the Lagrangian dual both solve [see
+# PlanningBlock::set_systematic_groups()].
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockConfig # exact type of the Configuration object
+
+1  # the BlockConfig is a "differential" one
+
+2  # version of the BlockConfig format
+
+# the Configuration for the structure, i.e., the tree of sub-Block
+SimpleConfiguration<std::pair<int,double>>
+4 0  # kGroups, no bound on the optimal cost
+
+# static_constraints
+*  # [none]
+
+# dynamic_constraints
+*  # [none]
+
+# static_variables
+SimpleConfiguration<int>
+1  # the counts are continuous: the continuous relaxation
+
+# dynamic_variables
+*  # [none]
+
+# objective
+*  # [none]
+
+# is_feasible
+*  # [none]
+
+# is_optimal
+*  # [none]
+
+# solution
+*  # [none]
+
+# extra
+SimpleConfiguration<std::pair<int,int>>
+2 0  # the interesting patterns of at most 2 variables
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - -  END BCfg-G2.txt  - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

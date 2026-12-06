@@ -18,7 +18,11 @@
 # On the star topology over 7 steps (BCfg-Star.txt) the :MILPSolver and the
 # BendersDecompositionSolver (BSPar-Star.txt) both give the optimal plan of
 # the gripper; the line has a single variable, hence no center and no
-# leaves to decompose into.
+# leaves to decompose into. Last, the state equation with the labels
+# combined (BCfg-S-L.txt) and the optimal cost partitioning over the
+# interesting patterns of at most two variables, without and with the labels
+# (BCfg-G2.txt, BCfg-G2-L.txt), against their values: 4 and 5 on the
+# gripper, 3 on the line.
 
 # run from the test directory so the tester reads its config files
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -43,5 +47,20 @@ done
 
 run_test "$exe" -S BSPar-Star.txt -B BCfg-Star.txt -r 7 "${data}/gripper.sas" \
          < /dev/null
+
+# the labels combined give the same value, with no time index and over the
+# interesting patterns of at most two variables, which on the gripper give a
+# stronger bound than the single variables
+for i in "gripper 4 5" "line 3 3"; do
+  set -- $i
+  for c in S S-L; do
+    run_test "$exe" -S "$par" -B "BCfg-$c.txt" -r "$2" "${data}/$1.sas" \
+             < /dev/null
+  done
+  for c in G2 G2-L; do
+    run_test "$exe" -S "$par" -B "BCfg-$c.txt" -r "$3" "${data}/$1.sas" \
+             < /dev/null
+  done
+done
 
 # the end - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

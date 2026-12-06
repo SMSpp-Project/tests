@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `batch` of the suite `PlanningBlock` also solves the state equation with
+  the labels combined (`BCfg-S-L.txt`) and the optimal cost partitioning
+  over the interesting patterns of at most two variables, without and with
+  the labels (`BCfg-G2.txt`, `BCfg-G2-L.txt`), against their values
+
 - `MSSB_test -b` solves the nested Benders form of a
   `MultiStageStochasticBlock`, the option being `add_Benders_form_option()`
   of `stochastic_test`, which `TSSB_test` uses as well; `batch-planning` of
