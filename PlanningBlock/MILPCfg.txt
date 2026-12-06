@@ -20,10 +20,12 @@ intLogVerb       0    # log verbosity of the MILPSolver
 intRelaxIntVars  0    # the problem of the BlockConfig, as it is
 intMaxThread     1    # single-threaded, for reproducibility
 
-1  # number of double parameters
+3  # number of double parameters
 
 # now all the double parameters
 dblMaxTime       60   # far more than the instances need
+dblRelAcc      1e-9   # the integer program solved exactly: the
+dblAbsAcc      1e-9   # Lagrangian dual of SDDiP is no more accurate
 
 0  # number of string parameters
 

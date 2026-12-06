@@ -17,13 +17,21 @@
  *
  *   planning_sddp_gen -i <task.sas> -o <output.nc4> [-S <stages>]
  *                     [-H <steps>] [-l <last>] [-n <scenarios>]
- *                     [-v <variation>] [-s <seed>]
+ *                     [-v <variation>] [-s <seed>] [-c] [-g <penalty>]
  *
- * In each of the n scenarios, the cost of each operator at each stage is
- * its cost times a multiplier drawn uniformly in [ 1 - v , 1 + v ], and the
- * scenarios have the same probability; with v = 0 the problem is
+ * In each of the n scenarios, the cost of each operator at each stage but
+ * the first, which is known, is its cost times a multiplier drawn uniformly
+ * in [ 1 - v , 1 + v ], and the scenarios have the same probability; with v = 0 the problem is
  * deterministic. The initial state is that of the task, and the admissible
  * state of each stage is that state, the goal applied at the last one.
+ * With -c each stage copies its state [see PlanningBlock::set_state_copy()]:
+ * the BendersBFunction writes it, with the coefficients 1, into the rows
+ * z = x of the copy, which a LagrangianDualSolver relaxes to give the
+ * Lagrangian cuts of SDDiP. With -g the goal of the last stage is soft,
+ * each variable that misses it costing the penalty [see
+ * PlanningBlock::set_goal_penalty()], so that every stage has a solution
+ * from any state, which SDDP needs when the last stage is too short to
+ * reach the goal from some of the states before it.
  *
  * \author Donato Meoli \n
  *         Dipartimento di Informatica \n
@@ -62,7 +70,8 @@ void usage( const char * exe )
 {
  std::cerr << "usage: " << exe << " -i <task.sas> -o <output.nc4>"
            << " [-S <stages>] [-H <steps>] [-l <last>] [-n <scenarios>]"
-           << " [-v <variation>] [-s <seed>]" << std::endl;
+           << " [-v <variation>] [-s <seed>] [-c] [-g <penalty>]"
+           << std::endl;
  exit( 1 );
  }
 
@@ -74,10 +83,11 @@ int main( int argc , char ** argv )
 {
  std::string input , output;
  int S = 3 , H = 3 , last = 8 , N = 1;
- double v = 0;
+ double v = 0 , pen = 0;
  unsigned seed = 1;
+ bool copy = false;
  int opt;
- while( ( opt = getopt( argc , argv , "i:o:S:H:l:n:v:s:h" ) ) != -1 )
+ while( ( opt = getopt( argc , argv , "i:o:S:H:l:n:v:s:cg:h" ) ) != -1 )
   switch( opt ) {
    case 'i': input = optarg; break;
    case 'o': output = optarg; break;
@@ -87,10 +97,12 @@ int main( int argc , char ** argv )
    case 'n': N = std::atoi( optarg ); break;
    case 'v': v = std::atof( optarg ); break;
    case 's': seed = std::atoi( optarg ); break;
+   case 'c': copy = true; break;
+   case 'g': pen = std::atof( optarg ); break;
    default: usage( argv[ 0 ] );
    }
  if( input.empty() || output.empty() || ( S < 1 ) || ( H < 1 ) ||
-     ( last < 1 ) || ( N < 1 ) || ( v < 0 ) || ( v >= 1 ) )
+     ( last < 1 ) || ( N < 1 ) || ( v < 0 ) || ( v >= 1 ) || ( pen < 0 ) )
   usage( argv[ 0 ] );
 
  // the task, for its sizes and data - - - - - - - - - - - - - - - - - - - -
@@ -130,7 +142,7 @@ int main( int argc , char ** argv )
  for( int k = 0 ; k < N ; ++k )
   for( int t = 0 ; t < S ; ++t )
    for( Index o = 0 ; o < no ; ++o )
-    scen.push_back( task.get_Op( o ).f_cost * mult() );
+    scen.push_back( task.get_Op( o ).f_cost * ( t ? mult() : 1 ) );
 
  // the SDDPBlock- - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
@@ -180,6 +192,8 @@ int main( int argc , char ** argv )
   if( t + 1 < S )  // the goal is that of the last stage
    pb->chg_goal( std::vector< int >( nv , -1 ) , Block::Range( 0 , nv ) );
   pb->set_future_cost();
+  pb->set_state_copy( copy );
+  pb->set_goal_penalty( pen );
   SimpleConfiguration< std::pair< int , double > > sc(
 	   { PlanningBlock::kTimeExpanded , double( t + 1 < S ? H : last ) } );
   pb->set_structure( & sc );
@@ -187,23 +201,28 @@ int main( int argc , char ** argv )
   pb->generate_abstract_constraints();
   pb->generate_objective();
 
+  // one row of A per row of the state, the copy having none for the last
+  // value of each variable
   BendersBlock bb( nullptr , ns );
   BendersBFunction::VarVector x;
-  BendersBFunction::MultiVector A( ns , BendersBFunction::RealVector( ns ,
-								       0 ) );
+  BendersBFunction::MultiVector A;
   BendersBFunction::ConstraintVector rows;
   Index i = 0;
   for( Index w = 0 ; w < nv ; ++w )
    for( Index d = 0 ; d < pb->get_Domain( w ) ; ++d , ++i ) {
     x.push_back( const_cast< ColVariable * >( & bb.get_variables()[ i ] ) );
-    A[ i ][ i ] = -1;
-    rows.push_back( pb->get_state_row( w , d ) );
+    if( auto r = pb->get_state_row( w , d ) ) {
+     A.emplace_back( ns , 0 );
+     A.back()[ i ] = copy ? 1 : -1;
+     rows.push_back( r );
+     }
     }
+  const auto nr = rows.size();
   auto bbf = new BendersBFunction( pb , std::move( x ) , std::move( A ) ,
-				   BendersBFunction::RealVector( ns , 0 ) ,
+				   BendersBFunction::RealVector( nr , 0 ) ,
 				   std::move( rows ) ,
 				   BendersBFunction::ConstraintSideVector(
-				     ns , BendersBFunction::eBoth ) );
+				     nr , BendersBFunction::eBoth ) );
   bb.set_function( bbf , eNoMod );
   auto bg = sg.addGroup( "Block" );
   bb.serialize( bg );

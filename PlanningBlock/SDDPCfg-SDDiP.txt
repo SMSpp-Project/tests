@@ -1,0 +1,47 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - SDDPCfg-SDDiP.txt - - - - - - - - - - - - - - -
+#
+# The ComputeConfig of the ParallelSDDPSolver of SDDiP [see
+# SDDPSCfg-SDDiP.txt]: that of SDDPCfg.txt, with the two Solver of
+# StageBSCfg-SDDiP.txt in each stage, the integer program in the forward
+# pass and the Lagrangian dual of the copy of the state, which gives the
+# cuts, in the backward one.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*SDDPCfg.txt +
+1  # f_diff == 1 ==> only the entries below are changed
+
+2  # number of integer parameters
+
+# now all the integer parameters
+intForwardSolverIndex   0  # the integer program
+intBackwardSolverIndex  1  # the Lagrangian dual of the copy
+
+0  # number of double parameters
+
+# now all the double parameters
+
+1  # number of string parameters
+
+# now all the string parameters
+strInnerBSC  StageBSCfg-SDDiP.txt  # BlockSolverConfig of the stages
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+
+*  # [none]: no extra Configuration
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END SDDPCfg-SDDiP.txt - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

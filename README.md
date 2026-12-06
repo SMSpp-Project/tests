@@ -322,7 +322,10 @@ the `test` directory of the module itself.
   state, and `batches/batch-sddp` trains the cuts by `sddp_solver` with
   linear stages solved by HiGHS: deterministic, the lower bound is the
   continuous relaxation over the whole horizon, and with random costs the
-  value that CPLEX gives as well.
+  value that CPLEX gives as well; by SDDiP, with the Lagrangian dual of the
+  copy of the state in each stage, it is the cost of the optimal plan, and
+  with random costs over two stages the expected cost of the policy, which
+  the simulations give the same with the cuts in netCDF and in CSV.
 
 ### Posed on no Block in particular
 

@@ -41,11 +41,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   stages as an `SDDPBlock`, the problem of each stage being the
   `PlanningBlock` with a future cost on its final state, the one-hot
   encoding of the values of the variables, and its scenarios being
-  multipliers of the costs of the operators at each stage;
-  `batches/batch-sddp` trains the cuts by `sddp_solver` with linear stages
-  solved by HiGHS, whose lower bound must be the continuous relaxation over
-  the whole horizon on the gripper and the line split in 2 to 5 stages, and
-  the reference value on the gripper with 5 scenarios
+  multipliers of the costs of the operators at each stage but the first;
+  with -c each stage copies its state, for SDDiP, and with -g its goal is
+  soft. `batches/batch-sddp` trains the cuts by `sddp_solver`: with linear
+  stages solved by HiGHS, the lower bound must be the continuous
+  relaxation over the whole horizon on the gripper and the line split in 2
+  to 5 stages, and the reference value on the gripper with 5 scenarios;
+  with SDDiP, the integer stage in the forward pass and the Lagrangian dual
+  of the copy of the state in the backward one, it must be the cost of the
+  optimal plan however the horizon is split, and with 5 scenarios over two
+  stages the expected cost of the policy; the simulations of the scenarios
+  must give the same costs with the cuts read from `BellmanValuesOUT.nc4`
+  and from `BellmanValuesOUT.csv`. `MILPCfg.txt` asks HiGHS for a gap of
+  1e-9
 
 - `UCBlock_test/thermal`: the setters of the data of ThermalUnitBlock (maximum
   power, availability, costs, initial power and up/down time, replicate), by
