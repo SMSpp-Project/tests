@@ -2,8 +2,9 @@
 #    CMake file for tests/PlanningBlock                                       #
 #                                                                             #
 #    The tester of PlanningBlock and its battery, which cross-checks a        #
-#    :MILPSolver and a LagrangianDualSolver on the structures of the          #
-#    planning tasks of the unit test of the module.                           #
+#    :MILPSolver with a LagrangianDualSolver and with a                       #
+#    BendersDecompositionSolver on the structures of the planning tasks of    #
+#    the unit test of the module.                                             #
 #                                                                             #
 #                                Donato Meoli                                 #
 #                         Dipartimento di Informatica                         #
@@ -16,6 +17,7 @@ if (NOT hasParent)
     # Solvers
     find_package(MILPSolver)
     find_package(LagrangianDualSolver)
+    find_package(BendersDecompositionSolver)
     find_package(BundleSolver)
     find_package(MCFClassSolver)
 endif ()
@@ -30,6 +32,7 @@ if (TARGET SMS++::PlanningBlock)
                           PRIVATE SMS++::PlanningBlock
                                   SMS++::MILPSolver
                                   SMS++::LagrangianDualSolver
+                                  SMS++::BendersDecompositionSolver
                                   SMS++::BundleSolver
                                   SMS++::MCFClassSolver)
 

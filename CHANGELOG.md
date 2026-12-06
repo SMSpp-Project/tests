@@ -13,7 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `LagrangianDualSolver` with a `BundleSolver` and an `MCFSolver` in each
   `MCFBlock` on the structures of a `PlanningBlock`: the continuous
   relaxations with no time index and over a horizon, which both solve, and
-  the integer problem over a horizon, with the cost of the optimal plan
+  the integer problem over a horizon, with the cost of the optimal plan,
+  and the same `:MILPSolver` with a `BendersDecompositionSolver` on the
+  star topology over a horizon, whose master holds the center and whose
+  subproblems are the leaves
 
 - `UCBlock_test/thermal`: the setters of the data of ThermalUnitBlock (maximum
   power, availability, costs, initial power and up/down time, replicate), by

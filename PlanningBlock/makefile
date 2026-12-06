@@ -43,6 +43,10 @@ include $(BNDSLVSDR)/makefile-s
 LgDSLVSDR = ../../LagrangianDualSolver
 include $(LgDSLVSDR)/makefile
 
+# BendersDecompositionSolver
+BnDSLVSDR = ../../BendersDecompositionSolver
+include $(BnDSLVSDR)/makefile
+
 # MCFClass, needed by MCFClassSolver
 MCFC_NO_PATHS = 0
 libMCFClDIR = ../../MCFClassSolver/MCFClass
@@ -56,8 +60,8 @@ include $(MCFCSSDR)/makefile
 # main module (linking phase) - - - - - - - - - - - - - - - - - - - - - - - -
 
 # object files
-MOBJ =  $(BNDSLVOBJ) $(LgDSLVOBJ) $(PBkOBJ) $(SMS++OBJ) $(MCFCSOBJ) \
-	$(libMCFClOBJ) $(CMMNUOBJ)
+MOBJ =  $(BNDSLVOBJ) $(LgDSLVOBJ) $(BnDSLVOBJ) $(PBkOBJ) $(SMS++OBJ) \
+	$(MCFCSOBJ) $(libMCFClOBJ) $(CMMNUOBJ)
 
 # libraries
 MLIB =  $(BNDSLVLIB) $(LgDSLVLIB) $(PBkLIB) $(SMS++LIB) $(libMCFClLIB)
@@ -68,11 +72,12 @@ $(DIR)/$(NAME): $(MOBJ) $(DIR)/test.o
 # dependencies: every .o from its .cpp + every recursively included .h- - - -
 
 # include directives
-MINC =  $(SMS++INC) $(BNDSLVINC) $(LgDSLVINC) $(PBkINC) $(MCFCSINC) \
-	$(libMCFClINC) $(CMMNUINC)
+MINC =  $(SMS++INC) $(BNDSLVINC) $(LgDSLVINC) $(BnDSLVINC) $(PBkINC) \
+	$(MCFCSINC) $(libMCFClINC) $(CMMNUINC)
 
 # includes
-MH =    $(SMS++H) $(BNDSLVH) $(LgDSLVH) $(PBkH) $(MCFCSH) $(CMMNUH)
+MH =    $(SMS++H) $(BNDSLVH) $(LgDSLVH) $(BnDSLVH) $(PBkH) $(MCFCSH) \
+	$(CMMNUH)
 
 $(DIR)/test.o: $(DIR)/test.cpp $(MH)
 	$(CC) -c $(DIR)/test.cpp -o $@ $(MINC) $(SW)

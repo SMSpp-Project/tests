@@ -1,5 +1,5 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - - - SubBSPar.txt - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - SubBSPar.txt  - - - - - - - - - - - - - - - -
 #
 # The meta-BlockSolverConfig of the sub-Block of the Lagrangian
 # decomposition [see str_LagBF_BSCfg in LDCfg.txt]: a map classname -->
@@ -19,5 +19,5 @@ MCFBlock       *FlowBSCfg.txt
 AbstractBlock  *OpBSCfg.txt
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - - END SubBSPar.txt - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - END SubBSPar.txt  - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

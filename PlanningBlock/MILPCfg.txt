@@ -1,5 +1,5 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - - -  MILPCfg.txt - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - MILPCfg.txt - - - - - - - - - - - - - - - - -
 #
 # ComputeConfig of the :MILPSolver solving the whole tree of a
 # PlanningBlock (BSPar.txt), or its continuous relaxation, which the
@@ -49,5 +49,5 @@ dblMaxTime       60   # far more than the instances need
 *  # [none]
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - -  END MILPCfg.txt - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - END MILPCfg.txt - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

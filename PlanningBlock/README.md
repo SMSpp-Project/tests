@@ -25,5 +25,14 @@ The sub-`Block` have the integrality property, so that on a continuous
 relaxation the two solve the same problem and have to agree; on the integer
 problem the Lagrangian dual is a relaxation, which the battery declares with
 `-R`, and the `:MILPSolver` gives the optimal plan, whose cost the battery
-gives with `-r`. The battery (`batches/batch`) runs the three structures on
-the two tasks of the unit test of the module, a gripper and a line.
+gives with `-r`.
+
+With the star topology over 7 steps (`BCfg-Star.txt`) the father has
+`Variable` of its own, the operators of the master, and `BSPar-Star.txt`
+cross-checks the `:MILPSolver` with a `BendersDecompositionSolver`
+(`BDSCfg.txt`) whose master is the father with its first sub-`Block`, the
+flows of the center (`BDSMCfg.txt`), and whose subproblems are the leaves,
+solved as linear programs (`BDSSCfg.txt`), which is exact once the master
+is integer. The battery (`batches/batch`) runs the structures on the two
+tasks of the unit test of the module, a gripper and a line, the star
+topology on the gripper alone, since the line has a single variable.

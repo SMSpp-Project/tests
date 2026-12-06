@@ -15,6 +15,10 @@
 # values have to agree; on the integer problem over 7 steps (BCfg-T.txt)
 # the :MILPSolver gives the optimal plan, whose cost is given with -r, and
 # the Lagrangian dual, declared a relaxation with -R, a lower bound on it.
+# On the star topology over 7 steps (BCfg-Star.txt) the :MILPSolver and the
+# BendersDecompositionSolver (BSPar-Star.txt) both give the optimal plan of
+# the gripper; the line has a single variable, hence no center and no
+# leaves to decompose into.
 
 # run from the test directory so the tester reads its config files
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -36,5 +40,8 @@ for i in "gripper 7" "line 3"; do
   run_test "$exe" -S "$par" -B BCfg-T.txt -R ,r -r "$2" "${data}/$1.sas" \
            < /dev/null
 done
+
+run_test "$exe" -S BSPar-Star.txt -B BCfg-Star.txt -r 7 "${data}/gripper.sas" \
+         < /dev/null
 
 # the end - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

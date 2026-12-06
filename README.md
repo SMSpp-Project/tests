@@ -306,7 +306,9 @@ the `test` directory of the module itself.
   relaxing the rows that link the `MCFBlock`s and the operators are
   cross-checked on the continuous relaxations, which they both solve, and
   on the integer problem over a horizon, of which the Lagrangian dual is a
-  relaxation, on the tasks of the unit test of the module.
+  relaxation, and the same `:MILPSolver` with a `BendersDecompositionSolver`
+  on the star topology, whose master holds the center and whose
+  subproblems are the leaves, on the tasks of the unit test of the module.
 
 ### Posed on no Block in particular
 

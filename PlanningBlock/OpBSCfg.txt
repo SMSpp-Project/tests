@@ -1,5 +1,5 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - - -  OpBSCfg.txt - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - OpBSCfg.txt - - - - - - - - - - - - - - - - -
 #
 # BlockSolverConfig of the AbstractBlock of the operators of a
 # PlanningBlock, with the counts or the operators of each step, solved by
@@ -26,5 +26,5 @@ GRBMILPSolver         # name of 1st Solver
 *MILPCfg.txt          # ComputeConfig of the :MILPSolver
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - -  END OpBSCfg.txt - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - END OpBSCfg.txt - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
