@@ -266,9 +266,9 @@ endif ()
 
 # The third executable solves small Network Design instances (data-nd, a
 # Canad instance with fewer commodities) with MMCFNetworkDesignBlock in the
-# monolithic formulation and in the Benders one, whose cuts come from a
-# LagrangianDualSolver of the MMCFBlock, and cross-checks the two, and the
-# cuts with the cost of the flow.
+# monolithic formulation, in the Benders one, whose cuts come from a
+# LagrangianDualSolver of the MMCFBlock, and in the arc one, and cross-checks
+# them, and the cuts with the cost of the flow.
 if (TARGET SMS++::MMCFBlock AND
     TARGET SMS++::LagrangianDualSolver AND
     TARGET SMS++::BundleSolver AND

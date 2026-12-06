@@ -52,7 +52,7 @@ do
       exit 1
     fi
 
-    run_test "$conv" "$what" "$out/$base"
+    run_cmd "$conv" "$what" "$out/$base"
     run_test "$exe" -B InnerBCfg.txt -S BSPar.txt -o "$ref" "$out/$base"
 
 done

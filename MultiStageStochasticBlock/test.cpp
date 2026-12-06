@@ -118,10 +118,13 @@ static bool CheckWeightRoundTrip( Block * block )
 {
  bool ok = false;
  try {
+  // through the file-level serialize(), which writes the data after all
+  // the variables are defined [see NcDeferredPuts in SMSnetCDF.h]: writing
+  // each variable as it is defined costs quadratic time on a large tree
   NcMemFile f;
-  auto g = f.addGroup( "Block" );
-  block->serialize( g );
-  std::unique_ptr< Block > back( Block::new_Block( g , nullptr ) );
+  block->serialize( f , eBlockFile );
+  std::unique_ptr< Block > back( Block::new_Block( f.getGroup( "Block_0" ) ,
+						   nullptr ) );
   const auto w0 = objective_weights( block );
   const auto w1 = objective_weights( back.get() );
   ok = ( w0.size() == w1.size() );

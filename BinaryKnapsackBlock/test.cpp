@@ -6,7 +6,9 @@
  * Solvers attached to it: every exact Solver must agree on the optimal value,
  * every relaxation Solver must bracket it (see CrossCheckSolvers() and
  * batches/batch and batch-mixed for the cross-check of all the mathematically
- * equivalent formulations).
+ * equivalent formulations). In the mode of the Pisinger instances, -K
+ * computes the Solver again after each of a sequence of random changes of
+ * the capacity, of the weights and of the profits of each instance.
  *
  * \author Federica Di Pasquale \n
  *         Dipartimento di Informatica \n
@@ -56,6 +58,8 @@ import smspp.binaryknapsackblock;
 
 #include "ChangeSolver.h"
 #endif
+
+#include <algorithm>
 
 #include <random>
 
@@ -171,12 +175,25 @@ bool CrossCheckSolvers( void )
  // of the base contract, whose two ends are valid bounds on the optimum of
  // THIS problem [see GreedyRelaxationBinaryKnapsackSolver::get_lb()], so it
  // is an ordinary inexact Solver as far as the cross-check goes and it is
- // held to the width its -E declares, like every other one
+ // held to the width its -E declares, like every other one, or to the one
+ // it is sure to have, whichever is larger: its upper bound exceeds the
+ // value of its greedy fill by at most the profit of the critical item, a
+ // width that no relative tolerance bounds when the optimum is (close to)
+ // 0, say when no item fits the capacity
+ double pmax = 0;
+ for( Index i = 0 ; i < BKB->get_NItems() ; ++i )
+  pmax = std::max( pmax , std::abs( BKB->get_Profit( i ) ) );
  SolverClassifier classify =
-  [ &feasible , &bracket ]( Solver * s , std::size_t k ) -> SolverReading {
+  [ &feasible , &bracket , pmax ]( Solver * s , std::size_t k )
+  -> SolverReading {
    feasible[ k ] = 1;
    bracket[ k ] = bool( dynamic_cast< RelaxationSolver * >( s ) );
-   return( read_bounds( s , k ) );
+   auto r = read_bounds( s , k );
+   if( bracket[ k ] && std::isfinite( r.eps ) )
+    r.eps = std::max( r.eps , pmax / std::max( 1.0 ,
+                                  std::min( std::abs( r.lb ) ,
+                                            std::abs( r.ub ) ) ) );
+   return( r );
    };
 
  const double ref = have_ref ? ref_opt
@@ -242,6 +259,48 @@ bool CrossCheckSolvers( void )
   }
 
  return( true );
+ }
+
+/*--------------------------------------------------------------------------*/
+// one step of -K: one to three changes, each of the capacity (c, by up to
+// 10%), of the weight (w) or of the profit (p) of an item (by up to 20%),
+// rounded since the data are integer and kept positive
+
+static std::string bkb_step( std::mt19937 & srg )
+{
+ std::string kinds;
+ for( char c : std::string( "cwp" ) )
+  if( modseq_allows( c ) )
+   kinds += c;
+ if( kinds.empty() )
+  return( " nothing" );
+
+ std::uniform_int_distribution< int > nchg( 1 , 3 );
+ std::uniform_int_distribution< std::size_t > kind( 0 , kinds.size() - 1 );
+ std::uniform_int_distribution< Index > item( 0 , N - 1 );
+ std::uniform_real_distribution<> cf( -0.1 , 0.1 );
+ std::uniform_real_distribution<> f( -0.2 , 0.2 );
+
+ std::ostringstream what;
+ for( int h = nchg( srg ) ; h-- ; ) {
+  const char c = kinds[ kind( srg ) ];
+  if( c == 'c' ) {
+   const double C = std::round( BKB->get_Capacity() * ( 1 + cf( srg ) ) );
+   BKB->chg_capacity( C );
+   what << " C=" << C;
+   continue;
+   }
+  const Index j = item( srg );
+  const double old = ( c == 'w' ) ? BKB->get_Weight( j )
+                                  : BKB->get_Profit( j );
+  const double v = std::max( 1.0 , std::round( old * ( 1 + f( srg ) ) ) );
+  if( c == 'w' )
+   BKB->chg_weights( Block::MF_dbl_sp( & v , 1 ) , Range( j , j + 1 ) );
+  else
+   BKB->chg_profits( Block::MF_dbl_sp( & v , 1 ) , Range( j , j + 1 ) );
+  what << " " << ( c == 'w' ? "W[" : "P[" ) << j << "]=" << v;
+  }
+ return( what.str() );
  }
 
 /*--------------------------------------------------------------------------*/
@@ -317,6 +376,7 @@ static bool run_pisinger( const std::string & csv , const std::string & sconf )
   return( false );
   }
  s_config_Block( BKB , bsc , sconf );
+ apply_solver_verbosity( BKB );  // -v drives Solver::intLogVerb
  if( BKB->get_registered_solvers().empty() ) {
   cerr << "Error: BlockSolverConfig did not register any Solver" << endl;
   return( false );
@@ -331,7 +391,22 @@ static bool run_pisinger( const std::string & csv , const std::string & sconf )
   BKB->chg_capacity( insts[ k ].C );
   ref_opt = insts[ k ].z;
   LOG( insts[ k ].name << ": " );
+  if( modseq_opts.steps )
+   cout << "step 0: " << insts[ k ].name;
   AllPassed &= CrossCheckSolvers();
+
+  // the steps of -K on this instance, whose optimum is then not known
+  if( ! modseq_opts.steps )
+   continue;
+  have_ref = false;
+  print_tree_stats( BKB );
+  for( Index s = 1 ; s <= modseq_opts.steps ; ++s ) {
+   std::mt19937 srg( modseq_opts.seed + s );
+   cout << "step " << s << ":" << bkb_step( srg );
+   AllPassed &= CrossCheckSolvers();
+   print_tree_stats( BKB );
+   }
+  have_ref = true;
   }
  have_ref = false;
 
@@ -378,7 +453,7 @@ static bool process_specific_arg( int opt )
   case( 'i' ): Str2Sthg( optarg , nI );        return( true );
   case( 'M' ): Str2Sthg( optarg , nM );        return( true );
   case( 'C' ): pisinger_csv = optarg;          return( true );
-  default:                                     return( false );
+  default:                      return( process_modseq_option( opt ) );
   }
  }
 
@@ -433,6 +508,9 @@ int main( int argc , char **argv )
          "[0.2]\n"
          "  -C, --csv <file>                Pisinger .csv: test its instances "
          "against their published optimum z\n";
+ // -K changes the instances of -C
+ add_modseq_option( "                                    c capacity, "
+                    "w weights, p profits\n" );
 
  process_args( argc , argv , process_specific_arg );
 
@@ -579,6 +657,7 @@ int main( int argc , char **argv )
   exit( 1 );
   }
  s_config_Block( BKB , bsc , sconf_file );
+ apply_solver_verbosity( BKB );  // -v drives Solver::intLogVerb
 
  // check Solvers - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 

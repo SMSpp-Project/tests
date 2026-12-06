@@ -14,14 +14,20 @@ changes: the profits and the weights are modified over a `Range` or a
 `.csv` instead, loading every instance of a class in one process rather than
 paying a start-up per instance. Those `.csv` carry the published optimum
 beside the data, so the same pass checks the `:Solver` against one another and
-all of them against a number nobody here computed.
+all of them against a number nobody here computed. With `-K k[,seed[,kind]]`
+each of those instances is then changed by `k` random steps, each of one to
+three changes of the capacity (`c`), of a weight (`w`) or of a profit (`p`),
+and solved again by all the `:Solver` after each of them; for each
+`BranchAndXSolver` a line gives the nodes it evaluated and what it did of the
+tree it kept [see `get_kept_tree_repair()`].
 
 The cross-check lineups are the `BSPar*`, and the principle is that a run
 attaches at once every `:Solver` that has to give the same answer.
 [BSPar.txt](BSPar.txt) is the pure-binary one: a `:MILPSolver` on the exact
-MIP, the full-table `DPBinaryKnapsackSolver` and its core variant (which
-re-solves with all its reoptimization, `RECORDBinaryKnapsackSolver` doing the
-same when the build has RECORD), the
+MIP, the full-table `DPBinaryKnapsackSolver`, once as it is and once not
+expanding the states that the Dantzig bound of the items left proves useless,
+and its core variant (which re-solves with all its reoptimization,
+`RECORDBinaryKnapsackSolver` doing the same when the build has RECORD), the
 `BranchAndXSolver` in each of its exploration modes, and the
 `GreedyRelaxationBinaryKnapsackSolver`. The last one solves a relaxation, so
 it is held to bracketing the optimum rather than to equality.
@@ -29,14 +35,18 @@ it is held to bracketing the optimum rather than to equality.
 continuous items, where the `BranchAndXSolver` has nothing to branch on and is
 left out. [BSPar-fast.txt](BSPar-fast.txt) keeps one `:Solver` per family,
 without the full-table DP, for the instances on which the whole lineup would
-not finish. The rest are the harnesses of one path at a time, i.e., the lazy
-bounding protocol, the reoptimization, the diving and the thread scaling of
-the `BranchAndXSolver`; among them, [BSPar-par.txt](BSPar-par.txt) attaches
+not finish, and the `BranchAndXSolver` best-first, serial and by the work
+stealing of PBeFS, each keeping its tree (`intReoptimize`, and
+`intPBeFSIncremental` for PBeFS) and from scratch, which `-K` compares. The
+rest are the harnesses of one path at a time, i.e., the lazy bounding
+protocol, the reoptimization, the diving and the thread scaling of the
+`BranchAndXSolver`; among them, [BSPar-par.txt](BSPar-par.txt) attaches
 the `BranchAndXSolver` with its own tree and with each scheme of PBeFS on 1,
 2, 4, 8 and 16 workers, on [BX-parCfg.txt](BX-parCfg.txt) (the base fragment
 with a time limit), so that one run of an instance gives the scaling of all
 the schemes. The `ComputeConfig` they share are the fragments
-[MILPCfg.txt](MILPCfg.txt), [DPCfg.txt](DPCfg.txt), [CDPCfg.txt](CDPCfg.txt),
+[MILPCfg.txt](MILPCfg.txt), [DPCfg.txt](DPCfg.txt),
+[DPCfg-bnd.txt](DPCfg-bnd.txt), [CDPCfg.txt](CDPCfg.txt),
 [GRCfg.txt](GRCfg.txt) and
 [BX-baseCfg.txt](BX-baseCfg.txt), each written once and pointed at by whoever
 needs it.
@@ -55,8 +65,8 @@ The batteries are in [batches](batches), one per family of instances:
 
 - [batch-pisinger](batches/batch-pisinger), the curated Pisinger classes, each
   a single `.csv` carrying the published optimum, where the cross-check is
-  therefore also against a reference; it is the battery that runs the
-  decomposition as well;
+  therefore also against a reference, and then on the steps of `-K` (2 in
+  CI, 5 otherwise); it is the battery that runs the decomposition as well;
 
 - [batch-jooken](batches/batch-jooken) and
   [batch-pisinger-large](batches/batch-pisinger-large), which are not

@@ -103,11 +103,13 @@ par_of() {
 # blows the 3h GitLab.com shared-runner cap. In CI run a small smoke sample
 # covering the instance families (thermal L_B_C, hydrothermal L_B_H, nuclear
 # L_B_N, and a pHydro cascade); local runs every instance of all three sets.
+# L_B_N_9 is left to the local runs: on a runner the 300 s of the heuristics
+# (half of them kept for the recovery) end before the Lagrangian Dual of its
+# first iteration has a bound, which a machine of ours reaches in time
 if [ -n "$CI" ]; then
     instances="FirstSetofInstances/L_B_C_24.nc4
                FirstSetofInstances/L_B_H_19.nc4
                FirstSetofInstances/L_B_N_1.nc4
-               FirstSetofInstances/L_B_N_9.nc4
                pHydro/20090907_pHydro_4_none.nc4"
     for rel in $instances; do
         eps=${EPS[$(basename "$rel")]}
