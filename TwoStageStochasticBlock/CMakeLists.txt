@@ -292,6 +292,13 @@ endif ()
 # (the label map lives in cmake/TestLabels.cmake).
 smspp_label_tests()
 
+# the stochastic planning battery exercises PlanningBlock too, which is not
+# among the labels of the suite: it runs in the CI of that module as well
+if (TEST TSSB_test/batches/batch-planning)
+    set_property(TEST TSSB_test/batches/batch-planning APPEND PROPERTY
+                 LABELS PlanningBlock)
+endif ()
+
 # The cases of Man0euVRE presented in Berlin are run on demand (ctest -L
 # berlin), neither by the CI nor by the nightly, which leave the label out
 if (TEST TSSB_test/batches/batch-man0euvre/berlin)
