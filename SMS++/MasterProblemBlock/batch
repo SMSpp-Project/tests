@@ -9,21 +9,22 @@
 #   - the shape of the master problem: one component or several, short
 #     cuts (few variables, many cuts) or long ones (many variables, few
 #     cuts), given as triplets "N K M" (variables, components, cuts of each)
-#   - the lower bounds on the components (lbs), the level (levels), the box
-#     on none, half or all the variables (boxes), the linear part (lins)
-#     and the fraction of vertical rows (verts)
+#   - the lower bounds on the components (lbs), the stabilization (stabs,
+#     0 proximal, 1 level, 2 doubly stabilized, 4 trust region [see -s of
+#     the tester]), the box on none, half or all the variables (boxes), the
+#     linear part (lins) and the fraction of vertical rows (verts)
 # and then over the master problems whose components start empty (empties,
 # triplets with M = 0), primal or dual, with and without a global lower
 # bound, lower bounds on the components, box and linear part, and over the
-# dual master problems of the shapes, with and without box, linear part and
-# vertical rows, whose first Solver is also given the lazy reference of
-# tolerance xref [see -r of the tester].
+# dual master problems of the shapes, with each stabilization, with and
+# without box, linear part and vertical rows, whose first Solver is also
+# given the lazy reference of tolerance xref [see -r of the tester].
 #
 # Tunable via environment variables:
 #   - shapes: list of "N:K:M" (default: "4:1:20 4:5:20 100:1:5 100:5:5")
 #   - empties: list of "N:K:M" with M = 0 (default: "4:3:0 100:5:0")
-#   - lbs, levels, boxes, lins, verts: the values of each axis (defaults:
-#     "0 1", "0 1", "0 1 2", "0 1", "0 0.3")
+#   - lbs, stabs, boxes, lins, verts: the values of each axis (defaults:
+#     "0 1", "0 1 2 4", "0 1 2", "0 1", "0 0.3")
 #   - what:  bit-mask of changes (default: 255, all of them)
 #   - iter:  number of rounds (default: 10)
 #   - nchg:  number of changes per round (default: 3)
@@ -37,7 +38,7 @@ SECONDS=0
 shapes=${shapes:-"4:1:20 4:5:20 100:1:5 100:5:5"}
 empties=${empties:-"4:3:0 100:5:0"}
 lbs=${lbs:-"0 1"}
-levels=${levels:-"0 1"}
+stabs=${stabs:-"0 1 2 4"}
 boxes=${boxes:-"0 1 2"}
 lins=${lins:-"0 1"}
 verts=${verts:-"0 0.3"}
@@ -71,12 +72,12 @@ run_case() {
 for shape in $shapes; do
   IFS=: read -r N K M <<< "$shape"
   for lb in $lbs; do
-    for lev in $levels; do
+    for stab in $stabs; do
       for box in $boxes; do
         for lin in $lins; do
           for vert in $verts; do
             for (( seed = 0 ; seed < seeds ; seed++ )); do
-              run_case -N $N -K $K -M $M -L $lb -l $lev -x $box -b $lin \
+              run_case -N $N -K $K -M $M -L $lb -s $stab -x $box -b $lin \
                 -V $vert
             done
           done
@@ -96,7 +97,7 @@ for shape in $empties; do
       for box in 0 2; do
         for lin in 0 1; do
           for (( seed = 0 ; seed < seeds ; seed++ )); do
-            run_case -N $N -K $K -M $M -L $lb -l 0 -x $box -b $lin -V 0 \
+            run_case -N $N -K $K -M $M -L $lb -s 0 -x $box -b $lin -V 0 \
               -d $D -g $G
           done
         done
@@ -108,12 +109,14 @@ done
 # the dual master problem, also on the lazy reference
 for shape in $shapes; do
   IFS=: read -r N K M <<< "$shape"
-  for box in 0 2; do
-    for lin in 0 1; do
-      for vert in $verts; do
-        for (( seed = 0 ; seed < seeds ; seed++ )); do
-          run_case -N $N -K $K -M $M -L 0 -l 0 -x $box -b $lin -V $vert \
-            -d 1 -r $xref
+  for stab in $stabs; do
+    for box in 0 2; do
+      for lin in 0 1; do
+        for vert in $verts; do
+          for (( seed = 0 ; seed < seeds ; seed++ )); do
+            run_case -N $N -K $K -M $M -L 0 -s $stab -x $box -b $lin \
+              -V $vert -d 1 -r $xref
+          done
         done
       done
     done
