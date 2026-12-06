@@ -6,8 +6,8 @@
 #        < par file > = the list of BlockSolverConfig of the Solver to
 #        compare, default $solvers or MPBSolvers.txt (all the backends);
 #        the CI gives MPBSolvers-ci.txt, the reference GRBMILPSolver with
-#        DAQPMILPSolver, HiGHSMILPSolver and BDMinQuadSolver, since all the
-#        backends on all the sweep take hours [see batch-qp]
+#        DAQPMILPSolver and BDMinQuadSolver, since all the backends on all
+#        the sweep take hours [see batch-qp]
 #        < log file > = name of log file, default no log
 #
 # Tester batch for the Solver of a MasterProblemBlock, those of the
@@ -41,7 +41,8 @@
 #   - xref:  tolerance of the lazy reference (default: 1)
 #   - verbose: the -v of the tester [see verbose_opt of batch_common.sh],
 #     whose whole output is then shown, e.g., with 2 the time of the solves
-#     of each Solver at the end of each case
+#     of each Solver at the end of each case; without it, a case that fails
+#     shows its first rounds that failed, which name the Solver
 
 source "$(dirname "$0")/../../batch_common.sh"   # verbose_opt
 
@@ -72,20 +73,24 @@ skipped=0
 run_case() {
   local args="-e $seed -k $what -n $iter -m $nchg -q $pchg $*"
   printf "[%s]: " "$args"
+  local out retVal
+  out=$("$exe" $(verbose_opt) $args -S "$par")
+  retVal=$?
+  [ -n "$mlf" ] && printf '%s\n' "$out" >> "$mlf"
   # the verdict alone, unless the log is asked for [see verbose_opt]
-  local show="tail -1"
-  [ "${verbose:-0}" != 0 ] && show=cat
-  if [ -n "$mlf" ]; then
-    "$exe" $(verbose_opt) $args -S "$par" | tee -a "$mlf" | $show
+  if [ "${verbose:-0}" != 0 ]; then
+    printf '%s\n' "$out"
   else
-    "$exe" $(verbose_opt) $args -S "$par" | $show
+    printf '%s\n' "$out" | tail -1
   fi
-  local retVal=${PIPESTATUS[0]}
   cases=$(( cases + 1 ))
   if [ $retVal -eq 77 ]; then
     skipped=$(( skipped + 1 ))
   elif [ $retVal -ne 0 ]; then
     failures=$(( failures + 1 ))
+    # the first rounds that failed, which say the Solver
+    [ "${verbose:-0}" = 0 ] &&
+      printf '%s\n' "$out" | grep -e ' KO' -e 'closed form' | head -3
     printf "FAILED(exit=%d)\n" "$retVal"
   fi
 }

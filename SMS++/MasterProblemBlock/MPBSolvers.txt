@@ -3,25 +3,35 @@
 #
 # The Solver of the MasterProblemBlock that the tester compares, one
 # BlockSolverConfig each: the first, the GRBMILPSolver of MPBCfg.txt of
-# PolyhedralFunctionBlock, is the reference of the others, i.e., every
-# other :MILPSolver that solves a convex QP, by the MPBCfg-<backend>.txt of
-# this directory and MPBCfg-DAQP.txt of PolyhedralFunctionBlock, and the
+# PolyhedralFunctionBlock, is the reference of the others, i.e., the
+# :MILPSolver that solve a convex QP, by the MPBCfg-<backend>.txt of this
+# directory and MPBCfg-DAQP.txt of PolyhedralFunctionBlock, and the
 # BDMinQuadSolver of MPBCfg-BDMQ.txt of PolyhedralFunctionBlock; the tester
-# leaves out those that the build does not have
+# leaves out those that the build does not have. Three :MILPSolver are not
+# here, since they fail on master problems that the others solve:
+# - HiGHSMILPSolver: its active set QP solver gives steps d off by 1e-4
+#   with values within 1e-9 (proximal and doubly stabilized masters),
+#   throws std::runtime_error on others, and ends the dual master of the
+#   level with an error status; qp_regularization_value 1e-11 rather than
+#   1e-7 fixes less than half of these;
+# - SCIPMILPSolver: it solves the QP by spatial branching, which on a dual
+#   doubly stabilized master went on for 415322 nodes and then stopped with
+#   an error of its LP (<-6>);
+# - PIPSMILPSolver: MUMPS cannot factorize its system (INFOG(1) = -10, a
+#   singular matrix) on most master problems, which ends the program, and
+#   its presolve declares infeasible the dual master of the trust region
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 SimpleConfiguration<std::vector<Configuration*>>  # exact type
 
-17  # number of BlockSolverConfig
+14  # number of BlockSolverConfig
 
 # now all the BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - -
 *../PolyhedralFunctionBlock/MPBCfg.txt        # GRBMILPSolver, the reference
 *MPBCfg-CPX.txt                               # CPXMILPSolver
 *MPBCfg-MOSEK.txt                             # MOSEKMILPSolver
-*MPBCfg-HiGHS.txt                             # HiGHSMILPSolver
-*MPBCfg-SCIP.txt                              # SCIPMILPSolver
 *../PolyhedralFunctionBlock/MPBCfg-DAQP.txt   # DAQPMILPSolver
 *MPBCfg-QPOASES.txt                           # QPOASESMILPSolver
 *MPBCfg-QuadProg.txt                          # QuadProgMILPSolver
@@ -32,7 +42,6 @@ SimpleConfiguration<std::vector<Configuration*>>  # exact type
 *MPBCfg-ProxQP.txt                            # ProxQPMILPSolver
 *MPBCfg-HPIPM.txt                             # HPIPMMILPSolver
 *MPBCfg-PERMON.txt                            # PERMONMILPSolver
-*MPBCfg-PIPS.txt                              # PIPSMILPSolver
 *../PolyhedralFunctionBlock/MPBCfg-BDMQ.txt   # BDMinQuadSolver
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

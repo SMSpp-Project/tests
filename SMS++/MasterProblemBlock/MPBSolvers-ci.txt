@@ -3,21 +3,20 @@
 #
 # The Solver of the MasterProblemBlock that batch compares in the CI, a
 # part of those of MPBSolvers.txt by the same BlockSolverConfig: the
-# GRBMILPSolver of the reference, the DAQPMILPSolver, the HiGHSMILPSolver
-# and the BDMinQuadSolver, since all of them on all the sweep of batch take
-# hours; batch-qp compares all of them on a smaller sweep
+# GRBMILPSolver of the reference, the DAQPMILPSolver and the
+# BDMinQuadSolver, since all of them on all the sweep of batch take hours;
+# batch-qp compares all of them on a smaller sweep
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 SimpleConfiguration<std::vector<Configuration*>>  # exact type
 
-4  # number of BlockSolverConfig
+3  # number of BlockSolverConfig
 
 # now all the BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - -
 *../PolyhedralFunctionBlock/MPBCfg.txt        # GRBMILPSolver, the reference
 *../PolyhedralFunctionBlock/MPBCfg-DAQP.txt   # DAQPMILPSolver
-*MPBCfg-HiGHS.txt                             # HiGHSMILPSolver
 *../PolyhedralFunctionBlock/MPBCfg-BDMQ.txt   # BDMinQuadSolver
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

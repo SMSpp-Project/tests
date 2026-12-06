@@ -21,23 +21,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the 12 stages take longer than a runner allows
 
 - `SMS++/MasterProblemBlock`: `MPBSolvers.txt` compares with the
-  `GRBMILPSolver` of the reference every `:MILPSolver` that solves a convex
-  QP (CPLEX, MOSEK, HiGHS, SCIP, DAQP, qpOASES, quadprog, qpmad, Clarabel,
-  OSQP, PIQP, ProxQP, HPIPM, PERMON, PIPS-IPM++), each by an
-  `MPBCfg-<backend>.txt`, a differential override of `QPCfg.txt` with the
-  tolerances that the comparison needs; `-s` of the tester chooses the
-  stabilization as `intMPStbl` of `BundleSolver` (proximal, level, doubly
-  stabilized, trust region), `-l 1` being `-s 2`, the step is checked against
-  the level and the trust region too, only the value is compared on the
-  linear master of the trust region, and a master with no solution matches
-  the `kStopIter` or the error of a `Solver` that cannot tell it, and with
-  `-v 2` the time of the solves of each `Solver` is printed at the end;
-  `batch` sweeps the four stabilizations on the primal and on the dual
-  master, takes the list of `Solver` as its `< par file >` (`MPBSolvers.txt`
-  by default), and the CI gives it `MPBSolvers-ci.txt` (the reference with
-  DAQP, HiGHS and BDMinQuad); the new `batch-qp`, also in the CI, compares
-  all the backends of `MPBSolvers.txt` on a smaller sweep (one shape, no
-  linear part nor vertical rows, 3 rounds)
+  `GRBMILPSolver` of the reference the `:MILPSolver` that solve a convex QP
+  (CPLEX, MOSEK, DAQP, qpOASES, quadprog, qpmad, Clarabel, OSQP, PIQP, ProxQP,
+  HPIPM, PERMON), each by an `MPBCfg-<backend>.txt`, a differential override
+  of `QPCfg.txt` with the tolerances that the comparison needs, while HiGHS,
+  SCIP and PIPS-IPM++ are left out, since they fail on master problems that
+  the others solve (the comment of `MPBSolvers.txt` says how); `-s` of the
+  tester chooses the stabilization as `intMPStbl` of `BundleSolver` (proximal,
+  level, doubly stabilized, trust region), `-l 1` being `-s 2`, the step is
+  checked against the level and the trust region too, only the value is
+  compared on the linear master of the trust region, and a master with no
+  solution matches the `kStopIter` or the error of a `Solver` that cannot tell
+  it, and with `-v 2` the time of the solves of each `Solver` is printed at
+  the end; `batch` sweeps the four stabilizations on the primal and on the
+  dual master, takes the list of `Solver` as its `< par file >`
+  (`MPBSolvers.txt` by default), and the CI gives it `MPBSolvers-ci.txt` (the
+  reference with DAQP and BDMinQuad); the new `batch-qp`, also in the CI,
+  compares all the backends of `MPBSolvers.txt` on a smaller sweep (one shape,
+  no linear part nor vertical rows, 3 rounds), and a case that fails shows its
+  first rounds that failed, with the distance of the step of each `Solver`
+  that differs from that of the reference
 
 - `UCBlock_test/thermal`: the setters of the data of ThermalUnitBlock (maximum
   power, availability, costs, initial power and up/down time, replicate), by

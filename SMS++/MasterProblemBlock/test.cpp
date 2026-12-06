@@ -594,6 +594,8 @@ static bool solve( const std::string & what )
    // master of the trust region may have many optimal d
    if( stab != MasterProblemBlock::kTrustRegion )
     same = same && ( dd <= dtol * std::max( { 1.0 , dn , t } ) );
+   if( ! same )
+    cout << " (|d - d_ref| = " << dd << ")";
    }
   verdict += same ? " OK" : " KO";
   AllPassed &= same;
