@@ -24,7 +24,17 @@
 # with 12 the stages have more than one optimal release of the water, from
 # which the two Solvers may take different ones, and the next days follow
 # different paths, so that each mean is only held not to be below the
-# optimum of PyPSA. d12_s21 is in the data of UCBlock,
+# optimum of PyPSA. The cuts of man0euvre_<case>_sddp12 are trained twice,
+# with HiGHS in both passes (the < par file >) and with the Lagrangian dual
+# of the UCBlock in the backward pass (SDDPSCfg-sddp-LD.txt), and the
+# scenarios are simulated on each set of cuts. The stages are linear
+# programs (pypsa2smspp writes no ThermalUnitBlock), whose Lagrangian dual
+# has their value, but only within the accuracy of the bundle, and its cuts
+# differ from those of HiGHS by as much and lead to another policy; the
+# policy is simulated by HiGHS and GUROBI all the same, hence each mean is
+# the cost of a policy that does not see the days to come, held not to be
+# below the optimum of PyPSA at the same EPS. A training also has to give
+# finite backward and forward values. d12_s21 is in the data of UCBlock,
 # d12_s52 and d12_s105 in its archive man0euvre, whose directory
 # MAN0EUVRE_DIR gives [see CMakeLists.txt]
 
@@ -52,6 +62,11 @@ REF_OBJ[man0euvre_d12_s105]=2.5103070274127e+10
 # second one only where GUROBI is in the build [see CMakeLists.txt]
 read -r -a SIMS <<< \
      "${SDDP_SIMS:-SDDPSCfg-sddp-sim.txt SDDPSCfg-sddp-sim-GRB.txt}"
+
+# the BlockSolverConfig of the training, compared; the second one only where
+# the Lagrangian dual and its master problem, GUROBI, are in the build [see
+# CMakeLists.txt]
+read -r -a TRAINS <<< "${SDDP_TRAINS:-${par} SDDPSCfg-sddp-LD.txt}"
 
 # relative tolerance on the values compared
 EPS="${EPS:-1e-9}"
@@ -112,6 +127,12 @@ simulate() {
         [ -n "${_ub}" ] || { say "${RED}no upper bound${NC}" >&2; exit 1; }
         printf "%s " "${_ub}"
     done
+}
+
+# whether the given value is a finite number
+finite() {
+    awk -v a="$1" 'BEGIN { exit( ( a ~ /^[-+]?[0-9.]+([eE][-+]?[0-9]+)?$/ ) \
+                                 ? 0 : 1 ) }'
 }
 
 # the mean of the given values
@@ -188,28 +209,39 @@ for what in "${dir}"/man0euvre_*_sddp1; do
     say "  1 stage: mean of ${ns} simulations ${one}  Ref ${ref}" \
         "-> ${verdict}"
 
-    # 12 stages: training, then the scenarios on its cuts
+    # 12 stages: each training, then the scenarios on its cuts
     twelve="${dir}/${case}_sddp12"
     [ -f "${twelve}/SDDPBlock.nc4" ] || continue
     mkdir -p "${work}/${case}_sddp12"
-    run_tool "train_${case}.log" "${cfg[@]}" -p "${twelve}/" -S "${par}" \
-             -d "${case}_sddp12" "${twelve}/SDDPBlock.nc4"
-    solve=$( grep -m1 "^Solve 0" "${work}/train_${case}.log" )
-    say "  12 stages: ${solve#*: }"
-    if means=$( simulate_each "${twelve}" \
-                    "${case}_sddp12/BellmanValuesOUT.nc4" "${ns}" ); then
-        k=0
-        while read -r mean; do
-            verdict="${GREEN}OK${NC}"
-            agree "${mean}" "${ref}" ge || \
-                { verdict="${RED}KO${NC}"; failed=1; }
-            say "  12 stages, ${SIMS[$k]}: mean of ${ns} simulations" \
-                "${mean}  Ref ${ref} -> ${verdict}"
-            k=$(( k + 1 ))
-        done <<< "${means}"
-    else
-        say "  12 stages: ${RED}KO: a Solver failed${NC}"; failed=1
-    fi
+    for train in "${TRAINS[@]}"; do
+        out="${case}_sddp12_${train%.txt}"
+        mkdir -p "${work}/${out}"
+        run_tool "train_${out}.log" "${cfg[@]}" -p "${twelve}/" \
+                 -S "${train}" -d "${out}" "${twelve}/SDDPBlock.nc4"
+        solve=$( grep -m1 "^Solve 0" "${work}/train_${out}.log" )
+        say "  12 stages, ${train}: ${solve#*: }"
+        read -r bw fw <<< "$( awk '{ for( i = 1 ; i < NF ; i++ ) {
+            if( $i == "backward" ) b = $( i + 1 )
+            if( $i == "forward" ) f = $( i + 1 ) }
+            print b, f }' <<< "${solve}" )"
+        if ! finite "${bw}" || ! finite "${fw}"; then
+            say "  12 stages, ${train}: ${RED}KO: not finite${NC}"; failed=1
+        elif means=$( simulate_each "${twelve}" \
+                          "${out}/BellmanValuesOUT.nc4" "${ns}" ); then
+            k=0
+            while read -r mean; do
+                verdict="${GREEN}OK${NC}"
+                agree "${mean}" "${ref}" ge || \
+                    { verdict="${RED}KO${NC}"; failed=1; }
+                say "  12 stages, ${train}, ${SIMS[$k]}: mean of ${ns}" \
+                    "simulations ${mean}  Ref ${ref} -> ${verdict}"
+                k=$(( k + 1 ))
+            done <<< "${means}"
+        else
+            say "  12 stages, ${train}: ${RED}KO: a Solver failed${NC}"
+            failed=1
+        fi
+    done
 done
 
 # a directory with no instance is an archive that is not there

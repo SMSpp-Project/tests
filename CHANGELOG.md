@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `InvestmentBlock/batches-sddp/batch-pypsa` and `batch-man0euvre` train the
+  cuts of the `SDDPBlock`s with more stages a second time with the
+  `LagrangianDualSolver` of the `UCBlock` of a stage in the backward pass
+  and HiGHS in the forward one (`SDDPSCfg-sddp-LD.txt`,
+  `UCBSCfg-sddp-LD.txt`), and simulate the scenarios on these cuts with
+  HiGHS and GUROBI as on the others: the backward and forward values of a
+  training must be finite, and the mean of the simulations no lower than the
+  optimum of PyPSA; only where GUROBI, which solves the master problem of
+  the dual, is in the build
+
 - `UCBlock_test/thermal`: the setters of the data of ThermalUnitBlock (maximum
   power, availability, costs, initial power and up/down time, replicate), by
   range and by subset, in the seven formulations with and without the
