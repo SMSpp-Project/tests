@@ -359,6 +359,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- the formulations of the networks that the batteries of `UCBlock` compare
+  (`InnerBForm-DCN.txt`, `InnerBForm-DCN-CI.txt`, `InnerBForm-AC.txt`) keep
+  the balance rows of the KIRCHHOFF one in the network through
+  `InnerBCfg-net.txt` (`UCBCfg-net.txt`, bit 0 of the static variables
+  Configuration at 0), now that `UCBlock` puts them in itself by default:
+  the two places of the rows stay compared, as before
+
 - every master problem solved by `GRBMILPSolver` with the simplex, in the
   suites of the decomposition methods, is given to the barrier after
   `intIPMFallback` 100000 iterations, with `BarConvTol` 1e-12: on the

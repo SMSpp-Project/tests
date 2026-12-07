@@ -1,0 +1,53 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - UCBCfg-net.txt  - - - - - - - - - - - - - - - - -
+#
+# A txt description of a BlockConfig of a UCBlock that leaves to its
+# networks the rows in which their node injections enter, instead of asking
+# the networks to leave them to it as it does by default [see
+# UCBCfg-balance.txt].
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockConfig # exact type of the Configuration object
+
+1  # the BlockConfig is a "differential" one
+
+2  # version of the BlockConfig format
+
+# the Configuration for the structure, i.e., the tree of sub-Block
+*  # [none]
+
+# static constraints Configuration
+*  # [none]
+
+# dynamic constraints Configuration
+*  # [none]
+
+# static variables Configuration
+# a SimpleConfiguration< int > whose bit 0 at 0 keeps the balance rows of
+# the networks in the networks
+SimpleConfiguration<int>
+0  # bit 0: the balance rows of the networks in the networks
+
+# dynamic variables Configuration
+*  # [none]
+
+# objective Configuration
+*  # [none]
+
+# is_feasible Configuration
+*  # [none]
+
+# is_optimal Configuration
+*  # [none]
+
+# solution Configuration
+*  # [none]
+
+# extra Configuration
+*  # [none]
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - END UCBCfg-net.txt  - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

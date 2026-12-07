@@ -4,7 +4,9 @@
 # A txt description of a BlockConfig of a UCBlock that asks its networks to
 # leave to it the rows in which their node injections enter, which it then
 # writes with what the node injections stand for in the network [see
-# UCBlock::generate_abstract_variables()].
+# UCBlock::generate_abstract_variables()]; this is what UCBlock does by
+# default, and the file says it for the formulations that are compared with
+# those of UCBCfg-net.txt.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
