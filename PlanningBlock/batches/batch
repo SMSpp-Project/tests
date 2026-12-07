@@ -63,4 +63,16 @@ for i in "gripper 4 5" "line 3 3"; do
   done
 done
 
+# PlanningSearchSolver, whose heuristic is the relaxation of each structure
+# above (by the :MILPSolver, by the Lagrangian dual, or by the potentials of
+# their dual solutions), must find the cost of the optimal plan with all of
+# them (BSPar-PSS.txt)
+for i in "gripper 7" "line 3"; do
+  set -- $i
+  for c in S S-L G2 G2-L T-LP; do
+    run_test "$exe" -S BSPar-PSS.txt -B "BCfg-$c.txt" -r "$2" \
+             "${data}/$1.sas" < /dev/null
+  done
+done
+
 # the end - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
