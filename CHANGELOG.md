@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- the makefiles of `MILPSolver/ObjectiveWeight`, `SATBlock` and
+  `SMS++/BendersBFunction`, which link the same modules as their
+  CMakeLists.txt; in `SMS++/BendersBFunction`, `make linearization` builds
+  `BendersBFunction_linearization_test`
+
 - `InvestmentBlock/batches-sddp/batch-pypsa` and `batch-man0euvre` train the
   cuts of the `SDDPBlock`s with more stages a second time with the
   `LagrangianDualSolver` of the `UCBlock` of a stage in the backward pass
