@@ -28,3 +28,13 @@ colouring benchmark (`colouring`), Golomb rulers (`golomb`) and quasigroup
 completion problems (`qcp`). CTest runs it once per family, where the
 `minizinc` driver is on the PATH, and runs also `cspblock_solver` of the
 tools on its example, if the tools are built.
+
+The battery `batches/batch-structure` runs the tester on random crosswords
+with a planted fill, written by `smspp_cwgen` of CSPBlock, whose groups are
+the slots. `BPar-D.txt` gives each one the structure of the Lagrangian
+decomposition (one sub-`CSPBlock` per slot and the crossings in the father),
+and `BSPar-LD.txt` registers a `FlatZincCSPSolver`, which gives the
+optimum, and a `LagrangianDualSolver` with a `BundleSolver` (`LDCfg.txt`),
+whose sub-`CSPBlock` are solved by a `FlatZincCSPSolver` (`SubBSCfg.txt`),
+declared by `-R` to give a lower bound on it. CTest runs it where
+`LagrangianDualSolver` and `BundleSolver` are built.

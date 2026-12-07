@@ -15,6 +15,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`SDDPSCfg-sddp-LDf.txt`): the value of a stage there is the upper bound
   of the dual, which it has once its convexified solution is feasible
 
+- `CSPBlock/batches/batch-structure` solves the random crosswords of
+  `smspp_cwgen` with the structure of `BPar-D.txt`, one sub-`CSPBlock` per
+  slot and the crossings in the father, and checks the bound of the
+  `LagrangianDualSolver` of `BSPar-LD.txt`, whose sub-`CSPBlock` are solved
+  by `FlatZincCSPSolver` (`SubBSCfg.txt`), against the optimum of
+  `FlatZincCSPSolver` on the whole instance
+
 - the makefiles of `MILPSolver/ObjectiveWeight`, `SATBlock` and
   `SMS++/BendersBFunction`, which link the same modules as their
   CMakeLists.txt; in `SMS++/BendersBFunction`, `make linearization` builds
