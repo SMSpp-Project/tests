@@ -9,8 +9,8 @@
 # dynamic_constraints slot, relative to max{ 1 , z + p^2 / u }) instead of
 # the 1e-7 of the default: at 1e-7, the cost of an optimum that is small
 # against its terms (6.57 out of terms of about 100 in S12ramp55_24) is
-# undercounted by about 1e-4, more than the 1e-6 at which the battery
-# compares the optima.
+# undercounted by about 1e-4, i.e., 1.5e-5 relative, more than the relative
+# 1e-6 at which the battery compares the optima.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
