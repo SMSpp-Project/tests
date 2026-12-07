@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `smspp_cwgen` with the structure of `BPar-D.txt`, one sub-`CSPBlock` per
   slot and the crossings in the father, and checks the bound of the
   `LagrangianDualSolver` of `BSPar-LD.txt`, whose sub-`CSPBlock` are solved
-  by `FlatZincCSPSolver` (`SubBSCfg.txt`), against the optimum of
+  by `TableCSPSolver` (`SubBSCfg.txt`), against the optimum of
   `FlatZincCSPSolver` on the whole instance
 
 - the makefiles of `MILPSolver/ObjectiveWeight`, `SATBlock` and

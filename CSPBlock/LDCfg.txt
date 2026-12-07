@@ -3,7 +3,7 @@
 #
 # A ComputeConfig for the LagrangianDualSolver relaxing the rows of the
 # father of a CSPBlock with a structure [see BPar-D.txt], each sub-CSPBlock
-# being solved by FlatZincCSPSolver [see SubBSCfg.txt]; it basically is the
+# being solved by TableCSPSolver [see SubBSCfg.txt]; it basically is the
 # ComputeConfig of the inner Solver, which is a BundleSolver. Its value is
 # a lower bound on the optimum of the CSPBlock, which BSPar-LD.txt declares
 # to the cross-check.

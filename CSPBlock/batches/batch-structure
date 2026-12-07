@@ -12,7 +12,8 @@
 # the crossings, one row per letter, in the father. The FlatZincCSPSolver of
 # BSPar-LD.txt, which sees the whole instance, gives its optimum, and the
 # LagrangianDualSolver, declared to solve a relaxation by -R, a lower bound
-# on it, the bound of the Lagrangian decomposition over the crossings.
+# on it, the bound of the Lagrangian decomposition over the crossings, each
+# slot being solved by the TableCSPSolver of SubBSCfg.txt.
 
 # run from the test directory so CSPBlock_test reads its config files
 here="$(cd "$(dirname "$0")" && pwd)"
