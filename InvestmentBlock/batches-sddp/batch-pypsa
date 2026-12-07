@@ -27,8 +27,9 @@
 # two Solvers may take different ones, and the next stages follow different
 # paths, so that each mean is only held not to be below the optimum, as in
 # batch-man0euvre. The cuts of <name>_sddp4 are trained twice, with HiGHS
-# in both passes (the < par file >) and with the Lagrangian dual of the
-# UCBlock in the backward pass (SDDPSCfg-sddp-LD.txt), and the scenarios are
+# in both passes (the < par file >), with the Lagrangian dual of the
+# UCBlock in the backward pass (SDDPSCfg-sddp-LD.txt) and in both passes
+# (SDDPSCfg-sddp-LDf.txt), and the scenarios are
 # simulated on each set of cuts. The stages are linear programs (pypsa2smspp
 # writes no ThermalUnitBlock), whose Lagrangian dual has their value, but
 # only within the accuracy of the bundle, and its cuts differ from those of
@@ -67,7 +68,7 @@ read -r -a SIMS <<< \
 # the BlockSolverConfig of the training, compared; the second one only where
 # the Lagrangian dual and its master problem, GUROBI, are in the build [see
 # CMakeLists.txt]
-read -r -a TRAINS <<< "${SDDP_TRAINS:-${par} SDDPSCfg-sddp-LD.txt}"
+read -r -a TRAINS <<< "${SDDP_TRAINS:-${par} SDDPSCfg-sddp-LD.txt SDDPSCfg-sddp-LDf.txt}"
 
 # relative tolerance on the values compared
 EPS="${EPS:-1e-9}"

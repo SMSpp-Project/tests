@@ -5,9 +5,7 @@
 # of a stage: the ParallelSDDPSolver of SDDPCfg-sddp.txt solves the forward
 # pass with the first Solver of UCBSCfg-sddp-LD.txt, HiGHS, and the backward
 # pass with the second one, the LagrangianDualSolver, whose bound and duals
-# make the cuts. The forward pass takes the value of a stage from the upper
-# bound of its Solver [see BendersBFunction::get_value()], which the
-# Lagrangian dual of a minimization does not give, hence it stays with HiGHS.
+# make the cuts; the forward pass with the dual too is SDDPSCfg-sddp-LDf.txt.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

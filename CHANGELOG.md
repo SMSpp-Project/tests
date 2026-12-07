@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `InvestmentBlock/batches-sddp/batch-pypsa` trains the cuts of the
+  `SDDPBlock`s with more stages a third time, with the
+  `LagrangianDualSolver` of the `UCBlock` of a stage in the forward pass too
+  (`SDDPSCfg-sddp-LDf.txt`): the value of a stage there is the upper bound
+  of the dual, which it has once its convexified solution is feasible
+
 - the makefiles of `MILPSolver/ObjectiveWeight`, `SATBlock` and
   `SMS++/BendersBFunction`, which link the same modules as their
   CMakeLists.txt; in `SMS++/BendersBFunction`, `make linearization` builds

@@ -224,10 +224,10 @@ the `test` directory of the module itself.
   stage, and holds their mean to the optimum of PyPSA with one stage, and
   to be no lower than it with four, and `batches-sddp/batch-man0euvre` does
   the same on the cases of Man0euVRE with one stage and with twelve; in both
-  the cuts of the stages are trained twice, the second time with the
-  `LagrangianDualSolver` of the `UCBlock` of a stage in the backward pass
-  (`SDDPSCfg-sddp-LD.txt`), and the policy of each training is held to the
-  same checks. The
+  the cuts of the stages are trained again with the `LagrangianDualSolver`
+  of the `UCBlock` of a stage in the backward pass (`SDDPSCfg-sddp-LD.txt`)
+  and, in `batch-pypsa`, in both passes (`SDDPSCfg-sddp-LDf.txt`), and the
+  policy of each training is held to the same checks. The
   battery `batches-design/batch` converts by the tool `design_converter`
   each network of the `UCBlock` archive written with the design in its units
   and lines into an `InvestmentBlock`, and holds its value to the PyPSA
