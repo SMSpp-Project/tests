@@ -34,7 +34,8 @@ with a planted fill, written by `smspp_cwgen` of CSPBlock, whose groups are
 the slots. `BPar-D.txt` gives each one the structure of the Lagrangian
 decomposition (one sub-`CSPBlock` per slot and the crossings in the father),
 and `BSPar-LD.txt` registers a `FlatZincCSPSolver`, which gives the
-optimum, and a `LagrangianDualSolver` with a `BundleSolver` (`LDCfg.txt`),
+optimum, and a `LagrangianDualSolver` with a `BundleSolver` (the `LDCfg.txt` of
+`SATBlock`),
 whose sub-`CSPBlock` are solved by a `TableCSPSolver` (`SubBSCfg.txt`),
 declared by `-R` to give a lower bound on it. CTest runs it where
 `LagrangianDualSolver` and `BundleSolver` are built.
