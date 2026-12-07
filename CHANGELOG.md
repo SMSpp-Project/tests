@@ -337,6 +337,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- every master problem solved by `GRBMILPSolver` with the simplex, in the
+  suites of the decomposition methods, is given to the barrier after
+  `intIPMFallback` 100000 iterations, with `BarConvTol` 1e-12: on the
+  largest instances of `MMCFBlock` the simplex of the QP otherwise stalls
+  for millions of iterations that the barrier does in a few dozen, and only
+  that tight a gap gives multipliers that the stopping test of the bundle
+  accepts
+
 - `InvestmentBlock/batches-sddp/batch-pypsa` holds the simulations on the
   cuts of 4 stages, as `batch-man0euvre` those of 12, only to a mean of each
   Solver no lower than the optimum of PyPSA, no longer to HiGHS and GUROBI
