@@ -12,6 +12,7 @@ if (NOT hasParent)
     find_package(MILPSolver)
     find_package(BendersDecompositionSolver)
     find_package(MMCFBlock)
+    find_package(PlanningBlock)
 endif ()
 
 # The reduction of whatever TwoStageStochasticBlock a file holds: the tester
@@ -233,6 +234,33 @@ if (TARGET SMS++::TwoStageStochasticBlock AND TARGET SMS++::MMCFBlock AND
                          PROPERTIES FIXTURES_REQUIRED mmcf_Canad_extracted)
 endif ()
 
+# A stochastic planning task: a TwoStageStochasticBlock whose scenarios are
+# PlanningBlock over a horizon, with uncertain costs or initial state and,
+# possibly, a prefix of the plan decided before the scenario is known,
+# solved by the MILP on the deterministic equivalent and by the Lagrangian
+# dual over the scenarios, cross-checked [see batches/batch-planning]. The
+# instances are written by planning_stochastic_gen out of the tasks of the unit
+# test of PlanningBlock; as for the network design problem, the tester
+# links PlanningBlock and the batch runs only where the Solver are there.
+if (TARGET SMS++::TwoStageStochasticBlock AND TARGET SMS++::PlanningBlock AND
+    TARGET SMS++::LagrangianDualSolver AND TARGET SMS++::BundleSolver AND
+    TARGET SMS++::MILPSolver)
+
+    target_link_libraries(TSSB_test PRIVATE SMS++::PlanningBlock)
+
+    add_executable(planning_stochastic_gen planning_stochastic_gen.cpp)
+    target_link_libraries(planning_stochastic_gen PRIVATE
+                          SMS++::PlanningBlock
+                          SMS++::TwoStageStochasticBlock)
+
+    add_test(NAME TSSB_test/batches/batch-planning
+             COMMAND ${SMSpp_BASH}
+                     ${CMAKE_CURRENT_SOURCE_DIR}/batches/batch-planning
+                     $<TARGET_FILE:TSSB_test>
+                     $<TARGET_FILE:planning_stochastic_gen>
+             WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+endif ()
+
 # What a scenario reduction costs on the investment problem: the instance is
 # solved on the whole scenario set, then on the K representatives each method
 # of ScenarioReductionSolver picks, and the first-stage decision the reduced
@@ -263,6 +291,13 @@ endif ()
 # Tag this directory's tests with their per-module CI labels
 # (the label map lives in cmake/TestLabels.cmake).
 smspp_label_tests()
+
+# the stochastic planning battery exercises PlanningBlock too, which is not
+# among the labels of the suite: it runs in the CI of that module as well
+if (TEST TSSB_test/batches/batch-planning)
+    set_property(TEST TSSB_test/batches/batch-planning APPEND PROPERTY
+                 LABELS PlanningBlock)
+endif ()
 
 # The cases of Man0euVRE presented in Berlin are run on demand (ctest -L
 # berlin), neither by the CI nor by the nightly, which leave the label out

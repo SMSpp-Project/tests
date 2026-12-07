@@ -1,0 +1,51 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - GreedyCfg.txt - - - - - - - - - - - - - - - -
+#
+# The ComputeConfig of the SDDPGreedySolver of SDDPSCfg-sim.txt: the
+# PlanningBlock of each stage solved by the Solver of StageBSCfg.txt,
+# kept until the simulation ends.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+ComputeConfig # exact type of the ComputeConfig object
+
+1  # f_diff == 1 ==> all non-provided parameters are not changed
+
+2  # number of integer parameters
+
+# now all the integer parameters
+intLogVerb          1 # log verbosity
+intUnregisterSolver 0 # keep the Solver of the stages until it leaves
+
+0  # number of double parameters
+
+# now all the double parameters
+
+0  # number of string parameters
+
+# now all the string parameters
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+
+SimpleConfiguration<std::vector<Configuration*>>
+
+2  # the number of elements in the vector
+
+*                # no BlockConfig of the PlanningBlock of each stage
+*StageBSCfg.txt  # the BlockSolverConfig of the PlanningBlock of each
+                 # stage
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - END GreedyCfg.txt - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

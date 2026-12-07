@@ -43,6 +43,66 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   with the distance of the step of each `Solver` that differs from that of the
   reference
 
+- `batch` of the suite `PlanningBlock` also solves the state equation with
+  the labels combined (`BCfg-S-L.txt`) and the optimal cost partitioning
+  over the interesting patterns of at most two variables, without and with
+  the labels (`BCfg-G2.txt`, `BCfg-G2-L.txt`), against their values
+
+- `MSSB_test -b` solves the nested Benders form of a
+  `MultiStageStochasticBlock`, the option being `add_Benders_form_option()`
+  of `stochastic_test`, which `TSSB_test` uses as well; `batch-planning` of
+  the suite `MultiStageStochasticBlock` solves the design of the gripper on
+  it, over three stages with two levels of Benders (`BSPar-NBDS.txt`) and
+  over four with one per level (`BSPar-NBDS-4.txt`), against the MILP.
+  `planning_stochastic_gen` takes lists in -L and -K, one entry per stage
+  below the first, and with -g a soft goal
+
+- `TwoStageStochasticBlock/planning_stochastic_gen` writes a stochastic
+  planning task as a `TwoStageStochasticBlock`, or with -L as a
+  `MultiStageStochasticBlock` of three stages, whose scenarios are the
+  `PlanningBlock` of a task, with its structure over a horizon (-T),
+  changed through the methods factory in the costs, the availability of
+  the operators or the initial state; the here-and-now `Variable` are the
+  operators of the first steps of each stage and, with -d, the design
+  `Variable` of the operators. `batch-planning` of the suite
+  `TwoStageStochasticBlock` cross-checks on the gripper task the MILP on
+  the deterministic equivalent and the Lagrangian dual over the scenarios,
+  and that of the suite `MultiStageStochasticBlock` HiGHS and GUROBI on the
+  deterministic equivalent of three stages, as the continuous relaxation
+  and as the integer problem (`BSPar-MS-IP.txt`), against the values of the
+  deterministic task when the costs do not change; both batteries carry the
+  label `PlanningBlock` too. With -x the PlanningBlock has the structure
+  with no time index, and `batch-planning` of the suite
+  `TwoStageStochasticBlock` solves the design with linear second stages
+  (`PBCfg-relax.txt` in `InnerBCfg.txt`) on its Benders form by the MILP
+  and by `BendersDecompositionSolver`, with a MILP master and in the convex
+  regime, which all give the optimum
+- the suite `PlanningBlock`, which cross-checks a `:MILPSolver` and a
+  `LagrangianDualSolver` with a `BundleSolver` and an `MCFSolver` in each
+  `MCFBlock` on the structures of a `PlanningBlock`: the continuous
+  relaxations with no time index and over a horizon, which both solve, and
+  the integer problem over a horizon, with the cost of the optimal plan,
+  and the same `:MILPSolver` with a `BendersDecompositionSolver` on the
+  star topology over a horizon, whose master holds the center and whose
+  subproblems are the leaves
+- `PlanningBlock/planning_sddp_gen` writes a planning task split into
+  stages as an `SDDPBlock`, the problem of each stage being the
+  `PlanningBlock` with a future cost on its final state, the one-hot
+  encoding of the values of the variables, and its scenarios being
+  multipliers of the costs of the operators at each stage but the first;
+  with -c each stage copies its state, for SDDiP, and with -g its goal is
+  soft. `batches/batch-sddp` trains the cuts by `sddp_solver`: with linear
+  stages solved by HiGHS, the lower bound must be the continuous
+  relaxation over the whole horizon on the gripper and the line split in 2
+  to 5 stages, and the reference value on the gripper with 5 scenarios;
+  with SDDiP, the integer stage in the forward pass and the Lagrangian dual
+  of the copy of the state in the backward one, it must be the cost of the
+  optimal plan however the horizon is split, and with 5 scenarios over two
+  stages the expected cost of the policy; the simulations of the scenarios
+  must give the same costs with the cuts read from `BellmanValuesOUT.nc4`
+  and from `BellmanValuesOUT.csv`. `MILPCfg.txt` asks HiGHS for a gap of
+  1e-9
+
 - `UCBlock_test/thermal`: the setters of the data of ThermalUnitBlock (maximum
   power, availability, costs, initial power and up/down time, replicate), by
   range and by subset, in the seven formulations with and without the

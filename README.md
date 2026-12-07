@@ -252,14 +252,22 @@ the `test` directory of the module itself.
   `CSSCScenarioReductionSolver` and reports the gap of the reduced problem;
   it registers no test of its own, being run by the `batches-scenred`
   batteries of the `UCBlock` and `CapacitatedFacilityLocationBlock` suites on
-  the instances their generators write.
+  the instances their generators write. Its `batch-planning` solves the
+  stochastic planning tasks that `planning_stochastic_gen` writes out of a
+  task of `PlanningBlock`, with uncertain costs, availability of the
+  operators or initial state, and a prefix of the plan or the operators to
+  build shared by the scenarios, by the MILP on the deterministic
+  equivalent and by the Lagrangian dual over the scenarios.
 
 - [`MultiStageStochasticBlock`](MultiStageStochasticBlock), a tester that loads
   a `MultiStageStochasticBlock` from a netCDF file, attaches a `:Solver`
   through a `BlockSolverConfig` and compares its result against a reference
   objective value; `batch-man0euvre` attaches two, HiGHS by the dual simplex
   and GUROBI on the deterministic equivalent of the trees of the cases of
-  Man0euVRE, and compares them with each other too.
+  Man0euVRE, and compares them with each other too, and `batch-planning`
+  does the same on the stochastic planning tasks of three stages that
+  `planning_stochastic_gen` writes, as the continuous relaxation and as the
+  integer problem.
 
 - [`LukFiBlock`](LukFiBlock): a very simple main for running tests with
   [LukFiBlock](https://gitlab.com/smspp/lukfiblock). It just creates one
@@ -302,6 +310,26 @@ the `test` directory of the module itself.
   is cross-checked against the others and against the known optima of the
   instances that `CSPBlock` distributes (RCPSP of PSPLIB, graph colouring,
   Golomb rulers and quasigroup completion).
+
+- [`PlanningBlock`](PlanningBlock), a tester of the `Block` of the
+  classical planning tasks in the finite-domain representation, loaded from
+  the file `output.sas` of Fast Downward, with one `MCFBlock` per state
+  variable: a `:MILPSolver` on the whole tree and a `LagrangianDualSolver`
+  relaxing the rows that link the `MCFBlock`s and the operators are
+  cross-checked on the continuous relaxations, which they both solve, and
+  on the integer problem over a horizon, of which the Lagrangian dual is a
+  relaxation, and the same `:MILPSolver` with a `BendersDecompositionSolver`
+  on the star topology, whose master holds the center and whose
+  subproblems are the leaves, on the tasks of the unit test of the module.
+  Its `planning_sddp_gen` writes a task split into stages as an
+  `SDDPBlock`, each stage a `PlanningBlock` with a future cost on its final
+  state, and `batches/batch-sddp` trains the cuts by `sddp_solver` with
+  linear stages solved by HiGHS: deterministic, the lower bound is the
+  continuous relaxation over the whole horizon, and with random costs the
+  value that CPLEX gives as well; by SDDiP, with the Lagrangian dual of the
+  copy of the state in each stage, it is the cost of the optimal plan, and
+  with random costs over two stages the expected cost of the policy, which
+  the simulations give the same with the cuts in netCDF and in CSV.
 
 ### Posed on no Block in particular
 

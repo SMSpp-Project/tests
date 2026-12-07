@@ -1,0 +1,85 @@
+##############################################################################
+################################ makefile ####################################
+##############################################################################
+#                                                                            #
+#   makefile of test (for PlanningBlock)                                     #
+#                                                                            #
+#                              Antonio Frangioni                             #
+#                          Dipartimento di Informatica                       #
+#                              Universita' di Pisa                           #
+#                                                                            #
+##############################################################################
+
+# module name
+NAME = PlanningBlock_test
+
+# basic directory
+DIR = .
+
+# common stuff
+include ../makefile_common
+
+# define & include the necessary modules- - - - - - - - - - - - - - - - - - -
+# if a module is not used in the current configuration, just comment out the
+# corresponding include line
+# each module outputs some macros to be used here:
+# *OBJ is the final object(s) / library
+# *LIB is the external libraries + -L< libdirs >
+# *H   is the list of all include files
+# *INC is the -I< include directories >
+# define input macros for SMS++ complete makefile, then include it
+SMS++SDR = ../../SMS++
+include $(SMS++SDR)/lib/makefile-inc
+
+# PlanningBlock, with MCFBlock
+PBkSDR = ../../PlanningBlock
+include $(PBkSDR)/makefile-s
+
+# BundleSolver, with MILPSolver
+BNDSLVSDR = ../../BundleSolver
+include $(BNDSLVSDR)/makefile-s
+
+# LagrangianDualSolver
+LgDSLVSDR = ../../LagrangianDualSolver
+include $(LgDSLVSDR)/makefile
+
+# BendersDecompositionSolver
+BnDSLVSDR = ../../BendersDecompositionSolver
+include $(BnDSLVSDR)/makefile
+
+# MCFClass, needed by MCFClassSolver
+MCFC_NO_PATHS = 0
+libMCFClDIR = ../../MCFClassSolver/MCFClass
+include $(libMCFClDIR)/lib/makefile-inc
+
+# MCFClassSolver, assuming all dependencies (SMS++, MCFBlock, MCFClass) are
+# there already
+MCFCSSDR = ../../MCFClassSolver
+include $(MCFCSSDR)/makefile
+
+# main module (linking phase) - - - - - - - - - - - - - - - - - - - - - - - -
+
+# object files
+MOBJ =  $(BNDSLVOBJ) $(LgDSLVOBJ) $(BnDSLVOBJ) $(PBkOBJ) $(SMS++OBJ) \
+	$(MCFCSOBJ) $(libMCFClOBJ) $(CMMNUOBJ)
+
+# libraries
+MLIB =  $(BNDSLVLIB) $(LgDSLVLIB) $(PBkLIB) $(SMS++LIB) $(libMCFClLIB)
+
+$(DIR)/$(NAME): $(MOBJ) $(DIR)/test.o
+	$(CC) -o $(DIR)/$(NAME) $^ $(MLIB) $(SW)
+
+# dependencies: every .o from its .cpp + every recursively included .h- - - -
+
+# include directives
+MINC =  $(SMS++INC) $(BNDSLVINC) $(LgDSLVINC) $(BnDSLVINC) $(PBkINC) \
+	$(MCFCSINC) $(libMCFClINC) $(CMMNUINC)
+
+# includes
+MH =    $(SMS++H) $(BNDSLVH) $(LgDSLVH) $(BnDSLVH) $(PBkH) $(MCFCSH) \
+	$(CMMNUH)
+
+$(DIR)/test.o: $(DIR)/test.cpp $(MH)
+	$(CC) -c $(DIR)/test.cpp -o $@ $(MINC) $(SW)
+
+############################ End of makefile #################################
