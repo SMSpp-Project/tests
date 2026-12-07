@@ -149,7 +149,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `TUBCfg-T-PC-TRes.txt`); `TUDPS_test` gets the options `-a` (relative
   tolerance of the comparison, 1e-4 as before by default) and `-f` (the
   schedule must satisfy the rows), and a Solver that stops before closing
-  its gap is compared on the interval between its bound and its value
+  its gap is compared on the interval between its bound and its value; the
+  MILP separates the Perspective Cuts up to 1e-9 instead of the default
+  1e-7 (the differential override of the `BlockConfig` in
+  `TUBForm-strict.txt`), since on `S12ramp55_24`, whose optimum of 6.57 is
+  small against its terms of about 100, the default threshold leaves the
+  MILP about 1.5e-5 (relative) under its optimum, more than the relative
+  1e-6 of the comparison
 
 - `InvestmentBlock`: `batches-sddp/batch` asks the trainer of `sddp_solver`
   for 3 simulations in the forward pass of an `SDDPBlock` with 2 scenarios
@@ -468,13 +474,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- `UCBlock/batches-tub/batch-strict` separates the Perspective Cuts of the
-  MILP up to 1e-9 instead of 1e-7 (the differential override of the
-  `BlockConfig` in `TUBForm-strict.txt`): on `S12ramp55_24`, whose optimum
-  of 6.57 is small against its terms of about 100, the default threshold
-  left the MILP about 1.5e-5 (relative) under its optimum, more than the
-  relative 1e-6 of the comparison, and the battery failed the dynamic
-  programmes, which were right.
 - `SMS++/MasterProblemBlock`: the level of the doubly stabilized master is
   given in the frame of the stability centre, as the global lower bound,
   rather than in that of the data, where it did not ask for the decrease it
