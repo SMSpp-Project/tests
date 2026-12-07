@@ -400,7 +400,11 @@ one (for the common case in which this is used together with other modules
 that already include them). The makefiles in turn recursively include all the
 required other makefiles, hence one should only need to edit the makefile
 of each executable for compilation type (C++ compiler and its options) and it
-all should be good to go. In case some of the external libraries are not at
+all should be good to go. In a folder with more than one tester, `make` builds
+the first and each other has a target of its own (`mirror`, `readwrite` and
+`bds` in `SMS++/AbstractBlock`, `linearization` in `SMS++/BendersBFunction`);
+`import_modules` has no makefile, since the C++20 modules it imports are
+built by CMake only. In case some of the external libraries are not at
 their default location, it should only be necessary to create the
 `../extlib/makefile-paths` out of the `extlib/makefile-default-paths-*` for
 your OS `*` and edit the relevant bits (commenting out all the rest).
