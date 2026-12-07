@@ -474,6 +474,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `UCBlock/LDCfg-easy.txt` declares the residual of the `BundleSolver` 0
+  below 1e-5 instead of 1e-4: on `EC_CO_Test` the bundle stopped on a
+  residual whose gap estimate was 1.5e-6 (relative), above its `dblRelAcc`
+  of 1e-6, and the solution of the `LagrangianDualSolver` was worth 5.6 less
+  than the bound it reported, which `batch-ec` refused
+
 - the `BundleSolver` inside the `LagrangianDualRelaxationSolver` of
   `MultiKnapsackAssignBlock` (`BXBSCfg.txt`, `BXBSCfg-delta.txt`) and inside
   the `PrimalProximalHeur` and `LagrangianDualRelaxationSolver` of
