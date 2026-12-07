@@ -43,6 +43,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   with the distance of the step of each `Solver` that differs from that of the
   reference
 
+- `batch` of the suite `PlanningBlock` runs `BSPar-PSS.txt`, which compares
+  the `PlanningSearchSolver` of `PSSCfg.txt` with the heuristics of
+  `intPSSHeur` (the relaxation in every state, by the `:MILPSolver` of
+  `HeurBSCfg-LP.txt` or by the Lagrangian dual of `HeurBSCfg-LD.txt`, lazy
+  A* and HDA* with the potentials of their dual solutions, the potentials
+  alone) on each continuous relaxation of the battery, against the cost of
+  the optimal plan
+
 - `batch` of the suite `PlanningBlock` also solves the state equation with
   the labels combined (`BCfg-S-L.txt`) and the optimal cost partitioning
   over the interesting patterns of at most two variables, without and with
