@@ -474,6 +474,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- the `BundleSolver` inside the `LagrangianDualRelaxationSolver` of
+  `MultiKnapsackAssignBlock` (`BXBSCfg.txt`, `BXBSCfg-delta.txt`) and inside
+  the `PrimalProximalHeur` and `LagrangianDualRelaxationSolver` of
+  `GeneralizedAssignmentBlock` solves the Lagrangian dual up to 1e-7, as
+  `LDCfg.txt` meant, instead of its default 1e-6: the `dblRelAcc` of the
+  ComputeConfig of a `PrimalProximalHeur` is that of its heuristic, so the
+  accuracy of the inner `Solver` now is in its `ISCfg-LD.txt`
+
 - `SMS++/MasterProblemBlock`: the level of the doubly stabilized master is
   given in the frame of the stability centre, as the global lower bound,
   rather than in that of the data, where it did not ask for the decrease it

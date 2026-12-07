@@ -30,11 +30,12 @@ and what they answer is cross-checked:
   bound; a build without `SubGradSolver` leaves it out of the cross-check;
 
 - the `BranchAndXSolver` whose nodes are solved by the
-  `LagrangianDualRelaxationSolver` on the Lagrangian dual of `LDCfg.txt`
-  (`BXCfg.txt` and `BXBSCfg.txt`), depth-first and within the same time
-  limit as the `:MILPSolver`, the bounds of the branching becoming dual
-  pairs of the `LagBFunction`: it solves the problem itself, and the
-  interval it gives has to meet that of the `:MILPSolver`;
+  `LagrangianDualRelaxationSolver` on the Lagrangian dual of `LDCfg.txt`,
+  with the accuracy of its inner `BundleSolver` in `ISCfg-LD.txt`
+  (`LDRSCfg.txt`, `BXCfg.txt` and `BXBSCfg.txt`), depth-first and within
+  the same time limit as the `:MILPSolver`, the bounds of the branching
+  becoming dual pairs of the `LagBFunction`: it solves the problem itself,
+  and the interval it gives has to meet that of the `:MILPSolver`;
 
 - the same `BranchAndXSolver` with `intDeltaCutOff` in its
   `LagrangianDualRelaxationSolver` (`BXCfg-delta.txt` and
