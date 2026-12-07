@@ -161,7 +161,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `TUBForm-strict.txt`), since on `S12ramp55_24`, whose optimum of 6.57 is
   small against its terms of about 100, the default threshold leaves the
   MILP about 1.5e-5 (relative) under its optimum, more than the relative
-  1e-6 of the comparison
+  1e-6 of the comparison; the plan4res units are run a second time with
+  the spinning reserves priced at -2, which makes the dynamic programmes
+  run the residual-ramp transition, `run-validation` runs `batch-strict`
+  too, and `TUDPS_test` scales the violation of a row by the magnitude of
+  its terms, a Perspective Cut with right-hand side 0 being violated by the
+  rounding of terms of 1e9 and more
 
 - `InvestmentBlock`: `batches-sddp/batch` asks the trainer of `sddp_solver`
   for 3 simulations in the forward pass of an `SDDPBlock` with 2 scenarios

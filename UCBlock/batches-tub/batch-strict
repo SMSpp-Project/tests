@@ -42,6 +42,18 @@ for fam in L_B_C_26 L_B_C_31 L_B_C_32 L_H_C_34; do
   done
 done
 
+# the same plan4res units with the spinning reserves priced at a negative
+# cost, which makes the DP solvers run the residual-ramp transition - - - - -
+DATADIR=../../UCBlock/data/nc4/plan4res-data/1UC_TUB
+for fam in L_B_C_26 L_B_C_31 L_B_C_32 L_H_C_34; do
+  k=0
+  for f in "${DATADIR}"/${fam}_*.nc4; do
+    (( k++ % every )) && continue
+    run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k "$wchg" \
+        -F "$forms" -n 10 -m 10 -q 0.6 -s -2 $strict
+  done
+done
+
 # single-bus units of the day and of the week, as the paper's ones - - - - -
 # (at the month the MILP does not close a gap of 1e-9 in reasonable time)
 DATADIR=../../UCBlock/data/nc4/1UC_Data/singlebus

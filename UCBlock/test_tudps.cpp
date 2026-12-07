@@ -112,6 +112,8 @@ import smspp.ucblock;
 
 #include "FRowConstraint.h"
 
+#include "LinearFunction.h"
+
 #include "DQuadFunction.h"
 #endif
 
@@ -447,6 +449,12 @@ static std::vector< std::pair< double , std::string > > violations( void )
      // violated by the rounding of its terms, not by the schedule
      const double val = c.get_function()->get_value();
      double sc = std::max( 1.0 , std::abs( val ) );
+     if( auto lf = dynamic_cast< LinearFunction * >( c.get_function() ) ) {
+      double terms = std::abs( double( lf->get_constant_term() ) );
+      for( const auto & [ x , a ] : lf->get_v_var() )
+       terms += std::abs( a * x->get_value() );
+      sc = std::max( sc , terms );
+      }
      if( std::isfinite( c.get_lhs() ) )
       sc = std::max( sc , std::abs( double( c.get_lhs() ) ) );
      if( std::isfinite( c.get_rhs() ) )
