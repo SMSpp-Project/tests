@@ -3,7 +3,9 @@
 #
 # ComputeConfig of the BundleSolver inside the PrimalProximalHeur of
 # PPHCfg.txt, and of the LagrangianDualRelaxationSolver of LDRSCfg.txt,
-# whose intMaxIter is their own [see str_LDSlv_ISCfg].
+# whose intMaxIter is their own [see str_LDSlv_ISCfg], as is the dblRelAcc
+# of LDCfg.txt, which there is that of the heuristic of PrimalProximalHeur
+# and does not reach the inner Solver.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -18,10 +20,10 @@ ComputeConfig # exact type of the ComputeConfig object
 # now all the integer parameters
 intMaxIter    20000   # max number of iterations of each call
 
-0  # number of double parameters
+1  # number of double parameters
 
 # now all the double parameters
-# [none]
+dblRelAcc     1e-7    # relative accuracy of each Lagrangian dual
 
 0  # number of string parameters
 

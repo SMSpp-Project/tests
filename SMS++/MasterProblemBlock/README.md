@@ -2,13 +2,28 @@
 
 A tester of the `Solver` of a `MasterProblemBlock` on synthetic master
 problems of a bundle method, which compares the `Solver` of `MPBSolvers.txt`
-(the `GRBMILPSolver`, the `DAQPMILPSolver` and the `BDMinQuadSolver` of the
-masters of [PolyhedralFunctionBlock](../PolyhedralFunctionBlock), those that
-the build has) with the first one, in the status, in the value of the master
-problem and in the step, while the master problem is changed as a bundle
-method changes it (cuts added and removed, serious steps, t, the box, the
-lower bounds, the level and the linear part); what is generated and what is
-compared is described at the head of `test.cpp`.
+with the first one, the `GRBMILPSolver` of the masters of
+[PolyhedralFunctionBlock](../PolyhedralFunctionBlock), in the status, in the
+value of the master problem and in the step, while the master problem is
+changed as a bundle method changes it (cuts added and removed, serious
+steps, t, the box, the lower bounds, the level and the linear part); what is
+generated and what is compared is described at the head of `test.cpp`.
+
+The other `Solver` are the `:MILPSolver` that solve a convex QP, each by
+an `MPBCfg-<backend>.txt` of this directory (an override of `QPCfg.txt`,
+whose comment says what it changes and why), and the `BDMinQuadSolver` of
+`MPBCfg-BDMQ.txt` of PolyhedralFunctionBlock; those that the build has not
+are left out, and a `Solver` that does not handle a master problem (e.g.,
+`BDMinQuadSolver` on the dual one) is reported as "n.a.". The image of the
+CI has all of them but `CPXMILPSolver` and `PERMONMILPSolver`, and the
+batteries of GitHub build without `MOSEKMILPSolver`. `HiGHSMILPSolver`,
+`SCIPMILPSolver`, `PIPSMILPSolver`, `QuadProgMILPSolver` and
+`QPMADMILPSolver` are not compared, since they fail on master problems that
+the others solve (steps off by 1e-4 and QPs not solved by the active set of
+HiGHS, the spatial branching of SCIP ending with an error of its LP, the
+factorization of PIPS-IPM++ failing, a finite step given by the regularized
+Hessian of quadprog and qpmad on an unbounded dual master): the comment of
+`MPBSolvers.txt` gives the details.
 
 The usage of the executable is the following:
 
@@ -18,7 +33,9 @@ The usage of the executable is the following:
        -M, --ncut <n>      initial cuts of each component [5]
        -V, --pvert <p>     probability that a cut is vertical [0]
        -L, --lb <0|1>      a lower bound on each component [0]
-       -l, --level <0|1>   the doubly stabilized master [0]
+       -s, --stab <n>      0 proximal, 1 level, 2 doubly stabilized,
+                           4 trust region, as intMPStbl of BundleSolver [0]
+       -l, --level <0|1>   the same as -s 0 and -s 2
        -x, --box <0|1|2>   box on no, half, all the variables [0]
        -b, --linear <0|1>  a linear part [0]
        -d, --dual <0|1>    the dual master problem [0]
@@ -30,10 +47,22 @@ besides the options -e, -k, -n, -m and -q of the rounds of changes.
 
 `batch` sweeps all these axes, with short cuts (4 variables, 20 cuts) and
 long ones (100 variables, 5 cuts) and with one component or five, one seed
-each, the dual master problems also with the lazy reference of tolerance 1,
-and is the test of the CI; `batch-long` runs the same sweep on larger
-master problems (up to 1000 variables or 200 cuts), over 5 seeds and 50
-rounds, to be run by hand.
+each, the four stabilizations on the primal and on the dual master problems,
+the latter also with the lazy reference of tolerance 1 (576 cases); it
+compares the `Solver` of the file of its second argument, `MPBSolvers.txt`
+by default, and the CI gives it `MPBSolvers-ci.txt`, the reference with
+`DAQPMILPSolver` and `BDMinQuadSolver`, since all the backends on all the
+sweep take hours. `batch-qp`, also in the CI, compares
+all the backends of `MPBSolvers.txt` on a smaller sweep: the four
+stabilizations on the primal and on the dual master problems of one
+component with short cuts, with and without lower bounds and box, no
+linear part and no vertical row, 3 rounds (24 cases). `batch-long` runs the
+sweep of `batch` on larger master problems (up to 1000 variables or 200
+cuts), over 5 seeds and 50 rounds, to be run by hand. With `verbose=2` the
+batteries show the whole output of the tester, which ends each case with
+the time of the solves of each `Solver`; without it, a case that fails
+shows its first rounds that failed, with the distance of each `Solver`
+that differs in the step from the step of the reference.
 
 A makefile is also provided that builds the executable including the
 `MILPSolver` and `BDMinQuadSolver` modules (and, obviously, the core SMS++

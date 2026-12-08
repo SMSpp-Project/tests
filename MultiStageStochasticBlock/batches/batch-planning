@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# usage: batch-planning < exe file > < generator >
+#        < exe file >  = path of the executable, default ./MSSB_test
+#        < generator > = path of planning_stochastic_gen of the suite
+#                        TwoStageStochasticBlock
+#
+# A stochastic planning task of three stages, i.e., a
+# MultiStageStochasticBlock with one TwoStageStochasticBlock per outer
+# scenario, whose leaves are the PlanningBlock of the gripper task of the
+# unit test of PlanningBlock over 8 steps (planning_stochastic_gen -L 2
+# -n 2 -T 8): the operator of the first step is shared by all the leaves,
+# those of the first 3 steps by the leaves of the same outer scenario. The
+# deterministic equivalent is solved by HiGHS and by GUROBI, compared with
+# each other, as the continuous relaxation (BSPar-MS-GRB.txt) and as the
+# integer problem (BSPar-MS-IP.txt); with costs that do not change (-v 0)
+# the values are those of the deterministic task, 29/7 for the continuous
+# relaxation over 8 steps and the optimal cost 7. Last, the design of the
+# operators (-d 2) with linear scenarios (PBCfg-relax.txt of the suite
+# TwoStageStochasticBlock) and a soft goal (-g 20), which gives every
+# scenario a solution, is solved on its nested Benders form (-b) by the MILP
+# and by a BendersDecompositionSolver whose subproblems are solved by
+# another one, over three stages (BSPar-NBDS.txt) and over four, -L 2,2
+# -K 3,5, with one per level (BSPar-NBDS-4.txt): their values must agree.
+
+source "$( dirname "$0" )/../../batch_common.sh"   # verbose_opt
+
+exe="${1:-./MSSB_test}"
+gen="${2:-../TwoStageStochasticBlock/planning_stochastic_gen}"
+
+# the configuration files are in the suite, the batch in its batches/
+# directory, the tasks in the test directory of the module
+here="$( cd "$( dirname "$0" )/.." && pwd )"
+data="$here/../../PlanningBlock/test"
+tmp="$( mktemp -d )"
+trap 'rm -rf "$tmp"' EXIT
+cd "$here" || exit 1
+
+fail=0
+
+run() {
+  local name=$1 args=$2 par=$3 ref=$4
+  "$gen" -i "$data/gripper.sas" -o "$tmp/$name.nc4" $args > /dev/null ||
+    return 1
+  echo "== gripper ($args, $par)"
+  "$exe" $(verbose_opt) -S "$par" ${ref:+-r $ref} "$tmp/$name.nc4" ||
+    fail=1
+  }
+
+tree="-m c -L 2 -n 2 -k 1 -K 3 -T 8"
+run lp0 "$tree -v 0" BSPar-MS-GRB.txt 4.142857142857143 || fail=1
+run ip0 "$tree -v 0" BSPar-MS-IP.txt 7 || fail=1
+run lp "$tree -s 4" BSPar-MS-GRB.txt || fail=1
+run ip "$tree -s 4" BSPar-MS-IP.txt || fail=1
+
+# the nested Benders forms, whose configuration is in the suite
+# TwoStageStochasticBlock
+nested() {
+  local name=$1 args=$2 par=$3
+  "$gen" -i "$data/gripper.sas" -o "$tmp/$name.nc4" $args > /dev/null ||
+    return 1
+  echo "== gripper ($args, $par, nested Benders form)"
+  "$exe" $(verbose_opt) -b -c ../TwoStageStochasticBlock/ -B InnerBCfg.txt \
+         -S "$par" "$tmp/$name.nc4" || fail=1
+  }
+design="-m c -n 2 -k 1 -T 8 -d 2 -g 20 -s 4"
+nested nb3 "$design -L 2 -K 3" BSPar-NBDS.txt || fail=1
+nested nb4 "$design -L 2,2 -K 3,5" BSPar-NBDS-4.txt || fail=1
+
+exit $fail

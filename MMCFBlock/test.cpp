@@ -199,8 +199,10 @@ static bool SolveBoth( void )
 {
  // own solve loop (kept for the per-Solver PrintSol() side output and the
  // CDASolver check), then the shared common_utils cross_check + uniform line.
- // Every Solver is an exact optimum read via get_var_value(); they must agree
- // within 2e-7. The DETACH_* re-ordering is applied up front.
+ // Every Solver is read by its [ get_lb() , get_ub() ], so that one with no
+ // primal solution, say a LagrangianDualSolver, bounds the optimum from
+ // below up to its own accuracy, and the others agree within 2e-7. The
+ // DETACH_* re-ordering is applied up front.
  try {
   #if DETACH_1ST
    { auto s = TestBlock->get_registered_solvers().front();
@@ -243,14 +245,14 @@ static bool SolveBoth( void )
                  && ( status[ k ] != Solver::kUnbounded )
                  && ( status[ k ] != Solver::kInfeasible ) )
                || ( status[ k ] == Solver::kLowPrecision ) );
-   double fo = hs[ k ] ? Slvr->get_var_value() : -INF;
+   if( hs[ k ] )
+    rd[ k ] = read_bounds( Slvr , k );
 
-   PrintSol( Slvr , k == 0 , times[ k ] , fo );
+   PrintSol( Slvr , k == 0 , times[ k ] ,
+             hs[ k ] ? rd[ k ].claimed() : -INF );
 
-   if( hs[ k ] ) {
-    rd[ k ] = SolverReading::exact( fo , eps_of( k , Slvr ) );
+   if( hs[ k ] )
     tok[ k ] = reading_token( rd[ k ] );
-    }
    else if( status[ k ] == Solver::kInfeasible )  tok[ k ] = "Unfeas";
    else if( status[ k ] == Solver::kUnbounded )   tok[ k ] = "Unbounded";
    else                                           tok[ k ] = "Error!";

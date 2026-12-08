@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# usage: batch-planning < exe file > < generator >
+#        < exe file >  = path of the executable, default ./TSSB_test
+#        < generator > = path of planning_stochastic_gen, default
+#                        ./planning_stochastic_gen
+#
+# A stochastic planning task, i.e., a TwoStageStochasticBlock whose
+# scenarios are the PlanningBlock of the gripper task of the unit test of
+# PlanningBlock over 8 steps (planning_stochastic_gen -T 8), solved
+# by the MILP on the deterministic equivalent and by the Lagrangian dual
+# over the scenarios, each solved as a MILP (BSPar-MMCF-LD.txt, which is
+# not specific to network design), cross-checked: with uncertain costs and
+# the first 2 steps shared by the scenarios, the Lagrangian dual is a lower
+# bound (-R); with uncertain costs and initial state and no shared step,
+# the scenarios are independent, and the two give the same value; with
+# uncertain costs and the operators to build decided before (-d), the
+# Lagrangian dual is again a lower bound. Last, the same design with the
+# state equation of each scenario as the second stage (-x), whose operators
+# are continuous and whose design Variable binary (PBCfg-relax.txt, through
+# InnerBCfg.txt), is solved on its Benders form (-b) by the MILP, by
+# BendersDecompositionSolver with a MILP master and by the one in the convex
+# regime, the scenarios being linear programs (BSPar-MMCF-BDS.txt, not
+# specific to network design either): all give the optimum.
+
+source "$( dirname "$0" )/../../batch_common.sh"   # verbose_opt
+
+exe="${1:-./TSSB_test}"
+gen="${2:-./planning_stochastic_gen}"
+
+# the configuration files are in the suite, the batch in its batches/
+# directory, the tasks in the test directory of the module
+here="$( cd "$( dirname "$0" )/.." && pwd )"
+data="$here/../../PlanningBlock/test"
+tmp="$( mktemp -d )"
+trap 'rm -rf "$tmp"' EXIT
+cd "$here" || exit 1
+
+fail=0
+
+run() {
+  local name=$1 args=$2 rel=$3
+  "$gen" -i "$data/gripper.sas" -o "$tmp/$name.nc4" $args > /dev/null ||
+    return 1
+  echo "== gripper ($args)"
+  "$exe" $(verbose_opt) -S BSPar-MMCF-LD.txt $rel "$tmp/$name.nc4" ||
+    fail=1
+  }
+
+run prefix "-m c -n 3 -k 2 -T 8 -s 1" "-R ,r" || fail=1
+run waitsee "-m ci -n 3 -k 0 -r 2 -T 8 -s 2" "" || fail=1
+run design "-m c -n 3 -d 2 -T 8 -s 3" "-R ,r" || fail=1
+
+"$gen" -i "$data/gripper.sas" -o "$tmp/benders.nc4" -m c -n 3 -d 2 -x -s 5 \
+       > /dev/null || fail=1
+echo "== gripper (-m c -n 3 -d 2 -x -s 5, Benders form)"
+"$exe" $(verbose_opt) -b -B InnerBCfg.txt -S BSPar-MMCF-BDS.txt \
+       "$tmp/benders.nc4" || fail=1
+
+exit $fail

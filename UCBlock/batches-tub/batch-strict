@@ -9,12 +9,13 @@
 # programme must satisfy the rows of the formulation (-f), so that one that
 # solves a laxer problem is caught even when its value is close. The MILP is
 # the T formulation with Perspective Cuts, with the reserves in their own
-# rows and in those that bound the active power (TUBForm-strict.txt), which
-# must give the same optimum. The instances are those of the other batteries
-# that carry reserves (plan4res and single-bus) and the academic ones, which
-# carry the ramps and the limits of the start-up and of the shut-down; then
-# the nuclear units, NuclearUnitExtDPSolver against the MILP with the
-# operating rules (BSCfg-nuc-strict.txt).
+# rows and in those that bound the active power, with the cuts separated up
+# to 1e-9 (TUBForm-strict.txt), which must give the same optimum. The
+# instances are those of the other batteries that carry reserves (plan4res
+# and single-bus) and the academic ones, which carry the ramps and the
+# limits of the start-up and of the shut-down; then the nuclear units,
+# NuclearUnitExtDPSolver against the MILP with the operating rules
+# (BSCfg-nuc-strict.txt).
 
 # shared CLI/run helpers - - - - - - - - - - - - - - - - - - - - - - - - - -
 source "$(dirname "$0")/../../batch_common.sh"
@@ -38,6 +39,18 @@ for fam in L_B_C_26 L_B_C_31 L_B_C_32 L_H_C_34; do
     (( k++ % every )) && continue
     run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k "$wchg" \
         -F "$forms" -n 10 -m 10 -q 0.6 $strict
+  done
+done
+
+# the same plan4res units with the spinning reserves priced at a negative
+# cost, which makes the DP solvers run the residual-ramp transition - - - - -
+DATADIR=../../UCBlock/data/nc4/plan4res-data/1UC_TUB
+for fam in L_B_C_26 L_B_C_31 L_B_C_32 L_H_C_34; do
+  k=0
+  for f in "${DATADIR}"/${fam}_*.nc4; do
+    (( k++ % every )) && continue
+    run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k "$wchg" \
+        -F "$forms" -n 10 -m 10 -q 0.6 -s -2 $strict
   done
 done
 

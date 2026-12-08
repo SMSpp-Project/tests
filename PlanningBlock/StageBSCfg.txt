@@ -1,0 +1,30 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - -  StageBSCfg.txt - - - - - - - - - - - - - - - -
+#
+# The BlockSolverConfig of the PlanningBlock of a stage of an SDDPBlock:
+# HiGHS, on one thread, with the ComputeConfig of MILPCfg.txt. With
+# SDDPBCfg.txt the stage is a linear program, whose dual solution gives the
+# cuts [see SDDPCfg.txt]; with SDDPBCfg-SDDiP.txt it is the integer program
+# of the stage, in the Lagrangian dual of the copy of the state [see
+# SubBSPar-SDDiP.txt] and in simulation [see GreedyCfg.txt].
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one
+
+1  # number of (the names of) Solver in this BlockSolverConfig
+
+# now all the names of the Solver
+HiGHSMILPSolver       # name of 1st Solver
+
+1  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig
+*MILPCfg.txt
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - -  END StageBSCfg.txt - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

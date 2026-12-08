@@ -89,6 +89,17 @@ struct StochasticTester {
 
 int stochastic_test( int argc , char ** argv , StochasticTester & t );
 
+/// gives the tester the option -b, the Solver attached to the Benders form
+/** With -b the Solver are attached to the Benders form of the Block read,
+ * a TwoStageStochasticBlock or a class derived from it [see
+ * TwoStageStochasticBlock::get_Benders_form()], rather than to the Block
+ * itself: the two describe the same problem, but a Solver that keeps the
+ * here-and-now Variable in a master of its own needs them in a single copy
+ * in the root, which the extensive form on file does not have. The form is
+ * given back to the Block before both are deleted. */
+
+void add_Benders_form_option( StochasticTester & t );
+
 }  // end( namespace SMSpp_di_unipi_it )
 
 #endif  /* stochastic_test.h included */

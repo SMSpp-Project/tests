@@ -22,7 +22,7 @@
 int_LDSlv_iBCopy    0 # 1 if sub-Block must be R3B-copied
 intLogVerb          0 # log verbosity of main Bundle algorithm
 intTrgtMng         31 # bit-wise encoding targets and accuracies management
-intMaxThread        0 # the scenarios of the recovery solved one at a time
+intMaxThread        1 # the scenarios of the recovery solved one at a time
 
 7  # number of double parameters
 

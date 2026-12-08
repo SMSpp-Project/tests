@@ -1,43 +1,60 @@
 #!/usr/bin/env bash
 #
-# usage: batch < exe file >
+# usage: batch < exe file > < par file > < log file >
 #        < exe file > = path of the executable file,
 #        default ./MasterProblemBlock_test
+#        < par file > = the list of BlockSolverConfig of the Solver to
+#        compare, default $solvers or MPBSolvers.txt (all the backends);
+#        the CI gives MPBSolvers-ci.txt, the reference GRBMILPSolver with
+#        DAQPMILPSolver and BDMinQuadSolver, since all the backends on all
+#        the sweep take hours [see batch-qp]
+#        < log file > = name of log file, default no log
 #
-# Tester batch for the Solver of a MasterProblemBlock, those of
-# MPBSolvers.txt against the first one. Sweeps over:
+# Tester batch for the Solver of a MasterProblemBlock, those of the
+# < par file > against the first one. Sweeps over:
 #   - the shape of the master problem: one component or several, short
 #     cuts (few variables, many cuts) or long ones (many variables, few
 #     cuts), given as triplets "N K M" (variables, components, cuts of each)
-#   - the lower bounds on the components (lbs), the level (levels), the box
-#     on none, half or all the variables (boxes), the linear part (lins)
-#     and the fraction of vertical rows (verts)
+#   - the lower bounds on the components (lbs), the stabilization (stabs,
+#     0 proximal, 1 level, 2 doubly stabilized, 4 trust region [see -s of
+#     the tester]), the box on none, half or all the variables (boxes), the
+#     linear part (lins) and the fraction of vertical rows (verts)
 # and then over the master problems whose components start empty (empties,
 # triplets with M = 0), primal or dual, with and without a global lower
 # bound, lower bounds on the components, box and linear part, and over the
-# dual master problems of the shapes, with and without box, linear part and
-# vertical rows, whose first Solver is also given the lazy reference of
-# tolerance xref [see -r of the tester].
+# dual master problems of the shapes, with each stabilization, with and
+# without box, with the linear parts (lins) and the vertical rows (verts),
+# whose first Solver is also given the lazy reference of tolerance xref
+# [see -r of the tester].
 #
 # Tunable via environment variables:
 #   - shapes: list of "N:K:M" (default: "4:1:20 4:5:20 100:1:5 100:5:5")
-#   - empties: list of "N:K:M" with M = 0 (default: "4:3:0 100:5:0")
-#   - lbs, levels, boxes, lins, verts: the values of each axis (defaults:
-#     "0 1", "0 1", "0 1 2", "0 1", "0 0.3")
+#   - empties: list of "N:K:M" with M = 0 (default: "4:3:0 100:5:0"; set
+#     and empty, none)
+#   - lbs, stabs, boxes, lins, verts: the values of each axis (defaults:
+#     "0 1", "0 1 2 4", "0 1 2", "0 1", "0 0.3")
 #   - what:  bit-mask of changes (default: 255, all of them)
 #   - iter:  number of rounds (default: 10)
 #   - nchg:  number of changes per round (default: 3)
 #   - pchg:  probability of each kind of change (default: 0.5)
 #   - seeds: number of random seeds per configuration (default: 1)
 #   - xref:  tolerance of the lazy reference (default: 1)
+#   - verbose: the -v of the tester [see verbose_opt of batch_common.sh],
+#     whose whole output is then shown, e.g., with 2 the time of the solves
+#     of each Solver at the end of each case; without it, a case that fails
+#     shows its first rounds that failed, which name the Solver
 
 source "$(dirname "$0")/../../batch_common.sh"   # verbose_opt
 
+DEFAULT_EXE=./MasterProblemBlock_test
+DEFAULT_PAR=${solvers:-MPBSolvers.txt}
+parse_batch_args "$@"
+
 SECONDS=0
 shapes=${shapes:-"4:1:20 4:5:20 100:1:5 100:5:5"}
-empties=${empties:-"4:3:0 100:5:0"}
+empties=${empties-"4:3:0 100:5:0"}
 lbs=${lbs:-"0 1"}
-levels=${levels:-"0 1"}
+stabs=${stabs:-"0 1 2 4"}
 boxes=${boxes:-"0 1 2"}
 lins=${lins:-"0 1"}
 verts=${verts:-"0 0.3"}
@@ -48,7 +65,6 @@ pchg=${pchg:-0.5}
 seeds=${seeds:-1}
 xref=${xref:-1}
 
-MasterProblemBlock_test=${1:-./MasterProblemBlock_test}
 cases=0
 failures=0
 skipped=0
@@ -57,13 +73,24 @@ skipped=0
 run_case() {
   local args="-e $seed -k $what -n $iter -m $nchg -q $pchg $*"
   printf "[%s]: " "$args"
-  "$MasterProblemBlock_test" $(verbose_opt) $args -S MPBSolvers.txt | tail -1
-  local retVal=${PIPESTATUS[0]}
+  local out retVal
+  out=$("$exe" $(verbose_opt) $args -S "$par")
+  retVal=$?
+  [ -n "$mlf" ] && printf '%s\n' "$out" >> "$mlf"
+  # the verdict alone, unless the log is asked for [see verbose_opt]
+  if [ "${verbose:-0}" != 0 ]; then
+    printf '%s\n' "$out"
+  else
+    printf '%s\n' "$out" | tail -1
+  fi
   cases=$(( cases + 1 ))
   if [ $retVal -eq 77 ]; then
     skipped=$(( skipped + 1 ))
   elif [ $retVal -ne 0 ]; then
     failures=$(( failures + 1 ))
+    # the first rounds that failed, which say the Solver
+    [ "${verbose:-0}" = 0 ] &&
+      printf '%s\n' "$out" | grep -e ' KO' -e 'closed form' | head -3
     printf "FAILED(exit=%d)\n" "$retVal"
   fi
 }
@@ -71,12 +98,12 @@ run_case() {
 for shape in $shapes; do
   IFS=: read -r N K M <<< "$shape"
   for lb in $lbs; do
-    for lev in $levels; do
+    for stab in $stabs; do
       for box in $boxes; do
         for lin in $lins; do
           for vert in $verts; do
             for (( seed = 0 ; seed < seeds ; seed++ )); do
-              run_case -N $N -K $K -M $M -L $lb -l $lev -x $box -b $lin \
+              run_case -N $N -K $K -M $M -L $lb -s $stab -x $box -b $lin \
                 -V $vert
             done
           done
@@ -96,7 +123,7 @@ for shape in $empties; do
       for box in 0 2; do
         for lin in 0 1; do
           for (( seed = 0 ; seed < seeds ; seed++ )); do
-            run_case -N $N -K $K -M $M -L $lb -l 0 -x $box -b $lin -V 0 \
+            run_case -N $N -K $K -M $M -L $lb -s 0 -x $box -b $lin -V 0 \
               -d $D -g $G
           done
         done
@@ -108,12 +135,14 @@ done
 # the dual master problem, also on the lazy reference
 for shape in $shapes; do
   IFS=: read -r N K M <<< "$shape"
-  for box in 0 2; do
-    for lin in 0 1; do
-      for vert in $verts; do
-        for (( seed = 0 ; seed < seeds ; seed++ )); do
-          run_case -N $N -K $K -M $M -L 0 -l 0 -x $box -b $lin -V $vert \
-            -d 1 -r $xref
+  for stab in $stabs; do
+    for box in 0 2; do
+      for lin in $lins; do
+        for vert in $verts; do
+          for (( seed = 0 ; seed < seeds ; seed++ )); do
+            run_case -N $N -K $K -M $M -L 0 -s $stab -x $box -b $lin \
+              -V $vert -d 1 -r $xref
+          done
         done
       done
     done
