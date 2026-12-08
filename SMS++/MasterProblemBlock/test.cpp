@@ -56,6 +56,19 @@
  * a point x_ref that lags behind x_bar, and is compared with it as any
  * other Solver is.
  *
+ * With -i eps, every Solver but the first is given the improvement cutoff
+ * eps [see MasterProblemBlock::set_improvement_cutoff()], i.e.,
+ * dblLwCutOff = C - eps, C the value of the master at the centre with the
+ * model at F_k( x_bar ); with -u eps, dblUpCutOff = C - eps, given to the
+ * Solver directly. Both put the master problems in the raw form [see
+ * MasterProblemBlock::set_v2_form()], where the cutoff of -i is set, and
+ * compare get_ub() of each Solver with that of the first, both in the frame
+ * of the Objective. A Solver that returns kCutOff is checked instead of
+ * compared: get_ub() must reach dblLwCutOff, with the value of the d it
+ * gives equal to get_ub() and below the cutoff, or get_lb() must reach
+ * dblUpCutOff, with the optimum of the first Solver not below it, i.e.,
+ * get_lb() a valid bound.
+ *
  * With -v 2, the time of the solves of each Solver is printed at the end.
  *
  * \author Donato Meoli \n
@@ -112,6 +125,9 @@ static int linpart = 0;   ///< 1: a linear part b (-b)
 static int dualmode = 0;  ///< 1: the dual master problem (-d)
 static int glbmode = 0;   ///< 1: a global lower bound (-g)
 static double xref = 0;   ///< tolerance of the lazy reference (-r)
+static double impr = Inf< double >();  ///< the improvement cutoff (-i)
+static double upcut = Inf< double >();  ///< eps of the upper cutoff (-u)
+static bool cutoffs = false;  ///< true with -i or -u: the raw form
 
 static const double vtol = 1e-6;  ///< relative tolerance on the value
 static const double dtol = 1e-5;  ///< relative tolerance on d
@@ -158,6 +174,7 @@ struct Master
  double secs = 0;   ///< the time of its solves
  double value = 0;  ///< the value of the master problem at d
  double viol = 0;   ///< the violation of the rows and of the box by d
+ double lb = 0 , ub = 0;  ///< get_lb() and get_ub() of its Solver
  std::vector< double > d;
  };
 
@@ -283,30 +300,37 @@ static void generate( void )
  }
 
 /*--------------------------------------------------------------------------*/
-// the global lower bound of m, in the frame of the stability centre
+// what the bound on the model in the frame of the tester, b d + sum_k
+// F_k( x ), is less in the frame of the master: that of the stability
+// centre, sum_k F_k( x_bar ), or, in the raw form, where it bounds
+// b x + sum_k F_k( x ), - b x_bar
 
-static void set_GLB( MasterProblemBlock * m )
+static double model_frame( void )
 {
- if( ! glbmode )
-  return;
+ if( cutoffs )
+  return( - dot( bvec , x_bar ) );
  double f = 0;
  for( double fk : F )
   f += fk;
- m->set_global_LB( GLB - f );
+ return( f );
  }
 
 /*--------------------------------------------------------------------------*/
-// the level of m, in the frame of the stability centre as the global lower
-// bound
+// the global lower bound of m, in the frame of the master
+
+static void set_GLB( MasterProblemBlock * m )
+{
+ if( glbmode )
+  m->set_global_LB( GLB - model_frame() );
+ }
+
+/*--------------------------------------------------------------------------*/
+// the level of m, in the frame of the master as the global lower bound
 
 static void set_lev( MasterProblemBlock * m )
 {
- if( ! level )
-  return;
- double f = 0;
- for( double fk : F )
-  f += fk;
- m->set_f_lev( lev - f );
+ if( level )
+  m->set_f_lev( lev - model_frame() );
  }
 
 /*--------------------------------------------------------------------------*/
@@ -316,6 +340,8 @@ static void set_lev( MasterProblemBlock * m )
 static MasterProblemBlock * build( Configuration * bsc , double tol = 0 )
 {
  auto mpb = new MasterProblemBlock();
+ if( cutoffs )
+  mpb->set_v2_form( 1 );
  mpb->configure( ! dualmode , ncmp * bsize , nvar , ncmp , {} , {} ,
 		 MasterProblemBlock::stabilization_type( stab ) );
  mpb->set_xref_tol( tol );
@@ -460,6 +486,11 @@ static void change( void )
   for( auto & bj : bvec )
    bj = 0.5 * U( rg );
   on_all( [ & ]( MasterProblemBlock * m ) { m->set_linear_part( bvec ); } );
+  // in the raw form the bounds on the model have b x_bar
+  if( cutoffs ) {
+   on_all( set_GLB );
+   on_all( set_lev );
+   }
   }
  }
 
@@ -520,14 +551,90 @@ static double value_of( const std::vector< double > & d , double & viol )
  }
 
 /*--------------------------------------------------------------------------*/
+// a Solver of the master m that has returned kCutOff, with C the value at
+// the centre in the frame of the tester, off the one of the Objective less
+// that of the tester: either get_ub() has reached dblLwCutOff, and the d of
+// the Solver has that value, is feasible and is not better than the
+// optimum, or get_lb() has reached dblUpCutOff, and the optimum is not
+// below the cutoff nor get_lb()
+
+static bool check_cutoff( const Master & m , double C , double off )
+{
+ const auto & ref = masters[ 0 ];
+ auto slv = m.mpb->get_registered_solvers().front();
+ const double lw = slv->get_dbl_par( Solver::dblLwCutOff );
+ const double up = slv->get_dbl_par( Solver::dblUpCutOff );
+ auto tol = []( double v ) {
+  return( vtol * std::max( 1.0 , std::abs( v ) ) );
+  };
+ const bool rok = ( ! ref.na ) && ( ref.status == Solver::kOK );
+ bool same = true;
+
+ // the cutoff of -i is C - eps in the frame of the Objective
+ if( rok && std::isfinite( lw ) &&
+     ( std::abs( lw - ( C - impr + off ) ) > tol( lw ) ) ) {
+  cout << " (dblLwCutOff " << lw << " != C - eps " << C - impr + off << ")";
+  same = false;
+  }
+
+ if( std::isfinite( lw ) && ( m.ub <= lw + tol( lw ) ) ) {
+  cout << " cutoff at ub " << setprecision( 10 ) << m.ub;
+  if( m.d.empty() ) {
+   cout << " (no solution)";
+   return( false );
+   }
+  if( m.viol > dtol ) {
+   cout << " (violation " << m.viol << ")";
+   same = false;
+   }
+  if( rok ) {
+   if( std::abs( m.value + off - m.ub ) > tol( m.ub ) ) {
+    cout << " (the value of d is " << m.value + off << ")";
+    same = false;
+    }
+   if( m.value < ref.value - tol( ref.value ) ) {
+    cout << " (below the optimum " << ref.value << ")";
+    same = false;
+    }
+   }
+  return( same );
+  }
+
+ if( std::isfinite( up ) && ( m.lb >= up - tol( up ) ) ) {
+  cout << " cutoff at lb " << setprecision( 10 ) << m.lb;
+  if( rok && ( ( ref.ub < up - tol( up ) ) ||
+	       ( m.lb > ref.ub + tol( ref.ub ) ) ) ) {
+   cout << " (above the optimum " << ref.ub << ")";
+   same = false;
+   }
+  return( same );
+  }
+
+ cout << " cutoff at neither (lb " << m.lb << ", ub " << m.ub << ")";
+ return( false );
+ }
+
+/*--------------------------------------------------------------------------*/
 // solves all the master problems and compares them with the first one
 
 static bool solve( const std::string & what )
 {
  sync_fict();
+ // C of the cutoffs, in the frame of the tester: F_k( x_bar ) is the model
+ // at x_bar; that of the Objective is off away [see off below]
+ double C = 0;
+ for( double fk : F )
+  C += fk;
+ double off = 0;
  for( auto & m : masters ) {
   if( m.na )
    continue;
+  auto slv = m.mpb->get_registered_solvers().front();
+  // the upper cutoff, once the first Solver has given the frame of the
+  // Objective
+  if( ( &m != &masters[ 0 ] ) && std::isfinite( upcut ) )
+   slv->set_par( Solver::dblUpCutOff , ( masters[ 0 ].status == Solver::kOK )
+		 ? C - upcut + off : Inf< double >() );
   try {
    const auto start = std::chrono::steady_clock::now();
    m.status = m.mpb->solve_master();
@@ -542,9 +649,16 @@ static bool solve( const std::string & what )
    }
   const bool ok =
     ( m.status == Solver::kOK ) || ( m.status == Solver::kLowPrecision );
-  m.d = ok ? m.mpb->get_d_vector() : std::vector< double >();
+  // at kCutOff the d of the Solver, if it has one
+  const bool pt = ok || ( ( m.status == Solver::kCutOff ) &&
+			  slv->has_var_solution() );
+  m.d = pt ? m.mpb->get_d_vector() : std::vector< double >();
   m.viol = 0;
-  m.value = ok ? value_of( m.d , m.viol ) : std::nan( "" );
+  m.value = pt ? value_of( m.d , m.viol ) : std::nan( "" );
+  m.lb = slv->get_lb();
+  m.ub = slv->get_ub();
+  if( ( &m == &masters[ 0 ] ) && ( m.status == Solver::kOK ) )
+   off = m.ub - m.value;
   }
 
  const auto & ref = masters[ 0 ];
@@ -568,6 +682,12 @@ static bool solve( const std::string & what )
   if( ok && ( m.viol > dtol ) )
    cout << " (violation " << m.viol << ")";
   bool same = ( ! ok ) || ( m.viol <= dtol );
+  if( ( &m != &ref ) && ( m.status == Solver::kCutOff ) ) {
+   same = check_cutoff( m , C , off );
+   verdict += same ? " OK" : " KO";
+   AllPassed &= same;
+   continue;
+   }
   if( &m == &ref ) {
    if( ! same )
     verdict += " KO";
@@ -589,6 +709,13 @@ static bool solve( const std::string & what )
    if( stab != MasterProblemBlock::kLevel )
     same = std::abs( m.value - ref.value ) <=
 	   vtol * std::max( 1.0 , std::abs( ref.value ) );
+   // in the frame of the Objective, get_ub() too
+   if( cutoffs && ( stab != MasterProblemBlock::kLevel ) &&
+       ( std::abs( m.ub - ref.ub ) >
+	 vtol * std::max( 1.0 , std::abs( ref.ub ) ) ) ) {
+    cout << " (get_ub() " << m.ub << " != " << ref.ub << ")";
+    same = false;
+    }
    double dd = 0 , dn = 0;
    for( int j = 0 ; j < nvar ; ++j ) {
     dd = std::max( dd , std::abs( m.d[ j ] - ref.d[ j ] ) );
@@ -680,6 +807,14 @@ static bool process_specific_arg( int opt )
   case( 'r' ):
    Str2Sthg( optarg , xref );
    return( true );
+  case( 'i' ):
+   Str2Sthg( optarg , impr );
+   cutoffs = true;
+   return( true );
+  case( 'u' ):
+   Str2Sthg( optarg , upcut );
+   cutoffs = true;
+   return( true );
   default:
    return( false );
   }
@@ -703,7 +838,7 @@ int main( int argc , char ** argv )
 		    "                                    32 lower bounds, "
 		    "64 level,\n"
 		    "                                    128 linear part\n" );
- short_opts += "N:K:M:V:L:s:l:x:b:d:g:r:";
+ short_opts += "N:K:M:V:L:s:l:x:b:d:g:r:i:u:";
  const std::vector< option > my_opts = {
   { "nvar" , required_argument , nullptr , 'N' } ,
   { "ncmp" , required_argument , nullptr , 'K' } ,
@@ -716,7 +851,9 @@ int main( int argc , char ** argv )
   { "linear" , required_argument , nullptr , 'b' } ,
   { "dual" , required_argument , nullptr , 'd' } ,
   { "global" , required_argument , nullptr , 'g' } ,
-  { "xref" , required_argument , nullptr , 'r' }
+  { "xref" , required_argument , nullptr , 'r' } ,
+  { "impr" , required_argument , nullptr , 'i' } ,
+  { "upcut" , required_argument , nullptr , 'u' }
   };
  long_opts.insert( std::prev( long_opts.end() ) , my_opts.begin() ,
 		   my_opts.end() );
@@ -740,7 +877,13 @@ int main( int argc , char ** argv )
 	 "  -r, --xref <tol>                the first dual master also with "
 	 "the\n"
 	 "                                  lazy reference of tolerance tol "
-	 "[0]\n";
+	 "[0]\n"
+	 "  -i, --impr <eps>                the improvement cutoff eps to all "
+	 "the\n"
+	 "                                  Solver but the first [none]\n"
+	 "  -u, --upcut <eps>               dblUpCutOff C - eps to all the "
+	 "Solver\n"
+	 "                                  but the first [none]\n";
  process_args( argc , argv , process_specific_arg );
  require_solver_config();
 
@@ -787,6 +930,8 @@ int main( int argc , char ** argv )
    delete mpb;  // no Solver of this build
    continue;
    }
+  if( ! masters.empty() )
+   mpb->set_improvement_cutoff( impr );
   masters.push_back(
     { mpb , bsc , mpb->get_registered_solvers().front()->classname() } );
   // the same Solver on the lazy reference, right after the first one
