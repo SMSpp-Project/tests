@@ -13,12 +13,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   from a seed the random strictly convex MIQPs of the paper of FAST-QPA, and
   those it does not have (equality and ranged rows, bounded and binary
   integer variables, bounded continuous ones, a maximization, two kinds of
-  infeasible instance), and cross-checks the `FASTQPAMILPSolver`, with its
-  defaults and three variants, against `GRBMILPSolver` and `CPXMILPSolver`
-  (`BSPar.txt`), checking the solution each of them writes on the data, and
-  the `FASTQPAMILPSolver` by its check of the optimality conditions
+  infeasible instance, a singular Hessian whose kernel is on the integer
+  variables, on all of them or on the continuous ones, and a zero one), and
+  cross-checks the `FASTQPAMILPSolver`, with its defaults and three
+  variants, against `GRBMILPSolver` and `CPXMILPSolver` (`BSPar.txt`),
+  checking the solution each of them writes on the data, and the
+  `FASTQPAMILPSolver` by its check of the optimality conditions
   (`dblKKTTol`), which on a problem with no integer variable checks its dual
-  solution too; the batteries `batch-paper` and `batch-edge`
+  solution too; with `-r`, an instance that the `FASTQPAMILPSolver` must
+  refuse with `kError`; the batteries `batch-paper`, `batch-edge` and
+  `batch-singular`
+
+- `SMS++/MasterProblemBlock/MPBCfg-FASTQPA.txt`, the `FASTQPAMILPSolver`
+  for a list of master problems with few rows: it is not in
+  `MPBSolvers.txt`, since a dual master problem with hundreds of cuts,
+  whose bounds are rows, takes it minutes
 
 - `InvestmentBlock/batches-sddp/batch-pypsa` trains the cuts of the
   `SDDPBlock`s with more stages a third time, with the

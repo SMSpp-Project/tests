@@ -26,11 +26,11 @@
 #   give as optimal a step that violates the rows by 0.1 to 0.5; their
 #   MPBCfg-QuadProg.txt and MPBCfg-QPMAD.txt are for a list of master
 #   problems that are bounded
-# - FASTQPAMILPSolver: it solves strictly convex problems only, and the
-#   Hessian of a master problem is singular (on the values of the
-#   components in the primal one, on the multipliers of more cuts than
-#   variables in the dual one), hence its compute() gives kError on all
-#   of them
+# - FASTQPAMILPSolver: it is meant for few rows, and the bounds of the
+#   multipliers of the dual master problem are rows, more than 600 with
+#   100 variables, on which a solve takes minutes; its MPBCfg-FASTQPA.txt
+#   is for a list of master problems with few rows, i.e., all but those
+#   dual ones, which it solves with the others
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
