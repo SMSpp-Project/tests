@@ -7,7 +7,7 @@
 # :MILPSolver that solve a convex QP, by the MPBCfg-<backend>.txt of this
 # directory, and the BDMinQuadSolver of MPBCfg-BDMQ.txt of
 # PolyhedralFunctionBlock; the tester leaves out those that the build does
-# not have. Five :MILPSolver are not here, since they fail on master
+# not have. Six :MILPSolver are not here, since they fail on master
 # problems that the others solve:
 # - HiGHSMILPSolver: its active set QP solver gives steps d off by 1e-4
 #   with values within 1e-9 (proximal and doubly stabilized masters),
@@ -26,6 +26,11 @@
 #   give as optimal a step that violates the rows by 0.1 to 0.5; their
 #   MPBCfg-QuadProg.txt and MPBCfg-QPMAD.txt are for a list of master
 #   problems that are bounded
+# - FASTQPAMILPSolver: it solves strictly convex problems only, and the
+#   Hessian of a master problem is singular (on the values of the
+#   components in the primal one, on the multipliers of more cuts than
+#   variables in the dual one), hence its compute() gives kError on all
+#   of them
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
