@@ -1,0 +1,24 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - MPBSolvers-cut.txt - - - - - - - - - - - - - -
+#
+# The Solver of the MasterProblemBlock that batch compares with the
+# cutoffs: the DAQPMILPSolver of the reference, which has none, then the
+# GRBMILPSolver and the CPXMILPSolver, which stop at dblUpCutOff with no
+# point, and the BDMinQuadSolver, which stops at a point
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+SimpleConfiguration<std::vector<Configuration*>>  # exact type
+
+4  # number of BlockSolverConfig
+
+# now all the BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - -
+*MPBCfg-DAQP.txt                              # DAQPMILPSolver, the reference
+*../PolyhedralFunctionBlock/MPBCfg.txt        # GRBMILPSolver
+*MPBCfg-CPX.txt                               # CPXMILPSolver
+*../PolyhedralFunctionBlock/MPBCfg-BDMQ.txt   # BDMinQuadSolver
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END MPBSolvers-cut.txt - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

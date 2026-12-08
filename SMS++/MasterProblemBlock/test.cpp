@@ -67,7 +67,9 @@
  * compared: get_ub() must reach dblLwCutOff, with the value of the d it
  * gives equal to get_ub() and below the cutoff, or get_lb() must reach
  * dblUpCutOff, with the optimum of the first Solver not below it, i.e.,
- * get_lb() a valid bound.
+ * get_lb() a valid bound. With both, a Solver stopped at the upper cutoff
+ * with no point gives kCutOff with no solution read, as with -u alone [see
+ * MasterProblemBlock::solve_master()].
  *
  * With -v 2, the time of the solves of each Solver is printed at the end.
  *
