@@ -43,8 +43,8 @@
 #   - pchg:  probability of each kind of change (default: 0.5)
 #   - seeds: number of random seeds per configuration (default: 1)
 #   - xref:  tolerance of the lazy reference (default: 1)
-#   - cutoffs: the eps of the cutoffs (default: none), e.g., "0 1e-3 1
-#     100", the last reaching the upper cutoff by the bound
+#   - cutoffs: the eps of the cutoffs (default: "0 1e-3 1 100", the last
+#     reaching the upper cutoff by the bound; set and empty, none)
 #   - cutpar: the list of BlockSolverConfig of the cutoffs (default:
 #     MPBSolvers-cut.txt, whose GRBMILPSolver stops at the upper cutoff of
 #     a linear master problem with no point)
@@ -73,7 +73,7 @@ nchg=${nchg:-3}
 pchg=${pchg:-0.5}
 seeds=${seeds:-1}
 xref=${xref:-1}
-cutoffs=${cutoffs-""}
+cutoffs=${cutoffs-"0 1e-3 1 100"}
 cutpar=${cutpar:-MPBSolvers-cut.txt}
 
 cases=0
