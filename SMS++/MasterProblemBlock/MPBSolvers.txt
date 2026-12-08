@@ -26,11 +26,12 @@
 #   give as optimal a step that violates the rows by 0.1 to 0.5; their
 #   MPBCfg-QuadProg.txt and MPBCfg-QPMAD.txt are for a list of master
 #   problems that are bounded
-# - FASTQPAMILPSolver: it is meant for few rows, and the bounds of the
-#   multipliers of the dual master problem are rows, more than 600 with
-#   100 variables, on which a solve takes minutes; its MPBCfg-FASTQPA.txt
-#   is for a list of master problems with few rows, i.e., all but those
-#   dual ones, which it solves with the others
+# - FASTQPAMILPSolver: it is meant for few rows, while a dual master
+#   problem with 100 variables has hundreds of them, the bounds of its
+#   multipliers included, and a degenerate dual that FAST-QPA does not
+#   solve; its MPBCfg-FASTQPA.txt is for a list of the primal master
+#   problems and of the dual ones with few cuts, which it solves with the
+#   others
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

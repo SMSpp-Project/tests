@@ -25,9 +25,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `batch-singular`
 
 - `SMS++/MasterProblemBlock/MPBCfg-FASTQPA.txt`, the `FASTQPAMILPSolver`
-  for a list of master problems with few rows: it is not in
-  `MPBSolvers.txt`, since a dual master problem with hundreds of cuts,
-  whose bounds are rows, takes it minutes
+  for a list of the primal master problems and of the dual ones with few
+  cuts: it is not in `MPBSolvers.txt`, since the dual of a dual master
+  problem with hundreds of cuts, whose bounds are rows, is degenerate, and
+  FAST-QPA, meant for few rows, does not solve it
 
 - `InvestmentBlock/batches-sddp/batch-pypsa` trains the cuts of the
   `SDDPBlock`s with more stages a third time, with the

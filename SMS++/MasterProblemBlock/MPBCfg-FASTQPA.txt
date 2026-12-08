@@ -2,8 +2,9 @@
 # - - - - - - - - - - - - - - MPBCfg-FASTQPA.txt  - - - - - - - - - - - - - -
 #
 # A BlockSolverConfig for the FASTQPAMILPSolver of the MasterProblemBlock,
-# with nothing changed from QPCfg.txt, for a list of master problems with
-# few rows [see MPBSolvers.txt]: a master problem has no integer variable
+# with nothing changed from QPCfg.txt, for a list of the primal master
+# problems and of the dual ones with few cuts, i.e., with few rows [see
+# MPBSolvers.txt]: a master problem has no integer variable
 # and a singular Hessian, which FASTQPAMILPSolver handles by its default
 # proximal-point iterations on the continuous variables (intFQProx 1),
 # stopped at a stationarity of 1e-9 relative (dblFQProxTol), which keeps

@@ -23,9 +23,10 @@ on master problems that the others solve (steps off by 1e-4 and QPs not
 solved by the active set of HiGHS, the spatial branching of SCIP ending with
 an error of its LP, the factorization of PIPS-IPM++ failing, a finite step
 given by the regularized Hessian of quadprog and qpmad on an unbounded dual
-master, the minutes that FASTQPA, meant for few rows, takes on a dual
-master with hundreds of cuts, whose bounds are rows): the comment of
-`MPBSolvers.txt` gives the details.
+master, the degenerate dual of a dual master with hundreds of cuts, whose
+bounds are rows, that FASTQPA, meant for few rows, does not solve, while it
+solves the primal masters): the comment of `MPBSolvers.txt` gives the
+details.
 
 The usage of the executable is the following:
 
