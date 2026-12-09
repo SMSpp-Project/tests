@@ -16,7 +16,8 @@ BlockConfig # exact type of the ComputeConfig object
 2  # version of the BlockConfig format
 
 # the Configuration for the structure, i.e., the tree of sub-Block
-*  # [none]
+SimpleConfiguration<int>
+1  # 0 = none, 1 = one knapsack sub-Block per facility
 
 # static_constraints
 SimpleConfiguration<int>

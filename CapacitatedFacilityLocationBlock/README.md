@@ -108,8 +108,9 @@ are modified at random. Note that:
 
 The usage of the executable is the following:
 
-      ./CFL_test name -F formulations [-t typ] [-s niter] [-e seed] [-k wchg]
-                 [-n #rounds] [-m #chng] [-q %chng] [-T cmptol]
+      ./CFL_test name {-F formulations | -B blockcfg -S solvercfg} [-t typ]
+                 [-s niter] [-e seed] [-k wchg] [-n #rounds] [-m #chng]
+                 [-q %chng] [-T cmptol] [-v N]
       typ = [C], F, L, ignored if name ends in .nc4
       niter: how many Slope Scaling iterations [0]
       seed: seed of the random generator [1]
@@ -124,6 +125,8 @@ The usage of the executable is the following:
       #chng: average number of elements to change [10]
       %chng: probability of any single change [0.5]
       cmptol: relative tolerance of the comparison of the bounds [1e-5]
+      N: verbosity, also the intLogVerb of the Solver, which then log on
+         the standard output [0]
 
 The [batches](batches) folder collects all the batch scripts; each runs the
 test on a set of CFL instances taken from the `data/` folder of the

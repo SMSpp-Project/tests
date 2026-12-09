@@ -536,6 +536,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `CFL_test` takes the original Block from `-B` and `-S` as well as from
+  `-F`, as the other testers do [see `get_formulations()`], where it
+  refused any run without `-F`, and with `-v` its Solver write their log
+  on the standard output
+
+- `CapacitatedFacilityLocationBlock/CFLBCfg-KF-LD.txt` and
+  `CFLBCfg-KF-SFsep.txt` declare the knapsack structure, so that the
+  knapsack sub-Block of the facilities exist as soon as the BlockConfig is
+  applied: a tool that attaches the Solver right after it, as
+  `smspp_cflblock_solver`, stopped with "LagrangianDualSolver: no
+  sub-Block"
+
 - `UCBlock/LDCfg-easy.txt` declares the residual of the `BundleSolver` 0
   below 1e-5 instead of 1e-4: on `EC_CO_Test` the bundle stopped on a
   residual whose gap estimate was 1.5e-6 (relative), above its `dblRelAcc`

@@ -7,7 +7,7 @@
 # LagrangianDualSolver (hence, the convexified relaxation is solved rather
 # than the original integer problem proper) with the Knapsack decomposition,
 # hence
-# - Knapsack configuration
+# - Knapsack structure (one sub-Block per facility) and formulation
 # - only customers demand (static) Constraint
 # - dynamic Constraint inactive
 #
@@ -21,7 +21,8 @@ BlockConfig # exact type of the ComputeConfig object
 2  # version of the BlockConfig format
 
 # the Configuration for the structure, i.e., the tree of sub-Block
-*  # [none]
+SimpleConfiguration<int>
+1  # 0 = none, 1 = one knapsack sub-Block per facility
 
 # static_constraints
 SimpleConfiguration<int>
