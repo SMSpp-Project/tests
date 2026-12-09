@@ -30,6 +30,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   two compare it with the MILP and with the run-length DP; `test.cpp` checks
   it on the nuclear unit as it does `NuclearUnitExtDPSolver`
 
+- `SMS++/MasterProblemBlock`: `-i eps` of the tester gives every `Solver`
+  but the first the improvement cutoff eps [see
+  `MasterProblemBlock::set_improvement_cutoff()`], `-u eps` the
+  `dblUpCutOff` C - eps, C the value at the centre; both put the master
+  problems in the raw form and compare `get_ub()` with that of the first
+  `Solver`, and a `kCutOff` is checked to be proven by `get_ub()` and the
+  value of its d, or by `get_lb()` and the optimum; `cutoffs` of `batch`
+  runs the primal master problems of its shapes with each eps of it, as
+  `-i`, as `-u` and as both, by default `cutoffs="0 1e-3 1 100"`, with the
+  `Solver` of `cutpar`, by default `MPBSolvers-cut.txt`, whose
+  `GRBMILPSolver` stops at the upper cutoff of the trust region with no
+  point
+
 - `InvestmentBlock/batches-sddp/batch-pypsa` trains the cuts of the
   `SDDPBlock`s with more stages a third time, with the
   `LagrangianDualSolver` of the `UCBlock` of a stage in the forward pass too

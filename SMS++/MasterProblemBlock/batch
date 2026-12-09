@@ -25,7 +25,11 @@
 # dual master problems of the shapes, with each stabilization, with and
 # without box, with the linear parts (lins) and the vertical rows (verts),
 # whose first Solver is also given the lazy reference of tolerance xref
-# [see -r of the tester].
+# [see -r of the tester], and, with cutoffs, over the primal master problems
+# of the shapes, proximal, doubly stabilized and with the trust region, with
+# the box and the linear parts, given each eps of cutoffs as the improvement
+# cutoff, as the upper one and as both [see -i and -u of the tester], with
+# the Solver of cutpar.
 #
 # Tunable via environment variables:
 #   - shapes: list of "N:K:M" (default: "4:1:20 4:5:20 100:1:5 100:5:5")
@@ -39,6 +43,11 @@
 #   - pchg:  probability of each kind of change (default: 0.5)
 #   - seeds: number of random seeds per configuration (default: 1)
 #   - xref:  tolerance of the lazy reference (default: 1)
+#   - cutoffs: the eps of the cutoffs (default: "0 1e-3 1 100", the last
+#     reaching the upper cutoff by the bound; set and empty, none)
+#   - cutpar: the list of BlockSolverConfig of the cutoffs (default:
+#     MPBSolvers-cut.txt, whose GRBMILPSolver stops at the upper cutoff of
+#     a linear master problem with no point)
 #   - verbose: the -v of the tester [see verbose_opt of batch_common.sh],
 #     whose whole output is then shown, e.g., with 2 the time of the solves
 #     of each Solver at the end of each case; without it, a case that fails
@@ -64,6 +73,8 @@ nchg=${nchg:-3}
 pchg=${pchg:-0.5}
 seeds=${seeds:-1}
 xref=${xref:-1}
+cutoffs=${cutoffs-"0 1e-3 1 100"}
+cutpar=${cutpar:-MPBSolvers-cut.txt}
 
 cases=0
 failures=0
@@ -148,6 +159,29 @@ for shape in $shapes; do
     done
   done
 done
+
+# the cutoffs, on the primal master problems
+[ -n "$cutoffs" ] && par=$cutpar
+for cut in $cutoffs; do
+  for shape in $shapes; do
+    IFS=: read -r N K M <<< "$shape"
+    for lb in $lbs; do
+      for stab in 0 2 4; do
+        for box in $boxes; do
+          for lin in $lins; do
+            for (( seed = 0 ; seed < seeds ; seed++ )); do
+              for c in "-i $cut" "-u $cut" "-i $cut -u $cut"; do
+                run_case -N $N -K $K -M $M -L $lb -s $stab -x $box \
+                  -b $lin -V 0 $c
+              done
+            done
+          done
+        done
+      done
+    done
+  done
+done
+
 printf "\nTotal elapsed time: %02d:%02d:%02d\n" \
   $((SECONDS/3600)) $((SECONDS%3600/60)) $((SECONDS%60))
 printf "Completed cases: %d; failures: %d\n" "$cases" "$failures"

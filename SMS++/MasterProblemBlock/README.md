@@ -44,6 +44,10 @@ The usage of the executable is the following:
        -g, --global <0|1>  a global lower bound [0]
        -r, --xref <tol>    the first dual master also with the lazy
                            reference of tolerance tol [0]
+       -i, --impr <eps>    the improvement cutoff eps to all the Solver
+                           but the first, in the raw form [none]
+       -u, --upcut <eps>   dblUpCutOff C - eps to all the Solver but the
+                           first, in the raw form [none]
 
 besides the options -e, -k, -n, -m and -q of the rounds of changes.
 
@@ -54,7 +58,12 @@ the latter also with the lazy reference of tolerance 1 (576 cases); it
 compares the `Solver` of the file of its second argument, `MPBSolvers.txt`
 by default, and the CI gives it `MPBSolvers-ci.txt`, the reference with
 `DAQPMILPSolver` and `BDMinQuadSolver`, since all the backends on all the
-sweep take hours. `batch-qp`, also in the CI, compares
+sweep take hours. It then runs the primal master problems, proximal, doubly
+stabilized and with the trust region, with each eps of `cutoffs` (by
+default 0, 1e-3, 1 and 100) given as `-i`, as `-u` and as both, by the
+`Solver` of `MPBSolvers-cut.txt`, whose `GRBMILPSolver` stops at the upper
+cutoff of a linear master problem with no point (1728 cases more).
+`batch-qp`, also in the CI, compares
 all the backends of `MPBSolvers.txt` on a smaller sweep: the four
 stabilizations on the primal and on the dual master problems of one
 component with short cuts, with and without lower bounds and box, no
