@@ -11,8 +11,8 @@
 # the T formulation with Perspective Cuts, with the reserves in their own
 # rows and in those that bound the active power, with the cuts separated up
 # to 1e-9 (TUBForm-strict.txt), which must give the same optimum. The
-# instances are those of the other batteries that carry reserves (plan4res
-# and single-bus) and the academic ones, which carry the ramps and the
+# instances are the plan4res units with reserves, the single-bus ones
+# without reserves and the academic ones, which carry the ramps and the
 # limits of the start-up and of the shut-down; then the nuclear units,
 # NuclearUnitExtDPSolver and NuclearUnitDPSolver (serial, on 4 threads and
 # by the bounds) against the MILP with the operating rules
@@ -44,14 +44,19 @@ for fam in L_B_C_26 L_B_C_31 L_B_C_32 L_H_C_34; do
 done
 
 # the same plan4res units with the spinning reserves priced at a negative
-# cost, which makes the DP solvers run the residual-ramp transition - - - - -
+# cost, which makes the DP solvers run the residual-ramp transition, the
+# two reserves at the same price on one unit out of two and at different
+# prices on the other, which gives the reward two breakpoints - - - - - - -
 DATADIR=../../UCBlock/data/nc4/plan4res-data/1UC_TUB
 for fam in L_B_C_26 L_B_C_31 L_B_C_32 L_H_C_34; do
   k=0
+  j=0
   for f in "${DATADIR}"/${fam}_*.nc4; do
     (( k++ % every )) && continue
+    rc=-2
+    (( j++ % 2 )) && rc=-2,-0.5
     run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k "$wchg" \
-        -F "$forms" -n 10 -m 10 -q 0.6 -s -2 $strict
+        -F "$forms" -n 10 -m 10 -q 0.6 -s "$rc" $strict
   done
 done
 

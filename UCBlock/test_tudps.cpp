@@ -773,7 +773,8 @@ double sd_cost = 0;   // the shut-down cost given to the unit, if any
 bool must_run = false;   // the unit is on at every instant of the horizon
 
 bool has_rescost = false;   // the spinning reserves are priced at res_cost
-double res_cost = 0;
+double res_cost = 0;        // (the primary) and res_cost2 (the secondary)
+double res_cost2 = 0;
 bool has_qcost = false;     // the reactive power is on and priced at q_cost
 double q_cost = 0;
 int fix_mod = 0;            // one modulation Variable out of fix_mod is fixed
@@ -826,8 +827,15 @@ static bool process_specific_arg( int opt )
   case( 'u' ): must_run = true;                return( true );
   case( 'a' ): Str2Sthg( optarg , cmp_tol );  return( true );
   case( 'f' ): chk_feas = true;                return( true );
-  case( 's' ): Str2Sthg( optarg , res_cost );
-               has_rescost = true;              return( true );
+  case( 's' ): {
+   const std::string a( optarg );
+   const auto c = a.find( ',' );
+   Str2Sthg( a.substr( 0 , c ).c_str() , res_cost );
+   res_cost2 = res_cost;
+   if( c != std::string::npos )
+    Str2Sthg( a.substr( c + 1 ).c_str() , res_cost2 );
+   has_rescost = true;                          return( true );
+   }
   case( 'o' ): Str2Sthg( optarg , q_cost );
                has_qcost = true;                return( true );
   case( 'x' ): Str2Sthg( optarg , fix_mod );
@@ -912,8 +920,9 @@ static ThermalUnitBlock * read_unit( Configuration * bconf ,
   std::vector< double > rcv( tub->get_time_horizon() , res_cost );
   tub->set_primary_spinning_reserve_cost( Block::MF_dbl_sp( rcv ) ,
                                           Range( 0 , rcv.size() ) );
-  tub->set_secondary_spinning_reserve_cost( Block::MF_dbl_sp( rcv ) ,
-                                            Range( 0 , rcv.size() ) );
+  std::vector< double > rcv2( tub->get_time_horizon() , res_cost2 );
+  tub->set_secondary_spinning_reserve_cost( Block::MF_dbl_sp( rcv2 ) ,
+                                            Range( 0 , rcv2.size() ) );
   }
 
  tub->generate_objective( nullptr );
@@ -1353,8 +1362,10 @@ int main( int argc , char **argv )
          "  -f, --feasible                  the schedule of each other\n"
          "                                  Solver must satisfy the rows of\n"
          "                                  the formulation\n"
-         "  -s, --rescost <v>               cost of the spinning reserves at\n"
-         "                                  each instant, instead of the\n"
+         "  -s, --rescost <v>[,<w>]         cost of the primary (v) and\n"
+         "                                  secondary (w, v if not given)\n"
+         "                                  spinning reserves at each\n"
+         "                                  instant, instead of the\n"
          "                                  instance's\n"
          "  -o, --qcost <v>                 the unit has reactive power,\n"
          "                                  priced at v at each instant\n"

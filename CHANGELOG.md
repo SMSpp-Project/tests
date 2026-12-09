@@ -199,7 +199,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   MILP about 1.5e-5 (relative) under its optimum, more than the relative
   1e-6 of the comparison; the plan4res units are run a second time with
   the spinning reserves priced at -2, which makes the dynamic programmes
-  run the residual-ramp transition, `run-validation` runs `batch-strict`
+  run the residual-ramp transition, the secondary one at -0.5 on one unit
+  out of two (`-s v,w` prices the two reserves apart), which gives the
+  reward of the reserves its two breakpoints, `run-validation` runs `batch-strict`
   too, and `TUDPS_test` scales the violation of a row by the magnitude of
   its terms, a Perspective Cut with right-hand side 0 being violated by the
   rounding of terms of 1e9 and more
