@@ -14,7 +14,8 @@
 # instances are those of the other batteries that carry reserves (plan4res
 # and single-bus) and the academic ones, which carry the ramps and the
 # limits of the start-up and of the shut-down; then the nuclear units,
-# NuclearUnitExtDPSolver against the MILP with the operating rules
+# NuclearUnitExtDPSolver and NuclearUnitDPSolver (serial, on 4 threads and
+# by the bounds) against the MILP with the operating rules
 # (BSCfg-nuc-strict.txt).
 
 # shared CLI/run helpers - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -74,7 +75,7 @@ for i in 24 96; do
 done
 
 # nuclear units, with their operating rules - - - - - - - - - - - - - - - -
-# NuclearUnitExtDPSolver against the MILP on the T formulation with
+# the nuclear DP Solvers against the MILP on the T formulation with
 # Perspective Cuts and the tight forms of the rules (only the two ends of
 # them in CI), with and without priced reserves and fixed modulations
 npar=BSCfg-nuc-strict.txt

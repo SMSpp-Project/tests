@@ -20,6 +20,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`dblKKTTol`), which on a problem with no integer variable checks its dual
   solution too; the batteries `batch-paper` and `batch-edge`
 
+- `NuclearUnitDPSolver` of UCBlock in the nuclear batteries of UCBlock:
+  `BSCfg-nuc.txt`, `BSCfg-nuc-strict.txt`, `BSCfg-nuc-lim.txt` and
+  `BSCfg-nuc-lp.txt` attach it as the 3rd Solver, serial (`NUDPCfg.txt`),
+  as the 4th, with the economic dispatches of its on nodes on 4 threads
+  (`NUDPCfg-par.txt`), and as the 5th, searching its graph by the bounds of
+  `intBoundPrune` (`NUDPCfg-bnd.txt`), after `NuclearUnitExtDPSolver`, so
+  that `batch-nuclear`, `batch-strict` and the batteries that use the other
+  two compare it with the MILP and with the run-length DP; `test.cpp` checks
+  it on the nuclear unit as it does `NuclearUnitExtDPSolver`
+
 - `InvestmentBlock/batches-sddp/batch-pypsa` trains the cuts of the
   `SDDPBlock`s with more stages a third time, with the
   `LagrangianDualSolver` of the `UCBlock` of a stage in the forward pass too

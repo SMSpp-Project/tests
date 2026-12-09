@@ -1423,6 +1423,7 @@ static int test( void )
  check_dp( thermal , "ThermalUnitDPSolver" , "thermal, standard DP" );
  check_dp( thermal , "ThermalUnitExtDPSolver" , "thermal, extended DP" );
  check_dp( nuclear , "NuclearUnitExtDPSolver" , "nuclear, extended DP" );
+ check_dp( nuclear , "NuclearUnitDPSolver" , "nuclear, DP over the intervals" );
 
  std::filesystem::remove_all( dir );
 
