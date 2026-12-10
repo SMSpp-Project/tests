@@ -58,8 +58,8 @@ they answer is cross-checked:
   `BranchAndXSolver` leaves it out of the cross-check;
 
 - the same `BranchAndXSolver` keeping its tree across the calls of
-  `compute()` (`intReoptimize`), and by the work stealing of PBeFS on 4
-  workers, keeping its tree (`intPBeFSIncremental`) and from scratch.
+  `compute()` (`intReoptimize`), and by the scheme `stealing` on 4
+  workers, keeping its tree (`intBnXIncremental`) and from scratch.
 
 The usage of the executable is the following:
 

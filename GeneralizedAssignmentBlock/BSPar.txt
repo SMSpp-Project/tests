@@ -27,10 +27,10 @@
 #                            heuristic at each of them (BXCfg.txt)
 #   - BranchAndXSolver       the same, keeping its tree across the compute()
 #                            (intReoptimize), as -K re-solves
-#   - BranchAndXSolver       the same, the tree explored by PBeFS on 4
+#   - BranchAndXSolver       the same, the tree explored by a scheme on 4
 #                            workers by work stealing and kept
-#                            (intPBeFSIncremental)
-#   - BranchAndXSolver       the same by PBeFS, not kept
+#                            (intBnXIncremental)
+#   - BranchAndXSolver       the same by the scheme, not kept
 #
 # The problem being an integer one, the Lagrangian dual is a relaxation of it
 # and the battery declares it so (-R ,r,r).
@@ -116,7 +116,7 @@ intReoptimize   1
 # pointer to the "extra" Configuration
 *  # [none]
 
-# 10: the BranchAndXSolver by PBeFS, keeping its tree
+# 10: the BranchAndXSolver by the scheme, keeping its tree
 *BXCfg.txt +
 
 1  # f_diff == 1 ==> only the entries below are changed
@@ -124,9 +124,9 @@ intReoptimize   1
 3  # number of integer parameters
 
 # now all the integer parameters
-intPBeFSIncremental 1
-intTreeExplorer     1
-intMaxThread        4
+intBnXIncremental 1
+intTreeExplorer   1
+intMaxThread      4
 
 0  # number of double parameters
 
@@ -136,7 +136,7 @@ intMaxThread        4
 1  # number of string parameters
 
 # now all the string parameters
-strPBeFSScheme stealing
+strBnXScheme stealing
 
 0  # number of vector-of-int parameters
 
@@ -156,7 +156,7 @@ strPBeFSScheme stealing
 # pointer to the "extra" Configuration
 *  # [none]
 
-# 11: the BranchAndXSolver by PBeFS, from scratch
+# 11: the BranchAndXSolver by the scheme, from scratch
 *BXCfg.txt +
 
 1  # f_diff == 1 ==> only the entries below are changed
@@ -175,7 +175,7 @@ intMaxThread    4
 1  # number of string parameters
 
 # now all the string parameters
-strPBeFSScheme stealing
+strBnXScheme stealing
 
 0  # number of vector-of-int parameters
 

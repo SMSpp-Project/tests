@@ -4,9 +4,9 @@
 # The Solver of BSPar.txt, i.e., a :MILPSolver that copes with the conic
 # constraints and the SingleFlowDCRBendersSolver, plus a BranchAndXSolver
 # whose nodes are solved by the SFDCRBRelaxationSolver [see BXCfg.txt], and
-# the same whose tree is explored by the branch-and-bound of PBeFS on 4
+# the same whose tree is explored by the scheme explorer on 4
 # workers, with one queue shared by the workers and by work stealing [see
-# BXCfg-pbefs.txt], so that all of them are compared with each other on the
+# BXCfg-scheme.txt], so that all of them are compared with each other on the
 # same instance.
 # Note that not every :MILPSolver does: CPLEX and Gurobi solve the
 # mixed-integer conic program, HiGHS and SCIP are left commented out.
@@ -51,8 +51,8 @@ BranchAndXSolver                # name of 5th Solver
 # end of 3rd ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # 4th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# ComputeConfig of the BranchAndXSolver explored by PBeFS, one shared queue
-*BXCfg-pbefs.txt +
+# ComputeConfig of the BranchAndXSolver explored by a scheme, one shared queue
+*BXCfg-scheme.txt +
 
 1  # f_diff == 1 ==> only the entries below are changed
 
@@ -63,7 +63,7 @@ BranchAndXSolver                # name of 5th Solver
 1  # number of string parameters
 
 # now all the string parameters
-strPBeFSScheme shared  # one queue shared by the workers [see PBeFS]
+strBnXScheme shared  # one queue shared by the workers
 
 0  # number of vector-of-int parameters
 
@@ -76,8 +76,8 @@ strPBeFSScheme shared  # one queue shared by the workers [see PBeFS]
 # end of 4th ComputeConfig- - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # 5th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# ComputeConfig of the BranchAndXSolver explored by PBeFS, work stealing
-*BXCfg-pbefs.txt
+# ComputeConfig of the BranchAndXSolver explored by a scheme, work stealing
+*BXCfg-scheme.txt
 
 # end of 5th ComputeConfig- - - - - - - - - - - - - - - - - - - - - - - - - -
 

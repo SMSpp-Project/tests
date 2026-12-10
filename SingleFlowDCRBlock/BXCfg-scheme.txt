@@ -1,9 +1,9 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - -  BXCfg-pbefs.txt  - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - BXCfg-scheme.txt  - - - - - - - - - - - - - - -
 #
 # The ComputeConfig of the BranchAndXSolver of BXCfg.txt whose tree is
-# explored depth-first by the branch-and-bound of PBeFS on 4 workers, by the
-# scheme that strPBeFSScheme names (stealing by default), each worker having
+# explored depth-first by the scheme explorer on 4 workers, by the scheme
+# that strBnXScheme names (stealing by default), each worker having
 # its own SFDCRBRelaxationSolver, which keeps the arcs closed by the
 # branchings to itself; BSPar-BX.txt names the scheme of each of its rows.
 #
@@ -17,7 +17,7 @@
 2  # number of integer parameters
 
 # now all the integer parameters
-intTreeExplorer 1  # the branch-and-bound of PBeFS [see TreeExplorer]
+intTreeExplorer 1  # the scheme explorer [see TreeExplorer]
 intMaxThread    4  # on 4 workers
 
 0  # number of double parameters
@@ -49,5 +49,5 @@ intMaxThread    4  # on 4 workers
 * # [none]
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - - END BXCfg-pbefs.txt - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END BXCfg-scheme.txt  - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

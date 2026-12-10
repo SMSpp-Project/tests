@@ -190,7 +190,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   its kept tree (`print_tree_stats()` of `common_utils`); `BSPar.txt` of
   `GeneralizedAssignmentBlock` and `BSPar-fast.txt` of `BinaryKnapsackBlock`
   attach the `BranchAndXSolver` keeping its tree, serial (`intReoptimize`)
-  and by the work stealing of PBeFS (`intPBeFSIncremental`), and by PBeFS
+  and by the scheme `stealing` (`intBnXIncremental`), and by the scheme
   from scratch, the latter also serial from scratch, and their batteries
   run 2 steps in CI and 5 otherwise
 
@@ -420,6 +420,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The configurations of BranchAndXSolver use the parameters of its
+  parallel branch-and-bound schemes by their new names (`strBnXScheme`,
+  `intBnX*`, `vintBnXRace`, `dblBnXLocalityGap`, `SchemeExplorer`), and
+  `SingleFlowDCRBlock/BXCfg-pbefs.txt` is `BXCfg-scheme.txt`; the kept
+  trees are printed as `scheme` or `own`.
+
 - every master problem solved by `GRBMILPSolver` with the simplex, in the
   suites of the decomposition methods, is given to the barrier after
   `intIPMFallback` 100000 iterations, with `BarConvTol` 1e-12: on the
@@ -465,20 +471,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   2200 seconds out of the solve, and spends about 90.
 
 - the 4th Solver of `BSPar-BX.txt` of `SingleFlowDCRBlock` names the scheme
-  `shared` of PBeFS, and the 5th takes the default, `stealing` as
+  `shared`, and the 5th takes the default, `stealing` as
   `BranchAndXSolver` now has it, so that the two schemes are still compared
 
-- `BinaryKnapsackBlock/BSPar.txt` also runs the BranchAndXSolver whose tree
-  is explored by the branch-and-bound of PBeFS (`intTreeExplorer`):
-  sequentially, on 4 workers by each of its schemes and after a race of 4
-  strategies, and on 16 workers by 7 of the schemes with the incremental
-  greedy relaxation, as its 16th to 34th Solver; the rows of PBeFS, and the
-  `BSPar-bx-astar-*.txt`, name the scheme by `strPBeFSScheme`
+- `BinaryKnapsackBlock/BSPar.txt` also runs the BranchAndXSolver whose tree is
+  explored by the scheme explorer (`intTreeExplorer`): sequentially, on 4
+  workers by each of its schemes and after a race of 4 strategies, and on 16
+  workers by 7 of the schemes with the incremental greedy relaxation, as its
+  16th to 34th Solver; the rows of the schemes, and the `BSPar-bx-astar-*.txt`,
+  name the scheme by `strBnXScheme`
 
-- `SingleFlowDCRBlock/BSPar-BX.txt` also runs the BranchAndXSolver whose
-  tree is explored by the branch-and-bound of PBeFS on 4 workers, with one
-  shared queue and by work stealing (`BXCfg-pbefs.txt`), held by
-  `batches/batch-instances-bx` to the same contract as the other one
+- `SingleFlowDCRBlock/BSPar-BX.txt` also runs the BranchAndXSolver whose tree
+  is explored by a scheme on 4 workers, with one shared queue and by work
+  stealing (`BXCfg-scheme.txt`), held by `batches/batch-instances-bx` to the
+  same contract as the other one
 
 - `UCBlock/BSPar-DP-BX.txt` also runs the BranchAndXSolver that explores
   the tree best-estimate by the pseudocosts of the

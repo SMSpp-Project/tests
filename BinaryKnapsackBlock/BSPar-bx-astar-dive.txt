@@ -3,7 +3,7 @@
 #
 # Single-exact-solver BlockSolverConfig: the greedy relaxation (which
 # brackets the optimum) plus the BranchAndXSolver whose tree is explored by
-# the branch-and-bound of PBeFS (intTreeExplorer), best-first with
+# the scheme explorer (intTreeExplorer), best-first with
 # depth-first dives, sequential, the counterpart of BX-dive. It is the
 # "BX-A*-dive" entry of the hard-instance lineups (batch-jooken and
 # batch-pisinger-large). The inner relaxation (the greedy leaf) is set by
@@ -21,7 +21,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 GreedyRelaxationBinaryKnapsackSolver  # 1st: relaxation, brackets the optimum
-BranchAndXSolver                      # 2nd: BX, PBeFS
+BranchAndXSolver                      # 2nd: BX, scheme
 
 2  # number of ComputeConfig in this BlockSolverConfig
 
@@ -40,14 +40,14 @@ BranchAndXSolver                      # 2nd: BX, PBeFS
 
 # now all the integer parameters
 intSolveMethod  3  # best-first with dives [see SolveMethod]
-intTreeExplorer 1  # the branch-and-bound of PBeFS
+intTreeExplorer 1  # the scheme explorer
 
 0  # number of double parameters
 
 1  # number of string parameters
 
 # now all the string parameters
-strPBeFSScheme sequential  # one worker
+strBnXScheme sequential  # one worker
 
 0  # number of vector-of-int parameters
 

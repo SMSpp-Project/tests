@@ -8,7 +8,7 @@
 # batch-instances) with the Solver of BSPar-BX.txt, i.e., the :MILPSolver,
 # the SingleFlowDCRBendersSolver and the BranchAndXSolver whose nodes are
 # solved by the SFDCRBRelaxationSolver, its own exploration and that of
-# PBeFS on 4 workers, all in one run and compared with each other, in the
+# a scheme on 4 workers, all in one run and compared with each other, in the
 # SOCP formulation, which is exact, so that the value of the :MILPSolver is
 # the optimum the others are held to
 #
