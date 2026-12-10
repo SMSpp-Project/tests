@@ -36,8 +36,9 @@ the integer variables as rows), and `GRBMILPSolver` and `CPXMILPSolver` as
 references (`MILPCfg.txt`, a relative gap of 1e-9 and one thread), and
 the same tree of the `FASTQPAMILPSolver` explored by the `BranchAndXSolver`,
 whose relaxation is the `FASTQPARelaxationSolver` (`BXFQCfg.txt`,
-depth-first with the lazy protocol, with `InnerBSCfg-BX-FQ.txt`); a
-`Solver` that is not in the build is left out. The batteries are
+depth-first with the lazy protocol, with `InnerBSCfg-BX-FQ.txt`), with one
+thread and with 4; a `Solver` that is not in the build is left out. The
+batteries are
 
 - `batches/batch-paper`: both types of rows, the four fractions of integer
   variables of the paper, `n` in 10, 20, 30, `m` in 1, 5, 10 and three seeds

@@ -27,10 +27,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - the `BranchAndXSolver` whose relaxation is the `FASTQPARelaxationSolver`
   in `MILPSolver/ConvexMIQP`, as the 7th `Solver` of `BSPar.txt`
   (`BXFQCfg.txt`, depth-first with the lazy protocol and the `State` of the
-  father, and `InnerBSCfg-BX-FQ.txt`), so that the batteries compare the
-  tree of `FASTQPAMILPSolver` explored by the driver with the
-  `FASTQPAMILPSolver` and with the references; the tester links
-  `BranchAndXSolver` when it is in the build
+  father, and `InnerBSCfg-BX-FQ.txt`) and, with 4 threads, as the 8th, so
+  that the batteries compare the tree of `FASTQPAMILPSolver` explored by
+  the driver with the `FASTQPAMILPSolver` and with the references; the
+  tester links `BranchAndXSolver` when it is in the build
 
 - `SMS++/MasterProblemBlock/MPBCfg-FASTQPA.txt`, the `FASTQPAMILPSolver`
   for a list of the primal master problems and of the dual ones with few
