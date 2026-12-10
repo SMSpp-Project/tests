@@ -548,6 +548,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `CFL_test -k 8` rounds the new demands of an instance whose demands are
   integer, since in the knapsack formulation they are the weights of the
   knapsacks, which `CoreDPBinaryKnapsackSolver` wants integer
+- the :MILPSolver of `CFLBSCfg-ldvscuts.txt` solves the continuous
+  relaxation with the separation loop (`intRelaxIntVars` 2), whose bound is
+  the Lagrangian dual of the knapsack formulation, and `batch-ldvscuts` is
+  among the tests of `ctest` at the default tolerance; the bound of the root
+  node of the integer program, which it took, lay on either side of the
+  Lagrangian dual
 - the READMEs of UCBlock, TwoStageStochasticBlock (`TSSB_test` and
   `TSSB_BDS_test`), MMCFBlock, AbstractBlock (`Box_test`),
   SingleFlowDCRBlock, MCFBlock, HQPBlock, compare_formulations and SVMBlock
