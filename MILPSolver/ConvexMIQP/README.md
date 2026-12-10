@@ -33,7 +33,10 @@ or `Q = 0` (`-K 3`); with `-r` the instance is one that the
 its defaults (`FQCfg.txt`) and three variants of it, written as differential
 overrides of that fragment (no early pruning, no warm start, the bounds of
 the integer variables as rows), and `GRBMILPSolver` and `CPXMILPSolver` as
-references (`MILPCfg.txt`, a relative gap of 1e-9 and one thread); a
+references (`MILPCfg.txt`, a relative gap of 1e-9 and one thread), and
+the same tree of the `FASTQPAMILPSolver` explored by the `BranchAndXSolver`,
+whose relaxation is the `FASTQPARelaxationSolver` (`BXFQCfg.txt`,
+depth-first with the lazy protocol, with `InnerBSCfg-BX-FQ.txt`); a
 `Solver` that is not in the build is left out. The batteries are
 
 - `batches/batch-paper`: both types of rows, the four fractions of integer
