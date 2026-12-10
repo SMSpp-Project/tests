@@ -1250,8 +1250,20 @@ bool SolveAll( Block * block ,
    return( false );
    }
 
-  // with -v 2, before solving, print what each Solver was actually given
+  // -v drives the log of the Solver [see apply_solver_verbosity()], and with
+  // -v 2, before solving, what each Solver was actually given is printed
+  apply_solver_verbosity( block );
   print_solver_parameters( block );
+
+  if( dryrun ) {  // -D: the configuration is checked, nothing is solved
+   std::cout << "dry run: " << M << " Solver attached, none computed"
+             << std::endl;
+   if( out_fo1 ) *out_fo1 = std::numeric_limits< double >::quiet_NaN();
+   if( out_hs1 ) *out_hs1 = false;
+   if( out_time1 ) *out_time1 = 0;
+   if( out_it1 ) *out_it1 = 0;
+   return( true );
+   }
 
   // solve every Solver, timing each, then read the feasible ones - - - - - - -
   std::vector< int >    status( M );
@@ -2290,6 +2302,19 @@ void override_short_opt( char opt )
   ++end;
 
  short_opts.erase( pos , end - pos );
+
+ // the standard long name and the lines of the help go with the letter, so
+ // that --help does not give it two meanings, and the long name does not
+ // land on the meaning of the test
+ std::erase_if( long_opts , [ opt ]( const option & o ) {
+   return( o.name && ( o.val == opt ) ); } );
+
+ const std::string head = std::string( "  -" ) + opt + ",";
+ if( auto first = help.find( head ) ; first != std::string::npos ) {
+  auto last = help.find( "\n  -" , first );
+  last = ( last == std::string::npos ) ? help.size() : last + 1;
+  help.erase( first , last - first );
+  }
  }
 
 /*--------------------------------------------------------------------------*/

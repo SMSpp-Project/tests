@@ -85,21 +85,10 @@ if (TARGET SMS++::CapacitatedFacilityLocationBlock)
                           "${CMAKE_CURRENT_SOURCE_DIR}/batches/batch-ld"
                           # knapsack Lagrangian dual (LP knapsack leaf) vs
                           # natural LP: LD == LP
-                          #"${CMAKE_CURRENT_SOURCE_DIR}/batches/batch-ldvscuts"
-                          # disabled (not a bug): it compares the
-                          # integer-knapsack Lagrangian dual (demand relaxed,
-                          # decomposed per facility) against the
-                          # cut-strengthened LP bound (demand exact, with
-                          # cross-facility cuts). These are two distinct valid
-                          # lower bounds: the cuts can exceed the per-facility
-                          # dual, so their difference is neither zero nor
-                          # sign-definite in general (verified ~7e-4 on some
-                          # instances, identical with the DP and the
-                          # :MILPSolver integer leaves and immune to bundle
-                          # tuning), so the strict 1e-5 equality is ill-posed.
-                          # The batch file documents the per-instance gaps and
-                          # offers a commented run_test variant with an ad-hoc
-                          # 2e-3 tolerance that makes it pass.
+                          "${CMAKE_CURRENT_SOURCE_DIR}/batches/batch-ldvscuts"
+                          # knapsack Lagrangian dual (integer knapsack leaf)
+                          # vs natural LP with the strong forcing constraints
+                          # separated: LD == LP + cuts
                           "${CMAKE_CURRENT_SOURCE_DIR}/batches/batch-ben"
                           # Benders-formulation LP test
                           "${CMAKE_CURRENT_SOURCE_DIR}/batches/batch-mcf")

@@ -22,10 +22,14 @@ relative tolerance for the comparison is fixed at `1e-5`.
 
 The usage of the executable is the following:
 
-       ./TSSB_test TSSB-file [BSC-file ws ref]
-       BSC-file: BlockSolverConfig description [BSPar-2S.txt]
-       ws:       0 = LagrangianDualSolver, 1 = reserved [0]
-       ref:      reference objective value to compare against [none]
+       ./TSSB_test TSSB-file -S BSC-file [-B BC-file | -F formulations]
+                   [-w ws] [-r ref] [-b] [-E eps] [-R rel] [-v N]
+       BSC-file:     BlockSolverConfig description (e.g. BSPar-2S.txt)
+       BC-file:      BlockConfig of the inner Block [none]
+       formulations: list of BlockConfig, in place of -B
+       ws:           0 = LagrangianDualSolver, 1 = PrimalProximalHeur [0]
+       ref:          reference objective value to compare against [none]
+       -b:           solve the Benders form of the instance
 
 The inner Block cloned per scenario can be any SMS++ Block: the
 tester is problem-agnostic. The instances shipped under `batches/`
@@ -48,7 +52,7 @@ iterations and the times are printed. It is built only where
 `BendersDecompositionSolver` and `InvestmentBlock` are in the build,
 the rest of the suite running without them.
 
-The same tester also takes an instance written in its extensive form,
+`TSSB_test` with `-b` takes an instance written in its extensive form,
 i.e., with the design replicated in the scenarios and tied by the
 non-anticipativity `Constraint`: no file format carries the structure
 the Benders `Solver` asks for, since `AbstractBlock` only deserializes
@@ -61,12 +65,12 @@ comes out, a `:MILPSolver` reading it whole being the extensive form.
 
 The usage of the second executable is the following:
 
-       ./TSSB_BDS_test [TSSB-file] [-S BSC-file] [-B BC-file] [-r ref]
+       ./TSSB_BDS_test [TSSB-file]
        TSSB-file: instance to read [tssb_investment.nc4]
-       BSC-file:  BlockSolverConfig; naming one is what asks for the
-                  cross-check on the instance read from file
-       BC-file:   BlockConfig applied to the instance [none]
-       ref:       reference objective value to compare against [none]
+
+The configurations are fixed: `BDSSCfg.txt` for the extensive form,
+`BSPar-BDS.txt` for the generic Benders one, `BSPar-Inv.txt` and
+`IBOCfg.txt` for the ad hoc one.
 
 `batches/batch-bds` repeats the three-form comparison on instances of
 growing size, from 3 to 100 scenarios and from 24 to 96 time steps,

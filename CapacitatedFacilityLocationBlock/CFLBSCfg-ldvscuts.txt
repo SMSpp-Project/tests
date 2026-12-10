@@ -36,10 +36,13 @@ ComputeConfig # exact type of the ComputeConfig object
 
 # now all the integer parameters
 #intLogVerb     10 # log verbosity of the MILPSolver
-# never change the following to 1, since solving the integer program
-# (albeit at the root node only) is required to have the strong forcing
-# constraints separated
-intRelaxIntVars  0 # nonzero if the continuous relaxation is solved
+# the continuous relaxation with the separation loop, whose bound, that of
+# all the strong forcing constraints, is the Lagrangian dual of the
+# knapsack formulation; never change the following to 1, which separates
+# nothing, nor to 0, whose bound at the root node of the integer program
+# depends on when GUROBI stops calling the separation, and may lie on
+# either side of the Lagrangian dual
+intRelaxIntVars  2 # the continuous relaxation, with the separation loop
 # if the optimal integer solution is required, consider changing the
 # following to 3 (separate user cuts at the root node & every other node),
 # although this is not 100% guaranteed to be better

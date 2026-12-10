@@ -832,6 +832,12 @@ int main( int argc , char ** argv )
 
  docopt_desc = "SMS++ Solver of a MasterProblemBlock test.\n";
  filename_optional = true;
+ // no BlockConfig is read here, and the checks take no tolerance nor
+ // relaxation: no -B, -F, -E or -R
+ override_short_opt( 'B' );
+ override_short_opt( 'F' );
+ override_short_opt( 'E' );
+ override_short_opt( 'R' );
  round_opts = { 0 , 255 , 20 , 3 , 0.5 };
  add_round_options( "                                    1 cuts added, "
 		    "2 cuts removed,\n"

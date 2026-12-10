@@ -71,6 +71,8 @@ int main( int argc , char ** argv )
 
  docopt_desc = "SMS++ MultiFlowDCRBlock test.\n";
 
+ // one BlockConfig at most, by -B: no -F
+ override_short_opt( 'F' );
  process_args( argc , argv , process_specific_arg );
  require_solver_config();
 
