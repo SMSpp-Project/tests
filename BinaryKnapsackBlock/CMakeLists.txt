@@ -7,6 +7,7 @@ if (NOT hasParent)
     # Solvers
     find_package(MILPSolver)
     find_package(FrankWolfeSolver)
+    find_package(BDMinQuadSolver)
 endif ()
 
 # Skip the suite if some module its labels declare is not in the build
@@ -57,6 +58,12 @@ if (TARGET SMS++::BinaryKnapsackBlock)
         if (TARGET SMS++::MILPSolver)
             target_link_libraries(BinaryKnapsackBlock_FW_test PRIVATE
                                   SMS++::MILPSolver)
+        endif ()
+
+        # the Solver of the master of the bundle direction [see MPBCfg-FW.txt]
+        if (TARGET SMS++::BDMinQuadSolver)
+            target_link_libraries(BinaryKnapsackBlock_FW_test PRIVATE
+                                  SMS++::BDMinQuadSolver)
         endif ()
 
         smspp_install(BinaryKnapsackBlock_FW_test)
@@ -169,12 +176,15 @@ endif ()
 # (the label map lives in cmake/TestLabels.cmake).
 smspp_label_tests()
 
-# One battery runs a module more than the rest of the suite declares, and the
-# suite is not skipped when that module is out of the build, so it is labelled
-# with it here rather than in the map of the directory.
+# One battery runs two modules more than the rest of the suite declares (the
+# FrankWolfeSolver and the BDMinQuadSolver of the master of its bundle
+# direction), and the suite is not skipped when they are out of the build, so
+# it is labelled with them here rather than in the map of the directory.
 if (TARGET SMS++::FrankWolfeSolver)
+    set(_labels "${SMSPP_TEST_LABELS_BinaryKnapsackBlock};FrankWolfeSolver")
+    list(APPEND _labels BDMinQuadSolver)
     set_tests_properties(BinaryKnapsackBlock_test/batch-pisinger PROPERTIES
-        LABELS "${SMSPP_TEST_LABELS_BinaryKnapsackBlock};FrankWolfeSolver")
+        LABELS "${_labels}")
 endif ()
 
 # --------------------------------------------------------------------------- #

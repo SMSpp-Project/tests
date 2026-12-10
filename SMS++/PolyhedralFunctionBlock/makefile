@@ -37,12 +37,10 @@ include $(SMS++SDR)/lib/makefile-c
 BNDSLVSDR = ../../../BundleSolver
 include $(BNDSLVSDR)/makefile-s
 
-# BDMinQuadSolver, the Solver of the master of the 2nd row of NDOPar.txt,
-# if the module is there: without it that row says it is not in this build
-BDMQSkSDR = ../../../BDMinQuadSolver
-ifneq ($(wildcard $(BDMQSkSDR)/makefile-s),)
-include $(BDMQSkSDR)/makefile-s
-endif
+# not necessary, BundleSolver does that already
+# BDMinQuadSolver
+#BDMQSkSDR = ../../../BDMinQuadSolver
+#include $(BDMQSkSDR)/makefile-s
 
 # not necessary, BundleSolver does that already
 # MILPSolver
@@ -52,10 +50,10 @@ endif
 # main module (linking phase) - - - - - - - - - - - - - - - - - - - - - - - -
 
 # object files
-MOBJ =  $(BDMQSkOBJ) $(BNDSLVOBJ) $(SMS++OBJ) $(CMMNUOBJ)
+MOBJ =  $(BNDSLVOBJ) $(SMS++OBJ) $(CMMNUOBJ)
 
 # libraries
-MLIB =  $(BDMQSkLIB) $(BNDSLVLIB) $(SMS++LIB)
+MLIB =  $(BNDSLVLIB) $(SMS++LIB)
 
 $(DIR)/$(NAME): $(MOBJ) $(DIR)/test.o
 	$(CC) -o $(DIR)/$(NAME) $^ $(MLIB) $(SW)
@@ -63,10 +61,10 @@ $(DIR)/$(NAME): $(MOBJ) $(DIR)/test.o
 # dependencies: every .o from its .cpp + every recursively included .h- - - -
 
 # include directives
-MINC =  $(SMS++INC) $(BNDSLVINC) $(BDMQSkINC) $(CMMNUINC)
+MINC =  $(SMS++INC) $(BNDSLVINC) $(CMMNUINC)
 
 # includes
-MH =    $(SMS++H) $(BNDSLVH) $(BDMQSkH) $(CMMNUH)
+MH =    $(SMS++H) $(BNDSLVH) $(CMMNUH)
 
 # compile command
 

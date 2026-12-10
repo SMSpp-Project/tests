@@ -63,6 +63,11 @@ include $(MILPSSDR)/makefile-s
 FWSlvSDR = ../../FrankWolfeSolver
 include $(FWSlvSDR)/makefile-s
 
+# BDMinQuadSolver, the Solver of the master of the bundle direction of the
+# Frank-Wolfe testers [see MPBCfg-FW.txt]; not in MOBJ either
+BDMQSkSDR = ../../BDMinQuadSolver
+include $(BDMQSkSDR)/makefile-s
+
 # main module (linking phase) - - - - - - - - - - - - - - - - - - - - - - - -
 
 # object files
@@ -103,13 +108,14 @@ fw: $(DIR)/MCFBlock_FW_test
 fwmods: SW = $(SW_RELEASE)
 fwmods: $(DIR)/MCFBlock_FWmods_test
 
-$(DIR)/MCFBlock_FW_test: $(MOBJ) $(FWSlvOBJ) $(DIR)/fw_test.o
-	$(CC) -o $@ $(DIR)/fw_test.o $(MOBJ) $(FWSlvOBJ) $(MLIB) $(FWSlvLIB) \
-	      $(SW)
+$(DIR)/MCFBlock_FW_test: $(MOBJ) $(FWSlvOBJ) $(BDMQSkOBJ) $(DIR)/fw_test.o
+	$(CC) -o $@ $(DIR)/fw_test.o $(MOBJ) $(FWSlvOBJ) $(BDMQSkOBJ) $(MLIB) \
+	      $(FWSlvLIB) $(BDMQSkLIB) $(SW)
 
-$(DIR)/MCFBlock_FWmods_test: $(MOBJ) $(FWSlvOBJ) $(DIR)/test_fw_mods.o
-	$(CC) -o $@ $(DIR)/test_fw_mods.o $(MOBJ) $(FWSlvOBJ) $(MLIB) \
-	      $(FWSlvLIB) $(SW)
+$(DIR)/MCFBlock_FWmods_test: $(MOBJ) $(FWSlvOBJ) $(BDMQSkOBJ) \
+                              $(DIR)/test_fw_mods.o
+	$(CC) -o $@ $(DIR)/test_fw_mods.o $(MOBJ) $(FWSlvOBJ) $(BDMQSkOBJ) \
+	      $(MLIB) $(FWSlvLIB) $(BDMQSkLIB) $(SW)
 
 $(DIR)/fw_test.o: ../fw_test.cpp $(MH) $(FWSlvH)
 	$(CC) -c ../fw_test.cpp -o $@ $(MINC) $(FWSlvINC) $(SW)

@@ -420,6 +420,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- the `BDMinQuadSolver` solves the master of the bundle direction of the
+  `FrankWolfeSolver` (`MPBCfg-FW.txt` of BinaryKnapsackBlock, MCFBlock,
+  SVMBlock and UCBlock), which is always primal and proximal, the
+  `GRBMILPSolver` of before commented with its parameters; the testers of
+  BinaryKnapsackBlock and MCFBlock that run it link BDMinQuadSolver, and the
+  label BDMinQuadSolver goes with BundleSolver in the map, which now
+  requires it
+
 - every master problem solved by `GRBMILPSolver` with the simplex, in the
   suites of the decomposition methods, is given to the barrier after
   `intIPMFallback` 100000 iterations, with `BarConvTol` 1e-12: on the

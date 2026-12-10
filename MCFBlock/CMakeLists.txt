@@ -9,6 +9,7 @@ if (NOT hasParent)
     find_package(MCFClassSolver)
     find_package(MCFLemonSolver)
     find_package(FrankWolfeSolver)
+    find_package(BDMinQuadSolver)
 endif ()
 
 # Skip the suite if some module its labels declare is not in the build
@@ -76,6 +77,12 @@ if (TARGET SMS++::MCFBlock)
             target_link_libraries(MCFBlock_FW_test PRIVATE SMS++::MILPSolver)
         endif ()
 
+        # the Solver of the master of the bundle direction [see MPBCfg-FW.txt]
+        if (TARGET SMS++::BDMinQuadSolver)
+            target_link_libraries(MCFBlock_FW_test PRIVATE
+                                  SMS++::BDMinQuadSolver)
+        endif ()
+
         smspp_install(MCFBlock_FW_test)
 
         # the same decomposition while the feasible region of a sub-Block
@@ -100,6 +107,12 @@ if (TARGET SMS++::MCFBlock)
         if (TARGET SMS++::MILPSolver)
             target_link_libraries(MCFBlock_FWmods_test PRIVATE
                                   SMS++::MILPSolver)
+        endif ()
+
+        # the Solver of the master of the bundle direction [see MPBCfg-FW.txt]
+        if (TARGET SMS++::BDMinQuadSolver)
+            target_link_libraries(MCFBlock_FWmods_test PRIVATE
+                                  SMS++::BDMinQuadSolver)
         endif ()
 
         smspp_install(MCFBlock_FWmods_test)
@@ -128,15 +141,18 @@ endif ()
 # (the label map lives in cmake/TestLabels.cmake).
 smspp_label_tests()
 
-# The batteries run one module more than the rest of the suite declares, and
-# the suite is not skipped when that module is out of the build, so they are
-# labelled with it here rather than in the map of the directory.
+# The batteries run two modules more than the rest of the suite declares (the
+# FrankWolfeSolver and the BDMinQuadSolver of the master of its bundle
+# direction), and the suite is not skipped when they are out of the build, so
+# they are labelled with them here rather than in the map of the directory.
 if (TARGET SMS++::FrankWolfeSolver)
+    set(_labels "${SMSPP_TEST_LABELS_MCFBlock};FrankWolfeSolver")
+    list(APPEND _labels BDMinQuadSolver)
     get_property(_tests DIRECTORY PROPERTY TESTS)
     foreach (_t IN LISTS _tests)
         if (_t MATCHES "^MCFBlock_test/batches/")
             set_tests_properties(${_t} PROPERTIES
-                LABELS "${SMSPP_TEST_LABELS_MCFBlock};FrankWolfeSolver")
+                LABELS "${_labels}")
         endif ()
     endforeach ()
 endif ()

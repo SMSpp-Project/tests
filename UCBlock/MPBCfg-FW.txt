@@ -1,7 +1,7 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - MPBCfg-FW.txt - - - - - - - - - - - - - - -
 #
-# A BlockSolverConfig for the :MILPSolver of the MasterProblemBlock out of
+# A BlockSolverConfig for the Solver of the MasterProblemBlock out of
 # which FrankWolfeSolver takes the direction it gives the oracle when
 # intFWDirection is eDirBundleMP [see strFWMPBCfg].
 #
@@ -29,7 +29,10 @@ BlockSolverConfig     # exact type of the Configuration object
 1  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
-GRBMILPSolver         # name of Solver: a backend that solves QPs
+# BDMinQuadSolver solves the master; to use the commented GRBMILPSolver
+# instead, uncomment it, its parameters and their counts
+BDMinQuadSolver       # name of Solver: a backend that solves QPs
+#GRBMILPSolver        # name of Solver: a backend that solves QPs
 #CPXMILPSolver        #   (uncomment the available one)
 #SCIPMILPSolver
 #HiGHSMILPSolver      #   NOT this one, see above
@@ -42,11 +45,11 @@ ComputeConfig # exact type of the ComputeConfig object
 
 1  # f_diff == 1 ==> all non-provided parameters are not changed
 
-5  # number of integer parameters
+2  # number of integer parameters
 
 # now all the integer parameters
-intLogVerb      0 # log verbosity of the :MILPSolver
-intRelaxIntVars 1 # the master is continuous
+intLogVerb      0 # log verbosity of the Solver
+#intRelaxIntVars 1 # the master is continuous
 intMaxThread    1 # one thread: the master is small and re-solved
                   # often, and a deterministic one makes the runs
                   # comparable
@@ -55,15 +58,15 @@ intMaxThread    1 # one thread: the master is small and re-solved
 # iterations that the barrier does in a few dozen, and only with BarConvTol
 # well below its default 1e-8 are its multipliers precise enough for the
 # stopping test of the method.
-intIPMFallback  100000
-Method          1 # the dual simplex, not the barrier [see above]
+#intIPMFallback  100000
+#Method          1 # the dual simplex, not the barrier [see above]
 
-2  # number of double parameters
+1  # number of double parameters
 
 # now all the double parameters
 dblRelAcc       1e-10 # tighter than the accuracy the
                       # decomposition is held to
-BarConvTol      1e-12 # [see intIPMFallback]
+#BarConvTol      1e-12 # [see intIPMFallback]
 
 0  # number of string parameters
 

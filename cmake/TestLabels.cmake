@@ -25,11 +25,11 @@
 
 set(SMSPP_TEST_LABELS_BoxSolver                 "SMS++;MILPSolver")
 set(SMSPP_TEST_LABELS_LagBFunction
-    "SMS++;BundleSolver;MILPSolver")
+    "SMS++;BDMinQuadSolver;BundleSolver;MILPSolver")
 set(SMSPP_TEST_LABELS_PolyhedralFunction
-    "SMS++;BundleSolver;MILPSolver")
+    "SMS++;BDMinQuadSolver;BundleSolver;MILPSolver")
 set(SMSPP_TEST_LABELS_PolyhedralFunctionBlock
-    "SMS++;BundleSolver;MILPSolver")
+    "SMS++;BDMinQuadSolver;BundleSolver;MILPSolver")
 set(SMSPP_TEST_LABELS_MasterProblemBlock        "SMS++;MILPSolver")
 set(SMSPP_TEST_LABELS_QuadFunction              "SMS++;MILPSolver")
 set(SMSPP_TEST_LABELS_ConvexMIQP                "SMS++;MILPSolver")
@@ -41,50 +41,51 @@ set(SMSPP_TEST_LABELS_compare_formulations      "SMS++")
 # test by test
 set(SMSPP_TEST_LABELS_AbstractBlock             "SMS++;MILPSolver")
 set(SMSPP_TEST_LABELS_BendersBFunction
-    "SMS++;BundleSolver;MCFBlock;MCFClassSolver;MILPSolver")
+    "SMS++;BDMinQuadSolver;BundleSolver;MCFBlock;MCFClassSolver;MILPSolver")
 set(SMSPP_TEST_LABELS_BinaryKnapsackBlock
     "BinaryKnapsackBlock;BranchAndXSolver;MILPSolver")
 set(SMSPP_TEST_LABELS_CapacitatedFacilityLocationBlock
-    "BundleSolver;CapacitatedFacilityLocationBlock;LagrangianDualSolver"
-    "MCFClassSolver;MCFLemonSolver;MILPSolver")
+    "BDMinQuadSolver;BundleSolver;CapacitatedFacilityLocationBlock"
+    "LagrangianDualSolver;MCFClassSolver;MCFLemonSolver;MILPSolver")
 # MMCFBlock hosts two testers: MMCF_test (vs the MMCFCplex reference) and
 # MMCFBlock_test (cross-check of a :MILPSolver and a LagrangianDualSolver), so
 # the label is the union of what the two exercise; only batch-c asks for
 # MCFLemonSolver, which is then set on that test alone
 set(SMSPP_TEST_LABELS_MMCFBlock
-    "BundleSolver;LagrangianDualSolver;MMCFBlock;MILPSolver")
+    "BDMinQuadSolver;BundleSolver;LagrangianDualSolver;MMCFBlock;MILPSolver")
 set(SMSPP_TEST_LABELS_UCBlock
-    "BundleSolver;LagrangianDualSolver;UCBlock;MILPSolver")
+    "BDMinQuadSolver;BundleSolver;LagrangianDualSolver;UCBlock;MILPSolver")
 set(SMSPP_TEST_LABELS_MCFBlock
     "MCFBlock;MCFClassSolver;MCFLemonSolver;MILPSolver")
 set(SMSPP_TEST_LABELS_InvestmentBlock
-    "BundleSolver;InvestmentBlock;MILPSolver")
+    "BDMinQuadSolver;BundleSolver;InvestmentBlock;MILPSolver")
 set(SMSPP_TEST_LABELS_TwoStageStochasticBlock
-    "BundleSolver;LagrangianDualSolver;TwoStageStochasticBlock;UCBlock"
-    "MILPSolver")
+    "BDMinQuadSolver;BundleSolver;LagrangianDualSolver;TwoStageStochasticBlock"
+    "UCBlock;MILPSolver")
 set(SMSPP_TEST_LABELS_MultiStageStochasticBlock
-    "BundleSolver;LagrangianDualSolver;MultiStageStochasticBlock"
-    "TwoStageStochasticBlock;UCBlock;MILPSolver")
+    "BDMinQuadSolver;BundleSolver;LagrangianDualSolver"
+    "MultiStageStochasticBlock;TwoStageStochasticBlock;UCBlock;MILPSolver")
 set(SMSPP_TEST_LABELS_LukFiBlock
-    "BundleSolver;LukFiBlock;MILPSolver")
+    "BDMinQuadSolver;BundleSolver;LukFiBlock;MILPSolver")
 set(SMSPP_TEST_LABELS_SVMBlock
-    "BundleSolver;LagrangianDualSolver;SVMBlock;MILPSolver")
+    "BDMinQuadSolver;BundleSolver;LagrangianDualSolver;SVMBlock;MILPSolver")
 set(SMSPP_TEST_LABELS_SingleFlowDCRBlock
     "SingleFlowDCRBlock;MILPSolver")
 set(SMSPP_TEST_LABELS_SATBlock                  "SATBlock;MILPSolver")
 set(SMSPP_TEST_LABELS_SatellitesBlock
-    "BundleSolver;LagrangianDualSolver;SatellitesBlock;MILPSolver")
+    "BDMinQuadSolver;BundleSolver;LagrangianDualSolver;SatellitesBlock"
+    "MILPSolver")
 set(SMSPP_TEST_LABELS_MultiKnapsackAssignBlock
-    "BranchAndXSolver;BundleSolver;LagrangianDualSolver"
+    "BranchAndXSolver;BDMinQuadSolver;BundleSolver;LagrangianDualSolver"
     "MultiKnapsackAssignBlock;MILPSolver")
 set(SMSPP_TEST_LABELS_GeneralizedAssignmentBlock
-    "SMS++;BinaryKnapsackBlock;BranchAndXSolver;BundleSolver"
+    "SMS++;BinaryKnapsackBlock;BranchAndXSolver;BDMinQuadSolver;BundleSolver"
     "LagrangianDualSolver;GeneralizedAssignmentBlock;MILPSolver;SubGradSolver")
 set(SMSPP_TEST_LABELS_HQPBlock                  "HQPBlock;MILPSolver")
 set(SMSPP_TEST_LABELS_CSPBlock                  "CSPBlock")
 set(SMSPP_TEST_LABELS_PlanningBlock
-    "SMS++;MCFBlock;MCFClassSolver;BundleSolver;LagrangianDualSolver"
-    "PlanningBlock;MILPSolver")
+    "SMS++;MCFBlock;MCFClassSolver;BDMinQuadSolver;BundleSolver"
+    "LagrangianDualSolver;PlanningBlock;MILPSolver")
 
 # Attach the labels of the current directory (keyed by its name) to every test
 # it registered, dynamic batch-file test names included, and tell ctest that
