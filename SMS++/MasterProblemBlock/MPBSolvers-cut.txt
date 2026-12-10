@@ -1,5 +1,5 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - - MPBSolvers-cut.txt - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - MPBSolvers-cut.txt  - - - - - - - - - - - - - - -
 #
 # The Solver of the MasterProblemBlock that batch compares with the
 # cutoffs: the DAQPMILPSolver of the reference, which has none, then the
@@ -20,5 +20,5 @@ SimpleConfiguration<std::vector<Configuration*>>  # exact type
 *../PolyhedralFunctionBlock/MPBCfg-BDMQ.txt   # BDMinQuadSolver
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - END MPBSolvers-cut.txt - - - - - - - - - - - - -
+# - - - - - - - - - - - - END MPBSolvers-cut.txt  - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
