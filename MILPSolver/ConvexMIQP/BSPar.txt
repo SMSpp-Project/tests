@@ -16,6 +16,7 @@
 #   - BranchAndXSolver   the tree of FASTQPAMILPSolver explored by the
 #                        BranchAndXSolver, whose relaxation is the
 #                        FASTQPARelaxationSolver (BXFQCfg.txt)
+#   - BranchAndXSolver   the same with 4 threads (intMaxThread 4)
 #
 # A Solver that is not in the build is left out [see
 # drop_missing_Solvers() in common_utils.cpp].
@@ -27,7 +28,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one: values are being set
 
-7  # number of (the names of) Solver in this BlockSolverConfig
+8  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 FASTQPAMILPSolver  # 1st: its defaults
@@ -37,8 +38,9 @@ FASTQPAMILPSolver  # 4th: the bounds of the integer variables as rows
 GRBMILPSolver      # 5th: the reference
 CPXMILPSolver      # 6th: the reference
 BranchAndXSolver   # 7th: the tree of FASTQPAMILPSolver, one thread
+BranchAndXSolver   # 8th: the same, 4 threads
 
-7  # number of ComputeConfig in this BlockSolverConfig
+8  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
@@ -205,6 +207,44 @@ DualReductions  0  # no dual reduction
 
 # 7: the BranchAndXSolver on the FASTQPARelaxationSolver, one thread
 *BXFQCfg.txt
+
+# 8: the same, with 4 threads
+*BXFQCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+1  # number of integer parameters
+
+# now all the integer parameters
+intMaxThread  4  # 4 threads
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+* # [none]
 
 # end of BlockSolverConfig- - - - - - - - - - - - - - - - - - - - - - - - - -
 
