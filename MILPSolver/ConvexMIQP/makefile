@@ -33,13 +33,17 @@ include $(SMS++SDR)/lib/makefile-c
 MILPSSDR = ../../../MILPSolver
 include $(MILPSSDR)/makefile-s
 
+# BranchAndXSolver, likewise: the SMS++ stuff is defined already
+BAXSLVSDR = ../../../BranchAndXSolver
+include $(BAXSLVSDR)/makefile-s
+
 # main module (linking phase) - - - - - - - - - - - - - - - - - - - - - - - -
 
 # object files
-MOBJ =  $(SMS++OBJ) $(MILPSOBJ) $(CMMNUOBJ)
+MOBJ =  $(SMS++OBJ) $(MILPSOBJ) $(BAXSLVOBJ) $(CMMNUOBJ)
 
 # libraries
-MLIB =  $(SMS++LIB) $(MILPSLIB)
+MLIB =  $(SMS++LIB) $(MILPSLIB) $(BAXSLVLIB)
 
 $(DIR)/$(NAME): $(DIR)/test.o $(MOBJ)
 	$(CC) -o $(DIR)/$(NAME) $^ $(MLIB) $(SW)
@@ -47,10 +51,10 @@ $(DIR)/$(NAME): $(DIR)/test.o $(MOBJ)
 # dependencies: every .o from its .cpp + every recursively included .h- - -
 
 # include directives
-MINC =  $(SMS++INC) $(MILPSINC) $(CMMNUINC)
+MINC =  $(SMS++INC) $(MILPSINC) $(BAXSLVINC) $(CMMNUINC)
 
 # includes
-MH =    $(SMS++H) $(MILPSH) $(CMMNUH)
+MH =    $(SMS++H) $(MILPSH) $(BAXSLVH) $(CMMNUH)
 
 # compile command
 
