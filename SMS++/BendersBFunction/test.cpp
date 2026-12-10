@@ -234,6 +234,13 @@ int main( int argc , char ** argv )
 
  docopt_desc = "SMS++ BendersBFunction test on the CWL instances.\n";
  filename_optional = true;
+ // the configurations are fixed files, and the checks take no
+ // tolerance nor relaxation: no -B, -F, -S, -E or -R
+ override_short_opt( 'B' );
+ override_short_opt( 'F' );
+ override_short_opt( 'S' );
+ override_short_opt( 'E' );
+ override_short_opt( 'R' );
  process_args( argc , argv );
 
  if( optind >= argc ) {

@@ -405,6 +405,9 @@ int main( int argc , char ** argv )
 
  docopt_desc = "SMS++ tester of the :MILPSolver on convex MIQPs.\n";
  filename_optional = true;
+ // no BlockConfig is read here, so neither -B nor -F
+ override_short_opt( 'B' );
+ override_short_opt( 'F' );
  short_opts += "n:i:m:t:q:w:u:bo:xz:e:";
  const std::vector< option > my_opts = {
   { "nvar" , required_argument , nullptr , 'n' } ,

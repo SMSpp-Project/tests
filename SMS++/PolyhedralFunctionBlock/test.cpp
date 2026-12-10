@@ -1004,6 +1004,12 @@ int main( int argc , char **argv )
   "                                    4096 apply one global PFB\n"
   "                                    epigraph scale\n"
   );
+ // no BlockConfig is read here, and the checks take no tolerance nor
+ // relaxation: no -B, -F, -E or -R
+ override_short_opt( 'B' );
+ override_short_opt( 'F' );
+ override_short_opt( 'E' );
+ override_short_opt( 'R' );
  short_opts += "N:d:f:V:X:";
  const std::vector< option > my_opts = {
    { "nvar" , required_argument , nullptr , 'N' } ,

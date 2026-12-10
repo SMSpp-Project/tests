@@ -33,10 +33,10 @@
  *
  * 1) changing demands via the abstract representation in the FF is not
  *    currently supported by CapacitatedFacilityLocationBlock, so it not
- *    attempted here regardless to the setting of bit 7 of the wchg
+ *    attempted here regardless to the setting of bit 8 of the wchg
  *    command-line parameter
  *
- * 2) changing the abstract representation (as dictated by bit 7 of the
+ * 2) changing the abstract representation (as dictated by bit 8 of the
  *    wchg command-line parameter) currently ONLY WORKS IF B1 IS IN THE
  *    STANDARD FORMULATION, SAVE FOR FIXING OPEN/CLOSED AND UNFIXING OF
  *    FACILITIES THAT SHOULD WORK IN ALL FORMULATIONS
@@ -119,6 +119,8 @@
 /*------------------------------ INCLUDES ----------------------------------*/
 /*--------------------------------------------------------------------------*/
 
+#include <algorithm>
+#include <cmath>
 #include <fstream>
 #include <sstream>
 
@@ -250,6 +252,20 @@ static double rndfctrn( void )
 {
  auto val = rndfctr();
  return( dis( rg ) < 0.6666 ? val : - val );
+ }
+
+/*--------------------------------------------------------------------------*/
+// rounds the new values of demands that were all integer, keeping them >= 1:
+// in the knapsack formulation the demands are the weights of the knapsacks,
+// which a DP solver of them wants integer
+
+static void keep_integral( vector< double > & nv ,
+			   const std::vector< double > & old )
+{
+ if( std::all_of( old.begin() , old.end() ,
+		  []( double d ) { return( d == std::round( d ) ); } ) )
+  for( auto & el : nv )
+   el = std::max( 1.0 , std::round( el ) );
  }
 
 /*--------------------------------------------------------------------------*/
@@ -1064,8 +1080,9 @@ int main( int argc , char **argv )
 
     if( tochange == 1 ) {     // change a single element
      auto j = Index( dis( rg ) * ( n - 1 ) );
-     auto ND = rndfctr() * B1->get_Demand( j );
-     B1->chg_customer_demand( ND , j );
+     vector< double > ND = { rndfctr() * B1->get_Demand( j ) };
+     keep_integral( ND , B1->get_Demands() );
+     B1->chg_customer_demand( ND.front() , j );
      }
     else
      if( dis( rg ) <= 0.5 ) {  // in 50% of the cases do a ranged change
@@ -1073,12 +1090,14 @@ int main( int argc , char **argv )
       rng.first = dis( rg ) * ( n - tochange );
       rng.second = rng.first  + tochange;
       auto NC = rndscale( B1->get_Demands().data() , rng );
+      keep_integral( NC , B1->get_Demands() );
       B1->chg_customer_demands( Block::MF_dbl_sp( NC ) , rng );
       }
      else {                    // in the others do a sparse change
       bool ord = ( dis( rg ) < 0.5 );
       auto sbst = GenerateRand( n , tochange , rg , ord );
       auto NC = rndscale( B1->get_Demands().data() , sbst );
+      keep_integral( NC , B1->get_Demands() );
       LOG1( "(s" );
       if( ! ord )
        LOG1( ",u" );

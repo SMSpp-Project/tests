@@ -536,6 +536,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `SolveAll()` gives the Solver the log of `-v` [see
+  `apply_solver_verbosity()`] and honours `-D`, which checks the
+  configuration and computes nothing, so that both work in every tester
+  that solves through it, as its help says
+- `override_short_opt()` also erases the standard long name and the help of
+  the letter: `fw_test -F` and the `-E` and `-R` of `SVM_test` no longer
+  show two meanings, and the testers that read no BlockConfig, no
+  formulation, no BlockSolverConfig, no tolerance or no relaxation no
+  longer advertise `-B`, `-F`, `-S`, `-E` or `-R`, which getopt now refuses
+- `CFL_test -k 8` rounds the new demands of an instance whose demands are
+  integer, since in the knapsack formulation they are the weights of the
+  knapsacks, which `CoreDPBinaryKnapsackSolver` wants integer
+- the READMEs of UCBlock, TwoStageStochasticBlock (`TSSB_test` and
+  `TSSB_BDS_test`), MMCFBlock, AbstractBlock (`Box_test`),
+  SingleFlowDCRBlock, MCFBlock, HQPBlock, compare_formulations and SVMBlock
+  give the command lines that the testers have
+
 - `CFL_test` takes the original Block from `-B` and `-S` as well as from
   `-F`, as the other testers do [see `get_formulations()`], where it
   refused any run without `-F`, and with `-v` its Solver write their log

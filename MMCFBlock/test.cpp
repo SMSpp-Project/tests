@@ -316,6 +316,10 @@ int main( int argc , char **argv )
  // common_utils; the test only appends its own knobs
 
  docopt_desc = "SMS++ LagrangianDualSolver-on-MMCFBlock test.\n";
+ // one BlockConfig, by -B, and no Solver read as a relaxation:
+ // no -F, no -R
+ override_short_opt( 'F' );
+ override_short_opt( 'R' );
  short_opts += "t:w:e:";
  const std::vector< option > my_opts = {
    { "type"   , required_argument , nullptr , 't' } ,

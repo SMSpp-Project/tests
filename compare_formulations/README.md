@@ -23,9 +23,11 @@ in this way are [UCBlock](https://gitlab.com/smspp/ucblock),
 
 The usage of the executable is the following:
 
-       ./compare_formulations block_filename -F formulations [-S BlockSolverConfig] [-r reference]
+       ./compare_formulations block_filename {-F formulations | -B blockcfg}
+                              [-S BlockSolverConfig] [-r reference]
 
-e.g., `-F MetaForm.txt`, the list that the [batch](batch) compares, whose
+`-B` gives a single formulation in place of the list of `-F`, such as
+`MetaForm.txt`, the list that the [batch](batch) compares, whose
 two formulations are `MetaConfig1.txt` with `BSCfg1.txt` and `MetaConfig2.txt`
 with `BSCfg2.txt`.
 

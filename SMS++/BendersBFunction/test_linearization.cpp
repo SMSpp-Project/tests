@@ -1791,6 +1791,13 @@ int main( int argc , char ** argv )
 
  docopt_desc = "SMS++ BendersBFunction linearization test.\n";
  filename_optional = true;
+ // the BlockSolverConfig of the master is the positional argument, the
+ // other configurations are fixed files: no -B, -F, -S, -E or -R
+ override_short_opt( 'B' );
+ override_short_opt( 'F' );
+ override_short_opt( 'S' );
+ override_short_opt( 'E' );
+ override_short_opt( 'R' );
  process_args( argc , argv );
 
  if( filename.empty() ) {
