@@ -1,7 +1,7 @@
 # tests/MILPSolver/ConvexMIQP
 
-The tester `MILPSolver_ConvexMIQP_test` generates a strictly convex
-Mixed-Integer Quadratic Program from a seed, builds it as an `AbstractBlock`
+The tester `MILPSolver_ConvexMIQP_test` generates a convex Mixed-Integer
+Quadratic Program from a seed, builds it as an `AbstractBlock`
 (a `QuadFunction` in a `FRealObjective`, a `LinearFunction` in each
 `FRowConstraint`, the bounds as `BoxConstraint`), registers to it the
 `Solver` of a `BlockSolverConfig` and cross-checks them with `SolveAll()`;
@@ -22,8 +22,12 @@ add what the paper does not have: equality and ranged rows (`-q`, `-w`),
 bounds on the integer variables (`-u`, or binary ones with `-b`) and on the
 continuous ones (`-o`), a maximization of the negated objective (`-x`), an
 infeasible relaxation (`-z 1`) and a feasible relaxation with no integer
-solution (`-z 2`, which needs bounded integer variables); `-h` lists them
-all.
+solution (`-z 2`, which needs bounded integer variables), and a singular
+`Q`, with `-k` of the `l_i` at 0 and their `v_i` zero outside the integer
+variables, outside none or outside the continuous ones (`-K 0`, `1`, `2`),
+or `Q = 0` (`-K 3`); with `-r` the instance is one that the
+`FASTQPAMILPSolver` must refuse, i.e., return `kError` on, and the other
+`Solver` are not run; `-h` lists them all.
 
 `BSPar.txt` attaches the `FASTQPAMILPSolver` of the `MILPSolver` module with
 its defaults (`FQCfg.txt`) and three variants of it, written as differential
@@ -39,9 +43,16 @@ references (`MILPCfg.txt`, a relative gap of 1e-9 and one thread); a
 - `batches/batch-edge`: no row, no integer variable, equality and ranged
   rows, bounded and binary integer variables, bounded continuous ones, a
   maximization and the two kinds of infeasible instance, three seeds each,
-  48 runs.
+  48 runs;
 
-They are those that `ctest` runs: the second takes a few seconds, the first
+- `batches/batch-singular`: a singular `Q`, with the kernel on binary and on
+  bounded integer variables, on all the variables, on bounded continuous
+  ones with integer variables, on continuous ones with no integer variable
+  (bounded, unbounded below, with equality rows), `Q = 0` (an LP, a MILP, a
+  binary ILP), infeasible relaxations, a maximization and the two kinds of
+  instance that the `FASTQPAMILPSolver` refuses, three seeds each, 54 runs.
+
+They are those that `ctest` runs: the last two take a few seconds, the first
 about a minute and a half, most of it spent by the references on the pure
 integer instances with 30 variables. A run is
 also possible by hand from this directory, e.g.,

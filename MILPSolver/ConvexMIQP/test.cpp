@@ -2,8 +2,8 @@
 /*-------------------------- File test.cpp ---------------------------------*/
 /*--------------------------------------------------------------------------*/
 /** @file
- * Main for testing the :MILPSolver on strictly convex Mixed-Integer
- * Quadratic Programs.
+ * Main for testing the :MILPSolver on convex Mixed-Integer Quadratic
+ * Programs.
  *
  * A random instance of
  *
@@ -29,6 +29,12 @@
  * the negated objective, i.e., the same problem), and two kinds of
  * infeasible instances, one with an infeasible continuous relaxation and
  * one whose relaxation is feasible but which has no integer solution.
+ * They also give a singular Q, some of whose eigenvalues are 0 with the
+ * eigenvectors supported on the integer variables, on all of them or on
+ * the continuous ones, or Q = 0. With -r the instance is one that the
+ * FASTQPAMILPSolver refuses, since it is singular on unbounded variables
+ * that it cannot shift: each of them must then return kError, and the
+ * other Solver are not run.
  *
  * \author Donato Meoli \n
  *         Dipartimento di Informatica \n
@@ -112,6 +118,10 @@ bool binary = false;    // whether the integer variables are binary (-b)
 double cbnd = 0;        // bound of the continuous ones, 0 = none (-o)
 bool maximize = false;  // whether the negated objective is maximized (-x)
 int infeas = 0;         // 1: infeasible relaxation, 2: no integer point (-z)
+Index nker = 0;         // number of zero eigenvalues of Q (-k)
+int kwhere = 0;         // 0: kernel on the integer variables, 1: on all of
+                        // them, 2: on the continuous ones, 3: Q = 0 (-K)
+bool refused = false;   // whether FASTQPAMILPSolver must refuse it (-r)
 long int seed = 0;      // seed of the random generator (-e)
 
 // the instance
@@ -136,11 +146,19 @@ static void generate( void )
  n1 = Index( std::round( pint * n ) );
  n1 = std::min( n1 , n );
 
- // Q = sum_i l_i v_i v_i', the v_i orthonormalized by Gram-Schmidt
+ // Q = sum_i l_i v_i v_i', the v_i orthonormalized by Gram-Schmidt; the
+ // first nker are zero outside the support of the kernel, and their l_i
+ // are 0
  vector< vector< double > > V( n , vector< double >( n ) );
  for( auto & v : V )
   for( auto & e : v )
    e = rnd( rg );
+ const Index kb = ( kwhere == 2 ) ? n1 : 0;
+ const Index ke = ( kwhere == 0 ) ? n1 : n;
+ for( Index i = 0 ; i < std::min( nker , n ) ; ++i )
+  for( Index j = 0 ; j < n ; ++j )
+   if( ( j < kb ) || ( j >= ke ) )
+    V[ i ][ j ] = 0;
  for( Index i = 0 ; i < n ; ++i ) {
   for( Index k = 0 ; k < i ; ++k ) {
    double d = 0;
@@ -159,7 +177,9 @@ static void generate( void )
 
  Q.assign( n * n , 0 );
  for( Index i = 0 ; i < n ; ++i ) {
-  const double li = pos( rg );
+  double li = pos( rg );
+  if( ( i < nker ) || ( kwhere == 3 ) )
+   li = 0;
   for( Index r = 0 ; r < n ; ++r )
    for( Index s = 0 ; s < n ; ++s )
     Q[ r * n + s ] += li * V[ i ][ r ] * V[ i ][ s ];
@@ -390,6 +410,15 @@ static bool process_specific_arg( int opt )
   case( 'e' ):
    Str2Sthg( optarg , seed );
    return( true );
+  case( 'k' ):
+   Str2Sthg( optarg , nker );
+   return( true );
+  case( 'K' ):
+   Str2Sthg( optarg , kwhere );
+   return( true );
+  case( 'r' ):
+   refused = true;
+   return( true );
   default:
    return( false );
   }
@@ -405,7 +434,7 @@ int main( int argc , char ** argv )
 
  docopt_desc = "SMS++ tester of the :MILPSolver on convex MIQPs.\n";
  filename_optional = true;
- short_opts += "n:i:m:t:q:w:u:bo:xz:e:";
+ short_opts += "n:i:m:t:q:w:u:bo:xz:e:k:K:r";
  const std::vector< option > my_opts = {
   { "nvar" , required_argument , nullptr , 'n' } ,
   { "intfrac" , required_argument , nullptr , 'i' } ,
@@ -418,7 +447,10 @@ int main( int argc , char ** argv )
   { "contbound" , required_argument , nullptr , 'o' } ,
   { "maximize" , no_argument , nullptr , 'x' } ,
   { "infeasible" , required_argument , nullptr , 'z' } ,
-  { "seed" , required_argument , nullptr , 'e' }
+  { "seed" , required_argument , nullptr , 'e' } ,
+  { "kernel" , required_argument , nullptr , 'k' } ,
+  { "kernelon" , required_argument , nullptr , 'K' } ,
+  { "refused" , no_argument , nullptr , 'r' }
   };
  long_opts.insert( std::prev( long_opts.end() ) , my_opts.begin() ,
 		   my_opts.end() );
@@ -438,7 +470,12 @@ int main( int argc , char ** argv )
    "  -x, --maximize                  maximize the negated objective\n"
    "  -z, --infeasible <k>            1: infeasible relaxation, 2: no\n"
    "                                  integer solution [0]\n"
-   "  -e, --seed <s>                  seed of the random generator [0]\n";
+   "  -e, --seed <s>                  seed of the random generator [0]\n"
+   "  -k, --kernel <k>                k eigenvalues of Q are 0 [0]\n"
+   "  -K, --kernelon <w>              their eigenvectors on 0: the integer\n"
+   "                                  variables, 1: all, 2: the continuous\n"
+   "                                  ones; 3: Q = 0 [0]\n"
+   "  -r, --refused                   FASTQPAMILPSolver must refuse it\n";
 
  process_args( argc , argv , process_specific_arg );
  require_solver_config();
@@ -450,6 +487,15 @@ int main( int argc , char ** argv )
 
  rg.seed( seed );
  generate();
+
+ // the support of the kernel must have room for it
+ const Index ksup = ( kwhere == 0 ) ? n1 : ( kwhere == 2 ) ? n - n1 : n;
+ if( ( kwhere < 0 ) || ( kwhere > 3 ) ||
+     ( ( kwhere < 3 ) && ( nker > ksup ) ) ) {
+  cerr << "error: -K must be in 0 ... 3, and -k at most the variables it says"
+       << endl;
+  return( 1 );
+  }
 
  if( ( infeas == 2 ) && ( ( n1 < 2 ) || ( ( ubnd <= 0 ) && ( ! binary ) ) ) ) {
   cerr << "error: -z 2 needs two bounded integer variables" << endl;
@@ -478,6 +524,32 @@ int main( int argc , char ** argv )
   }
 
  apply_solver_verbosity( block );
+
+ // an instance to be refused: each FASTQPAMILPSolver must return kError,
+ // and nothing is compared
+ if( refused ) {
+  bool ok = true;
+  for( auto s : block->get_registered_solvers() ) {
+   if( s->classname() != "FASTQPAMILPSolver" )
+    continue;
+   const int st = s->compute( false );
+   cout << "  " << s->classname();
+   if( st == Solver::kError )
+    cout << " refuses it" << endl;
+   else {
+    cout << " does not refuse it: status " << st << endl;
+    ok = false;
+    }
+   }
+  if( ok )
+   cout << GREEN( All tests passed!! ) << endl;
+  else
+   cout << RED( Shit happened!! ) << endl;
+  s_config_Block( block , bsc );
+  delete bsc;
+  delete block;
+  return( ok ? 0 : 1 );
+  }
 
  // solve and cross-check - - - - - - - - - - - - - - - - - - - - - - - - - -
  // each Solver is read by its bounds, and the solution it writes is checked
