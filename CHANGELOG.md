@@ -26,11 +26,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - the `BranchAndXSolver` whose relaxation is the `FASTQPARelaxationSolver`
   in `MILPSolver/ConvexMIQP`, as the 7th `Solver` of `BSPar.txt`
-  (`BXFQCfg.txt`, depth-first with the lazy protocol and the `State` of the
+  (`BXCfg.txt`, depth-first with the lazy protocol and the `State` of the
   father, and `InnerBSCfg-BX-FQ.txt`) and, with 4 threads, as the 8th, so
   that the batteries compare the tree of `FASTQPAMILPSolver` explored by
   the driver with the `FASTQPAMILPSolver` and with the references; the
   tester links `BranchAndXSolver` when it is in the build
+
+- the `BranchAndXSolver` whose relaxation is the `MILPRelaxationSolver` in
+  `MILPSolver/ConvexMIQP`, as the 9th and the 10th `Solver` of
+  `BSPar.txt`, one for each inner `:MILPSolver` (`GRBMILPSolver`,
+  `CPXMILPSolver`; `HiGHSMILPSolver` and `DAQPMILPSolver` do not solve all
+  the relaxations of these instances): `BXCfg.txt`, the
+  `ComputeConfig` of all the `BranchAndXSolver` of the suite, with
+  `InnerBSCfg-BX-MR-*.txt`, `MRCfg.txt` and `MRInnerCfg.txt`, and the dual
+  simplex for GUROBI and CPLEX (`MRInnerCfg-GRB.txt`, `MRInnerCfg-CPX.txt`),
+  whose default method for a QP does not start from the basis of the
+  father (with it, the evaluations of a node are about 5 times as long, and
+  CPLEX calls some nodes unbounded); every integer
+  variable of the instances has a `BoxConstraint`, with infinite sides if it
+  has no bound, whose sides the branchings change; `drop_missing_Solvers()`
+  leaves out a `BranchAndXSolver` whose `BlockSolverConfig` names a
+  `Solver` that is not in the build, and a `MILPRelaxationSolver` whose
+  inner `Solver` is not
 
 - `SMS++/MasterProblemBlock/MPBCfg-FASTQPA.txt`, the `FASTQPAMILPSolver`
   for a list of the primal master problems and of the dual ones with few

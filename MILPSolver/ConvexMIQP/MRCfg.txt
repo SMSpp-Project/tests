@@ -1,11 +1,10 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - - - - BXFQCfg.txt - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - MRCfg.txt - - - - - - - - - - - - - - - - -
 #
-# ComputeConfig of the BranchAndXSolver whose nodes are solved by the
-# FASTQPARelaxationSolver [see InnerBSCfg-BX-FQ.txt]: depth-first, each
-# node evaluated when it is extracted (the lazy protocol, which follows the
-# search of FASTQPAMILPSolver), each node started from the State of its
-# father, one thread, and the accuracy and the time limit of FQCfg.txt.
+# ComputeConfig of the MILPRelaxationSolver of the BranchAndXSolver [see
+# InnerBSCfg-BX-MR-*.txt, which name its inner :MILPSolver]: the inner
+# Solver has the ComputeConfig of MRInnerCfg.txt, the variable branched
+# upon is the most fractional one.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -14,25 +13,20 @@ ComputeConfig # exact type of the ComputeConfig object
 
 1  # f_diff == 1 ==> all non-provided parameters are not changed
 
-4  # number of integer parameters
+0  # number of integer parameters
 
 # now all the integer parameters
-intSolveMethod       0  # depth-first [see SolveMethod]
-intBoundingProtocol  1  # lazy [see BoundingProtocol]
-intNodeState         1  # each node from the State of its father
-intMaxThread         1  # one thread
+# [none]
 
-3  # number of double parameters
+0  # number of double parameters
 
 # now all the double parameters
-dblMaxTime  60    # seconds
-dblRelAcc   1e-6  # the relative accuracy of FASTQPAMILPSolver
-dblAbsAcc   1e-6  # the absolute accuracy of FASTQPAMILPSolver
+# [none]
 
 1  # number of string parameters
 
 # now all the string parameters
-strNameOfBlockSolverConfigurationFile InnerBSCfg-BX-FQ.txt
+strInnerSolverCfg  MRInnerCfg.txt  # the relaxation
 
 0  # number of vector-of-int parameters
 
@@ -55,5 +49,5 @@ strNameOfBlockSolverConfigurationFile InnerBSCfg-BX-FQ.txt
 # end of ComputeConfig
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - - -  END BXFQCfg.txt  - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - END MRCfg.txt - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

@@ -35,10 +35,23 @@ overrides of that fragment (no early pruning, no warm start, the bounds of
 the integer variables as rows), and `GRBMILPSolver` and `CPXMILPSolver` as
 references (`MILPCfg.txt`, a relative gap of 1e-9 and one thread), and
 the same tree of the `FASTQPAMILPSolver` explored by the `BranchAndXSolver`,
-whose relaxation is the `FASTQPARelaxationSolver` (`BXFQCfg.txt`,
+whose relaxation is the `FASTQPARelaxationSolver` (`BXCfg.txt`,
 depth-first with the lazy protocol, with `InnerBSCfg-BX-FQ.txt`), with one
-thread and with 4; a `Solver` that is not in the build is left out. The
-batteries are
+thread and with 4, and the `BranchAndXSolver` whose relaxation is the
+`MILPRelaxationSolver` (`MRCfg.txt`), whose inner `:MILPSolver` solves the
+continuous relaxation of the nodes (`MRInnerCfg.txt`, with the dual simplex
+for GUROBI and CPLEX, which starts a node from the basis of its father,
+`MRInnerCfg-GRB.txt` and `MRInnerCfg-CPX.txt`), one row for each of
+`GRBMILPSolver` and `CPXMILPSolver` (`InnerBSCfg-BX-MR-*.txt`). The other
+`:MILPSolver` do not solve all the relaxations of these instances, as
+references neither: `HiGHSMILPSolver` fails on the QP of some nodes,
+`HiGHSMILPSolver` and `DAQPMILPSolver` do not tell that a QP whose Hessian
+is singular is unbounded, and `SCIPMILPSolver`, whose continuous variables
+are unbounded, stops at the time limit with no bound; a `Solver` that is
+not in the build, or whose inner `Solver` is not, is left out. Since a
+branching changes the sides of the `BoxConstraint` of an integer variable,
+every integer variable has one, with infinite sides if it has no bound.
+The batteries are
 
 - `batches/batch-paper`: both types of rows, the four fractions of integer
   variables of the paper, `n` in 10, 20, 30, `m` in 1, 5, 10 and three seeds
