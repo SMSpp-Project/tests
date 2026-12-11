@@ -187,7 +187,12 @@ bool CrossCheckSolvers( void )
   [ &feasible , &bracket , pmax ]( Solver * s , std::size_t k )
   -> SolverReading {
    feasible[ k ] = 1;
-   bracket[ k ] = bool( dynamic_cast< RelaxationSolver * >( s ) );
+   // a :MILPSolver is a RelaxationSolver too, which with intRelaxIntVars 0
+   // solves the problem itself, hence it is an exact one
+   const auto relax = s->int_par_str2idx( "intRelaxIntVars" );
+   bracket[ k ] = dynamic_cast< RelaxationSolver * >( s ) &&
+                  ( ( relax == Inf< Solver::idx_type >() ) ||
+                    s->get_int_par( relax ) );
    auto r = read_bounds( s , k );
    if( bracket[ k ] && std::isfinite( r.eps ) )
     r.eps = std::max( r.eps , pmax / std::max( 1.0 ,

@@ -32,22 +32,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the driver with the `FASTQPAMILPSolver` and with the references; the
   tester links `BranchAndXSolver` when it is in the build
 
-- the `BranchAndXSolver` whose relaxation is the `MILPRelaxationSolver` in
+- the `BranchAndXSolver` whose relaxation is a `:MILPSolver` itself, which
+  as every `:MILPSolver` is a `RelaxationSolver`, in
   `MILPSolver/ConvexMIQP`, as the 9th and the 10th `Solver` of
-  `BSPar.txt`, one for each inner `:MILPSolver` (`GRBMILPSolver`,
-  `CPXMILPSolver`; `HiGHSMILPSolver` and `DAQPMILPSolver` do not solve all
-  the relaxations of these instances): `BXCfg.txt`, the
-  `ComputeConfig` of all the `BranchAndXSolver` of the suite, with
-  `InnerBSCfg-BX-MR-*.txt`, `MRCfg.txt` and `MRInnerCfg.txt`, and the dual
-  simplex for GUROBI and CPLEX (`MRInnerCfg-GRB.txt`, `MRInnerCfg-CPX.txt`),
-  whose default method for a QP does not start from the basis of the
-  father (with it, the evaluations of a node are about 5 times as long, and
-  CPLEX calls some nodes unbounded); every integer
-  variable of the instances has a `BoxConstraint`, with infinite sides if it
-  has no bound, whose sides the branchings change; `drop_missing_Solvers()`
-  leaves out a `BranchAndXSolver` whose `BlockSolverConfig` names a
-  `Solver` that is not in the build, and a `MILPRelaxationSolver` whose
-  inner `Solver` is not
+  `BSPar.txt`, one for `GRBMILPSolver` and one for `CPXMILPSolver`
+  (`HiGHSMILPSolver` and `DAQPMILPSolver` do not solve all the relaxations
+  of these instances): `BXCfg.txt`, the `ComputeConfig` of all the
+  `BranchAndXSolver` of the suite, with `InnerBSCfg-BX-GRB.txt` and
+  `InnerBSCfg-BX-CPX.txt`, the continuous relaxation of `RelaxCfg.txt` with
+  the dual simplex, since the default method of GUROBI and CPLEX for a QP
+  does not start from the basis of the father (with it, the evaluations of
+  a node are about 5 times as long, and CPLEX calls some nodes unbounded);
+  `drop_missing_Solvers()` leaves out a `BranchAndXSolver` whose
+  `BlockSolverConfig` names a `Solver` that is not in the build
 
 - `SMS++/MasterProblemBlock/MPBCfg-FASTQPA.txt`, the `FASTQPAMILPSolver`
   for a list of the primal master problems and of the dual ones with few
@@ -444,6 +441,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   former
 
 ### Changed
+
+- `BinaryKnapsackBlock`: the cross-check holds a `:MILPSolver` with
+  `intRelaxIntVars` 0 as an exact `Solver`, as it was before every
+  `:MILPSolver` became a `RelaxationSolver`
 
 - every master problem solved by `GRBMILPSolver` with the simplex, in the
   suites of the decomposition methods, is given to the barrier after

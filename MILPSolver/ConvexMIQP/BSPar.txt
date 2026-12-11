@@ -17,10 +17,10 @@
 #                        BranchAndXSolver, whose relaxation is the
 #                        FASTQPARelaxationSolver (BXCfg.txt)
 #   - BranchAndXSolver   the same with 4 threads (intMaxThread 4)
-#   - BranchAndXSolver   whose relaxation is the MILPRelaxationSolver
-#                        (BXCfg.txt, InnerBSCfg-BX-MR-*.txt) on the
-#                        GRBMILPSolver and on the CPXMILPSolver, one row
-#                        each
+#   - BranchAndXSolver   whose relaxation is the GRBMILPSolver and the
+#                        CPXMILPSolver on the continuous relaxation, one
+#                        row each (BXCfg.txt, InnerBSCfg-BX-GRB.txt,
+#                        InnerBSCfg-BX-CPX.txt)
 #
 # A Solver that is not in the build is left out [see
 # drop_missing_Solvers() in common_utils.cpp].
@@ -43,8 +43,8 @@ GRBMILPSolver      # 5th: the reference
 CPXMILPSolver      # 6th: the reference
 BranchAndXSolver   # 7th: the tree of FASTQPAMILPSolver, one thread
 BranchAndXSolver   # 8th: the same, 4 threads
-BranchAndXSolver   # 9th: on the MILPRelaxationSolver, GRBMILPSolver
-BranchAndXSolver   # 10th: on the MILPRelaxationSolver, CPXMILPSolver
+BranchAndXSolver   # 9th: on the GRBMILPSolver
+BranchAndXSolver   # 10th: on the CPXMILPSolver
 
 10  # number of ComputeConfig in this BlockSolverConfig
 
@@ -252,8 +252,7 @@ intMaxThread  4  # 4 threads
 # pointer to the "extra" Configuration
 * # [none]
 
-# 9: the BranchAndXSolver on the MILPRelaxationSolver, whose inner
-# Solver is the GRBMILPSolver
+# 9: the BranchAndXSolver whose relaxation is the GRBMILPSolver
 *BXCfg.txt +
 
 1  # f_diff == 1 ==> only the entries below are changed
@@ -271,7 +270,7 @@ intMaxThread  4  # 4 threads
 1  # number of string parameters
 
 # now all the string parameters
-strNameOfBlockSolverConfigurationFile InnerBSCfg-BX-MR-GRB.txt
+strNameOfBlockSolverConfigurationFile InnerBSCfg-BX-GRB.txt
 
 0  # number of vector-of-int parameters
 
@@ -291,8 +290,7 @@ strNameOfBlockSolverConfigurationFile InnerBSCfg-BX-MR-GRB.txt
 # pointer to the "extra" Configuration
 * # [none]
 
-# 10: the BranchAndXSolver on the MILPRelaxationSolver, whose inner
-# Solver is the CPXMILPSolver
+# 10: the BranchAndXSolver whose relaxation is the CPXMILPSolver
 *BXCfg.txt +
 
 1  # f_diff == 1 ==> only the entries below are changed
@@ -310,7 +308,7 @@ strNameOfBlockSolverConfigurationFile InnerBSCfg-BX-MR-GRB.txt
 1  # number of string parameters
 
 # now all the string parameters
-strNameOfBlockSolverConfigurationFile InnerBSCfg-BX-MR-CPX.txt
+strNameOfBlockSolverConfigurationFile InnerBSCfg-BX-CPX.txt
 
 0  # number of vector-of-int parameters
 

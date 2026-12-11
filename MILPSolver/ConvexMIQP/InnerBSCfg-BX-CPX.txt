@@ -1,10 +1,10 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - InnerBSCfg-BX-MR-GRB.txt  - - - - - - - - - - - - -
+# - - - - - - - - - - - - - InnerBSCfg-BX-CPX.txt - - - - - - - - - - - - - -
 #
 # The BlockSolverConfig of the relaxation of a BranchAndXSolver of
-# BSPar.txt: the MILPRelaxationSolver of MRCfg.txt, whose inner
-# :MILPSolver is the GRBMILPSolver; it gives the bounds of the nodes,
-# from the State of their father, and the branching Changes.
+# BSPar.txt: the CPXMILPSolver on the continuous relaxation [see
+# RelaxCfg.txt], which gives the bounds of the nodes, from the State of
+# their father, and the branching Changes.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -16,32 +16,32 @@ BlockSolverConfig     # exact type of the Configuration object
 1  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
-MILPRelaxationSolver  # 1st: the relaxations of the nodes
+CPXMILPSolver  # 1st: the relaxations of the nodes
 
 1  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
-# 1: the MILPRelaxationSolver on the GRBMILPSolver
-*MRCfg.txt +
+# 1: the CPXMILPSolver with the dual simplex for the QP, which starts a
+# node from the basis of its father (the default method does not)
+*RelaxCfg.txt +
 
 1  # f_diff == 1 ==> only the entries below are changed
 
-0  # number of integer parameters
+1  # number of integer parameters
 
 # now all the integer parameters
-# [none]
+CPXPARAM_QPMethod  2  # the dual simplex
 
 0  # number of double parameters
 
 # now all the double parameters
 # [none]
 
-2  # number of string parameters
+0  # number of string parameters
 
 # now all the string parameters
-strInnerSolverName  GRBMILPSolver       # the inner Solver
-strInnerSolverCfg   MRInnerCfg-GRB.txt  # dual simplex, no dual reduction
+# [none]
 
 0  # number of vector-of-int parameters
 
@@ -64,5 +64,5 @@ strInnerSolverCfg   MRInnerCfg-GRB.txt  # dual simplex, no dual reduction
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - END InnerBSCfg-BX-MR-GRB.txt  - - - - - - - - - - - -
+# - - - - - - - - - - - - END InnerBSCfg-BX-CPX.txt - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

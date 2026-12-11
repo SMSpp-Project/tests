@@ -6,8 +6,9 @@
 # search of FASTQPAMILPSolver), each node started from the State of its
 # father, one thread, and the accuracy and the time limit of FQCfg.txt.
 # The nodes are solved by the FASTQPARelaxationSolver [see
-# InnerBSCfg-BX-FQ.txt]; the rows of the MILPRelaxationSolver override
-# strNameOfBlockSolverConfigurationFile [see InnerBSCfg-BX-MR-*.txt].
+# InnerBSCfg-BX-FQ.txt]; the rows of GRBMILPSolver and CPXMILPSolver
+# override strNameOfBlockSolverConfigurationFile [see InnerBSCfg-BX-GRB.txt
+# and InnerBSCfg-BX-CPX.txt].
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
