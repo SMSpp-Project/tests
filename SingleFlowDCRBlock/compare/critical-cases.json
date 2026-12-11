@@ -1,0 +1,16 @@
+[
+  "subsolver_comparison/janos-us-ca_4/event1/PPH_gurobi/iter3_call135.nc4",
+  "subsolver_comparison/janos-us-ca_4/event1/PPH_gurobi/iter2_call117.nc4",
+  "subsolver_comparison/janos-us-ca_6/event1/PPH_benders/iter2_call85.nc4",
+  "subsolver_comparison/india35_1/event1/PPH_benders/iter1_call266.nc4",
+  "subsolver_comparison/janos-us_1/event1/PPH_gurobi/iter0_call57.nc4",
+  "subsolver_comparison/india35_1/event1/PPH_gurobi/iter1_call458.nc4",
+  "subsolver_comparison/india35_1/event1/PPH_gurobi/iter1_call490.nc4",
+  "subsolver_comparison/india35_1/event1/PPH_gurobi/iter1_call554.nc4",
+  "subsolver_comparison/india35_1/event1/PPH_gurobi/iter1_call586.nc4",
+  "subsolver_comparison/india35_1/event1/PPH_gurobi/iter1_call522.nc4",
+  "subsolver_comparison/janos-us-ca_1/event1/PPH_benders/iter6_call202.nc4",
+  "subsolver_comparison/janos-us_10/event1/PPH_benders/iter8_call179.nc4",
+  "subsolver_comparison/germany50_10/event1/PPH_benders/iter0_call67.nc4",
+  "subsolver_comparison/germany50_4/event1/PPH_benders/iter1_call109.nc4"
+]

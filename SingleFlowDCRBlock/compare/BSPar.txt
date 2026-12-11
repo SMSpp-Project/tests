@@ -1,0 +1,6 @@
+BlockSolverConfig
+1
+1
+BranchAndXSolver
+1
+*BXCfg.txt

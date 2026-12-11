@@ -1,0 +1,28 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# BSPar-BX.txt
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+#
+# Lagrangian Branch-and-Bound versus the monolithic MIP.
+# Both use one thread and a 120-second time budget.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig # exact type of the Configuration object
+
+1  # differential configuration
+
+2  # number of Solver
+
+# now all the Solver names
+BranchAndXSolver
+GRBMILPSolver
+
+2  # number of ComputeConfig
+
+# now all the ComputeConfig
+*BXLDCfg.txt
+*MILPCfg-MIP.txt
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# END BSPar-BX.txt
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

@@ -1,0 +1,38 @@
+{
+  "date": "2026-11-04",
+  "timezone": "Europe/Rome",
+  "commits": {
+    ".": "5adfffb35b98ffbf48d4f7785d167b67d1986d17",
+    "SingleFlowDCRBlock": "d71832f9096d69e42206c69913c57a64d98e90d1",
+    "BranchAndXSolver": "110974518d87242dba8d59e860bcf15fa724d194",
+    "tests": "d8b59ab4b255bfdbbac7a7e7e60b855b701ac506"
+  },
+  "source_sha256": {
+    "SingleFlowDCRBlock/include/SingleFlowDCRBendersSolver.h": "2c85bc67470943d161963ddcc0952ae372277800fdc40b1fd7e3db2f5009ae7c",
+    "SingleFlowDCRBlock/include/SFDCRBRelaxationSolver.h": "1a1a692bd7bc19f9fe427bc4e0fcf3161fbfdcc4a766a3814e887e3956c16394",
+    "SingleFlowDCRBlock/src/SFDCRBRelaxationSolver.cpp": "b78e0033f837bcfa63cc71a699bf96954c3fb5072429349f56d75f3405484132",
+    "SingleFlowDCRBlock/src/SingleFlowDCRBlock.cpp": "e4a56b336d89256aee8eef503af3e33b1ca6e1c324eef61d2d9c18294bbd2a50",
+    "SingleFlowDCRBlock/include/SingleFlowDCRBlock.h": "ff76717ba92cd87a6230f0e55b7ac6be850ae2b7a904a0c5478aad17a83c739c",
+    "BranchAndXSolver/src/BranchAndXSolver.cpp": "febbdb50a6c6d27d1407d42440378675731851d29293855e78e5752a6e8ef193",
+    "BranchAndXSolver/include/BranchAndXSolver.h": "fc0e885a81b785b6c259ac0fd79e2096a487c9b212b00fe3d791ebd342b7a38c",
+    "tests/SingleFlowDCRBlock/rabax_replay.cpp": "f681be73d27d598779a64f89ded12d02463025b88397b58b23c67e8994ea770d",
+    "tests/SingleFlowDCRBlock/replay_rabax.py": "c0ba51d4d1d539efed0fc05750e7acaa1819a84a2465fdc1aab8bdb94344b63b"
+  },
+  "compiler": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "cmake": "cmake version 3.28.3",
+  "build_type": "Release",
+  "scan_build": "/tmp/rabax-isolated-build",
+  "model_objective": "sum(C[a]*r[a]+XCost[a]*x[a])",
+  "delivery_source_sha256": {
+    "SingleFlowDCRBlock/include/SingleFlowDCRBendersSolver.h": "2c85bc67470943d161963ddcc0952ae372277800fdc40b1fd7e3db2f5009ae7c",
+    "SingleFlowDCRBlock/include/SFDCRBRelaxationSolver.h": "1a1a692bd7bc19f9fe427bc4e0fcf3161fbfdcc4a766a3814e887e3956c16394",
+    "SingleFlowDCRBlock/src/SFDCRBRelaxationSolver.cpp": "a32414185be0917f1cf4be9e69f9aba59ab0227a3b292a9afc3b0f5a9626b8dd",
+    "SingleFlowDCRBlock/src/SingleFlowDCRBlock.cpp": "e4a56b336d89256aee8eef503af3e33b1ca6e1c324eef61d2d9c18294bbd2a50",
+    "SingleFlowDCRBlock/include/SingleFlowDCRBlock.h": "ff76717ba92cd87a6230f0e55b7ac6be850ae2b7a904a0c5478aad17a83c739c",
+    "BranchAndXSolver/src/BranchAndXSolver.cpp": "febbdb50a6c6d27d1407d42440378675731851d29293855e78e5752a6e8ef193",
+    "BranchAndXSolver/include/BranchAndXSolver.h": "fc0e885a81b785b6c259ac0fd79e2096a487c9b212b00fe3d791ebd342b7a38c",
+    "tests/SingleFlowDCRBlock/rabax_replay.cpp": "f681be73d27d598779a64f89ded12d02463025b88397b58b23c67e8994ea770d",
+    "tests/SingleFlowDCRBlock/replay_rabax.py": "c0ba51d4d1d539efed0fc05750e7acaa1819a84a2465fdc1aab8bdb94344b63b"
+  },
+  "post_scan_note": "Only intRoutingFallback=0 stop guard and probe diagnostic bound hint changed; full scan used fallback=1; numerical replay decisions unchanged."
+}

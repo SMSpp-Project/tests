@@ -174,6 +174,47 @@ run of the decomposition alone takes `TUBCfg-T.txt`, the plain `T`
 formulation, which gives the identical result much faster, the oracle having
 its own dynamic programme and making no use of the abstract one.
 
+## Separate background runs of Lagrangian Branch-and-Bound
+
+From `tests/UCBlock`, run the small academic battery in two independent
+processes, branching in the master or fixing variables in the subproblems:
+
+```bash
+mkdir -p log
+nohup env REL=, verbose=1 OPENBLAS_NUM_THREADS=1 BATCH_STATUS_FILE=log/batch-acad-s-master.status bash batches/batch-acad-s ./UCBlock_test BSPar-DP-BX-master.txt > log/batch-acad-s-master.out 2>&1 < /dev/null &
+nohup env REL=, verbose=1 OPENBLAS_NUM_THREADS=1 BATCH_STATUS_FILE=log/batch-acad-s-subproblem.status bash batches/batch-acad-s ./UCBlock_test BSPar-DP-BX-subproblem.txt > log/batch-acad-s-subproblem.out 2>&1 < /dev/null &
+```
+
+Each process tests the same 15 instances (10, 20 and 50 units, seeds 1–5).
+Each configuration compares one `BranchAndXSolver` with `GRBMILPSolver`,
+with a four-hour time limit for the tree (`dblMaxTime 14400`) and five minutes
+per node relaxation (`dblMaxTime 300` in `LDRSCfg-DP.txt`). These limits also
+apply to the ML variant. The inner BundleSolver receives the remaining node
+budget. The solver defaults remain unlimited when no time limit is configured.
+The reference Gurobi MIP runs with
+a 600-second (ten-minute) limit per instance and `Threads 1`.
+Both use exact DP oracles, branch only on `u_thermal` and inherit the same
+settings from `BXLDCfg-DP.txt` / `LDRSCfg-DP.txt`; the master variant sets
+`intApplyStrategy` to 0 and repeats both time limits explicitly in its
+`-master.txt` configurations, while the subproblem variant uses strategy 1.
+`REL=,` declares both solvers exact for the original problem, overriding the
+battery's default relaxation marker for its second solver. `verbose=1`
+prints per-solver bounds, status and times. The runs stop on a failed test.
+
+Follow their output with:
+
+```bash
+tail -f log/batch-acad-s-master.out log/batch-acad-s-subproblem.out
+```
+
+The final `ESITO FINALE` line reports `OK` only when all 15 tests pass,
+`ERRORI` on a nonzero exit, and `INCOMPLETO` if any runs were skipped.
+The optional `BATCH_STATUS_FILE` receives `IN CORSO` at startup and the final
+summary on exit; abrupt termination such as SIGKILL leaves `IN CORSO`.
+Check both summaries with `cat log/batch-acad-s-*.status`.
+Solver time limits are accepted outcomes when the tester validates their bounds;
+`OK` means the checks passed, without requiring proven optimality.
+
 ## The scenarios of a unit commitment, and their reduction
 
 `UCScenarioGenerator` reads a unit commitment instance and writes a set of

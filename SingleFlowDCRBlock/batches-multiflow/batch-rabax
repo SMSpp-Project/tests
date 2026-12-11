@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+suite="$(cd -- "$(dirname -- "$0")/.." && pwd)"
+project="$(cd -- "$suite/../.." && pwd)"
+case ${1:-} in
+ build)
+  build_dir="${2:-$project/build}"
+  local_deps=()
+  if [[ $# -ge 2 ]]; then
+   # An isolated benchmark build needs only the requested solver chain.
+   while read -r option; do local_deps+=("-D${option#*(}=OFF"); done \
+    < <(rg -o 'smspp_option\(BUILD_[A-Za-z0-9_]+' "$project/CMakeLists.txt")
+   for backend in CPLEX SCIP HiGHS PIPS DAQP qpOASES Clarabel MOSEK ProxQP PIQP OSQP qpmad quadprog HPIPM PERMON; do
+    local_deps+=("-DMILPSolver_USE_$backend=OFF")
+   done
+  fi
+  for dep in pbefs ads fastflow; do
+   if [[ -d "$project/build/_deps/$dep-src" ]]; then
+    local_deps+=("-DFETCHCONTENT_SOURCE_DIR_${dep^^}=$project/build/_deps/$dep-src")
+   fi
+  done
+  cmake -S "$project" -B "$build_dir" -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON "${local_deps[@]}" -DBUILD_tests=ON \
+   -DBUILD_SingleFlowDCRBlock=ON -DBUILD_BranchAndXSolver=ON \
+   -DBUILD_LagrangianDualSolver=ON -DBUILD_BundleSolver=ON \
+   -DBUILD_MILPSolver=ON -DMILPSolver_USE_GUROBI=ON
+  exec cmake --build "$build_dir" --target MultiFlowDCRBlock_test -j4
+  ;;
+ --background)
+  shift
+  mkdir -p "$suite/log/multiflow-launch"
+  launch="$(mktemp -d "$suite/log/multiflow-launch/launch-XXXXXXXX")"
+  nohup setsid python3 -u "$suite/run_multiflow_rabax.py" "$@" > "$launch/console.log" 2>&1 < /dev/null &
+  pid=$!
+  printf '%s\n' "$pid" > "$launch/pid"
+  printf 'PID: %s\nConsole: %s\nStop: kill -TERM %s\n' "$pid" "$launch/console.log" "$pid"
+  ;;
+ *) exec python3 -u "$suite/run_multiflow_rabax.py" "$@" ;;
+esac

@@ -104,6 +104,8 @@ Index N = 100;                         // number of items
 static constexpr Index rangeW = 100;   // range values of weights
 static constexpr double rangeP = 100;  // range values of profits
 
+bool parallel_solvers = false;     // run registered solvers with compute_async()
+
 // when have_ref is true (the Pisinger mode, see -C / run_pisinger()),
 // CrossCheckSolvers additionally checks the optimum against the published
 // reference value ref_opt
@@ -181,7 +183,8 @@ bool CrossCheckSolvers( void )
 
  const double ref = have_ref ? ref_opt
                   : std::numeric_limits< double >::quiet_NaN();
- if( ! SolveAll( BKB , classify , ref , 2e-06 ) )
+ if( ! SolveAll( BKB , classify , ref , 2e-06 , nullptr , nullptr , nullptr ,
+                 nullptr , nullptr , nullptr , nullptr , parallel_solvers ) )
   return( false );
 
  // BinaryKnapsackBlock-specific self-consistency: every feasible exact
@@ -356,6 +359,7 @@ static bool run_pisinger( const std::string & csv , const std::string & sconf )
 long int seed = 123123;     // seed
 Index wchg = 127;           // what to change, coded bit-wise
 Index n_repeat = 100;       // number of repetitions
+int weight_scale = 1;       // multiply every sampled weight by this factor
 double delta = 0.01;        // capacity parameter
 double nW = 0.1;            // percentage of negative weights
 double nP = 0.1;            // percentage of negative profits
@@ -368,6 +372,8 @@ std::string pisinger_csv;   // if set (-C), test these Pisinger instances vs z
 static bool process_specific_arg( int opt )
 {
  switch( opt ) {
+  case( 's' ): Str2Sthg( optarg , weight_scale ); return( true );
+  case( 'J' ): parallel_solvers = true;          return( true );
   case( 'e' ): Str2Sthg( optarg , seed );      return( true );
   case( 'k' ): Str2Sthg( optarg , wchg );      return( true );
   case( 'N' ): Str2Sthg( optarg , N );         return( true );
@@ -400,8 +406,10 @@ int main( int argc , char **argv )
 
  docopt_desc = "SMS++ BinaryKnapsackBlock test.\n";
  filename_optional = true;
- short_opts += "e:k:N:n:d:W:P:i:M:C:";
+ short_opts += "Js:e:k:N:n:d:W:P:i:M:C:";
  const std::vector< option > my_opts = {
+   { "parallel-solvers", no_argument, nullptr, 'J' } ,
+   { "weight-scale", required_argument, nullptr, 's' } ,
    { "seed"   , required_argument , nullptr , 'e' } ,
    { "wchg"   , required_argument , nullptr , 'k' } ,
    { "nvar"   , required_argument , nullptr , 'N' } ,
@@ -414,7 +422,9 @@ int main( int argc , char **argv )
    { "csv"    , required_argument , nullptr , 'C' } };
  long_opts.insert( std::prev( long_opts.end() ) ,
                    my_opts.begin() , my_opts.end() );
- help += "  -e, --seed <n>                  pseudo-random generator seed\n"
+ help += "  -s, --weight-scale <n>          positive integer weight multiplier [1]\n"
+         "  -J, --parallel-solvers          run registered solvers concurrently with compute_async\n"
+         "  -e, --seed <n>                  pseudo-random generator seed\n"
          "  -k, --wchg <bits>               what to change, bit-wise [127]:\n"
          "                                    1 sense, 2 capacity, 4 "
          "profits,\n"
@@ -449,6 +459,11 @@ int main( int argc , char **argv )
 
  // sanity checks - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
  
+ if( weight_scale < 1 ) {
+  cerr << "error: weight-scale must be a positive integer" << endl;
+  return( 1 );
+  }
+
  if( ( delta < 0 ) || ( delta > 1 ) ) {
   cerr << "error: delta must be in [ 0 , 1 ]" << endl;
   exit( 1 ); 
@@ -490,7 +505,8 @@ int main( int argc , char **argv )
  #if( LOG_LEVEL > 1 )
   cout << "seed = " << seed << " ~ N = " << N << " ~ n_repeat " << n_repeat
        << " ~ delta = " << delta << endl;
-  cout << "W in [ " << minW << " , " << maxW << " ] ~ P in [ " << minP
+  cout << "W in [ " << double( minW ) * weight_scale << " , "
+       << double( maxW ) * weight_scale << " ] ~ P in [ " << minP
        << " , " << maxP << " ] ~ nI = " << nI << endl;
 
   cout << endl << "Modifications: " << endl;
@@ -532,11 +548,11 @@ int main( int argc , char **argv )
  vector< bool > I( N );               // vector of integrality
  double C;                            // Capacity of the Knapsack
 
- int totWp = 0;                       // total sum of the positive weights
- int totWn = 0;                       // total sum of the negative weights
+ double totWp = 0;                    // total sum of the positive weights
+ double totWn = 0;                    // total sum of the negative weights
 
  for( Index i = 0 ; i < N ; i++ ) {
-  W[ i ] = dist_W( rg );      
+  W[ i ] = double( dist_W( rg ) ) * weight_scale;
   P[ i ] = dist_P( rg );
   I[ i ] = ( dist_I( rg ) < nI );   
   if( W[ i ] > 0 )                     // update totWn and totWp
@@ -695,7 +711,7 @@ int main( int argc , char **argv )
 
     vector< double > nW( m );                 // generate new weights
     for( auto & w : nW )  
-     w = dist_W( rg );
+     w = double( dist_W( rg ) ) * weight_scale;
 
     if( dis( rg ) < 0.5 ) {                   // ranged modification
      Range rng = generateRange( m );

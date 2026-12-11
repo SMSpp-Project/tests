@@ -1,0 +1,2 @@
+# Overlay on Gurobi.prm after a numerical failure or incompatible bound.
+BarQCPConvTol 1e-11

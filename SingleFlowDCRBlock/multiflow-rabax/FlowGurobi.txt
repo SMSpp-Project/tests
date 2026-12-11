@@ -1,0 +1,17 @@
+ComputeConfig
+1
+3
+intMaxThread 1
+intLogVerb 1
+intCertificateMaxNodes 128
+4
+dblMaxTime 1e100
+dblRelAcc 1e-08
+dblAbsAcc 1e-08
+dblCertificateMaxTime 1
+1
+strGurobiParameters NativeGurobi.prm
+0
+0
+0
+*

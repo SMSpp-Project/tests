@@ -18,11 +18,12 @@ ComputeConfig # exact type of the ComputeConfig object
 intSolveMethod 0  # depth-first [see SolveMethod]
 intMaxThread   1  # one thread
 
-2  # number of double parameters
+3  # number of double parameters
 
 # now all the double parameters
 dblAbsAcc 1e-6
 dblRelAcc 1e-6
+dblMaxTime 14400  # 4 hours per solve
 
 # now all the double parameters
 # [none]

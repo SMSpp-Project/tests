@@ -12,6 +12,7 @@ if (NOT hasParent)
     find_package(MILPSolver)
     find_package(LagrangianDualSolver)
     find_package(BundleSolver)
+    find_package(BranchAndXSolver)
     find_package(SubGradSolver)
     find_package(BranchAndXSolver)
 endif ()
@@ -38,6 +39,12 @@ if (TARGET SMS++::MultiKnapsackAssignBlock)
     endif ()
     target_link_libraries(MultiKnapsackAssignBlock_test
                           PRIVATE SMS++::BranchAndXSolver)
+
+    # BSPar-BX.txt uses the Lagrangian relaxation at the search nodes.
+    if (TARGET SMS++::BranchAndXSolver)
+        target_link_libraries(MultiKnapsackAssignBlock_test
+                              PRIVATE SMS++::BranchAndXSolver)
+    endif ()
 
     smspp_install(MultiKnapsackAssignBlock_test)
 

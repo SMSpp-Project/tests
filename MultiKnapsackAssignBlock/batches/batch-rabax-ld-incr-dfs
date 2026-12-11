@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Usage: batch-rabax-ld-incr-dfs [executable [BlockSolverConfig [log file]]]
+# Outer RABaX + Lagrangian relaxation, branching in the subproblems.
+# Each knapsack oracle: RABaX + serial DFS + incremental greedy relaxation.
+# Default: 12 distributed MKAP instances, automatically cross-checked vs MIP.
+# Optional filters: MKAP_ITEMS, MKAP_CASES, MKAP_CORRELATIONS, MKAP_DATA_DIR.
+# Use verbose=1 for per-solver timing/bounds, verbose=2 for parameters.
+here="$(cd "$(dirname "$0")" && pwd)"
+DEFAULT_PAR=BSPar-rabax-ld-incr-dfs.txt
+source "$here/mkap_rabax_common.sh"

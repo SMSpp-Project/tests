@@ -1,0 +1,31 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# BSPar-rabax-ld-incr-dfs.txt
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+#
+# Cross-check the integer MKAP: outer RABaX with Lagrangian bounds
+# versus the monolithic Gurobi MIP. RABaX: five hours; reference MIP: five minutes.
+# Each knapsack RABaX oracle uses serial DFS, capped at five minutes.
+# Branching fixes the variables in the knapsack subproblems.
+# Both top-level Solver solve the integer problem: no relaxation flags.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig # exact type of the Configuration object
+
+1  # differential configuration
+
+2  # number of Solver
+
+# now all the Solver names
+BranchAndXSolver
+GRBMILPSolver
+
+2  # number of ComputeConfig
+
+# now all the ComputeConfig
+*BXLDCfg-rabax-incr-dfs.txt
+*MILPCfg-rabax.txt
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# END BSPar-rabax-ld-incr-dfs.txt
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

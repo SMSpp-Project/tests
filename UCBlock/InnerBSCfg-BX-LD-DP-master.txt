@@ -1,0 +1,22 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - InnerBSCfg-BX-LD-DP-master.txt  - - - - - - - - - - - -
+#
+# Node relaxation for branching in the master with exact DP oracles.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig
+
+1  # differential
+
+1  # solver names
+LagrangianDualRelaxationSolver
+
+1  # ComputeConfig entries
+
+*LDRSCfg-DP-master.txt
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - END InnerBSCfg-BX-LD-DP-master.txt  - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

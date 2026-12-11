@@ -1,0 +1,1019 @@
+input	classification	status	lb	ub	seconds
+giul39_1/event1/PPH_benders/iter2_call69.nc4	stop_time	11	18823.775070106105	18824.785340061502	2.011181695
+giul39_1/event1/PPH_benders/iter2_call70.nc4	stop_time	11	42672.65675249394	42674.69511624025	2.024742557
+giul39_1/event1/PPH_gurobi/iter3_call189.nc4	stop_time	11	18823.778953348792	18824.78727281581	2.006746283
+giul39_1/event1/PPH_gurobi/iter3_call190.nc4	stop_time	11	42672.664843474566	42674.699161026656	2.026227527
+giul39_1/event1/PPH_gurobi/iter3_call209.nc4	stop_time	11	18840.36298037008	18841.368225099937	2.016644752
+giul39_1/event1/PPH_gurobi/iter3_call210.nc4	stop_time	11	42707.3749256511	42709.41572521472	2.013782072
+giul39_2/event1/PPH_benders/iter6_call96.nc4	stop_time	11	110486.55514201676	110489.05904468587	2.024210129
+giul39_2/event1/PPH_benders/iter7_call108.nc4	stop_time	11	110496.8926501981	110499.40012812108	2.014837146
+giul39_2/event1/PPH_benders/iter8_call120.nc4	stop_time	11	110507.23175154788	110509.8401362063	2.036488612
+giul39_2/event1/PPH_benders/iter9_call132.nc4	stop_time	11	110517.55331419577	110520.06272657122	2.007976869
+giul39_2/event1/PPH_gurobi/iter1_call71.nc4	stop_time	11	26420.211375117287	26420.297594841737	2.031319189
+giul39_2/event1/PPH_gurobi/iter1_call76.nc4	stop_time	11	29694.499630917104	29694.607165778	2.020188672
+giul39_4/event1/PPH_benders/iter0_call42.nc4	stop_time	11	139098.69849321985	139098.84527352476	2.001011441
+giul39_4/event1/PPH_benders/iter1_call47.nc4	watchdog_timeout				
+giul39_4/event1/PPH_benders/iter1_call55.nc4	stop_time	11	5851969.50754489	5852056.136921718	2.016655551
+giul39_4/event1/PPH_benders/iter1_call62.nc4	watchdog_timeout				
+giul39_4/event1/PPH_benders/iter1_call72.nc4	stop_time	11	64773.71567175041	64775.70216736905	2.001769242
+giul39_4/event1/PPH_benders/iter2_call87.nc4	stop_time	11	64773.71567175041	64775.70216736905	2.008419636
+giul39_4/event1/PPH_benders/iter3_call102.nc4	stop_time	11	64773.71567175041	64775.70216736905	2.003725319
+giul39_4/event1/PPH_benders/iter3_call93.nc4	watchdog_timeout				
+giul39_4/event1/PPH_benders/iter4_call117.nc4	stop_time	11	64773.715671771584	64775.7021673796	2.01229165
+giul39_4/event1/PPH_gurobi/iter1_call30.nc4	watchdog_timeout				
+giul39_4/event1/PPH_gurobi/iter1_call33.nc4	watchdog_timeout				
+giul39_4/event1/PPH_gurobi/iter2_call46.nc4	watchdog_timeout				
+giul39_5/event1/PPH_gurobi/iter1_call68.nc4	watchdog_timeout				
+giul39_6/event1/PPH_benders/iter1_call23.nc4	watchdog_timeout				
+giul39_6/event1/PPH_gurobi/iter1_call23.nc4	watchdog_timeout				
+janos-us-ca_1/event1/PPH_benders/iter0_call41.nc4	stop_time	11	46304.88010642583	46306.99030582573	2.011968989
+janos-us-ca_1/event1/PPH_benders/iter0_call56.nc4	stop_time	11	27849.829625937542	27851.16486775149	2.000812952
+janos-us-ca_1/event1/PPH_benders/iter0_call62.nc4	stop_time	11	50152.136009696354	50154.886065927756	2.013818235
+janos-us-ca_1/event1/PPH_benders/iter0_call77.nc4	stop_time	11	27849.829625937542	27851.16486775149	2.00426078
+janos-us-ca_1/event1/PPH_benders/iter0_call83.nc4	stop_time	11	50152.136009696354	50154.886065927756	2.012293094
+janos-us-ca_1/event1/PPH_benders/iter1_call105.nc4	stop_time	11	31596.67885951604	31598.354636245236	2.013344238
+janos-us-ca_1/event1/PPH_benders/iter1_call111.nc4	stop_time	11	53038.09781613349	53041.213163424545	2.009752387
+janos-us-ca_1/event1/PPH_benders/iter2_call124.nc4	stop_time	11	26705.64948140159	28706.48480849353	2.006956729
+janos-us-ca_1/event1/PPH_benders/iter2_call125.nc4	stop_time	11	26406.157101441884	27397.899190994438	2.022227903
+janos-us-ca_1/event1/PPH_benders/iter2_call126.nc4	stop_time	11	19361.95539038673	19362.423502486712	2.01490274
+janos-us-ca_1/event1/PPH_benders/iter2_call132.nc4	stop_time	11	49432.86532266675	49435.753838539466	2.007163721
+janos-us-ca_1/event1/PPH_benders/iter3_call143.nc4	stop_time	11	182612.75170793463	182617.37400935302	2.032566959
+janos-us-ca_1/event1/PPH_benders/iter3_call147.nc4	stop_time	11	30939.144046973706	30940.781571944328	2.010928004
+janos-us-ca_1/event1/PPH_benders/iter3_call153.nc4	stop_time	11	52409.18207449903	52412.308135477186	2.006769745
+janos-us-ca_1/event1/PPH_benders/iter4_call164.nc4	stop_time	11	178129.51324493985	178134.01459864023	2.026791247
+janos-us-ca_1/event1/PPH_benders/iter4_call166.nc4	stop_time	11	27724.32420143768	29361.795320390433	2.002447824
+janos-us-ca_1/event1/PPH_benders/iter4_call167.nc4	stop_time	11	24992.668725144656	24994.14316126568	2.004323
+janos-us-ca_1/event1/PPH_benders/iter4_call168.nc4	stop_time	11	19957.39049425944	19958.323873319827	2.00997827
+janos-us-ca_1/event1/PPH_benders/iter4_call174.nc4	stop_time	11	54886.02212748327	54889.070145416335	2.018318558
+janos-us-ca_1/event1/PPH_benders/iter5_call185.nc4	stop_time	11	241164.96570947298	247519.58221146427	2.000915162
+janos-us-ca_1/event1/PPH_benders/iter5_call189.nc4	stop_time	11	30802.036841149442	30803.657786110736	2.014702646
+janos-us-ca_1/event1/PPH_benders/iter5_call195.nc4	stop_time	11	57253.50705950854	57256.569766872315	2.019007157
+janos-us-ca_1/event1/PPH_benders/iter6_call206.nc4	stop_time	11	278149.10910046723	297836.4666435778	2.003104954
+janos-us-ca_1/event1/PPH_benders/iter6_call208.nc4	stop_time	11	26397.180388098353	28397.375170346146	2.009894118
+janos-us-ca_1/event1/PPH_benders/iter6_call209.nc4	stop_time	11	26129.594577471442	27397.8991909973	2.018277217
+janos-us-ca_1/event1/PPH_benders/iter6_call210.nc4	stop_time	11	19081.551283325636	19081.697941378763	2.004680415
+janos-us-ca_1/event1/PPH_benders/iter6_call216.nc4	stop_time	11	59537.48282468982	59540.724816472386	2.010886423
+janos-us-ca_1/event1/PPH_benders/iter7_call227.nc4	stop_time	11	278355.92122060235	298437.0064653009	2.003161053
+janos-us-ca_1/event1/PPH_benders/iter7_call230.nc4	stop_time	11	35372.474156726275	35375.15038672018	2.019808898
+janos-us-ca_1/event1/PPH_benders/iter7_call231.nc4	stop_time	11	30766.546463723178	30768.161135890765	2.017695068
+janos-us-ca_1/event1/PPH_benders/iter7_call237.nc4	stop_time	11	61758.5988867999	61761.9732786246	2.004526242
+janos-us-ca_1/event1/PPH_benders/iter8_call248.nc4	stop_time	11	438251.26202926436	514315.9380515255	2.001236206
+janos-us-ca_1/event1/PPH_benders/iter8_call250.nc4	stop_time	11	27724.43520765427	29308.02484723221	2.002155799
+janos-us-ca_1/event1/PPH_benders/iter8_call251.nc4	stop_time	11	24944.537007627296	24946.00136559621	2.011969908
+janos-us-ca_1/event1/PPH_benders/iter8_call252.nc4	stop_time	11	19908.466179148807	19909.39022543258	2.013782233
+janos-us-ca_1/event1/PPH_benders/iter8_call258.nc4	stop_time	11	63933.47261122175	63937.01503133208	2.001319797
+janos-us-ca_1/event1/PPH_benders/iter9_call267.nc4	watchdog_timeout				
+janos-us-ca_1/event1/PPH_benders/iter9_call269.nc4	stop_time	11	438977.6939806534	515330.07381377346	2.000419925
+janos-us-ca_1/event1/PPH_benders/iter9_call271.nc4	stop_time	11	27724.4352077159	29308.02484723221	2.002522004
+janos-us-ca_1/event1/PPH_benders/iter9_call272.nc4	stop_time	11	24944.537007627296	24946.00136559621	2.003308715
+janos-us-ca_1/event1/PPH_benders/iter9_call273.nc4	stop_time	11	19908.466179148807	19909.39022543258	2.002621125
+janos-us-ca_1/event1/PPH_benders/iter9_call279.nc4	stop_time	11	66076.00054597494	66079.734003441	2.001306627
+janos-us-ca_1/event1/PPH_gurobi/iter0_call117.nc4	stop_time	11	34301.879286131094	34304.00797956925	2.001016843
+janos-us-ca_1/event1/PPH_gurobi/iter0_call118.nc4	stop_time	11	34395.715554259994	34397.89919093897	2.012795458
+janos-us-ca_1/event1/PPH_gurobi/iter0_call119.nc4	stop_time	11	27484.131173963873	27485.367408102597	2.015439906
+janos-us-ca_1/event1/PPH_gurobi/iter0_call138.nc4	stop_time	11	34301.88652010019	34304.011605721724	2.007574265
+janos-us-ca_1/event1/PPH_gurobi/iter0_call139.nc4	stop_time	11	34395.72197037945	34397.89919093897	2.005332523
+janos-us-ca_1/event1/PPH_gurobi/iter0_call140.nc4	stop_time	11	27484.131173963873	27485.367408102597	2.008267684
+janos-us-ca_1/event1/PPH_gurobi/iter0_call159.nc4	stop_time	11	34301.88652010019	34304.011605721724	2.011296547
+janos-us-ca_1/event1/PPH_gurobi/iter0_call160.nc4	stop_time	11	34395.72197037945	34397.89919093897	2.00301828
+janos-us-ca_1/event1/PPH_gurobi/iter0_call161.nc4	stop_time	11	27484.131173963873	27485.367408102597	2.012718657
+janos-us-ca_1/event1/PPH_gurobi/iter0_call180.nc4	stop_time	11	34301.88652010019	34304.011605721724	2.002885629
+janos-us-ca_1/event1/PPH_gurobi/iter0_call181.nc4	stop_time	11	34395.72197037945	34397.89919093897	2.003754511
+janos-us-ca_1/event1/PPH_gurobi/iter0_call182.nc4	stop_time	11	27484.131173963873	27485.367408102597	2.008079842
+janos-us-ca_1/event1/PPH_gurobi/iter0_call201.nc4	stop_time	11	34301.88652010019	34304.011605721724	2.017156269
+janos-us-ca_1/event1/PPH_gurobi/iter0_call202.nc4	stop_time	11	34395.72197037945	34397.89919093897	2.016392739
+janos-us-ca_1/event1/PPH_gurobi/iter0_call203.nc4	stop_time	11	27484.12522118204	27485.364431438313	2.004150816
+janos-us-ca_1/event1/PPH_gurobi/iter0_call222.nc4	stop_time	11	34301.88007499745	34304.008375002224	2.003287094
+janos-us-ca_1/event1/PPH_gurobi/iter0_call223.nc4	stop_time	11	34395.71625393965	34397.89919093897	2.009697364
+janos-us-ca_1/event1/PPH_gurobi/iter0_call224.nc4	stop_time	11	27484.12522118204	27485.364431438313	2.003607408
+janos-us-ca_1/event1/PPH_gurobi/iter0_call243.nc4	stop_time	11	34301.88007499745	34304.008375002224	2.011575251
+janos-us-ca_1/event1/PPH_gurobi/iter0_call244.nc4	stop_time	11	34395.71625393965	34397.89919093897	2.017353182
+janos-us-ca_1/event1/PPH_gurobi/iter0_call245.nc4	stop_time	11	27484.12522118204	27485.364431438313	2.000660857
+janos-us-ca_1/event1/PPH_gurobi/iter0_call264.nc4	stop_time	11	34301.88007499745	34304.008375002224	2.016060234
+janos-us-ca_1/event1/PPH_gurobi/iter0_call265.nc4	stop_time	11	34395.71625393965	34397.89919093897	2.014090316
+janos-us-ca_1/event1/PPH_gurobi/iter0_call266.nc4	stop_time	11	27484.12522118204	27485.364431438313	2.000562725
+janos-us-ca_1/event1/PPH_gurobi/iter0_call285.nc4	stop_time	11	34301.88007499745	34304.008375002224	2.002465162
+janos-us-ca_1/event1/PPH_gurobi/iter0_call286.nc4	stop_time	11	34395.71625393965	34397.89919093897	2.020129091
+janos-us-ca_1/event1/PPH_gurobi/iter0_call287.nc4	stop_time	11	27484.12522118204	27485.364431438313	2.004344988
+janos-us-ca_1/event1/PPH_gurobi/iter0_call306.nc4	stop_time	11	34301.88007499745	34304.008375002224	2.008441766
+janos-us-ca_1/event1/PPH_gurobi/iter0_call307.nc4	stop_time	11	34395.71625393965	34397.89919093897	2.003516516
+janos-us-ca_1/event1/PPH_gurobi/iter0_call308.nc4	stop_time	11	27484.12522118204	27485.364431438313	2.013748921
+janos-us-ca_1/event1/PPH_gurobi/iter0_call327.nc4	stop_time	11	34301.88007499745	34304.008375002224	2.017609275
+janos-us-ca_1/event1/PPH_gurobi/iter0_call328.nc4	stop_time	11	34395.71625393965	34397.89919093897	2.016679762
+janos-us-ca_1/event1/PPH_gurobi/iter0_call329.nc4	stop_time	11	27484.12522118204	27485.364431438313	2.009183956
+janos-us-ca_1/event1/PPH_gurobi/iter0_call348.nc4	stop_time	11	34301.88007499745	34304.008375002224	2.009485301
+janos-us-ca_1/event1/PPH_gurobi/iter0_call349.nc4	stop_time	11	34395.71625393965	34397.89919093897	2.014412359
+janos-us-ca_1/event1/PPH_gurobi/iter0_call35.nc4	stop_time	11	27494.133923906345	27495.38887739263	2.008608678
+janos-us-ca_1/event1/PPH_gurobi/iter0_call350.nc4	stop_time	11	27484.12522118204	27485.364431438313	2.011812234
+janos-us-ca_1/event1/PPH_gurobi/iter0_call369.nc4	stop_time	11	34301.88007499745	34304.008375002224	2.006289525
+janos-us-ca_1/event1/PPH_gurobi/iter0_call370.nc4	stop_time	11	34395.71625393965	34397.89919093897	2.013333774
+janos-us-ca_1/event1/PPH_gurobi/iter0_call371.nc4	stop_time	11	27484.12522118204	27485.364431438313	2.000168298
+janos-us-ca_1/event1/PPH_gurobi/iter0_call390.nc4	stop_time	11	34301.88007499745	34304.008375002224	2.006847193
+janos-us-ca_1/event1/PPH_gurobi/iter0_call391.nc4	stop_time	11	34395.71625393965	34397.89919093897	2.005486344
+janos-us-ca_1/event1/PPH_gurobi/iter0_call392.nc4	stop_time	11	27484.12522118204	27485.364431438313	2.015747039
+janos-us-ca_1/event1/PPH_gurobi/iter0_call411.nc4	stop_time	11	34301.88007499745	34304.008375002224	2.014750194
+janos-us-ca_1/event1/PPH_gurobi/iter0_call412.nc4	stop_time	11	34395.71625393965	34397.89919093897	2.019977897
+janos-us-ca_1/event1/PPH_gurobi/iter0_call413.nc4	stop_time	11	27484.12522118204	27485.364431438313	2.011343126
+janos-us-ca_1/event1/PPH_gurobi/iter0_call432.nc4	stop_time	11	34301.88007499745	34304.008375002224	2.014574771
+janos-us-ca_1/event1/PPH_gurobi/iter0_call433.nc4	stop_time	11	34395.71625393965	34397.89919093897	2.00240635
+janos-us-ca_1/event1/PPH_gurobi/iter0_call434.nc4	stop_time	11	27484.12522118204	27485.364431438313	2.004476479
+janos-us-ca_1/event1/PPH_gurobi/iter0_call54.nc4	stop_time	11	34086.99345541241	34089.11299012566	2.003952822
+janos-us-ca_1/event1/PPH_gurobi/iter0_call55.nc4	stop_time	11	34205.05081184246	34207.263274575416	2.000792647
+janos-us-ca_1/event1/PPH_gurobi/iter0_call56.nc4	stop_time	11	27483.87136095952	27485.104731617237	2.003636487
+janos-us-ca_1/event1/PPH_gurobi/iter0_call75.nc4	stop_time	11	34301.60522015588	34303.729940837366	2.008670088
+janos-us-ca_1/event1/PPH_gurobi/iter0_call76.nc4	stop_time	11	34395.47247331688	34397.678241735346	2.008044629
+janos-us-ca_1/event1/PPH_gurobi/iter0_call77.nc4	stop_time	11	27483.871361593476	27485.104731934247	2.000053436
+janos-us-ca_1/event1/PPH_gurobi/iter0_call96.nc4	stop_time	11	34301.85328628469	34303.974852660474	2.009583381
+janos-us-ca_1/event1/PPH_gurobi/iter0_call97.nc4	stop_time	11	34395.69249387427	34397.89096959646	2.002136126
+janos-us-ca_1/event1/PPH_gurobi/iter0_call98.nc4	stop_time	11	27484.12449257414	27485.36406710087	2.016843423
+janos-us-ca_1/event1/PPH_gurobi/iter1_call465.nc4	watchdog_timeout				
+janos-us-ca_1/event1/PPH_gurobi/iter1_call471.nc4	stop_time	11	42042.65212100244	42044.564798871565	2.000249549
+janos-us-ca_1/event1/PPH_gurobi/iter1_call472.nc4	stop_time	11	42468.17972633472	42470.367911959125	2.01877734
+janos-us-ca_1/event1/PPH_gurobi/iter1_call486.nc4	stop_time	11	25397.89019123933	27397.89789866173	2.017803306
+janos-us-ca_1/event1/PPH_gurobi/iter1_call492.nc4	stop_time	11	42063.26642667221	42065.1893136361	2.01100409
+janos-us-ca_1/event1/PPH_gurobi/iter1_call493.nc4	stop_time	11	42486.39464877114	42488.63975916659	2.001502896
+janos-us-ca_1/event1/PPH_gurobi/iter1_call507.nc4	stop_time	11	25397.89015771671	27397.89788190041	2.006232323
+janos-us-ca_1/event1/PPH_gurobi/iter1_call513.nc4	stop_time	11	42063.26642667221	42065.1893136361	2.020130459
+janos-us-ca_1/event1/PPH_gurobi/iter1_call514.nc4	stop_time	11	42486.39464877114	42488.63975916659	2.012156257
+janos-us-ca_1/event1/PPH_gurobi/iter1_call528.nc4	stop_time	11	25397.89016183437	27397.89788395925	2.016321615
+janos-us-ca_1/event1/PPH_gurobi/iter1_call534.nc4	stop_time	11	42063.27439431639	42065.19329840775	2.014894814
+janos-us-ca_1/event1/PPH_gurobi/iter1_call535.nc4	stop_time	11	42486.401690418235	42488.66935149336	2.013259192
+janos-us-ca_1/event1/PPH_gurobi/iter1_call549.nc4	stop_time	11	25397.890150756084	27397.897878420106	2.009957905
+janos-us-ca_1/event1/PPH_gurobi/iter1_call555.nc4	stop_time	11	42063.27439431639	42065.19329840775	2.004418427
+janos-us-ca_1/event1/PPH_gurobi/iter1_call556.nc4	stop_time	11	42486.401690418235	42488.66935149336	2.013215211
+janos-us-ca_1/event1/PPH_gurobi/iter1_call570.nc4	stop_time	11	25397.890145380243	27397.897875732182	2.019743683
+janos-us-ca_1/event1/PPH_gurobi/iter1_call576.nc4	stop_time	11	42063.27439431639	42065.19329840775	2.016252693
+janos-us-ca_1/event1/PPH_gurobi/iter1_call577.nc4	stop_time	11	42486.401690418235	42488.66935149336	2.00175814
+janos-us-ca_1/event1/PPH_gurobi/iter1_call591.nc4	stop_time	11	25397.89015449747	27397.8978802908	2.008823379
+janos-us-ca_1/event1/PPH_gurobi/iter1_call597.nc4	stop_time	11	42063.27439431639	42065.19329840775	2.018498875
+janos-us-ca_1/event1/PPH_gurobi/iter1_call598.nc4	stop_time	11	42486.401690418235	42488.66935149336	2.014178874
+janos-us-ca_1/event1/PPH_gurobi/iter1_call612.nc4	stop_time	11	25397.890146381997	27397.897876233055	2.001045219
+janos-us-ca_1/event1/PPH_gurobi/iter1_call618.nc4	stop_time	11	42063.27439431639	42065.19329840775	2.004270245
+janos-us-ca_1/event1/PPH_gurobi/iter1_call619.nc4	stop_time	11	42486.401690418235	42488.66935149336	2.013689268
+janos-us-ca_1/event1/PPH_gurobi/iter1_call633.nc4	stop_time	11	25397.890149409384	27397.897877746753	2.018276822
+janos-us-ca_1/event1/PPH_gurobi/iter1_call639.nc4	stop_time	11	42063.27439431639	42065.19329840775	2.013490235
+janos-us-ca_1/event1/PPH_gurobi/iter1_call640.nc4	stop_time	11	42486.401690418235	42488.66935149336	2.002848574
+janos-us-ca_1/event1/PPH_gurobi/iter1_call654.nc4	stop_time	11	25397.890145037312	27397.89787556072	2.012761194
+janos-us-ca_1/event1/PPH_gurobi/iter1_call660.nc4	stop_time	11	42063.27439431639	42065.19329840775	2.015193978
+janos-us-ca_1/event1/PPH_gurobi/iter1_call661.nc4	stop_time	11	42486.401690418235	42488.66935149336	2.011924152
+janos-us-ca_1/event1/PPH_gurobi/iter1_call675.nc4	stop_time	11	25397.890147024056	27397.897876554085	2.00680738
+janos-us-ca_1/event1/PPH_gurobi/iter1_call681.nc4	stop_time	11	42063.27439431639	42065.19329840775	2.01954953
+janos-us-ca_1/event1/PPH_gurobi/iter1_call682.nc4	stop_time	11	42486.401690418235	42488.66935149336	2.019550989
+janos-us-ca_1/event1/PPH_gurobi/iter1_call696.nc4	stop_time	11	25397.890152364456	27397.897879224296	2.022250008
+janos-us-ca_1/event1/PPH_gurobi/iter1_call702.nc4	stop_time	11	42063.27439431639	42065.19329840775	2.000592333
+janos-us-ca_1/event1/PPH_gurobi/iter1_call703.nc4	stop_time	11	42486.401690418235	42488.66935149336	2.005350029
+janos-us-ca_1/event1/PPH_gurobi/iter1_call717.nc4	stop_time	11	25397.89015028456	27397.89787818434	2.017223967
+janos-us-ca_1/event1/PPH_gurobi/iter1_call723.nc4	stop_time	11	42063.27439431639	42065.19329840775	2.002452108
+janos-us-ca_1/event1/PPH_gurobi/iter1_call724.nc4	stop_time	11	42486.401690418235	42488.66935149336	2.014279795
+janos-us-ca_1/event1/PPH_gurobi/iter2_call738.nc4	watchdog_timeout				
+janos-us-ca_1/event1/PPH_gurobi/iter2_call744.nc4	stop_time	11	36214.8297224504	36217.31513289535	2.010346439
+janos-us-ca_1/event1/PPH_gurobi/iter2_call745.nc4	stop_time	11	34616.76656050128	34619.41851224057	2.021104371
+janos-us-ca_1/event1/PPH_gurobi/iter2_call746.nc4	stop_time	11	29964.53640975424	29966.11337078431	2.002851613
+janos-us-ca_1/event1/PPH_gurobi/iter2_call751.nc4	stop_time	11	42063.27439431639	42065.19329840775	2.00967699
+janos-us-ca_1/event1/PPH_gurobi/iter2_call752.nc4	stop_time	11	42486.401690418235	42488.66935149336	2.014390286
+janos-us-ca_1/event1/PPH_gurobi/iter2_call759.nc4	watchdog_timeout				
+janos-us-ca_1/event1/PPH_gurobi/iter2_call766.nc4	stop_time	11	34875.13203588578	34877.87507244639	2.003512443
+janos-us-ca_1/event1/PPH_gurobi/iter2_call767.nc4	stop_time	11	30238.577207744398	30240.165681650913	2.008784847
+janos-us-ca_1/event1/PPH_gurobi/iter2_call772.nc4	stop_time	11	42063.27439431639	42065.19329840775	2.009165402
+janos-us-ca_1/event1/PPH_gurobi/iter2_call773.nc4	stop_time	11	42486.401690418235	42488.66935149336	2.006658307
+janos-us-ca_1/event1/PPH_gurobi/iter2_call780.nc4	watchdog_timeout				
+janos-us-ca_1/event1/PPH_gurobi/iter2_call786.nc4	stop_time	11	36508.79801893163	36511.323524204185	2.011995552
+janos-us-ca_1/event1/PPH_gurobi/iter2_call787.nc4	stop_time	11	34875.40165686535	34878.13752406029	2.001309872
+janos-us-ca_1/event1/PPH_gurobi/iter2_call788.nc4	stop_time	11	30238.862515911693	30240.46000780495	2.008003506
+janos-us-ca_1/event1/PPH_gurobi/iter2_call793.nc4	stop_time	11	42063.27439431639	42065.19329840775	2.02037286
+janos-us-ca_1/event1/PPH_gurobi/iter2_call794.nc4	stop_time	11	42486.401690418235	42488.66935149336	2.006501285
+janos-us-ca_1/event1/PPH_gurobi/iter2_call801.nc4	watchdog_timeout				
+janos-us-ca_1/event1/PPH_gurobi/iter2_call807.nc4	stop_time	11	36509.10480659113	36511.597032284044	2.000227666
+janos-us-ca_2/event1/PPH_benders/iter0_call25.nc4	stop_time	11	78455.10920918112	78458.89110262269	2.01686172
+janos-us-ca_2/event1/PPH_benders/iter2_call47.nc4	stop_time	11	44780.89192584415	44783.18214044637	2.016259071
+janos-us-ca_2/event1/PPH_benders/iter3_call58.nc4	watchdog_timeout				
+janos-us-ca_2/event1/PPH_benders/iter3_call59.nc4	stop_time	11	46455.04744951756	46457.421500620876	2.002901813
+janos-us-ca_2/event1/PPH_benders/iter4_call71.nc4	stop_time	11	47177.389826493985	47179.81933482795	2.000461128
+janos-us-ca_2/event1/PPH_gurobi/iter0_call37.nc4	stop_time	11	49770.37429502512	49772.68122861101	2.001659766
+janos-us-ca_4/event1/PPH_benders/iter0_call18.nc4	stop_time	11	64706.527261083844	64708.86915002224	2.00768166
+janos-us-ca_4/event1/PPH_benders/iter0_call32.nc4	stop_time	11	67557.1594435049	67559.3329591312	2.017014641
+janos-us-ca_4/event1/PPH_benders/iter1_call45.nc4	watchdog_timeout				
+janos-us-ca_4/event1/PPH_benders/iter2_call60.nc4	watchdog_timeout				
+janos-us-ca_4/event1/PPH_benders/iter2_call63.nc4	watchdog_timeout				
+janos-us-ca_4/event1/PPH_benders/iter3_call81.nc4	watchdog_timeout				
+janos-us-ca_4/event1/PPH_benders/iter4_call96.nc4	watchdog_timeout				
+janos-us-ca_4/event1/PPH_benders/iter4_call99.nc4	watchdog_timeout				
+janos-us-ca_4/event1/PPH_gurobi/iter0_call18.nc4	stop_time	11	64706.54793540149	64708.87949800266	2.015243656
+janos-us-ca_4/event1/PPH_gurobi/iter0_call32.nc4	stop_time	11	67557.25652446949	67559.47261967152	2.020185956
+janos-us-ca_4/event1/PPH_gurobi/iter1_call103.nc4	watchdog_timeout				
+janos-us-ca_4/event1/PPH_gurobi/iter1_call85.nc4	watchdog_timeout				
+janos-us-ca_4/event1/PPH_gurobi/iter1_call96.nc4	watchdog_timeout				
+janos-us-ca_4/event1/PPH_gurobi/iter2_call114.nc4	watchdog_timeout				
+janos-us-ca_4/event1/PPH_gurobi/iter3_call132.nc4	watchdog_timeout				
+janos-us-ca_5/event1/PPH_benders/iter1_call59.nc4	stop_time	11	38115.61704336126	38117.55701698739	2.000248144
+janos-us-ca_5/event1/PPH_gurobi/iter1_call113.nc4	stop_time	11	39002.47468674785	39004.79501322168	2.003323416
+janos-us-ca_5/event1/PPH_gurobi/iter1_call117.nc4	stop_time	11	60521.34652675289	60524.41567447838	2.00008084
+janos-us-ca_5/event1/PPH_gurobi/iter1_call121.nc4	stop_time	11	40716.96774831022	40718.662176183585	2.01998985
+janos-us-ca_5/event1/PPH_gurobi/iter1_call131.nc4	stop_time	11	39041.15870238092	39043.49137081856	2.005948983
+janos-us-ca_5/event1/PPH_gurobi/iter1_call135.nc4	stop_time	11	60597.115540213454	60600.230925703	2.008710911
+janos-us-ca_5/event1/PPH_gurobi/iter1_call139.nc4	stop_time	11	40736.294962161606	40738.026163631774	2.020509568
+janos-us-ca_5/event1/PPH_gurobi/iter2_call149.nc4	watchdog_timeout				
+janos-us-ca_5/event1/PPH_gurobi/iter3_call167.nc4	stop_time	11	37187.11564146951	37188.84587563614	2.01361061
+janos-us-ca_5/event1/PPH_gurobi/iter3_call171.nc4	stop_time	11	56984.17227939151	56985.9774849917	2.006170706
+janos-us-ca_5/event1/PPH_gurobi/iter3_call185.nc4	stop_time	11	39041.131331526456	39043.47741364926	2.001443979
+janos-us-ca_5/event1/PPH_gurobi/iter3_call189.nc4	watchdog_timeout				
+janos-us-ca_5/event1/PPH_gurobi/iter3_call193.nc4	stop_time	11	40736.24215563326	40737.94761793279	2.00794161
+janos-us-ca_5/event1/PPH_gurobi/iter4_call203.nc4	watchdog_timeout				
+janos-us-ca_5/event1/PPH_gurobi/iter5_call221.nc4	stop_time	11	38079.30540473664	38081.24881697191	2.006846575
+janos-us-ca_5/event1/PPH_gurobi/iter5_call225.nc4	stop_time	11	54717.68675446939	54720.433253145326	2.015265963
+janos-us-ca_5/event1/PPH_gurobi/iter5_call239.nc4	stop_time	11	39041.131331535944	39043.47741365401	2.001656401
+janos-us-ca_5/event1/PPH_gurobi/iter5_call243.nc4	stop_time	11	56597.06142078959	56600.14221350076	2.003114431
+janos-us-ca_6/event1/PPH_benders/iter0_call15.nc4	stop_time	11	47577.99202501092	47580.4532956934	2.006514149
+janos-us-ca_6/event1/PPH_benders/iter0_call27.nc4	stop_time	11	46380.525694278214	46382.50840100669	2.004943788
+janos-us-ca_6/event1/PPH_benders/iter0_call37.nc4	stop_time	11	357247.08050449064	357263.35102719936	2.011279316
+janos-us-ca_6/event1/PPH_benders/iter0_call40.nc4	stop_time	11	153945.74487645493	153952.7828575424	2.009082566
+janos-us-ca_6/event1/PPH_benders/iter1_call42.nc4	stop_time	11	166329.36975700103	166332.74159018626	2.02500206
+janos-us-ca_6/event1/PPH_benders/iter1_call44.nc4	watchdog_timeout				
+janos-us-ca_6/event1/PPH_benders/iter1_call45.nc4	stop_time	11	47204.74317518071	47206.77880340014	2.018624599
+janos-us-ca_6/event1/PPH_benders/iter1_call48.nc4	stop_time	11	91480.36044964149	91483.21467526327	2.016743724
+janos-us-ca_6/event1/PPH_benders/iter1_call56.nc4	watchdog_timeout				
+janos-us-ca_6/event1/PPH_benders/iter1_call60.nc4	stop_time	11	49579.97254304024	49582.09495562129	2.007451822
+janos-us-ca_6/event1/PPH_benders/iter2_call66.nc4	stop_time	11	161533.97841100482	161539.62770479315	2.015137271
+janos-us-ca_6/event1/PPH_benders/iter2_call69.nc4	stop_time	11	42696.132090229694	42697.55924027247	2.002013395
+janos-us-ca_6/event1/PPH_benders/iter2_call73.nc4	watchdog_timeout				
+janos-us-ca_6/event1/PPH_benders/iter2_call78.nc4	stop_time	11	154875.3691780418	154884.74312563	2.004511361
+janos-us-ca_6/event1/PPH_benders/iter2_call80.nc4	stop_time	11	69330.5146310659	69333.20370495161	2.01155859
+janos-us-ca_6/event1/PPH_benders/iter2_call84.nc4	stop_time	11	40981.4596925668	40983.022606415005	2.018455607
+janos-us-ca_6/event1/PPH_benders/iter2_call88.nc4	stop_time	11	38138.526875909374	38138.565747293134	2.020875091
+janos-us-ca_6/event1/PPH_benders/iter2_call90.nc4	stop_time	11	159923.07327794048	159928.6319391502	2.022789918
+janos-us-ca_6/event1/PPH_benders/iter2_call92.nc4	stop_time	11	70670.75075202034	70672.99231247682	2.02933294
+janos-us-ca_6/event1/PPH_gurobi/iter0_call109.nc4	stop_time	11	123995.6404316726	124002.4764796653	2.009638103
+janos-us-ca_6/event1/PPH_gurobi/iter0_call111.nc4	stop_time	11	61172.84519363999	61175.31516746033	2.004572932
+janos-us-ca_6/event1/PPH_gurobi/iter0_call121.nc4	stop_time	11	121199.8664057316	121206.54268185899	2.000791208
+janos-us-ca_6/event1/PPH_gurobi/iter0_call123.nc4	stop_time	11	61174.80758636797	61177.29152618537	2.027378653
+janos-us-ca_6/event1/PPH_gurobi/iter0_call133.nc4	stop_time	11	122080.32646443196	122087.05533408672	2.013591278
+janos-us-ca_6/event1/PPH_gurobi/iter0_call135.nc4	stop_time	11	67924.438817413	67926.80780998849	2.011644031
+janos-us-ca_6/event1/PPH_gurobi/iter0_call139.nc4	stop_time	11	44012.516840314376	44013.43645597722	2.020771879
+janos-us-ca_6/event1/PPH_gurobi/iter0_call145.nc4	stop_time	11	129204.5482991023	129211.86868200346	2.017549683
+janos-us-ca_6/event1/PPH_gurobi/iter0_call147.nc4	stop_time	11	64771.58875952301	64774.07803134128	2.006925323
+janos-us-ca_6/event1/PPH_gurobi/iter0_call15.nc4	stop_time	11	47577.99954663029	47580.48899148003	2.024078075
+janos-us-ca_6/event1/PPH_gurobi/iter0_call151.nc4	stop_time	11	42830.39594835185	42830.46363878083	2.024321519
+janos-us-ca_6/event1/PPH_gurobi/iter0_call157.nc4	stop_time	11	127569.7852512865	127576.96443474063	2.009245496
+janos-us-ca_6/event1/PPH_gurobi/iter0_call159.nc4	stop_time	11	65956.51311622991	65958.81626031663	2.006978114
+janos-us-ca_6/event1/PPH_gurobi/iter0_call163.nc4	stop_time	11	43133.50555040011	43133.739160839556	2.016727242
+janos-us-ca_6/event1/PPH_gurobi/iter0_call169.nc4	stop_time	11	127992.81150487464	128000.03196447277	2.010442693
+janos-us-ca_6/event1/PPH_gurobi/iter0_call171.nc4	stop_time	11	65721.25901069034	65723.71681290328	2.006078241
+janos-us-ca_6/event1/PPH_gurobi/iter0_call175.nc4	stop_time	11	47492.397313339665	47494.18281227016	2.007671403
+janos-us-ca_6/event1/PPH_gurobi/iter0_call181.nc4	stop_time	11	131642.60643838314	131650.09121115552	2.001266044
+janos-us-ca_6/event1/PPH_gurobi/iter0_call183.nc4	stop_time	11	68428.94454237017	68431.45857691941	2.011614569
+janos-us-ca_6/event1/PPH_gurobi/iter0_call187.nc4	stop_time	11	45440.367939366806	45441.942267644685	2.001081961
+janos-us-ca_6/event1/PPH_gurobi/iter0_call193.nc4	stop_time	11	130899.73648954669	130907.22535076483	2.018951863
+janos-us-ca_6/event1/PPH_gurobi/iter0_call195.nc4	stop_time	11	68056.34100553818	68058.19880194351	2.021297956
+janos-us-ca_6/event1/PPH_gurobi/iter0_call199.nc4	stop_time	11	45179.04246501473	45180.576496449925	2.01733498
+janos-us-ca_6/event1/PPH_gurobi/iter0_call205.nc4	stop_time	11	130874.57791891534	130882.03232428506	2.018862822
+janos-us-ca_6/event1/PPH_gurobi/iter0_call207.nc4	stop_time	11	67866.57901354998	67868.93547977979	2.01808278
+janos-us-ca_6/event1/PPH_gurobi/iter0_call211.nc4	stop_time	11	46450.447137442505	46452.158907088175	2.007790825
+janos-us-ca_6/event1/PPH_gurobi/iter0_call217.nc4	stop_time	11	131953.12422438577	131960.63099056957	2.010839378
+janos-us-ca_6/event1/PPH_gurobi/iter0_call219.nc4	stop_time	11	68668.2008696751	68670.71355986755	2.026077462
+janos-us-ca_6/event1/PPH_gurobi/iter0_call223.nc4	stop_time	11	45944.39698460812	45946.06424393885	2.017263359
+janos-us-ca_6/event1/PPH_gurobi/iter0_call229.nc4	stop_time	11	131798.40602515195	131806.0000546106	2.012004874
+janos-us-ca_6/event1/PPH_gurobi/iter0_call231.nc4	stop_time	11	68551.08512294308	68553.76001452656	2.018390034
+janos-us-ca_6/event1/PPH_gurobi/iter0_call235.nc4	stop_time	11	45831.27723964067	45832.915261231625	2.009397667
+janos-us-ca_6/event1/PPH_gurobi/iter0_call241.nc4	stop_time	11	132327.50596292276	132335.06681086987	2.009114563
+janos-us-ca_6/event1/PPH_gurobi/iter0_call243.nc4	stop_time	11	68941.41449703614	68944.50657105597	2.022048336
+janos-us-ca_6/event1/PPH_gurobi/iter0_call247.nc4	stop_time	11	45956.50414971931	45958.13488516527	2.014736423
+janos-us-ca_6/event1/PPH_gurobi/iter0_call253.nc4	stop_time	11	131975.49436575698	131983.0438866587	2.008389873
+janos-us-ca_6/event1/PPH_gurobi/iter0_call255.nc4	stop_time	11	68681.87629413976	68684.71609825036	2.003702637
+janos-us-ca_6/event1/PPH_gurobi/iter0_call259.nc4	stop_time	11	46080.7507109745	46082.432325665155	2.017366539
+janos-us-ca_6/event1/PPH_gurobi/iter0_call265.nc4	stop_time	11	132055.49668325623	132063.01605645803	2.020288861
+janos-us-ca_6/event1/PPH_gurobi/iter0_call267.nc4	stop_time	11	68742.41942404908	68745.32419662797	2.002842425
+janos-us-ca_6/event1/PPH_gurobi/iter0_call27.nc4	stop_time	11	47382.46618796083	47384.458079168246	2.016109051
+janos-us-ca_6/event1/PPH_gurobi/iter0_call271.nc4	stop_time	11	46014.53142356526	46016.14178243509	2.013792149
+janos-us-ca_6/event1/PPH_gurobi/iter0_call277.nc4	stop_time	11	132110.57908886354	132118.1810752826	2.009030072
+janos-us-ca_6/event1/PPH_gurobi/iter0_call279.nc4	stop_time	11	68783.52669097371	68786.4411446941	2.002305287
+janos-us-ca_6/event1/PPH_gurobi/iter0_call283.nc4	stop_time	11	45978.32750162442	45979.95494030177	2.012801265
+janos-us-ca_6/event1/PPH_gurobi/iter0_call289.nc4	stop_time	11	131995.6270726085	132003.2008480732	2.001048459
+janos-us-ca_6/event1/PPH_gurobi/iter0_call291.nc4	stop_time	11	68698.03607583944	68700.79995927958	2.010058956
+janos-us-ca_6/event1/PPH_gurobi/iter0_call295.nc4	stop_time	11	45991.80301364826	45993.417985018925	2.014015072
+janos-us-ca_6/event1/PPH_gurobi/iter0_call301.nc4	stop_time	11	132023.5209119715	132031.0240981134	2.01603979
+janos-us-ca_6/event1/PPH_gurobi/iter0_call303.nc4	stop_time	11	68718.78557587623	68721.55998003222	2.008807248
+janos-us-ca_6/event1/PPH_gurobi/iter0_call307.nc4	stop_time	11	46051.370416369704	46052.99172335642	2.020105638
+janos-us-ca_6/event1/PPH_gurobi/iter0_call313.nc4	stop_time	11	132107.19779662872	132114.808766263	2.014204664
+janos-us-ca_6/event1/PPH_gurobi/iter0_call315.nc4	stop_time	11	68780.85865390881	68783.8342111735	2.019746773
+janos-us-ca_6/event1/PPH_gurobi/iter0_call319.nc4	stop_time	11	46081.613744161536	46083.31810825321	2.000258048
+janos-us-ca_6/event1/PPH_gurobi/iter0_call325.nc4	stop_time	11	132149.8254499127	132157.44724841273	2.016378045
+janos-us-ca_6/event1/PPH_gurobi/iter0_call327.nc4	stop_time	11	68812.48633861874	68815.46345399463	2.010226028
+janos-us-ca_6/event1/PPH_gurobi/iter0_call331.nc4	stop_time	11	46054.52783368064	46056.16108171109	2.012864155
+janos-us-ca_6/event1/PPH_gurobi/iter0_call337.nc4	stop_time	11	132111.71885094998	132119.31150206603	2.021929353
+janos-us-ca_6/event1/PPH_gurobi/iter0_call339.nc4	stop_time	11	68784.16537439884	68787.12532960194	2.002823204
+janos-us-ca_6/event1/PPH_gurobi/iter0_call39.nc4	stop_time	11	46528.27424026106	46530.23082246716	2.028315333
+janos-us-ca_6/event1/PPH_gurobi/iter0_call49.nc4	stop_time	11	142250.36792312373	142258.7186112553	2.000163376
+janos-us-ca_6/event1/PPH_gurobi/iter0_call61.nc4	stop_time	11	112360.41968214975	112366.25230869609	2.000760804
+janos-us-ca_6/event1/PPH_gurobi/iter0_call63.nc4	stop_time	11	52452.87665457844	52455.816559968815	2.00755719
+janos-us-ca_6/event1/PPH_gurobi/iter0_call73.nc4	stop_time	11	110152.75228315534	110158.36131515323	2.013662906
+janos-us-ca_6/event1/PPH_gurobi/iter0_call75.nc4	stop_time	11	50725.3791524598	50728.25362568197	2.029650211
+janos-us-ca_6/event1/PPH_gurobi/iter0_call85.nc4	stop_time	11	117124.01995148484	117130.22593263854	2.003131448
+janos-us-ca_6/event1/PPH_gurobi/iter0_call87.nc4	stop_time	11	56780.42384521285	56782.84938286349	2.00113207
+janos-us-ca_6/event1/PPH_gurobi/iter0_call97.nc4	stop_time	11	115480.50891257686	115486.6411377758	2.008893759
+janos-us-ca_6/event1/PPH_gurobi/iter0_call99.nc4	stop_time	11	55796.35581224249	55798.86006743759	2.020757456
+janos-us-ca_6/event1/PPH_gurobi/iter1_call341.nc4	stop_time	11	107432.96823696532	107438.85406733255	2.002101653
+janos-us-ca_6/event1/PPH_gurobi/iter1_call343.nc4	watchdog_timeout				
+janos-us-ca_6/event1/PPH_gurobi/iter1_call347.nc4	stop_time	11	48556.408111560115	48559.467699104185	2.021202863
+janos-us-ca_6/event1/PPH_gurobi/iter1_call353.nc4	stop_time	11	99826.32793514956	99831.42983043185	2.012944815
+janos-us-ca_6/event1/PPH_gurobi/iter1_call355.nc4	watchdog_timeout				
+janos-us-ca_6/event1/PPH_gurobi/iter1_call359.nc4	stop_time	11	43923.89892676243	43926.85538625081	2.009625339
+janos-us-ca_6/event1/PPH_gurobi/iter1_call365.nc4	stop_time	11	102748.10318948081	102753.50847009946	2.02102443
+janos-us-ca_6/event1/PPH_gurobi/iter1_call367.nc4	watchdog_timeout				
+janos-us-ca_6/event1/PPH_gurobi/iter1_call371.nc4	stop_time	11	45076.47599456128	45079.48924689349	2.020445601
+janos-us-ca_6/event1/PPH_gurobi/iter1_call377.nc4	stop_time	11	101275.50831497213	101280.79806194615	2.003522732
+janos-us-ca_6/event1/PPH_gurobi/iter1_call379.nc4	watchdog_timeout				
+janos-us-ca_6/event1/PPH_gurobi/iter1_call383.nc4	stop_time	11	45017.624104287235	45020.63495163238	2.005238777
+janos-us-ca_6/event1/PPH_gurobi/iter1_call389.nc4	stop_time	11	101364.49476826258	101369.75707354404	2.016875241
+janos-us-ca_6/event1/PPH_gurobi/iter1_call391.nc4	watchdog_timeout				
+janos-us-ca_6/event1/PPH_gurobi/iter1_call395.nc4	stop_time	11	45562.0894313305	45564.965019862044	2.014799162
+janos-us-ca_6/event1/PPH_gurobi/iter1_call401.nc4	stop_time	11	101723.69245769976	101729.03820043996	2.020674804
+janos-us-ca_6/event1/PPH_gurobi/iter1_call403.nc4	watchdog_timeout				
+janos-us-ca_6/event1/PPH_gurobi/iter1_call407.nc4	stop_time	11	45131.602273456985	45134.55783555073	2.020676045
+janos-us-ca_6/event1/PPH_gurobi/iter1_call413.nc4	stop_time	11	101482.81500558915	101488.11039253487	2.022940206
+janos-us-ca_6/event1/PPH_gurobi/iter1_call415.nc4	watchdog_timeout				
+janos-us-ca_6/event1/PPH_gurobi/iter1_call419.nc4	stop_time	11	45131.60227430743	45134.55783597156	2.016401724
+janos-us-ca_6/event1/PPH_gurobi/iter1_call425.nc4	stop_time	11	101483.1911026866	101488.50889005222	2.019211494
+janos-us-ca_6/event1/PPH_gurobi/iter1_call427.nc4	watchdog_timeout				
+janos-us-ca_6/event1/PPH_gurobi/iter1_call431.nc4	stop_time	11	45099.03881597081	45101.9979811052	2.00695374
+janos-us-ca_6/event1/PPH_gurobi/iter1_call437.nc4	stop_time	11	101428.36740952604	101433.6744930374	2.020774286
+janos-us-ca_6/event1/PPH_gurobi/iter1_call439.nc4	watchdog_timeout				
+janos-us-ca_7/event1/PPH_benders/iter1_call47.nc4	watchdog_timeout				
+janos-us-ca_7/event1/PPH_benders/iter1_call48.nc4	stop_time	11	78611.69836471684	78613.99093461386	2.007848033
+janos-us-ca_7/event1/PPH_benders/iter2_call59.nc4	stop_time	11	78940.64562917806	78945.33769485513	2.0148011
+janos-us-ca_7/event1/PPH_benders/iter2_call71.nc4	stop_time	11	62110.785755932346	62115.151247670285	2.012617759
+janos-us-ca_7/event1/PPH_gurobi/iter0_call101.nc4	stop_time	11	62864.43144590186	62868.31263232015	2.003146116
+janos-us-ca_7/event1/PPH_gurobi/iter0_call113.nc4	stop_time	11	66114.00826744403	66118.18458102923	2.02755307
+janos-us-ca_7/event1/PPH_gurobi/iter0_call125.nc4	stop_time	11	67900.27805863628	67903.03830377689	2.026591756
+janos-us-ca_7/event1/PPH_gurobi/iter0_call137.nc4	stop_time	11	65255.4211492745	65258.03275118729	2.001603564
+janos-us-ca_7/event1/PPH_gurobi/iter0_call149.nc4	stop_time	11	65617.449756622	65621.57677638253	2.021754838
+janos-us-ca_7/event1/PPH_gurobi/iter0_call161.nc4	stop_time	11	66136.89004845674	66139.55717954412	2.000803342
+janos-us-ca_7/event1/PPH_gurobi/iter0_call173.nc4	stop_time	11	65703.17628064287	65706.66128600675	2.012497757
+janos-us-ca_7/event1/PPH_gurobi/iter0_call185.nc4	stop_time	11	65874.42776683567	65878.59005974155	2.014652728
+janos-us-ca_7/event1/PPH_gurobi/iter0_call197.nc4	stop_time	11	65911.36775299664	65915.33544214054	2.020889285
+janos-us-ca_7/event1/PPH_gurobi/iter0_call209.nc4	stop_time	11	65804.6290189741	65808.687532287	2.010753882
+janos-us-ca_7/event1/PPH_gurobi/iter0_call53.nc4	stop_time	11	54281.487329184354	54283.367542531014	2.024586457
+janos-us-ca_7/event1/PPH_gurobi/iter0_call65.nc4	stop_time	11	53616.86374741755	53618.59186393107	2.023875937
+janos-us-ca_7/event1/PPH_gurobi/iter0_call77.nc4	stop_time	11	62756.25814062189	62758.70223467224	2.019749009
+janos-us-ca_7/event1/PPH_gurobi/iter0_call89.nc4	stop_time	11	69921.26768125163	69925.72485039456	2.007141871
+janos-us-ca_8/event1/PPH_gurobi/iter1_call37.nc4	watchdog_timeout				
+janos-us_10/event1/PPH_benders/iter1_call51.nc4	watchdog_timeout				
+janos-us_10/event1/PPH_benders/iter1_call55.nc4	watchdog_timeout				
+janos-us_10/event1/PPH_benders/iter1_call60.nc4	stop_time	11	-36.11753028512544	-36.11746070356321	2.047784663
+janos-us_10/event1/PPH_benders/iter2_call69.nc4	watchdog_timeout				
+janos-us_10/event1/PPH_benders/iter2_call78.nc4	stop_time	11	-36.11753028512544	-36.11746070356321	2.043098507
+janos-us_10/event1/PPH_benders/iter3_call87.nc4	watchdog_timeout				
+janos-us_10/event1/PPH_benders/iter3_call96.nc4	stop_time	11	-36.11753028512544	-36.11746070356321	2.044254983
+janos-us_10/event1/PPH_benders/iter4_call105.nc4	watchdog_timeout				
+janos-us_10/event1/PPH_benders/iter4_call114.nc4	stop_time	11	-36.11753028512544	-36.11746070356321	2.050962417
+janos-us_10/event1/PPH_benders/iter5_call123.nc4	watchdog_timeout				
+janos-us_10/event1/PPH_benders/iter5_call127.nc4	watchdog_timeout				
+janos-us_10/event1/PPH_benders/iter5_call132.nc4	stop_time	11	-36.11753028512544	-36.11746070356321	2.046403183
+janos-us_10/event1/PPH_benders/iter6_call141.nc4	watchdog_timeout				
+janos-us_10/event1/PPH_benders/iter6_call150.nc4	stop_time	11	-36.11753028512544	-36.11746070356321	2.07174781
+janos-us_10/event1/PPH_benders/iter7_call159.nc4	watchdog_timeout				
+janos-us_10/event1/PPH_benders/iter7_call168.nc4	stop_time	11	-36.11753028512544	-36.11746070356321	2.048684775
+janos-us_10/event1/PPH_benders/iter8_call177.nc4	watchdog_timeout				
+janos-us_10/event1/PPH_benders/iter8_call186.nc4	stop_time	11	-36.11753028512544	-36.11746070356321	2.033231627
+janos-us_10/event1/PPH_benders/iter9_call195.nc4	watchdog_timeout				
+janos-us_10/event1/PPH_benders/iter9_call204.nc4	stop_time	11	-36.11753028512544	-36.11746070356321	2.05619815
+janos-us_10/event1/PPH_gurobi/iter0_call104.nc4	stop_time	11	963.8824697166398	963.883441638148	2.047478628
+janos-us_10/event1/PPH_gurobi/iter0_call50.nc4	stop_time	11	963.8824697148746	963.8834416372656	2.011559971
+janos-us_10/event1/PPH_gurobi/iter0_call68.nc4	stop_time	11	963.8824697148746	963.8834416372656	2.053954877
+janos-us_10/event1/PPH_gurobi/iter0_call86.nc4	stop_time	11	963.8824697166398	963.883441638148	2.044567825
+janos-us_3/event1/PPH_benders/iter1_call79.nc4	watchdog_timeout				
+janos-us_3/event1/PPH_benders/iter3_call157.nc4	watchdog_timeout				
+janos-us_3/event1/PPH_benders/iter5_call205.nc4	watchdog_timeout				
+janos-us_3/event1/PPH_benders/iter7_call253.nc4	watchdog_timeout				
+janos-us_3/event1/PPH_benders/iter9_call301.nc4	watchdog_timeout				
+janos-us_4/event1/PPH_benders/iter4_call115.nc4	watchdog_timeout				
+janos-us_4/event1/PPH_gurobi/iter1_call63.nc4	watchdog_timeout				
+janos-us_4/event1/PPH_gurobi/iter1_call64.nc4	watchdog_timeout				
+janos-us_5/event1/PPH_benders/iter1_call93.nc4	watchdog_timeout				
+janos-us_6/event1/PPH_benders/iter1_call62.nc4	watchdog_timeout				
+janos-us_8/event1/PPH_benders/iter0_call49.nc4	stop_time	11	542977.7321897341	542990.518027223	2.006755478
+janos-us_8/event1/PPH_benders/iter1_call51.nc4	watchdog_timeout				
+janos-us_8/event1/PPH_benders/iter1_call57.nc4	watchdog_timeout				
+janos-us_8/event1/PPH_benders/iter1_call78.nc4	watchdog_timeout				
+janos-us_8/event1/PPH_gurobi/iter1_call288.nc4	watchdog_timeout				
+janos-us_8/event1/PPH_gurobi/iter1_call289.nc4	watchdog_timeout				
+janos-us_8/event1/PPH_gurobi/iter1_call309.nc4	watchdog_timeout				
+janos-us_8/event1/PPH_gurobi/iter1_call310.nc4	watchdog_timeout				
+janos-us_8/event1/PPH_gurobi/iter1_call330.nc4	watchdog_timeout				
+janos-us_8/event1/PPH_gurobi/iter1_call331.nc4	watchdog_timeout				
+janos-us_8/event1/PPH_gurobi/iter1_call351.nc4	watchdog_timeout				
+janos-us_8/event1/PPH_gurobi/iter1_call352.nc4	watchdog_timeout				
+janos-us_8/event1/PPH_gurobi/iter1_call372.nc4	watchdog_timeout				
+janos-us_8/event1/PPH_gurobi/iter1_call373.nc4	watchdog_timeout				
+janos-us_8/event1/PPH_gurobi/iter1_call393.nc4	watchdog_timeout				
+janos-us_8/event1/PPH_gurobi/iter1_call394.nc4	watchdog_timeout				
+janos-us_8/event1/PPH_gurobi/iter1_call414.nc4	watchdog_timeout				
+janos-us_8/event1/PPH_gurobi/iter1_call415.nc4	watchdog_timeout				
+janos-us_8/event1/PPH_gurobi/iter1_call435.nc4	watchdog_timeout				
+janos-us_8/event1/PPH_gurobi/iter1_call436.nc4	watchdog_timeout				
+janos-us_8/event1/PPH_gurobi/iter1_call456.nc4	watchdog_timeout				
+janos-us_8/event1/PPH_gurobi/iter1_call457.nc4	watchdog_timeout				
+janos-us_8/event1/PPH_gurobi/iter1_call477.nc4	watchdog_timeout				
+janos-us_8/event1/PPH_gurobi/iter1_call478.nc4	watchdog_timeout				
+janos-us_8/event1/PPH_gurobi/iter1_call498.nc4	watchdog_timeout				
+janos-us_8/event1/PPH_gurobi/iter1_call499.nc4	watchdog_timeout				
+janos-us_8/event1/PPH_gurobi/iter1_call519.nc4	watchdog_timeout				
+janos-us_8/event1/PPH_gurobi/iter1_call520.nc4	watchdog_timeout				
+janos-us_8/event1/PPH_gurobi/iter2_call527.nc4	stop_time	11	21680.778093845263	21681.966588037198	2.015882573
+janos-us_9/event1/PPH_benders/iter1_call82.nc4	stop_time	11	-64.25273570681168	-64.25266369998258	2.083909517
+janos-us_9/event1/PPH_benders/iter2_call100.nc4	stop_time	11	-64.25273570681168	-64.25266369998258	2.022051169
+janos-us_9/event1/PPH_benders/iter2_call93.nc4	watchdog_timeout				
+janos-us_9/event1/PPH_benders/iter2_call94.nc4	watchdog_timeout				
+janos-us_9/event1/PPH_benders/iter4_call130.nc4	watchdog_timeout				
+janos-us_9/event1/PPH_benders/iter4_call136.nc4	stop_time	11	-64.25273570681168	-64.25266369998258	2.054578512
+janos-us_9/event1/PPH_benders/iter5_call148.nc4	watchdog_timeout				
+janos-us_9/event1/PPH_benders/iter5_call154.nc4	stop_time	11	-64.25273570681168	-64.25266369998258	2.03023421
+janos-us_9/event1/PPH_benders/iter6_call166.nc4	watchdog_timeout				
+janos-us_9/event1/PPH_benders/iter6_call173.nc4	watchdog_timeout				
+janos-us_9/event1/PPH_benders/iter6_call184.nc4	watchdog_timeout				
+janos-us_9/event1/PPH_benders/iter6_call190.nc4	stop_time	11	-64.25273570681168	-64.25266369998258	2.025864549
+janos-us_9/event1/PPH_benders/iter7_call202.nc4	watchdog_timeout				
+janos-us_9/event1/PPH_benders/iter8_call220.nc4	watchdog_timeout				
+janos-us_9/event1/PPH_benders/iter8_call226.nc4	stop_time	11	-64.25273570681168	-64.25266369998258	2.027157794
+janos-us_9/event1/PPH_benders/iter9_call238.nc4	watchdog_timeout				
+janos-us_9/event1/PPH_gurobi/iter1_call131.nc4	stop_time	11	-64.25273570681168	-64.25266369998258	2.009656418
+janos-us_9/event1/PPH_gurobi/iter1_call143.nc4	watchdog_timeout				
+janos-us_9/event1/PPH_gurobi/iter1_call149.nc4	stop_time	11	-64.25273570681168	-64.25266369998258	2.015522545
+janos-us_9/event1/PPH_gurobi/iter2_call167.nc4	stop_time	11	-64.25273570681168	-64.25266369998258	2.026826669
+janos-us_9/event1/PPH_gurobi/iter2_call185.nc4	stop_time	11	-64.25273570681168	-64.25266369998258	2.022402398
+janos-us_9/event1/PPH_gurobi/iter2_call203.nc4	stop_time	11	-64.25273570681168	-64.25266369998258	2.007838771
+janos-us_9/event1/PPH_gurobi/iter2_call221.nc4	stop_time	11	-64.25273570681168	-64.25266369998258	2.014445592
+janos-us_9/event1/PPH_gurobi/iter2_call239.nc4	stop_time	11	-64.25273570681168	-64.25266369998258	2.031825325
+janos-us_9/event1/PPH_gurobi/iter2_call251.nc4	stop_time	11	40901.70605609784	40903.54634196137	2.003722374
+janos-us_9/event1/PPH_gurobi/iter2_call257.nc4	stop_time	11	-64.25273570681168	-64.25266369998258	2.039385285
+janos-us_9/event1/PPH_gurobi/iter2_call269.nc4	stop_time	11	40571.01490305005	40572.743339031134	2.01237894
+janos-us_9/event1/PPH_gurobi/iter3_call284.nc4	stop_time	11	-64.25273570681168	-64.25266369998258	2.021437467
+sun_1/event1/PPH_benders/iter0_call128.nc4	stop_time	11	673533.3915825661	673543.7184087704	2.011042986
+sun_1/event1/PPH_benders/iter0_call60.nc4	stop_time	11	62952.635665783884	62956.36905809031	2.005632969
+sun_1/event1/PPH_benders/iter1_call155.nc4	stop_time	11	121832.03047083822	121839.33421829806	2.010528137
+sun_1/event1/PPH_benders/iter1_call157.nc4	stop_time	11	51236.70145899028	51240.3209979062	2.017062941
+sun_1/event1/PPH_benders/iter1_call160.nc4	stop_time	11	22501.937115908975	22501.969668653925	2.012173406
+sun_1/event1/PPH_benders/iter2_call189.nc4	stop_time	11	66978.08983340544	66982.32995300485	2.016330904
+sun_1/event1/PPH_benders/iter3_call223.nc4	stop_time	11	63336.52895411049	63340.45802859363	2.000032234
+sun_1/event1/PPH_benders/iter4_call257.nc4	stop_time	11	66183.21442951431	66187.37730522467	2.001671544
+sun_1/event1/PPH_benders/iter5_call291.nc4	stop_time	11	69851.01784502839	69855.35546919971	2.013485599
+sun_1/event1/PPH_benders/iter6_call325.nc4	stop_time	11	74626.61687391777	74631.16086732876	2.006551324
+sun_1/event1/PPH_benders/iter7_call359.nc4	stop_time	11	72978.81204294295	72983.27886497765	2.01112647
+sun_1/event1/PPH_gurobi/iter0_call162.nc4	stop_time	11	42888.45900832298	42889.60823726878	2.001063092
+sun_1/event1/PPH_gurobi/iter0_call196.nc4	stop_time	11	41067.37896648904	41068.48731403642	2.009795272
+sun_1/event1/PPH_gurobi/iter0_call230.nc4	stop_time	11	51724.5593814467	51727.42389220262	2.014744371
+sun_1/event1/PPH_gurobi/iter0_call264.nc4	stop_time	11	62116.419251527215	62120.088295415524	2.006327149
+sun_1/event1/PPH_gurobi/iter0_call298.nc4	stop_time	11	68482.79626866223	68486.79282648489	2.001350045
+sun_1/event1/PPH_gurobi/iter0_call332.nc4	stop_time	11	72021.95054274319	72026.2336371894	2.000357927
+sun_1/event1/PPH_gurobi/iter0_call366.nc4	stop_time	11	73224.6080116567	73228.85555663226	2.014473737
+sun_1/event1/PPH_gurobi/iter0_call400.nc4	stop_time	11	72903.62321529583	72907.89869051274	2.009020199
+sun_1/event1/PPH_gurobi/iter0_call434.nc4	stop_time	11	73094.63231723334	73098.87092870563	2.009880801
+sun_1/event1/PPH_gurobi/iter0_call468.nc4	stop_time	11	73029.76165194227	73034.0860011464	2.001806893
+sun_1/event1/PPH_gurobi/iter0_call502.nc4	stop_time	11	72957.62672413715	72961.88900911476	2.00590102
+sun_1/event1/PPH_gurobi/iter0_call536.nc4	stop_time	11	72957.62672413715	72961.88900911476	2.001911227
+sun_1/event1/PPH_gurobi/iter1_call571.nc4	stop_time	11	76549.99413463738	76552.53334259005	2.005405589
+sun_1/event1/PPH_gurobi/iter1_call605.nc4	stop_time	11	102984.47324811209	102990.73640248198	2.012229588
+sun_1/event1/PPH_gurobi/iter1_call639.nc4	stop_time	11	81670.3400092685	81675.38760564852	2.009671511
+sun_1/event1/PPH_gurobi/iter1_call673.nc4	stop_time	11	93728.12305459846	93733.94432331316	2.0138212
+sun_1/event1/PPH_gurobi/iter1_call707.nc4	stop_time	11	85196.3261670746	85201.58320754167	2.00901267
+sun_1/event1/PPH_gurobi/iter1_call741.nc4	stop_time	11	89342.04590403292	89347.60706902777	2.008487035
+sun_1/event1/PPH_gurobi/iter1_call775.nc4	stop_time	11	91504.0647553906	91509.60179633726	2.008218895
+sun_1/event1/PPH_gurobi/iter1_call809.nc4	stop_time	11	92619.33478218487	92624.97589535736	2.003775327
+sun_1/event1/PPH_gurobi/iter1_call843.nc4	stop_time	11	92079.09380689435	92084.83633145539	2.007979666
+sun_1/event1/PPH_gurobi/iter1_call877.nc4	stop_time	11	92327.39234174343	92332.95689268316	2.012118594
+sun_1/event1/PPH_gurobi/iter2_call1006.nc4	stop_time	11	54781.00590227634	54784.508098971244	2.009427415
+sun_1/event1/PPH_gurobi/iter2_call1032.nc4	watchdog_timeout				
+sun_1/event1/PPH_gurobi/iter2_call1040.nc4	stop_time	11	58775.34765280192	58779.079847118155	2.000538057
+sun_1/event1/PPH_gurobi/iter2_call1066.nc4	watchdog_timeout				
+sun_1/event1/PPH_gurobi/iter2_call1074.nc4	stop_time	11	60898.70814046892	60902.54996594869	2.010346241
+sun_1/event1/PPH_gurobi/iter2_call1100.nc4	watchdog_timeout				
+sun_1/event1/PPH_gurobi/iter2_call1108.nc4	stop_time	11	59828.057405803906	59831.841114928895	2.012077664
+sun_1/event1/PPH_gurobi/iter2_call896.nc4	watchdog_timeout				
+sun_1/event1/PPH_gurobi/iter2_call904.nc4	stop_time	11	75469.49799642956	75473.73071284886	2.003602223
+sun_1/event1/PPH_gurobi/iter2_call930.nc4	watchdog_timeout				
+sun_1/event1/PPH_gurobi/iter2_call938.nc4	stop_time	11	63111.26321439081	63115.22716682523	2.007783855
+sun_1/event1/PPH_gurobi/iter2_call964.nc4	watchdog_timeout				
+sun_1/event1/PPH_gurobi/iter2_call972.nc4	stop_time	11	47706.9469788527	47709.963034276676	2.004611113
+sun_1/event1/PPH_gurobi/iter2_call998.nc4	watchdog_timeout				
+sun_10/event1/PPH_benders/iter0_call28.nc4	stop_time	11	37133.3273382834	37135.452097532376	2.011190404
+sun_10/event1/PPH_benders/iter0_call66.nc4	stop_time	11	87153.84629800418	87156.27841974085	2.003634622
+sun_10/event1/PPH_benders/iter0_call85.nc4	stop_time	11	1010199.600011829	1010218.3209717791	2.03248244
+sun_10/event1/PPH_benders/iter1_call86.nc4	stop_time	11	30967.799846916474	30970.019055663353	2.014037854
+sun_10/event1/PPH_benders/iter1_call87.nc4	watchdog_timeout				
+sun_10/event1/PPH_benders/iter1_call88.nc4	stop_time	11	145150.9318962724	145153.93700650838	2.003344254
+sun_10/event1/PPH_benders/iter1_call98.nc4	stop_time	11	50572.917240651776	50576.569598933114	2.010536072
+sun_10/event1/PPH_benders/iter3_call143.nc4	watchdog_timeout				
+sun_10/event1/PPH_gurobi/iter0_call113.nc4	stop_time	11	38888.4437142958	38889.29094093478	2.005948071
+sun_10/event1/PPH_gurobi/iter0_call141.nc4	stop_time	11	44557.15853942548	44558.84776288518	2.012192013
+sun_10/event1/PPH_gurobi/iter0_call169.nc4	stop_time	11	41707.54664860063	41709.059331110664	2.005090825
+sun_10/event1/PPH_gurobi/iter0_call170.nc4	stop_time	11	34656.35756710737	34657.93709899025	2.003651409
+sun_10/event1/PPH_gurobi/iter0_call197.nc4	stop_time	11	45278.89069448904	45280.556750868316	2.006737607
+sun_10/event1/PPH_gurobi/iter0_call198.nc4	stop_time	11	33982.972225611236	33984.168728852244	2.003192078
+sun_10/event1/PPH_gurobi/iter0_call225.nc4	stop_time	11	45003.40434778512	45005.07807711941	2.005703114
+sun_10/event1/PPH_gurobi/iter0_call226.nc4	stop_time	11	33652.29405204303	33653.189968418985	2.002208977
+sun_10/event1/PPH_gurobi/iter0_call253.nc4	stop_time	11	48542.22933995726	48544.00740283953	2.016165351
+sun_10/event1/PPH_gurobi/iter0_call254.nc4	stop_time	11	35901.37636612192	35903.17832587271	2.009031081
+sun_10/event1/PPH_gurobi/iter0_call28.nc4	stop_time	11	37133.359798745645	37135.46835936591	2.009009424
+sun_10/event1/PPH_gurobi/iter0_call281.nc4	stop_time	11	46880.17740778938	46881.92802358002	2.008863013
+sun_10/event1/PPH_gurobi/iter0_call282.nc4	stop_time	11	35274.250973107875	35275.991876536886	2.007384337
+sun_10/event1/PPH_gurobi/iter0_call309.nc4	stop_time	11	46306.965258734985	46308.71746283035	2.015267458
+sun_10/event1/PPH_gurobi/iter0_call310.nc4	stop_time	11	35215.45428874547	35217.172244273635	2.002300241
+sun_10/event1/PPH_gurobi/iter0_call312.nc4	stop_time	11	44506.253545480155	44508.67429599384	2.010050069
+sun_10/event1/PPH_gurobi/iter0_call337.nc4	stop_time	11	47074.10439717169	47075.87511857468	2.003572372
+sun_10/event1/PPH_gurobi/iter0_call338.nc4	stop_time	11	36133.2435707734	36135.06204872552	2.012881887
+sun_10/event1/PPH_gurobi/iter0_call340.nc4	stop_time	11	40634.213719218686	40636.217172411125	2.002948135
+sun_10/event1/PPH_gurobi/iter0_call365.nc4	stop_time	11	46990.15764789987	46991.91658991856	2.006077234
+sun_10/event1/PPH_gurobi/iter0_call366.nc4	stop_time	11	36032.85508224387	36034.67732639593	2.004510356
+sun_10/event1/PPH_gurobi/iter0_call368.nc4	stop_time	11	39694.486595533104	39696.29912221474	2.01899309
+sun_10/event1/PPH_gurobi/iter0_call393.nc4	stop_time	11	46939.741189185275	46941.47861087419	2.00034185
+sun_10/event1/PPH_gurobi/iter0_call394.nc4	stop_time	11	35972.57662756061	35974.376849135224	2.002889078
+sun_10/event1/PPH_gurobi/iter0_call396.nc4	stop_time	11	39922.70264485375	39924.591430875356	2.016939038
+sun_10/event1/PPH_gurobi/iter0_call421.nc4	stop_time	11	47204.813033842576	47206.53794552	2.002660061
+sun_10/event1/PPH_gurobi/iter0_call422.nc4	stop_time	11	36204.89873051402	36206.74960762407	2.011737533
+sun_10/event1/PPH_gurobi/iter0_call424.nc4	stop_time	11	40274.29346952999	40276.22923075521	2.002230396
+sun_10/event1/PPH_gurobi/iter0_call449.nc4	stop_time	11	47067.99030660038	47069.733834474086	2.015164605
+sun_10/event1/PPH_gurobi/iter0_call450.nc4	stop_time	11	36125.9011406878	36127.751190869494	2.005623858
+sun_10/event1/PPH_gurobi/iter0_call452.nc4	stop_time	11	40098.48700723092	40100.417637799255	2.01550804
+sun_10/event1/PPH_gurobi/iter0_call477.nc4	stop_time	11	47044.4192860303	47046.19142851749	2.002505969
+sun_10/event1/PPH_gurobi/iter0_call478.nc4	stop_time	11	36097.74243712478	36099.55938951648	2.010252557
+sun_10/event1/PPH_gurobi/iter0_call480.nc4	stop_time	11	40178.80441621556	40180.71273189946	2.010727253
+sun_10/event1/PPH_gurobi/iter0_call505.nc4	stop_time	11	47044.4192860303	47046.19142851749	2.003891311
+sun_10/event1/PPH_gurobi/iter0_call506.nc4	stop_time	11	36097.74243712478	36099.55938951648	2.005307827
+sun_10/event1/PPH_gurobi/iter0_call508.nc4	stop_time	11	40142.035907470796	40143.97358987345	2.004552449
+sun_10/event1/PPH_gurobi/iter0_call533.nc4	stop_time	11	47044.4192860303	47046.19142851749	2.005490874
+sun_10/event1/PPH_gurobi/iter0_call534.nc4	stop_time	11	36097.74243712478	36099.55938951648	2.00684956
+sun_10/event1/PPH_gurobi/iter0_call536.nc4	stop_time	11	40126.790867220436	40128.71802952605	2.017745433
+sun_10/event1/PPH_gurobi/iter0_call561.nc4	stop_time	11	47044.4192860303	47046.19142851749	2.008507931
+sun_10/event1/PPH_gurobi/iter0_call562.nc4	stop_time	11	36097.74243712478	36099.55938951648	2.006299056
+sun_10/event1/PPH_gurobi/iter0_call564.nc4	stop_time	11	40122.40815192119	40124.31887163876	2.002922299
+sun_10/event1/PPH_gurobi/iter1_call572.nc4	watchdog_timeout				
+sun_10/event1/PPH_gurobi/iter1_call573.nc4	stop_time	11	35497.32071663509	35499.3440901763	2.006408416
+sun_10/event1/PPH_gurobi/iter1_call575.nc4	stop_time	11	34122.67554940142	34124.59953447671	2.012398493
+sun_10/event1/PPH_gurobi/iter1_call600.nc4	watchdog_timeout				
+sun_10/event1/PPH_gurobi/iter1_call601.nc4	stop_time	11	34336.43462782624	34338.37369964597	2.008519765
+sun_10/event1/PPH_gurobi/iter1_call603.nc4	stop_time	11	34122.6755487681	34124.59953415971	2.017047761
+sun_10/event1/PPH_gurobi/iter1_call628.nc4	watchdog_timeout				
+sun_10/event1/PPH_gurobi/iter1_call629.nc4	stop_time	11	33774.621455067114	33776.506359939696	2.004325211
+sun_10/event1/PPH_gurobi/iter1_call631.nc4	stop_time	11	34122.67554883977	34124.59953419557	2.006065112
+sun_10/event1/PPH_gurobi/iter1_call656.nc4	watchdog_timeout				
+sun_10/event1/PPH_gurobi/iter1_call657.nc4	stop_time	11	34054.20133002376	34056.13644798337	2.003943721
+sun_10/event1/PPH_gurobi/iter1_call659.nc4	stop_time	11	34122.67554972221	34124.59953463727	2.005572739
+sun_10/event1/PPH_gurobi/iter1_call684.nc4	watchdog_timeout				
+sun_10/event1/PPH_gurobi/iter1_call685.nc4	stop_time	11	34191.80736430491	34193.737798568814	2.009551473
+sun_2/event1/PPH_benders/iter0_call57.nc4	stop_time	11	76612.43452587909	76617.36351040975	2.005084947
+sun_2/event1/PPH_benders/iter0_call84.nc4	stop_time	11	37861.167676204364	37863.39626348656	2.016761553
+sun_2/event1/PPH_benders/iter0_call85.nc4	stop_time	11	46003.14519281093	46005.74515551278	2.010511841
+sun_2/event1/PPH_benders/iter1_call109.nc4	stop_time	11	38436.590456667414	38438.87880768976	2.003889018
+sun_2/event1/PPH_benders/iter1_call90.nc4	stop_time	11	85896.09470840324	85898.94198802659	2.001923457
+sun_2/event1/PPH_benders/iter2_call114.nc4	watchdog_timeout				
+sun_2/event1/PPH_benders/iter2_call137.nc4	stop_time	11	39099.463669328754	39101.80847819386	2.004845136
+sun_2/event1/PPH_benders/iter3_call146.nc4	stop_time	11	83688.31071430971	83691.08557220617	2.008083105
+sun_2/event1/PPH_benders/iter4_call170.nc4	watchdog_timeout				
+sun_2/event1/PPH_benders/iter4_call193.nc4	stop_time	11	39099.439124064804	39101.796205260325	2.017273107
+sun_2/event1/PPH_benders/iter5_call202.nc4	stop_time	11	70055.8790389288	70058.35207571708	2.012985509
+sun_2/event1/PPH_benders/iter6_call226.nc4	watchdog_timeout				
+sun_2/event1/PPH_benders/iter6_call249.nc4	stop_time	11	39099.44278640824	39101.79803647747	2.001746726
+sun_2/event1/PPH_benders/iter7_call254.nc4	watchdog_timeout				
+sun_2/event1/PPH_benders/iter7_call258.nc4	stop_time	11	67357.46565763727	67360.01664071373	2.000769206
+sun_2/event1/PPH_benders/iter8_call282.nc4	stop_time	11	37689.36993656965	37692.33427249262	2.001684261
+sun_2/event1/PPH_benders/iter8_call286.nc4	stop_time	11	68546.65847158358	68549.19834091215	2.005155372
+sun_2/event1/PPH_benders/iter8_call305.nc4	stop_time	11	39099.44280644814	39101.79804649776	2.010755653
+sun_2/event1/PPH_benders/iter9_call314.nc4	stop_time	11	69168.43430160588	69171.01932113056	2.011937047
+sun_2/event1/PPH_gurobi/iter0_call112.nc4	stop_time	11	37749.718941649146	37751.93805564249	2.001722188
+sun_2/event1/PPH_gurobi/iter0_call140.nc4	stop_time	11	37880.25584164762	37882.456046066225	2.012016499
+sun_2/event1/PPH_gurobi/iter0_call163.nc4	stop_time	11	47412.684637848986	47415.3163089446	2.012763614
+sun_2/event1/PPH_gurobi/iter0_call168.nc4	stop_time	11	37880.39793871354	37882.59546872942	2.003177026
+sun_2/event1/PPH_gurobi/iter0_call196.nc4	stop_time	11	37880.42798700565	37882.60319725122	2.002443336
+sun_2/event1/PPH_gurobi/iter0_call224.nc4	stop_time	11	37880.42106878961	37882.60319725122	2.015654039
+sun_2/event1/PPH_gurobi/iter0_call252.nc4	stop_time	11	37880.41720182166	37882.60319725419	2.017450484
+sun_2/event1/PPH_gurobi/iter0_call280.nc4	stop_time	11	37880.41720182166	37882.60319725419	2.0027556
+sun_2/event1/PPH_gurobi/iter0_call308.nc4	stop_time	11	37880.41720182166	37882.60319725657	2.002322099
+sun_2/event1/PPH_gurobi/iter0_call309.nc4	stop_time	11	41489.1397910833	41491.220818469934	2.01299991
+sun_2/event1/PPH_gurobi/iter0_call336.nc4	stop_time	11	37880.41720182542	37882.60319725904	2.01748169
+sun_2/event1/PPH_gurobi/iter0_call337.nc4	stop_time	11	40102.83785695541	40104.74819718153	2.005080299
+sun_2/event1/PPH_gurobi/iter0_call364.nc4	stop_time	11	37880.41720182542	37882.60319725904	2.017562097
+sun_2/event1/PPH_gurobi/iter0_call365.nc4	stop_time	11	39514.36022845167	39516.102435931294	2.001189581
+sun_2/event1/PPH_gurobi/iter0_call392.nc4	stop_time	11	37880.41720182542	37882.60319725904	2.003625194
+sun_2/event1/PPH_gurobi/iter0_call393.nc4	stop_time	11	39806.77345690948	39808.64307252015	2.021286804
+sun_2/event1/PPH_gurobi/iter0_call420.nc4	stop_time	11	37880.41720182542	37882.60319725904	2.009365116
+sun_2/event1/PPH_gurobi/iter0_call421.nc4	stop_time	11	40171.91934840164	40173.84195741557	2.001354656
+sun_2/event1/PPH_gurobi/iter0_call448.nc4	stop_time	11	37880.41720182542	37882.60319725904	2.001734193
+sun_2/event1/PPH_gurobi/iter0_call449.nc4	stop_time	11	40133.02946328122	40134.9672250971	2.015384619
+sun_2/event1/PPH_gurobi/iter0_call476.nc4	stop_time	11	37880.41720182542	37882.60319725904	2.00458346
+sun_2/event1/PPH_gurobi/iter0_call477.nc4	stop_time	11	40173.41199060301	40175.32272761113	2.012315248
+sun_2/event1/PPH_gurobi/iter0_call504.nc4	stop_time	11	37880.41720182542	37882.60319725904	2.015130745
+sun_2/event1/PPH_gurobi/iter0_call505.nc4	stop_time	11	40173.411990566165	40175.32272759272	2.00248549
+sun_2/event1/PPH_gurobi/iter0_call532.nc4	stop_time	11	37880.41720182542	37882.60319725904	2.018833284
+sun_2/event1/PPH_gurobi/iter0_call533.nc4	stop_time	11	40221.61545125407	40223.561560497415	2.001223733
+sun_2/event1/PPH_gurobi/iter0_call560.nc4	stop_time	11	37880.41720182542	37882.60319725904	2.007394267
+sun_2/event1/PPH_gurobi/iter0_call561.nc4	stop_time	11	40207.28930776109	40209.22641476398	2.013925453
+sun_2/event1/PPH_gurobi/iter0_call588.nc4	stop_time	11	37880.41720182542	37882.60319725904	2.016892109
+sun_2/event1/PPH_gurobi/iter0_call589.nc4	stop_time	11	40189.877951766895	40191.80407404306	2.011988254
+sun_2/event1/PPH_gurobi/iter1_call590.nc4	watchdog_timeout				
+sun_2/event1/PPH_gurobi/iter1_call591.nc4	stop_time	11	34188.93307893443	34190.86708344231	2.018642744
+sun_3/event1/PPH_benders/iter0_call65.nc4	stop_time	11	70960.66817131502	70964.86433107851	2.004792825
+sun_3/event1/PPH_benders/iter0_call86.nc4	stop_time	11	76248.14990465289	76252.62318528535	2.012591245
+sun_3/event1/PPH_benders/iter0_call91.nc4	stop_time	11	43467.929115452476	43469.99199432519	2.001322997
+sun_3/event1/PPH_benders/iter1_call117.nc4	stop_time	11	71796.17202886644	71800.35042852405	2.009705494
+sun_3/event1/PPH_benders/iter1_call118.nc4	watchdog_timeout				
+sun_3/event1/PPH_benders/iter1_call119.nc4	watchdog_timeout				
+sun_3/event1/PPH_benders/iter1_call125.nc4	watchdog_timeout				
+sun_3/event1/PPH_benders/iter1_call96.nc4	watchdog_timeout				
+sun_3/event1/PPH_benders/iter2_call128.nc4	watchdog_timeout				
+sun_3/event1/PPH_benders/iter2_call132.nc4	stop_time	11	26096.76017423139	26096.864539565282	2.015000585
+sun_3/event1/PPH_benders/iter2_call149.nc4	stop_time	11	91890.29993412492	91895.6165572408	2.011842892
+sun_3/event1/PPH_benders/iter3_call160.nc4	watchdog_timeout				
+sun_3/event1/PPH_benders/iter3_call181.nc4	stop_time	11	86012.31990142833	86017.12547563182	2.010138386
+sun_3/event1/PPH_benders/iter3_call183.nc4	watchdog_timeout				
+sun_3/event1/PPH_benders/iter3_call189.nc4	watchdog_timeout				
+sun_3/event1/PPH_benders/iter4_call192.nc4	watchdog_timeout				
+sun_3/event1/PPH_benders/iter4_call196.nc4	stop_time	11	26096.7601741186	26096.864539508897	2.008986602
+sun_3/event1/PPH_benders/iter4_call213.nc4	stop_time	11	86573.3490292034	86576.32601052734	2.015527429
+sun_3/event1/PPH_benders/iter5_call224.nc4	watchdog_timeout				
+sun_3/event1/PPH_benders/iter5_call245.nc4	stop_time	11	86552.44545360077	86555.40467947145	2.006170266
+sun_3/event1/PPH_benders/iter5_call247.nc4	watchdog_timeout				
+sun_3/event1/PPH_benders/iter6_call256.nc4	watchdog_timeout				
+sun_3/event1/PPH_benders/iter6_call277.nc4	stop_time	11	86549.26556138626	86552.19549490104	2.007636918
+sun_3/event1/PPH_benders/iter7_call288.nc4	watchdog_timeout				
+sun_3/event1/PPH_benders/iter7_call309.nc4	stop_time	11	86548.79071687619	86551.76127434407	2.016686372
+sun_3/event1/PPH_benders/iter8_call320.nc4	watchdog_timeout				
+sun_3/event1/PPH_benders/iter8_call341.nc4	stop_time	11	86548.74716874305	86551.67585699493	2.009346861
+sun_3/event1/PPH_benders/iter8_call343.nc4	watchdog_timeout				
+sun_3/event1/PPH_benders/iter9_call352.nc4	watchdog_timeout				
+sun_3/event1/PPH_benders/iter9_call373.nc4	stop_time	11	86548.74457250693	86551.67451446835	2.003172849
+sun_3/event1/PPH_benders/iter9_call381.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter0_call1014.nc4	stop_time	11	77939.30143989505	77944.4969126706	2.010645028
+sun_3/event1/PPH_gurobi/iter0_call1025.nc4	stop_time	11	62962.32094328263	62965.5200653866	2.015843109
+sun_3/event1/PPH_gurobi/iter0_call1046.nc4	stop_time	11	77923.08411357785	77928.31921345714	2.010977516
+sun_3/event1/PPH_gurobi/iter0_call1057.nc4	stop_time	11	62961.40937256396	62964.63555999073	2.006584657
+sun_3/event1/PPH_gurobi/iter0_call1078.nc4	stop_time	11	77944.9744996567	77950.13393762487	2.003074061
+sun_3/event1/PPH_gurobi/iter0_call1089.nc4	stop_time	11	62955.59975188534	62958.80539771887	2.016311685
+sun_3/event1/PPH_gurobi/iter0_call1110.nc4	stop_time	11	77936.74310158727	77941.93605551767	2.018574125
+sun_3/event1/PPH_gurobi/iter0_call1121.nc4	stop_time	11	62960.3501340601	62963.59880869203	2.009295761
+sun_3/event1/PPH_gurobi/iter0_call129.nc4	stop_time	11	41594.49199853488	41595.35756558519	2.00292925
+sun_3/event1/PPH_gurobi/iter0_call150.nc4	stop_time	11	50745.162153011	50746.079143397175	2.016160783
+sun_3/event1/PPH_gurobi/iter0_call161.nc4	stop_time	11	40451.29857360501	40452.07075696548	2.009507548
+sun_3/event1/PPH_gurobi/iter0_call182.nc4	stop_time	11	50074.315973798526	50075.20229187762	2.004636886
+sun_3/event1/PPH_gurobi/iter0_call193.nc4	stop_time	11	49027.993097652936	49029.02500635512	2.015909805
+sun_3/event1/PPH_gurobi/iter0_call214.nc4	stop_time	11	58954.537109584904	58955.69060578279	2.003461875
+sun_3/event1/PPH_gurobi/iter0_call225.nc4	stop_time	11	46151.71973048046	46152.72489466065	2.016872101
+sun_3/event1/PPH_gurobi/iter0_call246.nc4	stop_time	11	57772.98852244286	57774.82859675875	2.001385796
+sun_3/event1/PPH_gurobi/iter0_call257.nc4	stop_time	11	46671.21922511487	46672.22814066212	2.000130693
+sun_3/event1/PPH_gurobi/iter0_call278.nc4	stop_time	11	66856.43932763595	66860.83316853366	2.007119045
+sun_3/event1/PPH_gurobi/iter0_call289.nc4	stop_time	11	53425.03072437885	53426.15668516262	2.012140785
+sun_3/event1/PPH_gurobi/iter0_call310.nc4	stop_time	11	65068.04635870026	65069.307741842706	2.006452301
+sun_3/event1/PPH_gurobi/iter0_call321.nc4	stop_time	11	51389.67143938093	51390.77550671312	2.000750947
+sun_3/event1/PPH_gurobi/iter0_call342.nc4	stop_time	11	64070.992321738246	64075.07343803175	2.005864379
+sun_3/event1/PPH_gurobi/iter0_call353.nc4	stop_time	11	51871.478002105825	51872.583706401376	2.000256926
+sun_3/event1/PPH_gurobi/iter0_call374.nc4	stop_time	11	64209.068663355356	64212.50303889682	2.007102337
+sun_3/event1/PPH_gurobi/iter0_call385.nc4	stop_time	11	58511.13627970109	58512.364839552254	2.011729551
+sun_3/event1/PPH_gurobi/iter0_call406.nc4	stop_time	11	70793.80751663623	70798.53362156515	2.013392193
+sun_3/event1/PPH_gurobi/iter0_call41.nc4	stop_time	11	52443.53907154569	52446.25352278667	2.011636163
+sun_3/event1/PPH_gurobi/iter0_call417.nc4	stop_time	11	57018.5830920221	57019.765504775474	2.006331643
+sun_3/event1/PPH_gurobi/iter0_call438.nc4	stop_time	11	71003.41713249421	71004.85281332544	2.010605095
+sun_3/event1/PPH_gurobi/iter0_call449.nc4	stop_time	11	55935.86396152836	55937.08086596703	2.013713812
+sun_3/event1/PPH_gurobi/iter0_call470.nc4	stop_time	11	69233.47314305641	69238.09330367438	2.000134048
+sun_3/event1/PPH_gurobi/iter0_call481.nc4	stop_time	11	61304.95732422968	61306.4918914964	2.006518273
+sun_3/event1/PPH_gurobi/iter0_call502.nc4	stop_time	11	74719.30255680611	74724.42069054238	2.006316923
+sun_3/event1/PPH_gurobi/iter0_call513.nc4	stop_time	11	60241.02389579545	60242.37506050596	2.01465748
+sun_3/event1/PPH_gurobi/iter0_call534.nc4	stop_time	11	74968.48193609844	74970.10046878827	2.001136627
+sun_3/event1/PPH_gurobi/iter0_call545.nc4	stop_time	11	59372.44886343794	59373.74034437415	2.004880321
+sun_3/event1/PPH_gurobi/iter0_call566.nc4	stop_time	11	73490.13264153468	73495.09947905745	2.013116939
+sun_3/event1/PPH_gurobi/iter0_call577.nc4	stop_time	11	63839.43762699711	63842.85269692645	2.001575747
+sun_3/event1/PPH_gurobi/iter0_call598.nc4	stop_time	11	77767.04477493587	77772.27604978533	2.005432333
+sun_3/event1/PPH_gurobi/iter0_call609.nc4	stop_time	11	62796.730943651026	62799.93808461947	2.008369318
+sun_3/event1/PPH_gurobi/iter0_call630.nc4	stop_time	11	77108.36140980164	77111.55376036587	2.012426786
+sun_3/event1/PPH_gurobi/iter0_call641.nc4	stop_time	11	62294.352196299835	62296.98762280067	2.005765651
+sun_3/event1/PPH_gurobi/iter0_call662.nc4	stop_time	11	77112.12682907196	77117.32005453171	2.007062528
+sun_3/event1/PPH_gurobi/iter0_call673.nc4	stop_time	11	62293.622925956704	62296.18795437082	2.003071193
+sun_3/event1/PPH_gurobi/iter0_call694.nc4	stop_time	11	76864.495278291	76869.58969862125	2.013358973
+sun_3/event1/PPH_gurobi/iter0_call705.nc4	stop_time	11	62095.00038715722	62097.32029024351	2.008175274
+sun_3/event1/PPH_gurobi/iter0_call726.nc4	stop_time	11	78341.46992080414	78345.14279434369	2.007592189
+sun_3/event1/PPH_gurobi/iter0_call737.nc4	stop_time	11	63110.4806792095	63113.66743745512	2.009236159
+sun_3/event1/PPH_gurobi/iter0_call758.nc4	stop_time	11	77957.69192049191	77961.07830571299	2.004981362
+sun_3/event1/PPH_gurobi/iter0_call769.nc4	stop_time	11	62803.4687120966	62806.65917354242	2.002553095
+sun_3/event1/PPH_gurobi/iter0_call790.nc4	stop_time	11	77743.74143129634	77747.71870584627	2.011315087
+sun_3/event1/PPH_gurobi/iter0_call801.nc4	stop_time	11	62902.32710929182	62905.547219580985	2.012353691
+sun_3/event1/PPH_gurobi/iter0_call822.nc4	stop_time	11	77730.2884420514	77735.37492641978	2.000998882
+sun_3/event1/PPH_gurobi/iter0_call833.nc4	stop_time	11	62930.67393999141	62933.899419452675	2.006644738
+sun_3/event1/PPH_gurobi/iter0_call854.nc4	stop_time	11	77797.57200100298	77802.82890091864	2.015008426
+sun_3/event1/PPH_gurobi/iter0_call865.nc4	stop_time	11	62857.599250333704	62860.83743296511	2.000384459
+sun_3/event1/PPH_gurobi/iter0_call886.nc4	stop_time	11	77809.4824155621	77814.76874226249	2.019218987
+sun_3/event1/PPH_gurobi/iter0_call897.nc4	stop_time	11	63253.64419416041	63256.99129744119	2.010839382
+sun_3/event1/PPH_gurobi/iter0_call918.nc4	stop_time	11	78139.26327965588	78144.44180439066	2.010285507
+sun_3/event1/PPH_gurobi/iter0_call929.nc4	stop_time	11	63057.26936169577	63060.508233465036	2.007626267
+sun_3/event1/PPH_gurobi/iter0_call950.nc4	stop_time	11	78021.5031361854	78026.67314212193	2.007844182
+sun_3/event1/PPH_gurobi/iter0_call961.nc4	stop_time	11	62973.62917637169	62976.864875430176	2.015013076
+sun_3/event1/PPH_gurobi/iter0_call982.nc4	stop_time	11	77945.17904540792	77950.35809166939	2.012274746
+sun_3/event1/PPH_gurobi/iter0_call993.nc4	stop_time	11	63005.089780627226	63008.33901757462	2.012714932
+sun_3/event1/PPH_gurobi/iter1_call1123.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter1_call1144.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter1_call1145.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter1_call1146.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter1_call1152.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter1_call1155.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter1_call1176.nc4	stop_time	11	77159.26533918163	77161.02218574026	2.013167805
+sun_3/event1/PPH_gurobi/iter1_call1177.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter1_call1178.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter1_call1184.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter1_call1187.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter1_call1208.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter1_call1209.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter1_call1210.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter1_call1216.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter1_call1219.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter1_call1240.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter1_call1241.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter1_call1242.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter1_call1248.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter1_call1251.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter1_call1272.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter1_call1273.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter1_call1274.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter1_call1280.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter1_call1283.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter1_call1304.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter2_call1306.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter2_call1327.nc4	stop_time	11	132284.64499076357	133028.66362028656	2.026508553
+sun_3/event1/PPH_gurobi/iter2_call1328.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter2_call1329.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter2_call1335.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter2_call1338.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter2_call1359.nc4	stop_time	11	90590.48242404828	92595.73269155898	2.007863769
+sun_3/event1/PPH_gurobi/iter2_call1360.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter2_call1361.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter2_call1367.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter2_call1370.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter2_call1391.nc4	stop_time	11	64761.40017991098	65765.18169629188	2.005870238
+sun_3/event1/PPH_gurobi/iter2_call1392.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter2_call1393.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter2_call1399.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter2_call1402.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter3_call1404.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter3_call1425.nc4	stop_time	11	75762.19144999128	75764.18293374487	2.00176332
+sun_3/event1/PPH_gurobi/iter3_call1426.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter3_call1427.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter3_call1433.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter4_call1436.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter4_call1457.nc4	stop_time	11	76521.7571405799	76524.86567701193	2.010673573
+sun_3/event1/PPH_gurobi/iter4_call1458.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter4_call1459.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter4_call1465.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter5_call1468.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter5_call1489.nc4	stop_time	11	76532.39195185938	76535.44035722055	2.015997763
+sun_3/event1/PPH_gurobi/iter5_call1490.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter5_call1497.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter6_call1500.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter6_call1521.nc4	stop_time	11	76535.40999505788	76538.23774745049	2.008703214
+sun_3/event1/PPH_gurobi/iter6_call1529.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter7_call1532.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter7_call1553.nc4	stop_time	11	76536.4958103431	76538.97931125923	2.015120074
+sun_3/event1/PPH_gurobi/iter7_call1561.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter8_call1564.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter8_call1585.nc4	stop_time	11	76537.41957344563	76539.35167413711	2.006931254
+sun_3/event1/PPH_gurobi/iter8_call1593.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter9_call1596.nc4	watchdog_timeout				
+sun_3/event1/PPH_gurobi/iter9_call1617.nc4	stop_time	11	76299.39883011807	76301.20636771433	2.006903993
+sun_3/event1/PPH_gurobi/iter9_call1625.nc4	watchdog_timeout				
+sun_4/event1/PPH_benders/iter1_call87.nc4	watchdog_timeout				
+sun_4/event1/PPH_benders/iter1_call88.nc4	stop_time	11	36341.204432587314	36341.50643673922	2.00446436
+sun_4/event1/PPH_benders/iter2_call112.nc4	stop_time	11	27133.558169418626	27135.24314100793	2.004007971
+sun_4/event1/PPH_benders/iter2_call113.nc4	stop_time	11	29128.34275533587	29130.050029680417	2.012093396
+sun_4/event1/PPH_benders/iter2_call124.nc4	stop_time	11	56771.21391933911	56774.3933371703	2.015878456
+sun_4/event1/PPH_benders/iter2_call132.nc4	stop_time	11	25614.095345185164	25614.95722176891	2.003359201
+sun_4/event1/PPH_benders/iter2_call144.nc4	stop_time	11	26711.130711504207	26712.677218023306	2.005865326
+sun_4/event1/PPH_benders/iter2_call145.nc4	stop_time	11	28678.80641682147	28680.40297716826	2.009389558
+sun_4/event1/PPH_benders/iter2_call151.nc4	stop_time	11	37477.44316373849	37479.65997939148	2.006402593
+sun_4/event1/PPH_benders/iter2_call92.nc4	stop_time	11	57515.73418745143	57519.13253527349	2.007981891
+sun_4/event1/PPH_benders/iter4_call211.nc4	stop_time	11	38060.6490813466	38062.942702534565	2.000802119
+sun_4/event1/PPH_benders/iter5_call243.nc4	stop_time	11	34406.11756304834	34407.8354617561	2.001177665
+sun_4/event1/PPH_benders/iter5_call244.nc4	watchdog_timeout				
+sun_4/event1/PPH_benders/iter6_call275.nc4	stop_time	11	37266.020005295264	37268.18067866029	2.003319884
+sun_4/event1/PPH_benders/iter7_call307.nc4	stop_time	11	41764.18143998274	41766.81665273048	2.01051093
+sun_4/event1/PPH_benders/iter9_call371.nc4	stop_time	11	40431.377631276104	40433.87493633955	2.010479739
+sun_4/event1/PPH_gurobi/iter0_call155.nc4	stop_time	11	47412.66019723645	47415.256389229195	2.016895628
+sun_5/event1/PPH_benders/iter0_call30.nc4	stop_time	11	38092.64705721964	38094.57362445201	2.000364671
+sun_5/event1/PPH_benders/iter1_call106.nc4	watchdog_timeout				
+sun_5/event1/PPH_benders/iter1_call110.nc4	stop_time	11	19618.5241604976	19619.537251829053	2.012864694
+sun_5/event1/PPH_benders/iter1_call113.nc4	watchdog_timeout				
+sun_5/event1/PPH_benders/iter1_call134.nc4	stop_time	11	289520.75066503335	289530.6233570436	2.002987769
+sun_5/event1/PPH_benders/iter1_call141.nc4	watchdog_timeout				
+sun_5/event1/PPH_benders/iter1_call162.nc4	stop_time	11	197426.69957635447	197431.41191454214	2.013996381
+sun_5/event1/PPH_benders/iter1_call90.nc4	stop_time	11	25243.797654346625	25245.459039036345	2.009370647
+sun_5/event1/PPH_benders/iter2_call182.nc4	stop_time	11	147389.8787312431	147394.0364076998	2.000841561
+sun_5/event1/PPH_benders/iter2_call189.nc4	watchdog_timeout				
+sun_5/event1/PPH_benders/iter3_call193.nc4	stop_time	11	30822.50921674369	30822.5971173147	2.006381727
+sun_5/event1/PPH_benders/iter3_call210.nc4	stop_time	11	152986.10368979708	152990.35615652788	2.007447564
+sun_5/event1/PPH_benders/iter4_call238.nc4	stop_time	11	113762.42171154289	113765.74822117324	2.014492583
+sun_5/event1/PPH_benders/iter5_call266.nc4	stop_time	11	119451.65240863455	119455.16067596702	2.003870211
+sun_5/event1/PPH_benders/iter5_call273.nc4	watchdog_timeout				
+sun_5/event1/PPH_benders/iter6_call277.nc4	stop_time	11	34257.76234875366	34259.611458200394	2.01051615
+sun_5/event1/PPH_benders/iter6_call294.nc4	stop_time	11	118775.52872177155	118778.91770564244	2.009630732
+sun_5/event1/PPH_benders/iter7_call322.nc4	stop_time	11	113492.32878217478	113495.68613779481	2.009600526
+sun_5/event1/PPH_benders/iter7_call329.nc4	watchdog_timeout				
+sun_5/event1/PPH_benders/iter8_call350.nc4	stop_time	11	110207.19766052242	110210.47476294628	2.008254317
+sun_5/event1/PPH_benders/iter8_call357.nc4	watchdog_timeout				
+sun_5/event1/PPH_benders/iter9_call378.nc4	stop_time	11	109850.92280964268	109854.13444220478	2.012103136
+sun_5/event1/PPH_benders/iter9_call385.nc4	watchdog_timeout				
+sun_5/event1/PPH_gurobi/iter0_call30.nc4	stop_time	11	38092.705894760846	38094.65220071131	2.007064196
+sun_5/event1/PPH_gurobi/iter1_call159.nc4	stop_time	11	31890.482895093286	31890.517854084974	2.020176639
+sun_5/event1/PPH_gurobi/iter1_call165.nc4	watchdog_timeout				
+sun_5/event1/PPH_gurobi/iter1_call193.nc4	watchdog_timeout				
+sun_5/event1/PPH_gurobi/iter1_call221.nc4	watchdog_timeout				
+sun_5/event1/PPH_gurobi/iter2_call249.nc4	watchdog_timeout				
+sun_5/event1/PPH_gurobi/iter2_call277.nc4	watchdog_timeout				
+sun_5/event1/PPH_gurobi/iter2_call305.nc4	watchdog_timeout				
+sun_5/event1/PPH_gurobi/iter2_call333.nc4	watchdog_timeout				
+sun_5/event1/PPH_gurobi/iter2_call361.nc4	watchdog_timeout				
+sun_5/event1/PPH_gurobi/iter3_call365.nc4	stop_time	11	33461.530929563385	33463.32330790858	2.008486812
+sun_5/event1/PPH_gurobi/iter3_call393.nc4	stop_time	11	32027.4867106354	32028.770381935712	2.000651451
+sun_5/event1/PPH_gurobi/iter3_call417.nc4	stop_time	11	52677.349893610226	52679.42413572123	2.002544868
+sun_6/event1/PPH_benders/iter1_call123.nc4	watchdog_timeout				
+sun_6/event1/PPH_benders/iter1_call156.nc4	watchdog_timeout				
+sun_6/event1/PPH_benders/iter1_call157.nc4	stop_time	11	39758.87156659982	39759.75357851838	2.009790519
+sun_6/event1/PPH_benders/iter2_call189.nc4	stop_time	11	35921.179048600934	35923.21038326234	2.016202129
+sun_6/event1/PPH_benders/iter2_call190.nc4	stop_time	11	39739.400132756906	39741.358431037195	2.011418503
+sun_6/event1/PPH_gurobi/iter0_call127.nc4	stop_time	11	47412.68559564362	47415.316787743344	2.006253433
+sun_7/event1/PPH_benders/iter0_call31.nc4	stop_time	11	30887.19046987457	30888.913651624156	2.002033374
+sun_7/event1/PPH_benders/iter0_call33.nc4	stop_time	11	40138.21316836314	40140.15347143618	2.016129341
+sun_7/event1/PPH_benders/iter0_call57.nc4	stop_time	11	733482.4882280902	733497.6510067823	2.020072189
+sun_7/event1/PPH_benders/iter1_call70.nc4	stop_time	11	137351.034732354	137353.9173004024	2.007928077
+sun_7/event1/PPH_benders/iter1_call80.nc4	watchdog_timeout				
+sun_7/event1/PPH_benders/iter1_call86.nc4	watchdog_timeout				
+sun_7/event1/PPH_benders/iter1_call87.nc4	watchdog_timeout				
+sun_7/event1/PPH_benders/iter2_call100.nc4	stop_time	11	53326.42401896798	53329.939494930564	2.001717695
+sun_7/event1/PPH_benders/iter2_call116.nc4	watchdog_timeout				
+sun_7/event1/PPH_benders/iter3_call140.nc4	watchdog_timeout				
+sun_7/event1/PPH_benders/iter5_call200.nc4	watchdog_timeout				
+sun_7/event1/PPH_gurobi/iter0_call177.nc4	stop_time	11	33192.14803511919	33193.978936133215	2.004667506
+sun_7/event1/PPH_gurobi/iter0_call207.nc4	stop_time	11	32517.91836561312	32519.34833019946	2.004876709
+sun_7/event1/PPH_gurobi/iter0_call237.nc4	stop_time	11	37253.15864603157	37255.53616057318	2.016521798
+sun_7/event1/PPH_gurobi/iter0_call251.nc4	stop_time	11	53922.459258992756	53925.7134650279	2.009939081
+sun_7/event1/PPH_gurobi/iter0_call267.nc4	stop_time	11	33831.25971842489	33833.20379870011	2.010179086
+sun_7/event1/PPH_gurobi/iter0_call281.nc4	stop_time	11	51398.65088424639	51401.59750277145	2.013357636
+sun_7/event1/PPH_gurobi/iter0_call297.nc4	stop_time	11	34470.62280319177	34472.65129666136	2.001822558
+sun_7/event1/PPH_gurobi/iter0_call31.nc4	stop_time	11	30887.213932597024	30888.95058582504	2.010500612
+sun_7/event1/PPH_gurobi/iter0_call311.nc4	stop_time	11	52017.88386188018	52020.90749444162	2.012518795
+sun_7/event1/PPH_gurobi/iter0_call32.nc4	stop_time	11	41888.04893214744	41890.21966141674	2.003041155
+sun_7/event1/PPH_gurobi/iter0_call327.nc4	stop_time	11	34150.47113427221	34152.47194341351	2.012352515
+sun_7/event1/PPH_gurobi/iter0_call33.nc4	stop_time	11	40138.240234692275	40140.16701785104	2.017179673
+sun_7/event1/PPH_gurobi/iter0_call341.nc4	stop_time	11	51717.05635495046	51719.9817909716	2.009986
+sun_7/event1/PPH_gurobi/iter0_call357.nc4	stop_time	11	33995.43052633017	33997.38254760901	2.025033101
+sun_7/event1/PPH_gurobi/iter0_call371.nc4	stop_time	11	52967.663305681206	52970.823738001964	2.014022674
+sun_7/event1/PPH_gurobi/iter0_call387.nc4	stop_time	11	34397.79633971944	34399.797280046216	2.015488944
+sun_7/event1/PPH_gurobi/iter0_call401.nc4	stop_time	11	52498.12032348659	52501.2427625898	2.013678305
+sun_7/event1/PPH_gurobi/iter0_call417.nc4	stop_time	11	34882.494535592254	34884.59257057695	2.0207274
+sun_7/event1/PPH_gurobi/iter0_call431.nc4	stop_time	11	53040.83039710879	53044.03569920811	2.006390232
+sun_7/event1/PPH_gurobi/iter0_call447.nc4	stop_time	11	34676.962364419465	34679.02140011023	2.005304711
+sun_7/event1/PPH_gurobi/iter0_call461.nc4	stop_time	11	53120.935623478275	53124.13825141845	2.007048633
+sun_7/event1/PPH_gurobi/iter0_call477.nc4	stop_time	11	34718.15370917204	34720.1997422923	2.009658075
+sun_7/event1/PPH_gurobi/iter0_call491.nc4	stop_time	11	53021.149320109194	53024.30442487133	2.01487329
+sun_7/event1/PPH_gurobi/iter1_call1000.nc4	watchdog_timeout				
+sun_7/event1/PPH_gurobi/iter1_call1013.nc4	stop_time	11	49026.166562780025	49029.36748922876	2.007278146
+sun_7/event1/PPH_gurobi/iter1_call1029.nc4	stop_time	11	28669.405021567392	28671.486325125526	2.015690496
+sun_7/event1/PPH_gurobi/iter1_call1043.nc4	stop_time	11	49031.18150807136	49034.36836114179	2.016076673
+sun_7/event1/PPH_gurobi/iter1_call1059.nc4	stop_time	11	28671.996698777788	28674.050457169913	2.017228677
+sun_7/event1/PPH_gurobi/iter1_call1073.nc4	stop_time	11	49031.18169540634	49034.36845448268	2.015258876
+sun_7/event1/PPH_gurobi/iter1_call1089.nc4	stop_time	11	28671.99679458078	28674.05050515975	2.017494693
+sun_7/event1/PPH_gurobi/iter1_call1090.nc4	watchdog_timeout				
+sun_7/event1/PPH_gurobi/iter1_call1103.nc4	stop_time	11	49033.683703827875	49036.86067955235	2.015261609
+sun_7/event1/PPH_gurobi/iter1_call1119.nc4	stop_time	11	28673.27632026332	28675.34315651985	2.003776474
+sun_7/event1/PPH_gurobi/iter1_call1133.nc4	stop_time	11	49033.68375811253	49036.860706599604	2.01184803
+sun_7/event1/PPH_gurobi/iter1_call1149.nc4	stop_time	11	28673.27634802447	28675.343170425727	2.008029607
+sun_7/event1/PPH_gurobi/iter1_call1163.nc4	stop_time	11	49024.06203593654	49027.24676655793	2.01488553
+sun_7/event1/PPH_gurobi/iter1_call1179.nc4	stop_time	11	28668.3079852656	28670.375014633904	2.012956539
+sun_7/event1/PPH_gurobi/iter1_call1193.nc4	stop_time	11	49024.06202672483	49027.24676188859	2.001767668
+sun_7/event1/PPH_gurobi/iter1_call1209.nc4	stop_time	11	28668.307980465936	28670.37501222992	2.016118019
+sun_7/event1/PPH_gurobi/iter1_call1223.nc4	stop_time	11	49009.56626632608	49012.77737863359	2.004704845
+sun_7/event1/PPH_gurobi/iter1_call1239.nc4	stop_time	11	28660.863718051056	28662.952020701385	2.006795201
+sun_7/event1/PPH_gurobi/iter1_call1253.nc4	stop_time	11	48999.01558487771	49002.16430483747	2.005207243
+sun_7/event1/PPH_gurobi/iter1_call1269.nc4	stop_time	11	28655.42771779863	28657.503991384336	2.007997568
+sun_7/event1/PPH_gurobi/iter1_call1283.nc4	stop_time	11	48999.01558487771	49002.16430483747	2.010066823
+sun_7/event1/PPH_gurobi/iter1_call1299.nc4	stop_time	11	28655.42771779863	28657.503991384336	2.010186816
+sun_7/event1/PPH_gurobi/iter1_call503.nc4	stop_time	11	49104.079438472836	49107.246381965575	2.012393733
+sun_7/event1/PPH_gurobi/iter1_call519.nc4	stop_time	11	28709.430367610403	28711.496141346906	2.017413554
+sun_7/event1/PPH_gurobi/iter1_call520.nc4	watchdog_timeout				
+sun_7/event1/PPH_gurobi/iter1_call533.nc4	stop_time	11	49104.11922140644	49107.26635022732	2.010039689
+sun_7/event1/PPH_gurobi/iter1_call549.nc4	stop_time	11	28709.45131958703	28711.53602965138	2.005254255
+sun_7/event1/PPH_gurobi/iter1_call563.nc4	stop_time	11	49036.589614065015	49039.799434665576	2.012016517
+sun_7/event1/PPH_gurobi/iter1_call579.nc4	stop_time	11	28674.770445025286	28676.83109606152	2.00966137
+sun_7/event1/PPH_gurobi/iter1_call580.nc4	watchdog_timeout				
+sun_7/event1/PPH_gurobi/iter1_call593.nc4	stop_time	11	49036.58961422277	49039.79943474475	2.010724215
+sun_7/event1/PPH_gurobi/iter1_call609.nc4	stop_time	11	28674.77044469249	28676.831095895388	2.004951678
+sun_7/event1/PPH_gurobi/iter1_call610.nc4	watchdog_timeout				
+sun_7/event1/PPH_gurobi/iter1_call623.nc4	stop_time	11	49036.589612151634	49039.79943370522	2.015081799
+sun_7/event1/PPH_gurobi/iter1_call639.nc4	stop_time	11	28691.50219020118	28693.585238771728	2.002954327
+sun_7/event1/PPH_gurobi/iter1_call640.nc4	watchdog_timeout				
+sun_7/event1/PPH_gurobi/iter1_call653.nc4	stop_time	11	49069.15577582739	49072.36978958016	2.013018599
+sun_7/event1/PPH_gurobi/iter1_call669.nc4	stop_time	11	28693.41274059823	28695.48354276587	2.017546065
+sun_7/event1/PPH_gurobi/iter1_call670.nc4	watchdog_timeout				
+sun_7/event1/PPH_gurobi/iter1_call683.nc4	stop_time	11	49072.85232205609	49076.038869674885	2.003315009
+sun_7/event1/PPH_gurobi/iter1_call699.nc4	stop_time	11	28694.030151335	28696.08905006451	2.015693039
+sun_7/event1/PPH_gurobi/iter1_call700.nc4	watchdog_timeout				
+sun_7/event1/PPH_gurobi/iter1_call713.nc4	stop_time	11	49074.06534774093	49077.26334317339	2.009007692
+sun_7/event1/PPH_gurobi/iter1_call729.nc4	stop_time	11	28692.86812382706	28694.94412018242	2.016067698
+sun_7/event1/PPH_gurobi/iter1_call743.nc4	stop_time	11	49071.782536416176	49074.98125610236	2.00508531
+sun_7/event1/PPH_gurobi/iter1_call759.nc4	stop_time	11	28692.868129792747	28694.944123170786	2.010595017
+sun_7/event1/PPH_gurobi/iter1_call760.nc4	watchdog_timeout				
+sun_7/event1/PPH_gurobi/iter1_call773.nc4	stop_time	11	49056.7492381919	49059.92994758133	2.00210469
+sun_7/event1/PPH_gurobi/iter1_call789.nc4	stop_time	11	28685.12188978916	28687.192353692473	2.002905174
+sun_7/event1/PPH_gurobi/iter1_call803.nc4	stop_time	11	49056.74923811584	49059.92994754297	2.005443656
+sun_7/event1/PPH_gurobi/iter1_call819.nc4	stop_time	11	28687.75066481014	28689.811999445472	2.006077636
+sun_7/event1/PPH_gurobi/iter1_call820.nc4	watchdog_timeout				
+sun_7/event1/PPH_gurobi/iter1_call833.nc4	stop_time	11	49061.85166755084	49065.02927012858	2.003080473
+sun_7/event1/PPH_gurobi/iter1_call849.nc4	stop_time	11	28684.03401802473	28686.115515126996	2.019141925
+sun_7/event1/PPH_gurobi/iter1_call850.nc4	watchdog_timeout				
+sun_7/event1/PPH_gurobi/iter1_call863.nc4	stop_time	11	49054.647884266175	49057.81859013965	2.001334787
+sun_7/event1/PPH_gurobi/iter1_call879.nc4	stop_time	11	28682.056273922164	28684.120944026825	2.008236802
+sun_7/event1/PPH_gurobi/iter1_call880.nc4	watchdog_timeout				
+sun_7/event1/PPH_gurobi/iter1_call893.nc4	stop_time	11	49050.805090716174	49053.981753403576	2.015589324
+sun_7/event1/PPH_gurobi/iter1_call909.nc4	stop_time	11	28677.0067484986	28679.07318028975	2.015379803
+sun_7/event1/PPH_gurobi/iter1_call910.nc4	watchdog_timeout				
+sun_7/event1/PPH_gurobi/iter1_call923.nc4	stop_time	11	49040.916268692585	49044.126702720736	2.000053236
+sun_7/event1/PPH_gurobi/iter1_call939.nc4	stop_time	11	28677.00674613363	28679.073179109142	2.007151423
+sun_7/event1/PPH_gurobi/iter1_call940.nc4	watchdog_timeout				
+sun_7/event1/PPH_gurobi/iter1_call953.nc4	stop_time	11	49040.91626582148	49044.12670127982	2.010358235
+sun_7/event1/PPH_gurobi/iter1_call969.nc4	stop_time	11	28677.006747088533	28679.073179585837	2.015932254
+sun_7/event1/PPH_gurobi/iter1_call970.nc4	watchdog_timeout				
+sun_7/event1/PPH_gurobi/iter1_call983.nc4	stop_time	11	49026.16656513969	49029.36749042483	2.015722096
+sun_7/event1/PPH_gurobi/iter1_call999.nc4	stop_time	11	28669.40495365978	28671.486291221456	2.017643041
+sun_7/event1/PPH_gurobi/iter2_call1311.nc4	stop_time	11	48999.01560112919	49002.16431299431	2.01411066
+sun_7/event1/PPH_gurobi/iter2_call1327.nc4	stop_time	11	28655.427726167618	28657.50399557622	2.007836958
+sun_7/event1/PPH_gurobi/iter2_call1341.nc4	stop_time	11	48999.0156202822	49002.16432260748	2.001603186
+sun_7/event1/PPH_gurobi/iter2_call1357.nc4	stop_time	11	28655.427736035774	28657.504000519002	2.010622915
+sun_7/event1/PPH_gurobi/iter2_call1371.nc4	stop_time	11	48999.01559400373	49002.16430941794	2.013936886
+sun_7/event1/PPH_gurobi/iter2_call1387.nc4	stop_time	11	28655.427722496388	28657.503993737362	2.011990017
+sun_7/event1/PPH_gurobi/iter2_call1401.nc4	stop_time	11	48999.01558487335	49002.164304835285	2.008558358
+sun_7/event1/PPH_gurobi/iter2_call1417.nc4	stop_time	11	28655.42771779216	28657.5039913811	2.01536927
+sun_7/event1/PPH_gurobi/iter2_call1431.nc4	stop_time	11	48999.01558612308	49002.16430546254	2.010514875
+sun_7/event1/PPH_gurobi/iter2_call1447.nc4	stop_time	11	28655.42771843606	28657.503991703616	2.01338989
+sun_7/event1/PPH_gurobi/iter2_call1448.nc4	stop_time	11	22890.12458115157	22890.34619964825	2.006383537
+sun_7/event1/PPH_gurobi/iter2_call1452.nc4	stop_time	11	31173.907463198433	31174.24936300989	2.00306123
+sun_7/event1/PPH_gurobi/iter2_call1461.nc4	stop_time	11	48999.01560974755	49002.164317319985	2.015629561
+sun_7/event1/PPH_gurobi/iter2_call1477.nc4	stop_time	11	28655.427730608033	28657.50399780034	2.000170448
+sun_7/event1/PPH_gurobi/iter2_call1482.nc4	stop_time	11	32911.41237494603	32913.105706550625	2.002638929
+sun_7/event1/PPH_gurobi/iter2_call1491.nc4	stop_time	11	48999.015593709824	49002.16430927043	2.008231718
+sun_7/event1/PPH_gurobi/iter2_call1507.nc4	stop_time	11	28655.427722344954	28657.50399366151	2.018285229
+sun_7/event1/PPH_gurobi/iter2_call1512.nc4	stop_time	11	32100.53691287335	32101.88412251715	2.007462864
+sun_7/event1/PPH_gurobi/iter2_call1521.nc4	stop_time	11	48999.01559560584	49002.16431022207	2.011226669
+sun_7/event1/PPH_gurobi/iter2_call1537.nc4	stop_time	11	28655.42772332183	28657.50399415081	2.005666535
+sun_7/event1/PPH_gurobi/iter2_call1542.nc4	stop_time	11	31901.0477791811	31902.208503727918	2.0118586
+sun_7/event1/PPH_gurobi/iter2_call1551.nc4	stop_time	11	48999.0155849151	49002.16430485624	2.005946521
+sun_7/event1/PPH_gurobi/iter2_call1567.nc4	stop_time	11	28655.427717813676	28657.503991391874	2.002213958
+sun_7/event1/PPH_gurobi/iter2_call1572.nc4	stop_time	11	31977.82083497198	31979.087188262296	2.011163057
+sun_7/event1/PPH_gurobi/iter2_call1581.nc4	stop_time	11	48999.0155848643	49002.16430483073	2.014033983
+sun_7/event1/PPH_gurobi/iter2_call1597.nc4	stop_time	11	28655.427717787497	28657.503991378762	2.008285376
+sun_7/event1/PPH_gurobi/iter2_call1602.nc4	stop_time	11	31851.090249269553	31852.17718853293	2.000232161
+sun_7/event1/PPH_gurobi/iter2_call1611.nc4	stop_time	11	48999.01559066005	49002.164307739695	2.000296424
+sun_7/event1/PPH_gurobi/iter2_call1627.nc4	stop_time	11	28655.427720773623	28657.503992874463	2.015920262
+sun_7/event1/PPH_gurobi/iter2_call1632.nc4	stop_time	11	31882.7895856073	31883.921413837685	2.00399217
+sun_7/event1/PPH_gurobi/iter2_call1641.nc4	stop_time	11	48999.01559303556	49002.164308932	2.007658145
+sun_7/event1/PPH_gurobi/iter2_call1657.nc4	stop_time	11	28655.427721997556	28657.503993487506	2.005926716
+sun_7/event1/PPH_gurobi/iter2_call1662.nc4	stop_time	11	31915.144537123517	31916.323780110237	2.000267769
+sun_7/event1/PPH_gurobi/iter2_call1671.nc4	stop_time	11	48999.01558611363	49002.16430545779	2.010612295
+sun_7/event1/PPH_gurobi/iter2_call1687.nc4	stop_time	11	28655.427718431187	28657.503991701178	2.01847417
+sun_7/event1/PPH_gurobi/iter2_call1692.nc4	stop_time	11	31915.144537245913	31916.323780171253	2.006952333
+sun_7/event1/PPH_gurobi/iter2_call1701.nc4	stop_time	11	48999.01558664737	49002.16430572569	2.003321832
+sun_7/event1/PPH_gurobi/iter2_call1717.nc4	stop_time	11	28655.42771870619	28657.50399183892	2.010393678
+sun_7/event1/PPH_gurobi/iter2_call1722.nc4	stop_time	11	32011.99455780953	32013.275309908546	2.013490386
+sun_7/event1/PPH_gurobi/iter2_call1731.nc4	stop_time	11	48999.015586029396	49002.164305415514	2.003134314
+sun_7/event1/PPH_gurobi/iter2_call1747.nc4	stop_time	11	28655.427718387786	28657.503991679438	2.018120533
+sun_7/event1/PPH_gurobi/iter2_call1752.nc4	stop_time	11	31967.839390892113	31969.064662515942	2.007883582
+sun_7/event1/PPH_gurobi/iter2_call1761.nc4	stop_time	11	48999.01561729305	49002.16432110718	2.014935568
+sun_7/event1/PPH_gurobi/iter2_call1777.nc4	stop_time	11	28655.42773449568	28657.5039997476	2.010446895
+sun_7/event1/PPH_gurobi/iter2_call1782.nc4	stop_time	11	31962.81192804047	31964.03484221548	2.012246268
+sun_7/event1/PPH_gurobi/iter2_call1791.nc4	stop_time	11	48999.01558490993	49002.164304853635	2.013822039
+sun_7/event1/PPH_gurobi/iter2_call1807.nc4	stop_time	11	28655.427717811006	28657.50399139054	2.017358692
+sun_7/event1/PPH_gurobi/iter2_call1812.nc4	stop_time	11	31952.762428001508	31953.9574870438	2.004171786
+sun_7/event1/PPH_gurobi/iter2_call1821.nc4	stop_time	11	48999.015588943934	49002.16430687836	2.01104762
+sun_7/event1/PPH_gurobi/iter2_call1837.nc4	stop_time	11	28655.427719889434	28657.503992431586	2.014021596
+sun_7/event1/PPH_gurobi/iter2_call1842.nc4	stop_time	11	31954.75612538182	31955.976828245955	2.01002404
+sun_7/event1/PPH_gurobi/iter2_call1851.nc4	stop_time	11	48999.01558557454	49002.164305187216	2.007600932
+sun_7/event1/PPH_gurobi/iter2_call1867.nc4	stop_time	11	28655.427718153434	28657.503991562055	2.008091589
+sun_7/event1/PPH_gurobi/iter2_call1872.nc4	stop_time	11	31960.818085796367	31962.027693382166	2.013668077
+sun_7/event1/PPH_gurobi/iter2_call1881.nc4	stop_time	11	48999.015586947986	49002.16430587658	2.005217078
+sun_7/event1/PPH_gurobi/iter2_call1897.nc4	stop_time	11	28655.427718861072	28657.503991916496	2.002999632
+sun_7/event1/PPH_gurobi/iter2_call1902.nc4	stop_time	11	31961.938746721746	31963.154247451275	2.000798417
+sun_7/event1/PPH_gurobi/iter2_call1911.nc4	stop_time	11	48999.0155866275	49002.164305715705	2.00088603
+sun_7/event1/PPH_gurobi/iter2_call1927.nc4	stop_time	11	28655.42771869595	28657.50399183379	2.014658855
+sun_7/event1/PPH_gurobi/iter2_call1932.nc4	stop_time	11	31972.58336174561	31973.835093443246	2.004833959
+sun_7/event1/PPH_gurobi/iter2_call1941.nc4	stop_time	11	48999.01558502869	49002.164304913254	2.005326417
+sun_7/event1/PPH_gurobi/iter2_call1957.nc4	stop_time	11	28655.427717872197	28657.50399142119	2.008134152
+sun_8/event1/PPH_benders/iter2_call132.nc4	watchdog_timeout				
+sun_8/event1/PPH_gurobi/iter1_call123.nc4	watchdog_timeout				
+sun_8/event1/PPH_gurobi/iter1_call157.nc4	watchdog_timeout				
+sun_8/event1/PPH_gurobi/iter2_call191.nc4	watchdog_timeout				
+sun_9/event1/PPH_benders/iter0_call86.nc4	stop_time	11	329343.975181293	329351.84692493995	2.004342232
+sun_9/event1/PPH_benders/iter1_call111.nc4	stop_time	11	58459.40804121188	58463.065711607596	2.00416937
+sun_9/event1/PPH_gurobi/iter0_call117.nc4	stop_time	11	40332.41735985596	40334.56488767521	2.004517174
+sun_9/event1/PPH_gurobi/iter0_call148.nc4	stop_time	11	38256.809920335676	38258.75239589925	2.004759198
+sun_9/event1/PPH_gurobi/iter0_call179.nc4	stop_time	11	48258.568367670996	48261.36569914987	2.005862532
+sun_9/event1/PPH_gurobi/iter0_call210.nc4	stop_time	11	55940.6957189825	55943.97846158767	2.004022062
+sun_9/event1/PPH_gurobi/iter0_call241.nc4	stop_time	11	60626.66843008606	60630.28322217756	2.004241255
+sun_9/event1/PPH_gurobi/iter0_call272.nc4	stop_time	11	62907.58038443975	62911.32501738618	2.001707395
+sun_9/event1/PPH_gurobi/iter0_call303.nc4	stop_time	11	63315.662263650825	63319.30411448392	2.00367651
+sun_9/event1/PPH_gurobi/iter0_call334.nc4	stop_time	11	63152.98528399075	63156.66526444615	2.006990081
+sun_9/event1/PPH_gurobi/iter0_call365.nc4	stop_time	11	63227.36268812442	63231.13484112593	2.000202332
+sun_9/event1/PPH_gurobi/iter0_call396.nc4	stop_time	11	63196.35597825521	63200.071210590104	2.007270641
+sun_9/event1/PPH_gurobi/iter0_call427.nc4	stop_time	11	63218.04299989316	63221.80564722459	2.001652096
+sun_9/event1/PPH_gurobi/iter0_call458.nc4	stop_time	11	63213.25822031639	63217.015418239316	2.012242653
+sun_9/event1/PPH_gurobi/iter1_call483.nc4	stop_time	11	59229.192525279235	59232.93323296983	2.001404656

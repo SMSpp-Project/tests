@@ -7,6 +7,7 @@ if (NOT hasParent)
     # Solvers
     find_package(LagrangianDualSolver)
     find_package(BundleSolver)
+    find_package(BranchAndXSolver)
     find_package(MILPSolver)
     find_package(MCFClassSolver)
     find_package(MCFLemonSolver)
@@ -42,6 +43,11 @@ if (TARGET SMS++::CapacitatedFacilityLocationBlock)
 
     if (TARGET SMS++::MCFLemonSolver)
         target_link_libraries(CFL_test PRIVATE SMS++::MCFLemonSolver)
+    endif ()
+
+    # BSPar-BX.txt uses the Lagrangian relaxation at the search nodes.
+    if (TARGET SMS++::BranchAndXSolver)
+        target_link_libraries(CFL_test PRIVATE SMS++::BranchAndXSolver)
     endif ()
 
     smspp_install(CFL_test)

@@ -1,0 +1,31 @@
+# Node relaxation, following UCBlock/LDRSCfg.txt; exact knapsack subproblems.
+# No proximal penalty: one unpenalized solve per node.
+# Fixings are applied to subproblems; unfixing restores purged columns.
+# Branch on all static binary variables (no UC-specific group filter).
+
+*LDCfg-BX.txt +
+
+1  # differential configuration
+
+6  # integer parameters
+intApplyStrategy 1
+intBranchStrategy 0  # most fractional
+intMaxIter 1  # primal-recovery iterations, NOT bundle iterations
+intMaxThread 0
+intBPar2 100000
+intWZNorm 2
+
+2  # double parameters
+dblNZEps 1e-4
+dbl_penaltyFactor 0
+
+1  # string parameters
+str_LDSlv_ISCfg ISCfg-LDRS.txt
+
+0  # vector-of-int parameters
+
+0  # vector-of-double parameters
+
+0  # vector-of-string parameters
+
+*  # no extra Configuration

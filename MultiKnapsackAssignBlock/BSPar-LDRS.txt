@@ -1,0 +1,29 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# BSPar-LDRS.txt
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+#
+# Root relaxation only, compared with the monolithic MIP.
+# Declare the first Solver a relaxation (-R r, -E inf,).
+# MKAP is a maximization: the Lagrangian bound is an upper bound.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig # exact type of the Configuration object
+
+1  # differential configuration
+
+2  # number of Solver
+
+# now all the Solver names
+LagrangianDualRelaxationSolver
+GRBMILPSolver
+
+2  # number of ComputeConfig
+
+# now all the ComputeConfig
+*LDRSCfg.txt
+*MILPCfg-MIP.txt
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# END BSPar-LDRS.txt
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

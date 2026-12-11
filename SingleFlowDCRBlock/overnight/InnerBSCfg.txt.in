@@ -1,0 +1,20 @@
+BlockSolverConfig
+1
+1
+SFDCRBRelaxationSolver
+1
+ComputeConfig
+1
+2
+intWarmLambda 1
+intMaxCuts 0
+3
+dblAbsAcc 1e-6
+dblRelAcc 1e-6
+dblMaxTime @NODE_SECONDS@
+1
+strLogFileName relaxation.log
+0
+0
+0
+*

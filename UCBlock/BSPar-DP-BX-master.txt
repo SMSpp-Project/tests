@@ -1,0 +1,26 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - BSPar-DP-BX-master.txt  - - - - - - - - - - - - - -
+#
+# Lagrangian Branch-and-Bound on batch-acad-s, branching in the master.
+# Both solvers bound the original MIP: run batch-acad-s with REL=,.
+# The MIP solver provides an independent reference (600 seconds, one thread).
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig
+
+1  # differential
+
+2  # solver names
+BranchAndXSolver
+GRBMILPSolver
+
+2  # ComputeConfig entries
+
+*BXLDCfg-DP-master.txt
+*MILPCfg-MIP.txt
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - END BSPar-DP-BX-master.txt  - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

@@ -1,0 +1,13 @@
+# Lagrangian Branch-and-Bound vs the monolithic MIP, as in UCBlock.
+# Both solvers have a 120-second limit and use one thread.
+# Run from this directory (or give it as the configuration prefix).
+BlockSolverConfig
+
+1  # differential configuration
+2  # solvers
+BranchAndXSolver
+GRBMILPSolver
+
+2  # ComputeConfigs
+*BXLDCfg.txt
+*MILPCfg-MIP.txt

@@ -1,0 +1,56 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# LDRSCfg.txt
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+#
+# Lagrangian node relaxation with exact knapsack subproblems.
+# No proximal penalty; all binary groups can be branched upon.
+# Fixings are applied to subproblems; unfixing restores purged columns.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*LDCfg.txt +
+
+1  # f_diff == 1 ==> only provided parameters are changed
+
+6  # number of integer parameters
+
+# now all the integer parameters
+intApplyStrategy  1  # eSubproblem
+intBranchStrategy 0  # most fractional
+intMaxIter        1  # primal-recovery iterations, not bundle iterations
+intMaxThread      0  # serial primal recovery
+intBPar2     100000  # space for restored columns
+intWZNorm         2  # absolute Euclidean residual norm
+
+2  # number of double parameters
+
+# now all the double parameters
+dblNZEps         1e-4
+dbl_penaltyFactor   0
+
+1  # number of string parameters
+
+# now all the string parameters
+str_LDSlv_ISCfg ISCfg-LDRS.txt
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# END LDRSCfg.txt
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

@@ -1,0 +1,25 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# InnerBSCfg-Knap-incr.txt
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+#
+# Inner relaxation of the knapsack RABaX.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig # exact type of the Configuration object
+
+1  # differential configuration
+
+1  # number of Solver
+
+# now all the Solver names
+GreedyRelaxationBinaryKnapsackSolver
+
+1  # number of ComputeConfig
+
+# now all the ComputeConfig
+*GRCfg-incr.txt
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# END InnerBSCfg-Knap-incr.txt
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

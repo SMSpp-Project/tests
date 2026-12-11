@@ -1,0 +1,26 @@
+[
+  {
+    "status": 10,
+    "lb": 10958.261383703773,
+    "ub": 10958.271369102129,
+    "cost": 10958.271369102129,
+    "delay": 14.660494442672208,
+    "feasible": true,
+    "consistent": true,
+    "nodes": 1,
+    "seconds": 0.009088669,
+    "input": "giul39_1/event1/PPH_benders/iter2_call73.nc4"
+  },
+  {
+    "status": 10,
+    "lb": 48456.21690242774,
+    "ub": 48456.26444567734,
+    "cost": 48456.26444567734,
+    "delay": 27.38328723939697,
+    "feasible": true,
+    "consistent": true,
+    "nodes": 31,
+    "seconds": 0.05717191,
+    "input": "sun_10/event1/PPH_benders/iter0_call68.nc4"
+  }
+]

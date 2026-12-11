@@ -45,6 +45,12 @@ if (TARGET SMS++::SingleFlowDCRBlock)
         endforeach ()
     endif ()
 
+    if(TARGET SMS++::BranchAndXSolver)
+        add_executable(SingleFlowDCRBlock_rabax_replay rabax_replay.cpp)
+        target_link_libraries(SingleFlowDCRBlock_rabax_replay PRIVATE
+                             SMS++::SingleFlowDCRBlock SMS++::BranchAndXSolver)
+    endif()
+
     smspp_install(SingleFlowDCRBlock_test)
 
     # the instances of SingleFlowDCRBlock, downloaded and extracted when the
@@ -67,6 +73,10 @@ if (TARGET SMS++::SingleFlowDCRBlock)
     # Add a test for each batch file
     file(GLOB BATCH_FILES "${CMAKE_CURRENT_SOURCE_DIR}/batches/*")
     foreach (BATCH_FILE ${BATCH_FILES})
+        # Long manual campaigns are launched explicitly.
+        if(BATCH_FILE MATCHES "/(batch-instances-rabax-overnight|batch-subsolver-gurobi-1t|batch-subsolver-rabax|batch-compare-new-sfdcr-gurobi)$")
+            continue()
+        endif()
         # Remove the source directory prefix to get the batch name
         string(REPLACE "${CMAKE_CURRENT_SOURCE_DIR}/" "" BATCH_NAME
                ${BATCH_FILE})
@@ -95,6 +105,12 @@ if (TARGET SMS++::SingleFlowDCRBlock)
     # the BundleSolver inside it included; all of them read the instances of
     # the module
     if (TARGET SMS++::LagrangianDualSolver AND TARGET SMS++::BundleSolver)
+        add_executable(MultiFlowDCR_config_test test_multiflow_config.cpp)
+        target_link_libraries(MultiFlowDCR_config_test PRIVATE
+                              SMS++::LagrangianDualSolver SMS++::BundleSolver)
+        add_test(NAME MultiFlowDCR_config_test COMMAND MultiFlowDCR_config_test)
+        set_tests_properties(MultiFlowDCR_config_test PROPERTIES
+                             WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/multiflow-rabax)
         add_executable(MultiFlowDCRBlock_test test_multiflow.cpp
                        ../common_utils.cpp)
         target_include_directories(MultiFlowDCRBlock_test PRIVATE ..)
@@ -102,17 +118,38 @@ if (TARGET SMS++::SingleFlowDCRBlock)
                               PRIVATE SMS++::SingleFlowDCRBlock
                                       SMS++::LagrangianDualSolver
                                       SMS++::BundleSolver)
+        if(TARGET SMS++::BranchAndXSolver)
+            target_link_libraries(MultiFlowDCRBlock_test PRIVATE SMS++::BranchAndXSolver)
+        endif()
 
         if (TARGET SMS++::MILPSolver)
             target_link_libraries(MultiFlowDCRBlock_test
                                   PRIVATE SMS++::MILPSolver)
         endif ()
 
+        if(TARGET GRBMILPSolver)
+            find_path(DCR_GRB_INCLUDE gurobi_c.h HINTS "$ENV{GUROBI_HOME}/include" /opt/gurobi/linux64/include REQUIRED)
+            find_library(DCR_GRB_LIBRARY NAMES gurobi130 gurobi120 gurobi110 HINTS "$ENV{GUROBI_HOME}/lib" /opt/gurobi/linux64/lib REQUIRED)
+            target_sources(MultiFlowDCRBlock_test PRIVATE compare/scaled_gurobi_solver.cpp)
+            target_include_directories(MultiFlowDCRBlock_test PRIVATE "${DCR_GRB_INCLUDE}")
+            target_link_libraries(MultiFlowDCRBlock_test PRIVATE "${DCR_GRB_LIBRARY}")
+            add_dependencies(MultiFlowDCRBlock_test GRBMILPSolver)
+            add_executable(MultiFlowDCR_numerical_validation_test test_numerical_validation.cpp)
+            target_include_directories(MultiFlowDCR_numerical_validation_test PRIVATE "${DCR_GRB_INCLUDE}")
+            target_link_libraries(MultiFlowDCR_numerical_validation_test PRIVATE SMS++::SingleFlowDCRBlock "${DCR_GRB_LIBRARY}")
+            smspp_install(MultiFlowDCR_numerical_validation_test)
+            add_test(NAME MultiFlowDCR_numerical_validation_test COMMAND MultiFlowDCR_numerical_validation_test
+                     "${CMAKE_CURRENT_SOURCE_DIR}/../../SingleFlowDCRBlock/data/nc4/multi/topo/Garr201108_2.nc4")
+            set_tests_properties(MultiFlowDCR_numerical_validation_test PROPERTIES LABELS "SingleFlowDCRBlock;MILPSolver")
+        endif()
         smspp_install(MultiFlowDCRBlock_test)
 
         file(GLOB MULTI_BATCH_FILES
              "${CMAKE_CURRENT_SOURCE_DIR}/batches-multiflow/*")
         foreach (BATCH_FILE ${MULTI_BATCH_FILES})
+            if(BATCH_FILE MATCHES "/batch-(rabax|compare)$")
+                continue() # explicit manual campaign
+            endif()
             string(REPLACE "${CMAKE_CURRENT_SOURCE_DIR}/" "" BATCH_NAME
                    ${BATCH_FILE})
             add_test(NAME MultiFlowDCRBlock_test/${BATCH_NAME}

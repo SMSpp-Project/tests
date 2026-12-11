@@ -44,9 +44,9 @@ include $(BNDSLVSDR)/makefile-s
 LgDSLVSDR = ../../LagrangianDualSolver
 include $(LgDSLVSDR)/makefile
 
-# BranchAndXSolver
+# BranchAndXSolver (for BSPar-BX.txt)
 BAXSLVSDR = ../../BranchAndXSolver
-include $(BAXSLVSDR)/makefile
+include $(BAXSLVSDR)/makefile-s
 
 # main module (linking phase) - - - - - - - - - - - - - - - - - - - - - - - -
 

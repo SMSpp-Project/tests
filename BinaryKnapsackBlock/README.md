@@ -45,6 +45,48 @@ needs it.
 
 The batteries are in [batches](batches), one per family of instances:
 
+- [batch-rabax-incr-dfs](batches/batch-rabax-incr-dfs), the focused exact
+  cross-check of RABaX with the incremental greedy knapsack relaxation and
+  serial DFS against Gurobi and full-table DP
+  ([BSPar-rabax-incr-dfs.txt](BSPar-rabax-incr-dfs.txt)). It covers ordinary
+  and mostly negative instances with 10,000 items, sweeping `delta=0.6,0.8,1`
+  and initial integer fractions `0,0.5,1` (continuous, mixed and binary).
+  All changes are enabled (`wchg=127`): sense, capacity, weights, profits,
+  fixings, releases and integrality. Weights are sampled as before
+  and multiplied by 100 (`-s 100` / `--weight-scale 100`), including replacement
+  weights in modification rounds. Capacity is sampled from the sums of the
+  scaled weights; profits are unchanged. From the repository root run
+  `bash tests/BinaryKnapsackBlock/batches/batch-rabax-incr-dfs /absolute/path/to/BinaryKnapsackBlock_test`.
+  Set `verbose=1` for per-round comparisons, or supply a config and a log file
+  as the second and third arguments. The batch enables `-J`
+  (`--parallel-solvers`): the three registered solvers are started with
+  `compute_async(false)` on the same Block. All futures are collected before
+  reading solutions or applying further modifications. Solver state and
+  reoptimization are preserved across rounds. Times measure dispatch to
+  observed completion, polled every 100 microseconds; they include async
+  scheduling and completion-detection overhead.
+  Gurobi and RABaX are limited to one thread, and DP is serial. The batch
+  writes one dedicated RABaX node log per combination under `<batch log>.rabax/`
+  (or `log/rabax-incr-dfs/` if no batch log was supplied). Override the directory
+  with `RABAX_LOG_DIR`. These files contain the per-node CSV tree trace and
+  the `nodes_evaluated` summary of each solve. Logging is enabled by the native
+  `strLogFileName log/rabax-incr-dfs-current.log` parameter in the RABaX
+  ComputeConfig. The batch archives that file after each tester process,
+  including failed runs, before the next process can overwrite it. A lock on
+  the existing log directory prevents simultaneous batches from sharing that
+  temporary log, without creating a lock file.
+  Before reusing a parameter-based filename, the batch renames an existing
+  log to `<name>.previous-<timestamp>.<unique suffix>.log`. The comparison
+  log is preserved the same way before starting a new batch; an unarchived
+  native log left by an interrupted process is preserved too. New runs thus
+  keep earlier results, including repeated launches in the same second.
+  The default sweep has 144 combinations. Override `SEEDS`, `DELTAS`,
+  `INTEGER_FRACTIONS`, `MODIFICATION_FRACTIONS` or `CHANGE_MASKS` to change it;
+  for example, `CHANGE_MASKS="1 2 4 8 16 32 64 127"` tests each modification
+  type separately as well as all together. The batch log records each
+  parameter combination and the per-round values, times and comparison
+  verdicts of the three solvers;
+
 - [batch](batches/batch) and [batch-mixed](batches/batch-mixed), the random
   sweep on pure-binary and on mixed-binary instances, which have no external
   optimum and cross-check the `:Solver` against one another;

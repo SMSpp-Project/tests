@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+suite="$(cd -- "$(dirname -- "$0")/.." && pwd)"
+if [[ ${1:-} == build ]]; then
+ shift
+ exec bash "$suite/batches-multiflow/batch-rabax" build "$suite/../../build-mfdcr-compare" "$@"
+fi
+if [[ ${1:-} == --background ]]; then
+ shift
+ mkdir -p "$suite/log/multiflow-comparison-launch"
+ launch="$(mktemp -d "$suite/log/multiflow-comparison-launch/launch-XXXXXXXX")"
+ nohup setsid python3 -u "$suite/run_multiflow_comparison.py" "$@" > "$launch/console.log" 2>&1 < /dev/null &
+ pid=$!
+ printf '%s\n' "$pid" > "$launch/pid"
+ printf 'PID: %s\nConsole: %s\nStop: kill -TERM %s\n' "$pid" "$launch/console.log" "$pid"
+ exit 0
+fi
+exec python3 -u "$suite/run_multiflow_comparison.py" "$@"

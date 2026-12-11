@@ -1,0 +1,39 @@
+# Exact cross-check: Gurobi, full-table DP and RABaX with the incremental
+# greedy knapsack relaxation and serial depth-first exploration.
+BlockSolverConfig
+1  # differential configuration
+
+3  # solvers
+GRBMILPSolver
+DPBinaryKnapsackSolver
+BranchAndXSolver
+
+3  # ComputeConfig objects, in the same order
+*MILPCfg.txt +
+1  # differential override
+1  # integer parameters
+intMaxThread 1  # Gurobi Threads=1
+0  # double parameters
+0  # string parameters
+0  # vector-of-int parameters
+0  # vector-of-double parameters
+0  # vector-of-string parameters
+*  # extra Configuration
+
+*DPCfg.txt
+*BX-baseCfg.txt +
+
+1  # differential override
+2  # integer parameters
+intSolveMethod 0  # DFS
+intMaxThread   1  # serial exploration
+
+0  # double parameters
+2  # string parameters
+strNameOfBlockSolverConfigurationFile InnerBSCfg-incr.txt
+strLogFileName log/rabax-incr-dfs-current.log
+
+0  # vector-of-int parameters
+0  # vector-of-double parameters
+0  # vector-of-string parameters
+*  # extra Configuration

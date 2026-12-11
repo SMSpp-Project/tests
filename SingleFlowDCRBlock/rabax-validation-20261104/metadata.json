@@ -1,0 +1,32 @@
+{
+  "fingerprint": {
+    "exe_sha256": "6c6c0c7f2b9e861dc49c522810356a2db0d9c6ff333face372c9f44fc35dce32",
+    "libraries_sha256": {
+      "/tmp/rabax-isolated-build/libSingleFlowDCRBlock.so.0.2.0": "3e2a56fbbd020f84f610b8c3c6b525e70206fd37e77ab264352cd15758b98f97",
+      "/tmp/rabax-isolated-build/libBranchAndXSolver.so.0.2.0": "932a6bb6a5ed1816368fd2114fdd6b2eccd4b7a72190f92e9663b2ecdc61669d",
+      "/home/filippo/smspp-project/build/SMS++/libSMS++.so.0.8.0": "7f00e76ed097defc0f382dd5543cc4431f78c8649ae458165b88b4556cd645f4"
+    },
+    "inner_sha256": "4e8d6b051fef6d4eb7f70a9ccb546666ee778c8cb61f71e7ebb603c858e2d46b",
+    "data": "/home/filippo/smspp-project/SingleFlowDCRBlock/data/subsolver_comparison/subsolver_comparison",
+    "seconds": 2.0,
+    "timeout": 10.0
+  },
+  "jobs": 16,
+  "planned": 29107,
+  "started": "2026-11-04T12:26:24.843351+00:00",
+  "command": [
+    "tests/SingleFlowDCRBlock/replay_rabax.py",
+    "--exe",
+    "/tmp/rabax-isolated-build/SingleFlowDCRBlock_rabax_replay",
+    "--data",
+    "SingleFlowDCRBlock/data/subsolver_comparison/subsolver_comparison",
+    "--output",
+    "/tmp/rabax-certified-full-20261104",
+    "--seconds",
+    "2",
+    "--timeout",
+    "10",
+    "--jobs",
+    "16"
+  ]
+}

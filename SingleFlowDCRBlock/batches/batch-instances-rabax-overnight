@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Manual campaign; deliberately excluded from automatic CTest batteries.
+set -euo pipefail
+suite="$(cd -- "$(dirname -- "$0")/.." && pwd)"
+if [[ ${1:-} == --background ]]; then
+  shift
+  mkdir -p -- "$suite/log/overnight-launch"
+  launcher="$(mktemp -d "$suite/log/overnight-launch/launch-XXXXXXXX")"
+  nohup setsid python3 -u "$suite/run_overnight.py" "$@" \
+    > "$launcher/console.log" 2>&1 < /dev/null &
+  pid=$!
+  printf '%s\n' "$pid" > "$launcher/pid"
+  printf 'PID: %s\nConsole: %s\nStop: kill -TERM %s\n' "$pid" "$launcher/console.log" "$pid"
+  printf 'The console prints RUN_DIRECTORY; results and per-instance logs are stored there.\n'
+  exit 0
+fi
+exec python3 -u "$suite/run_overnight.py" "$@"

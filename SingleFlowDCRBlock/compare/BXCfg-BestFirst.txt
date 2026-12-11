@@ -1,0 +1,17 @@
+ComputeConfig
+1
+4
+intSolveMethod 2
+intMaxThread 1
+intThreadForDifferentSolvers 1
+intTreeExplorer 0
+2
+dblAbsAcc 1e-6
+dblRelAcc 1e-6
+2
+strNameOfBlockSolverConfigurationFile InnerBSCfg.txt
+strLogFileName tree.csv
+0
+0
+0
+*

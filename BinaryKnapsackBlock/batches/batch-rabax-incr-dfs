@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# Usage: batch-rabax-incr-dfs [executable [BlockSolverConfig [log file]]]
+# Cross-check RABaX + incremental knapsack + serial DFS against Gurobi and
+# full-table DP. Every run checks the initial optimum and subsequent changes
+# of sense, capacity, profits, weights, item fixings and integrality.
+# Use verbose=1 for per-round results, verbose=2 for solver parameters.
+# Gurobi, DP and RABaX run concurrently via compute_async on the same Block.
+# Instances are processed one at a time; each solver uses one CPU thread.
+# Dedicated RABaX logs: RABAX_LOG_DIR, default <batch log>.rabax when supplied,
+# otherwise log/rabax-incr-dfs/ under the test directory.
+
+here="$(cd "$(dirname "$0")" && pwd)"
+cd "$here/.." || exit 1
+source "$here/../../batch_common.sh"
+source "$here/bkb_battery.sh"
+
+DEFAULT_EXE=./BinaryKnapsackBlock_test
+DEFAULT_PAR=BSPar-rabax-incr-dfs.txt
+EPS="${EPS:-}"
+parse_batch_args "$@"
+
+# Keep each RABaX tree log: a new tester process opens its file in truncate
+# mode, so a shared filename would retain only the last combination.
+rabax_log_dir="${RABAX_LOG_DIR:-${mlf:+${mlf}.rabax}}"
+rabax_log_dir="${rabax_log_dir:-$here/../log/rabax-incr-dfs}"
+mkdir -p -- "$rabax_log_dir" log || exit 1
+
+# Lock the existing directory: protect the shared log without a lock file.
+exec 9< log || exit 1
+flock -n 9 || {
+    echo "Another batch is already using the RABaX log in this test directory." >&2
+    exit 1
+}
+
+# Preserve an earlier result before reusing its parameter-based filename.
+# mktemp gives repeated launches in the same second distinct archive names.
+preserve_previous_log() {
+    local file=$1 previous
+    [[ -e "$file" ]] || return 0
+    previous=$(mktemp --suffix=.log "${file%.log}.previous-$(date +%Y%m%d-%H%M%S).XXXXXX") || return 1
+    if ! mv -- "$file" "$previous"; then
+        rm -f -- "$previous"
+        return 1
+    fi
+    printf 'Previous log saved as %s\n' "$previous" >&2
+}
+
+if [[ -n "$mlf" ]]; then
+    preserve_previous_log "$mlf" || exit 1
+fi
+# Also preserve a native log left behind by an interrupted batch.
+preserve_previous_log log/rabax-incr-dfs-current.log || exit 1
+
+# The native Solver strLogFileName in BSPar-rabax-incr-dfs.txt writes this
+# file. Archive it after each process, including one returning an error.
+rabax_log=""
+archive_rabax_log() {
+    if [[ -n "$rabax_log" && -f log/rabax-incr-dfs-current.log ]]; then
+        mv -- log/rabax-incr-dfs-current.log "$rabax_log" || return 1
+    fi
+    rabax_log=""
+}
+trap 'archive_rabax_log; report_skipped' EXIT
+
+# Use the tester's solver-level concurrency; keep the instance sweep serial.
+bkb_run() {
+    rabax_log="$rabax_log_dir/N${N}_d${delta}_W${nW}_P${nP}_I${nI}_M${nM}_k${wchg}_s${weight_scale}_n${n_repeat}_seed${seed}.log"
+    preserve_previous_log "$rabax_log" || exit 1
+    run_test "$exe" -J -S "$par" -E "$EPS" -e "$seed" -k "$wchg" -N "$N" \
+             -n "$n_repeat" -d "$delta" -s "$weight_scale" -W "$nW" -P "$nP" -i "$nI" -M "$nM"
+    archive_rabax_log || exit 1
+}
+
+N=10000
+weight_scale=100
+n_repeat=10
+
+# Parameter effects: large capacities; initially continuous, mixed and binary
+# instances; positive/signed data; two modification intensities. Every change
+# type is enabled by default (127 = 1|2|4|8|16|32|64).
+# Override CHANGE_MASKS="1 2 4 8 16 32 64 127" to isolate each change type,
+# or SEEDS, DELTAS, INTEGER_FRACTIONS and MODIFICATION_FRACTIONS for a new sweep.
+sweep seed "${SEEDS:-264}" wchg "${CHANGE_MASKS:-127}" \
+      delta "${DELTAS:-0.6 0.8 1}" nI "${INTEGER_FRACTIONS:-0 0.5 1}" \
+      nW "0 0.2" nP "0 0.2" nM "${MODIFICATION_FRACTIONS:-0 0.2}" -- bkb_run
+
+# More re-solves on mostly negative data, still 10,000 items.
+n_repeat=50
+sweep seed "${SEEDS:-264}" wchg "${CHANGE_MASKS:-127}" \
+      delta "${DELTAS:-0.6 0.8 1}" nI "${INTEGER_FRACTIONS:-0 0.5 1}" \
+      nW "0.5 0.7" nP "0.5 0.7" nM "${MODIFICATION_FRACTIONS:-0 0.2}" -- bkb_run

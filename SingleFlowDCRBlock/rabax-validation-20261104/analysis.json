@@ -1,0 +1,26 @@
+{
+  "original_log_statuses_mapped_to_final": {
+    "lowP": {
+      "closed": 119,
+      "stop_time": 444,
+      "watchdog_timeout": 43
+    },
+    "stop": {
+      "closed": 914,
+      "stop_time": 229,
+      "watchdog_timeout": 47
+    }
+  },
+  "intermediate_32_errors_final_outcomes": {
+    "closed": 31,
+    "stop_time": 1
+  },
+  "closed_max_relative_gap": 9.999981534612426e-07,
+  "finite_incumbents": 28865,
+  "invalid_reported_incumbents": 0,
+  "classifications": {
+    "closed": 28089,
+    "stop_time": 776,
+    "watchdog_timeout": 242
+  }
+}

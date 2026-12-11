@@ -1,0 +1,29 @@
+BlockSolverConfig
+1
+1
+SFDCRBRelaxationSolver
+1
+ComputeConfig
+1
+12
+intRoutingFallback 0
+intInheritBounds 1
+intNodeReopt 1
+intReoptStrategy 2
+intSPTSearch 1
+intDualConfirmations 0
+intWarmLambda 0
+intInitialCuts 8
+intMaxCuts 32
+intRefineSplits 600
+intRefineStall 16
+intMaxThread 1
+2
+dblAbsAcc 1e-6
+dblRelAcc 1e-6
+1
+strLogFileName relaxation.log
+0
+0
+0
+*

@@ -1,0 +1,41 @@
+[
+  {
+    "budget": "0.001",
+    "returncode": 0,
+    "status": 11,
+    "lb": 31177.126538812157,
+    "ub": 48456.26444567734,
+    "cost": 48456.26444567734,
+    "delay": 27.38328723939697,
+    "feasible": true,
+    "consistent": true,
+    "nodes": 1,
+    "seconds": 0.002795934
+  },
+  {
+    "budget": "0.03",
+    "returncode": 0,
+    "status": 11,
+    "lb": 37750.47598902313,
+    "ub": 48456.26444567734,
+    "cost": 48456.26444567734,
+    "delay": 27.38328723939697,
+    "feasible": true,
+    "consistent": true,
+    "nodes": 23,
+    "seconds": 0.030677637
+  },
+  {
+    "budget": "10",
+    "returncode": 0,
+    "status": 10,
+    "lb": 48456.21690242774,
+    "ub": 48456.26444567734,
+    "cost": 48456.26444567734,
+    "delay": 27.38328723939697,
+    "feasible": true,
+    "consistent": true,
+    "nodes": 31,
+    "seconds": 0.057280273
+  }
+]

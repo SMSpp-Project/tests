@@ -1,0 +1,26 @@
+ComputeConfig
+1
+9
+intMaxIter 2
+intMaxThread 0
+intPenConstrBins 1
+int_LDSlv_iBCopy 0
+intApplyStrategy 0
+intBPar2 100000
+intWZNorm 2
+intLogVerb 1
+intNoRecoveryIfFeasible 1
+4
+dblMaxTime 10
+dblNZEps 1e-6
+dbl_penaltyFactor 0
+dblFAccSol 1e-8
+4
+str_LDSlv_ISName ParallelBundleSolver
+str_LDSlv_ISCfg Bundle.txt
+str_LagBF_BSCfg FlowBSC.txt
+strRecoveryBSC - # disable auxiliary primal solvers; Gurobi is the Bundle LP master only
+0
+0
+0
+*

@@ -1,0 +1,18 @@
+# Monolithic MIP reference for the nested RABaX batches.
+# Five minutes for the reference MIP; the outer RABaX keeps five hours.
+
+*MILPCfg-MIP.txt +
+
+1  # differential configuration
+
+0  # number of integer parameters
+
+1  # number of double parameters
+dblMaxTime 300  # five minutes per reference MIP solve
+
+0  # number of string parameters
+0  # number of vector-of-int parameters
+0  # number of vector-of-double parameters
+0  # number of vector-of-string parameters
+
+*  # no extra Configuration

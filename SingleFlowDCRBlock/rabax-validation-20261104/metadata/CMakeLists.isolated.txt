@@ -1,0 +1,36 @@
+cmake_minimum_required(VERSION 3.21)
+project(RABaXValidation LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_BUILD_TYPE Release)
+set(ROOT /home/filippo/smspp-project)
+set(BUILD_SHARED_LIBS ON)
+enable_testing()
+add_library(SMSppCore SHARED IMPORTED)
+set_target_properties(SMSppCore PROPERTIES
+ IMPORTED_LOCATION "${ROOT}/build/SMS++/libSMS++.so.0.8.0"
+ INTERFACE_INCLUDE_DIRECTORIES "${ROOT}/SMS++/include;${ROOT}/build/SMS++;/usr/include/eigen3"
+ INTERFACE_LINK_LIBRARIES "netcdf_c++4;netcdf")
+add_library(SingleFlowDCRBlock SHARED
+ ${ROOT}/SingleFlowDCRBlock/src/BenBound.cpp
+ ${ROOT}/SingleFlowDCRBlock/src/DCRLagrangianSolver.cpp
+ ${ROOT}/SingleFlowDCRBlock/src/DCR_SPT.cpp
+ ${ROOT}/SingleFlowDCRBlock/src/MultiFlowDCRBlock.cpp
+ ${ROOT}/SingleFlowDCRBlock/src/SFDCRBRelaxationSolver.cpp
+ ${ROOT}/SingleFlowDCRBlock/src/SPT.cpp
+ ${ROOT}/SingleFlowDCRBlock/src/SingleFlowDCRBendersSolver.cpp
+ ${ROOT}/SingleFlowDCRBlock/src/SingleFlowDCRBlock.cpp)
+target_include_directories(SingleFlowDCRBlock PUBLIC ${ROOT}/SingleFlowDCRBlock/include ${ROOT}/build/SingleFlowDCRBlock)
+target_link_libraries(SingleFlowDCRBlock PUBLIC SMSppCore)
+add_library(BranchAndXSolver SHARED ${ROOT}/BranchAndXSolver/src/BranchAndXSolver.cpp)
+target_include_directories(BranchAndXSolver PUBLIC ${ROOT}/BranchAndXSolver/include ${ROOT}/build/BranchAndXSolver)
+target_link_libraries(BranchAndXSolver PUBLIC SMSppCore)
+foreach(module SingleFlowDCRBlock BranchAndXSolver)
+ set_target_properties(${module} PROPERTIES VERSION 0.2.0 SOVERSION 0.2)
+ target_link_options(${module} INTERFACE "LINKER:--no-as-needed")
+ add_executable(${module}_unit_test ${ROOT}/${module}/test/test.cpp)
+ target_link_libraries(${module}_unit_test PRIVATE ${module})
+ add_test(NAME ${module}_unit_test COMMAND ${module}_unit_test)
+ set_tests_properties(${module}_unit_test PROPERTIES WORKING_DIRECTORY ${ROOT}/${module}/test)
+endforeach()
+add_executable(SingleFlowDCRBlock_rabax_replay ${ROOT}/tests/SingleFlowDCRBlock/rabax_replay.cpp)
+target_link_libraries(SingleFlowDCRBlock_rabax_replay PRIVATE SingleFlowDCRBlock BranchAndXSolver)

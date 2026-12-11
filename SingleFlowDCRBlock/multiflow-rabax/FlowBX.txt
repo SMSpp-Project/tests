@@ -1,0 +1,15 @@
+ComputeConfig
+1
+3
+intSolveMethod 0
+intMaxThread 1
+intTreeExplorer 0
+2
+dblAbsAcc 1e-8
+dblRelAcc 1e-8
+1
+strNameOfBlockSolverConfigurationFile FlowRelaxation.txt
+0
+0
+0
+*

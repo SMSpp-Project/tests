@@ -1,0 +1,26 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# InnerBSCfg-BX-LD-rabax-incr-dfs.txt
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+#
+# Node relaxation of the outer RABaX; the knapsack oracles are
+# themselves solved by RABaX + DFS + incremental greedy.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig # exact type of the Configuration object
+
+1  # differential configuration
+
+1  # number of Solver
+
+# now all the Solver names
+LagrangianDualRelaxationSolver
+
+1  # number of ComputeConfig
+
+# now all the ComputeConfig
+*LDRSCfg-rabax-incr-dfs.txt
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# END InnerBSCfg-BX-LD-rabax-incr-dfs.txt
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

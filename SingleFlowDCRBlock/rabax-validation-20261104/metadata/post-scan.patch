@@ -1,0 +1,25 @@
+--- a/SingleFlowDCRBlock/src/SFDCRBRelaxationSolver.cpp
++++ b/SingleFlowDCRBlock/src/SFDCRBRelaxationSolver.cpp
+@@ -461,8 +461,9 @@
+   return( finish( kCutOff , "cutoff_after_gap_check" ) );
+ 
+  if( ( ! std::isfinite( ub ) || ( ub - get_lb() > tol ) ) &&
+-     ( v_branch_plus.empty() || v_branch_minus.empty() ) &&
+-     ! f_routing_fallback )
++     ! f_routing_fallback &&
++     ( v_branch_plus.empty() || v_branch_minus.empty() || !acyclic() ||
++       std::any_of(v_required.begin(),v_required.end(),[](bool x){return x;}) ) )
+   return( finish( kStopIter , "master_unresolved_no_distinct_paths" ) );
+ 
+  return( finish( kOK , std::isfinite( ub ) && ( ub - get_lb() <= tol ) ?
+@@ -932,7 +933,9 @@
+   const double candidate = Q.front().a;
+   if( candidate != last_probe ) {
+    const auto probe_start = f_log ? ProfileClock::now() : ProfileClock::time_point{};
+-   evaluate_branch_candidate( candidate , internal_bound( get_lb() ) );
++   // A node bound with mandatory arcs is not a lower bound for the
++   // unrestricted path probe. Use no external certificate for this witness.
++   evaluate_branch_candidate( candidate , -SMSpp_di_unipi_it::Inf<OFValue>() );
+    invalidate_solution_cache();
+    last_probe = candidate;
+    if( f_log ) {

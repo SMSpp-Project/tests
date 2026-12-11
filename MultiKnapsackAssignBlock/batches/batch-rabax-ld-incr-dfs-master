@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Usage: batch-rabax-ld-incr-dfs-master [executable [BlockSolverConfig [log file]]]
+# Same nested RABaX/DFS/incremental oracle as batch-rabax-ld-incr-dfs,
+# with branching bounds dualized in the master (intApplyStrategy 0).
+# Supports the same instance filters and verbose environment variable.
+here="$(cd "$(dirname "$0")" && pwd)"
+DEFAULT_PAR=BSPar-rabax-ld-incr-dfs-master.txt
+source "$here/mkap_rabax_common.sh"

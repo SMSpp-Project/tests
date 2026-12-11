@@ -1,0 +1,13 @@
+# Root relaxation only. This is NOT the integer Branch-and-Bound result.
+# In a cross-check declare solver 1 a relaxation; compare its valid bound
+# with a feasible MIP solution (upper bound for MKAP, lower bound for CFL).
+BlockSolverConfig
+
+1
+2
+LagrangianDualRelaxationSolver
+GRBMILPSolver
+
+2
+*LDRSCfg.txt
+*MILPCfg-MIP.txt

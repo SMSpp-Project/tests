@@ -1,0 +1,50 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - LDRSCfg-DP-master.txt - - - - - - - - - - - - - -
+#
+# Inherit all node settings, including branching only on u_thermal.
+# Also inherit intMaxThread 3 for primal recovery from LDRSCfg-DP.txt.
+# The child bound becomes a dual pair instead of a subproblem fixing.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*LDRSCfg-DP.txt +
+
+1  # differential
+
+1  # number of integer parameters
+
+# now all the integer parameters
+intApplyStrategy 0  # eMaster; LDRSCfg-DP.txt uses 1 (eSubproblem)
+
+1  # number of double parameters
+
+# now all the double parameters
+dblMaxTime 300  # five minutes per node relaxation
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # extra configuration
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - END LDRSCfg-DP-master.txt - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

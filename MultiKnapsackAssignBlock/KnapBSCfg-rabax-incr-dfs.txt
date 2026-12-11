@@ -1,0 +1,27 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# KnapBSCfg-rabax-incr-dfs.txt
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+#
+# Exact integer knapsack oracle: RABaX, DFS, incremental greedy relaxation.
+# MKAP includes a negative-weight class item; the knapsack solver
+# normalizes it as it does in the standalone BinaryKnapsackBlock tests.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig # exact type of the Configuration object
+
+1  # differential configuration
+
+1  # number of Solver
+
+# now all the Solver names
+BranchAndXSolver
+
+1  # number of ComputeConfig
+
+# now all the ComputeConfig
+*KnapBXCfg-incr-dfs.txt
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# END KnapBSCfg-rabax-incr-dfs.txt
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

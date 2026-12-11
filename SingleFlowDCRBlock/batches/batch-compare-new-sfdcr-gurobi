@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Native Gurobi with scaled SOCP; sequential RABaX; jobs parallelize instances.
+set -euo pipefail
+suite="$(cd -- "$(dirname -- "$0")/.." && pwd)"
+project="$(cd -- "$suite/../.." && pwd)"
+case ${1:-} in
+ --help|-h)
+  printf '%s\n' \
+   'Usage: batch-compare-new-sfdcr-gurobi [build|--background] [runner options]' \
+   'One nightly-style quick pass over all selected inputs, then refine unresolved SFDCR results.' \
+   'Sequential DFS and BestFirst plus unlimited Gurobi, one thread each.'
+  exec python3 "$suite/run_comparison.py" --help
+  ;;
+ build)
+  shift
+  options=()
+  if [[ -d "$project/build/_deps/fastflow-src" ]]; then
+   options+=("-DFETCHCONTENT_SOURCE_DIR_FASTFLOW=$project/build/_deps/fastflow-src")
+  fi
+  cmake -S "$suite/compare" -B "$project/build-sfdcr-compare" \
+   -DCMAKE_BUILD_TYPE=Release "${options[@]}"
+  exec cmake --build "$project/build-sfdcr-compare" --target SFDCR_compare -j 4 "$@"
+  ;;
+esac
+if [[ ${1:-} == --background ]]; then
+ shift
+ mkdir -p "$suite/log/comparison-launch"
+ launcher="$(mktemp -d "$suite/log/comparison-launch/launch-XXXXXXXX")"
+ nohup setsid python3 -u "$suite/run_comparison.py" "$@" > "$launcher/console.log" 2>&1 < /dev/null &
+ pid=$!
+ printf '%s\n' "$pid" > "$launcher/pid"
+ printf 'PID: %s\nConsole: %s\nStop: kill -TERM %s\n' "$pid" "$launcher/console.log" "$pid"
+ exit 0
+fi
+exec python3 -u "$suite/run_comparison.py" "$@"

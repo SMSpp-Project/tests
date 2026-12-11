@@ -21,14 +21,19 @@
 
 # now all the integer parameters
 intApplyStrategy 1     # branch by fixing in the sub-Blocks
-intMaxThread 0         # threads the primal recovery spawns: none
+# Shared by master and subproblem branching: at most 3 worker threads
+# for primal recovery, in addition to the calling thread. This parameter
+# belongs to PrimalProximalHeur and is not forwarded to the inner BundleSolver.
+intMaxThread 3
 intBPar2 100000        # bundle size, the purged columns come back
 intWZNorm 2            # absolute Euclidean norm of the violation
 
-1  # number of double parameters
+2  # number of double parameters
 
 # now all the double parameters
 dblNZEps 1e-4  # integral Lagrangian solution => feasible
+# Five minutes per node relaxation in either branching mode.
+dblMaxTime 300
 
 1  # number of string parameters
 

@@ -1,0 +1,15 @@
+# CFL knapsack formulation for BSPar-BX.txt / BSPar-LDRS.txt.
+# Explicit structure is required before LagrangianDualSolver is attached.
+BlockConfig
+1  # differential
+2  # format version
+SimpleConfiguration<int> 1  # structure: one knapsack per facility
+SimpleConfiguration<int> 1  # static constraints: customer satisfaction
+*  # dynamic constraints
+SimpleConfiguration<int> 1  # variables: knapsack, continuous assignments
+*  # dynamic variables
+*  # objective
+*  # feasibility
+*  # optimality
+*  # solution
+*  # extra

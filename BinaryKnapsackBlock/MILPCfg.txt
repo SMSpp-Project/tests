@@ -12,10 +12,11 @@ ComputeConfig # exact type of the ComputeConfig object
 
 1  # f_diff == 1 ==> all non-provided parameters are not changed
 
-1  # number of integer parameters
+2  # number of integer parameters
 
 # now all the integer parameters
 intLogVerb 0  # silence the solver
+intMaxThread 1  # serial exploration
 
 1  # number of double parameters
 

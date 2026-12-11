@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Gurobi only, Threads=1, no solver/instance/campaign time limits.
+set -euo pipefail
+suite="$(cd -- "$(dirname -- "$0")/.." && pwd)"
+if [[ ${1:-} == --background ]]; then
+ shift
+ mkdir -p -- "$suite/log/gurobi-launch"
+ launcher="$(mktemp -d "$suite/log/gurobi-launch/launch-XXXXXXXX")"
+ nohup python3 -u "$suite/run_gurobi.py" "$@" > "$launcher/console.log" 2>&1 < /dev/null &
+ pid=$!
+ printf '%s\n' "$pid" > "$launcher/pid"
+ printf 'PID: %s\nConsole: %s\nStop: kill -TERM %s\n' "$pid" "$launcher/console.log" "$pid"
+ exit 0
+fi
+exec python3 -u "$suite/run_gurobi.py" "$@"

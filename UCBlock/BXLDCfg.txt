@@ -21,7 +21,7 @@ intMaxThread 1    # one thread
 1  # number of double parameters
 
 # now all the double parameters
-dblMaxTime 120  # seconds
+dblMaxTime 14400  # four hours for the whole tree
 
 1  # number of string parameters
 

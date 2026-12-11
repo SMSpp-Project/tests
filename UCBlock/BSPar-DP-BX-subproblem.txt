@@ -1,0 +1,35 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - BSPar-DP-BX-subproblem.txt  - - - - - - - - - - - - -
+#
+# Lagrangian Branch-and-Bound on batch-acad-s, branching in the subproblem.
+# Both solvers bound the original MIP: run batch-acad-s with REL=,.
+# The MIP solver provides an independent reference (600 seconds, one thread).
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one
+
+2  # number of (the names of) Solver in this BlockSolverConfig
+
+# now all the names of the Solver
+BranchAndXSolver  # name of 1st Solver
+GRBMILPSolver  # name of 2nd Solver
+
+2  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig
+
+# 1: the BranchAndXSolver, branching in the subproblems
+*BXLDCfg-DP.txt
+
+# 2: the reference GRBMILPSolver
+*MILPCfg-MIP.txt
+
+# end of BlockSolverConfig
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - END BSPar-DP-BX-subproblem.txt  - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

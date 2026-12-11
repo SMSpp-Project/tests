@@ -1,0 +1,55 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# KnapBXCfg-incr-dfs.txt
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+#
+# RABaX solving a BinaryKnapsackBlock oracle: serial DFS.
+# Five minutes per knapsack oracle call, with no node-count limit.
+# A time-limited solve can return an interval rather than an optimum.
+# Do not inherit BXLDCfg.txt: the outer time budget belongs to another level.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+ComputeConfig # exact type of the ComputeConfig object
+
+1  # f_diff == 1 ==> only provided parameters are changed
+
+3  # number of integer parameters
+
+# now all the integer parameters
+intSolveMethod 0  # DFS
+intMaxThread   1  # serial
+intReoptimize  0  # fresh tree after each oracle cost update
+
+3  # number of double parameters
+
+# now all the double parameters
+dblRelAcc 1e-9
+dblAbsAcc 1e-9
+dblMaxTime 300  # five minutes per knapsack oracle call
+
+1  # number of string parameters
+
+# now all the string parameters
+strNameOfBlockSolverConfigurationFile InnerBSCfg-Knap-incr.txt
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# END KnapBXCfg-incr-dfs.txt
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

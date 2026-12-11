@@ -1,0 +1,15 @@
+# Applied to the explicitly scaled SOCP model. Bound/objective outputs are
+# converted back to original units. Multiply MIPGapAbs by 100000 for the
+# absolute objective tolerance in original units (1e-6 with these defaults).
+Threads 1
+IntegralityFocus 1
+IntFeasTol 1e-9
+NumericFocus 2
+ScaleFlag 2
+FeasibilityTol 1e-9
+OptimalityTol 1e-9
+BarQCPConvTol 1e-10
+MIPGap 1e-6
+MIPGapAbs 1e-11
+NonConvex -1
+Seed 0

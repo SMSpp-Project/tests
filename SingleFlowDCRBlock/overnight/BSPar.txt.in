@@ -1,0 +1,7 @@
+# One B&B per process; the runner gives each instance its own working directory.
+BlockSolverConfig
+1
+1
+BranchAndXSolver
+1
+*BXCfg.txt

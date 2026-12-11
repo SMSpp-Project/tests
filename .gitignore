@@ -119,3 +119,7 @@ UCBlock/LD.txt
 
 #logs 
 *.log
+
+# Generated SFDCR campaign outputs
+/SingleFlowDCRBlock/log/
+__pycache__/

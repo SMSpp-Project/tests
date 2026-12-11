@@ -49,8 +49,14 @@ import smspp.singleflowdcrblock;
 #else
 #include "SingleFlowDCRBlock.h"
 #endif
+#ifdef SFDCR_GUROBI_ONLY
+#include <gurobi_c.h>
+#endif
 
 #include <algorithm>
+#include <fstream>
+#include <cstdlib>
+#include <chrono>
 #include <memory>
 #include <string>
 #include <numeric>
@@ -203,7 +209,8 @@ static double cost_of( SingleFlowDCRBlock * block , DCRSolution * sol )
  double cost = 0;
  for( Index i = 0 ; i < block->get_NArcs() ; ++i )
   if( ! block->is_deleted( i ) )
-   cost += block->get_C( i ) * R[ i ];
+   cost += block->get_C( i ) * R[ i ] +
+           block->get_x_obj_coeff(i) * sol->get_x()[i];
 
  return( cost );
  }
@@ -551,6 +558,25 @@ static bool process_specific_arg( int opt )
 
 int main( int argc , char ** argv )
 {
+#ifdef SFDCR_GUROBI_ONLY
+ // Check the environment once before dispatching a large campaign. This
+ // performs no optimization and imposes no optimization time limit.
+ if(argc==2 && std::string(argv[1])=="--check-license") {
+  GRBenv * env=nullptr;
+  int status=GRBemptyenv(&env);
+  if(!status) {
+   GRBsetintparam(env,GRB_INT_PAR_OUTPUTFLAG,0);
+   GRBsetintparam(env,GRB_INT_PAR_THREADS,1);
+   status=GRBstartenv(env);
+  }
+  if(status) std::cerr<<"Gurobi license check failed ("<<status<<"): "
+                       <<(env?GRBgeterrormsg(env):"cannot create environment")<<'\n';
+  else std::cout<<"Gurobi license check OK\n";
+  if(env) GRBfreeenv(env);
+  return status?2:0;
+ }
+#endif
+
  std::set_terminate( smspp_terminate );
 
  docopt_desc = "SMS++ SingleFlowDCRBlock test.\n";
@@ -591,8 +617,14 @@ int main( int argc , char ** argv )
  for( std::size_t k = 0 ; k < forms.configs.size() ; ++k ) {
   SingleFlowDCRBlock * block;
   if( ! filename.empty() ) {
-   block = dynamic_cast< SingleFlowDCRBlock * >(
-                                        Block::deserialize( filename ) );
+   // Read root-level PPH exports directly, preserving every input double.
+   netCDF::NcFile input(filename,netCDF::NcFile::read);
+   if(!input.getDim("NNodes").isNull()) {
+    block = new SingleFlowDCRBlock;
+    block->deserialize(input);
+   } else {
+    block = dynamic_cast< SingleFlowDCRBlock *>(Block::deserialize(filename));
+   }
    if( ! block ) {
     std::cerr << "Error: " << filename
               << " does not contain a SingleFlowDCRBlock" << std::endl;
@@ -623,8 +655,12 @@ int main( int argc , char ** argv )
  // solve them and cross-check what the Solver say- - - - - - - - - - - - -
 
  c_double tol = 1e-5;
+ const auto solve_start=std::chrono::steady_clock::now();
  bool ok = SolveFormulations( blocks , forms.names , read_bounds ,
                               RefObjective , tol , {} , relax );
+
+ const double solve_seconds=std::chrono::duration<double>(
+  std::chrono::steady_clock::now()-solve_start).count();
 
  // then check the Solution they produce - - - - - - - - - - - - - - - - - -
 
@@ -632,6 +668,32 @@ int main( int argc , char ** argv )
   ok &= check_solutions( static_cast< SingleFlowDCRBlock * >( blocks[ k ] ) ,
                          1e-4 , relax[ k ] ,
                          blocks.size() > 1 ? forms.names[ k ] : "" );
+
+ // Optional exact JSON for a single-solver, single-formulation run.
+ if(const char * result_file=std::getenv("SFDCR_RESULT_JSON")) {
+  if(blocks.size()!=1 || blocks.front()->get_registered_solvers().size()!=1)
+   throw std::invalid_argument("JSON result requires one formulation and one solver");
+  auto solver=blocks.front()->get_registered_solvers().front();
+  const int status=last_status(0);
+  double lb=-std::numeric_limits<double>::infinity();
+  double ub=std::numeric_limits<double>::infinity();
+  if(status==Solver::kOK || status==Solver::kStopTime || status==Solver::kStopIter ||
+     status==Solver::kLowPrecision) {lb=solver->get_lb();ub=solver->get_ub();}
+  else if(status==Solver::kInfeasible) lb=ub;
+  else if(status==Solver::kUnbounded) ub=lb;
+  std::ofstream out(result_file);
+  if(!out) throw std::runtime_error("cannot write JSON result");
+  auto number=[&](double value) {
+   if(std::isfinite(value)) out<<value;
+   else out<<'"'<<(std::isnan(value)?"nan":value>0?"inf":"-inf")<<'"';
+  };
+  out<<std::setprecision(17)<<"{\"solver\":\""<<solver->classname()<<"\",\"status\":"<<status<<",\"lb\":";number(lb);
+  out<<",\"ub\":";number(ub);
+  out<<",\"seconds\":";number(solve_seconds);
+  out<<",\"threads\":"<<solver->get_int_par(Solver::intMaxThread);
+  out<<",\"time_limit\":";number(solver->get_dbl_par(Solver::dblMaxTime));
+  out<<",\"verified\":"<<(ok?"true":"false")<<"}\n";
+ }
 
  // clean up- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 

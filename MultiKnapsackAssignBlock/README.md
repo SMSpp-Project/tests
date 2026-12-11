@@ -64,3 +64,124 @@ Registry of the module (the fixture `extract_mkab_txt`).
 
 The battery `batches/batch` runs the tester on each of the 12 instances,
 or on the 6 with 50 items when `$CI` is set.
+
+
+## Lagrangian Branch-and-Bound
+
+The configurations follow `UCBlock/BSPar-BX.txt`, `BXLDCfg.txt` and
+`LDRSCfg.txt`. `BSPar-BX.txt` compares `BranchAndXSolver` (using
+`LagrangianDualRelaxationSolver` at every node) with `GRBMILPSolver` on the
+integer problem. Both have a 120-second budget and one search/MIP thread.
+The search is depth-first; branching chooses the most fractional binary
+variable and fixes it in its subproblem. All binary groups are eligible.
+The exact knapsack solvers are retained from the existing Lagrangian tests.
+
+`LDRSCfg.txt` disables the proximal penalty and performs one unpenalized
+solve per node; `ISCfg-LDRS.txt` gives that solve up to 10000 bundle
+iterations. `intMaxIter` in these two files has different meanings: primal
+recovery iterations in the former, bundle iterations in the latter.
+The bundle size and absolute residual stopping criterion follow UCBlock.
+These are starting settings for experiments, not tuned performance results.
+
+`BSPar-LDRS.txt` instead compares the root relaxation with the monolithic
+MIP. Its first solver solves a relaxation: its other-side bound and its
+convexified solution must not be interpreted as an integer incumbent.
+Use `get_true_lb()`, `get_true_ub()` and the true-solution methods when
+reading integer results directly from `LagrangianDualRelaxationSolver`.
+
+The configuration files and their references are relative to this directory;
+run here or provide this directory as the configuration prefix. They require
+`BranchAndXSolver`, `LagrangianDualSolver`, `BundleSolver`,
+`BinaryKnapsackBlock`, and the Gurobi backend of `MILPSolver` (also used by
+the existing `MPBCfg.txt`). Changing only the reference MIP solver does not
+change the backend of the bundle master.
+
+From this directory, using a CMake build in `../../build`:
+
+```sh
+../../build/tests/MultiKnapsackAssignBlock/MultiKnapsackAssignBlock_test \
+  -S BSPar-BX.txt path/to/instance.txt
+
+../../build/tests/MultiKnapsackAssignBlock/MultiKnapsackAssignBlock_test \
+  -S BSPar-LDRS.txt -R r, -E inf, path/to/instance.txt
+```
+
+The second command declares solver 1 a relaxation and only checks its bound
+for consistency with the MIP; this is a maximization, so the Lagrangian
+bound is an upper bound. The first command compares the integer searches
+and needs no relaxation flag. Build `MultiKnapsackAssignBlock_test` with
+`MultiKnapsackAssignBlock` and `BranchAndXSolver` enabled.
+
+## Nested RABaX with incremental knapsack oracles
+
+The two batteries below use RABaX (`BranchAndXSolver`) at both levels:
+
+```text
+BranchAndXSolver (outer MKAP tree, serial DFS)
+  LagrangianDualRelaxationSolver + BundleSolver
+    BinaryKnapsackBlock (one per knapsack/class)
+      BranchAndXSolver (integer oracle, serial DFS)
+        GreedyRelaxationBinaryKnapsackSolver (intIncremental = 1)
+```
+
+Run from the project root, with the makefile-built tester:
+
+```sh
+verbose=1 bash tests/MultiKnapsackAssignBlock/batches/batch-rabax-ld-incr-dfs \
+  tests/MultiKnapsackAssignBlock/MultiKnapsackAssignBlock_test \
+  BSPar-rabax-ld-incr-dfs.txt rabax-ld-incr-dfs.log
+
+verbose=1 bash tests/MultiKnapsackAssignBlock/batches/batch-rabax-ld-incr-dfs-master \
+  tests/MultiKnapsackAssignBlock/MultiKnapsackAssignBlock_test \
+  BSPar-rabax-ld-incr-dfs-master.txt rabax-ld-incr-dfs-master.log
+```
+
+An explicit executable path is resolved relative to the launch directory;
+configuration filenames and relative log paths are relative to this suite.
+For a CMake build, give `build/tests/MultiKnapsackAssignBlock/MultiKnapsackAssignBlock_test`
+instead. Build the tester with `MultiKnapsackAssignBlock` and
+`BranchAndXSolver` enabled. The data are downloaded by the
+`extract_mkab_txt` target; `MKAP_DATA_DIR` can point to an existing dataset.
+These computational batteries are run manually and are not added to the
+ordinary CTest battery.
+
+The first batch uses `intApplyStrategy 1` (fixings in the subproblems); the
+second uses `intApplyStrategy 0` (branching bounds dualized in the master).
+Both compare the outer integer search against Gurobi, so neither top-level
+solver is declared a relaxation. The tester checks the compatibility of
+the returned bounds and each solver's claimed accuracy, and the battery
+stops on a failing cross-check. This does not prove correctness of every
+individual branch or replace comparison against a known optimum (`-r`).
+
+Each battery covers the 12 distributed instances by default. For a first
+run on just one instance, prefix the command with:
+
+```sh
+MKAP_ITEMS=50 MKAP_CASES=r2-m4 MKAP_CORRELATIONS=u
+```
+
+The filters accept space-separated lists. `verbose=1` prints solver bounds
+and timing; `verbose=2` also prints solver parameters. The outer search and
+the monolithic MIP each have a five-hour budget (`dblMaxTime 18000`).
+Each inner knapsack RABaX call has a five-minute limit (`dblMaxTime 300`),
+no node-count limit, and relative/absolute gap tolerances of `1e-9`.
+A time-limited oracle may return a bound interval without proving the
+knapsack optimum. `LagBFunction` forwards the solver status and exposes
+both estimates; a timed-out oracle must not be read as an exact solution.
+The outer budget is checked between nodes and can therefore be exceeded
+while a node relaxation is still running. These budgets apply per instance
+and per oracle call, respectively, rather than to the entire battery.
+The long MIP budget is set by `MILPCfg-rabax.txt`; the original
+DP-baseline configurations retain their 120-second budget.
+`intReoptimize 0` starts a fresh inner tree for each oracle call: the
+incremental feature concerns the greedy fill across DFS fixings, not reuse
+of the whole tree after Lagrangian cost changes.
+
+Configuration files are self-contained within this suite. Starting from
+`BSPar-rabax-ld-incr-dfs.txt` (or its `-master` counterpart), the outer
+`BXLDCfg-rabax-incr-dfs*.txt` selects `InnerBSCfg-BX-LD-rabax-incr-dfs*.txt`,
+which registers the corresponding `LDRSCfg-rabax-incr-dfs*.txt`. Its
+`SubBSPar-rabax-incr-dfs.txt` map assigns the knapsack blocks to
+`KnapBSCfg-rabax-incr-dfs.txt`, configured by `KnapBXCfg-incr-dfs.txt` and
+`InnerBSCfg-Knap-incr.txt` / `GRCfg-incr.txt`. The original `BSPar-BX.txt`
+continues to use the CoreDP oracle as a separate baseline.

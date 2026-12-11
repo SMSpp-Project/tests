@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# All exported PPH inputs; the same DFS/BestFirst/Gurobi quick/refine procedure.
+# Reuse the common launcher, frozen runtime and configurations. Options are
+# identical; the default archive is log/subsolver-rabax/<timestamp>/.
+set -euo pipefail
+suite="$(cd -- "$(dirname -- "$0")/.." && pwd)"
+launcher="$suite/batches/batch-compare-new-sfdcr-gurobi"
+case ${1:-} in
+ build|--help|-h) exec bash "$launcher" "$@" ;;
+ --background)
+  shift
+  exec bash "$launcher" --background --output-root "$suite/log/subsolver-rabax" "$@"
+  ;;
+ *) exec bash "$launcher" --output-root "$suite/log/subsolver-rabax" "$@" ;;
+esac

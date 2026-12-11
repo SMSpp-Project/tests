@@ -42,6 +42,37 @@ REL4="${REL4:-,r,,r}"  # the same
 
 parse_batch_args "$@"
 
+# Preserve the batch exit status and make partial/failed runs explicit in
+# nohup output. Skipped runs must never be reported as a fully passed batch.
+COMPLETED_RUNS=0
+EXPECTED_RUNS=15  # three sizes, five seeds each
+report_result() {
+  local status=$?
+  local passed=$(( COMPLETED_RUNS - SKIPPED_RUNS ))
+  local result
+  if [ "$status" -ne 0 ]; then
+    result="ERRORI"
+  elif [ "$COMPLETED_RUNS" -ne "$EXPECTED_RUNS" ] || [ "$SKIPPED_RUNS" -ne 0 ]; then
+    result="INCOMPLETO"
+  else
+    result="OK"
+  fi
+  report_skipped
+  local summary="ESITO FINALE [$par]: $result; test superati $passed/$EXPECTED_RUNS; saltati $SKIPPED_RUNS; codice uscita $status"
+  printf '\n%s\n' "$summary"
+  # Optional status file for checking completion without reading the full log.
+  if [ -n "${BATCH_STATUS_FILE:-}" ]; then
+    printf '%s\n' "$summary" > "$BATCH_STATUS_FILE"
+  fi
+  exit "$status"
+}
+trap report_result EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+if [ -n "${BATCH_STATUS_FILE:-}" ]; then
+  printf 'IN CORSO [%s] (pid %s)\n' "$par" "$$" > "$BATCH_STATUS_FILE" || exit 1
+fi
+
 # small thermal academic instances- - - - - - - - - - - - - - - - - - - - - -
 
 DATADIR=../../UCBlock/data/nc4/UC_Data/T-Ramp
@@ -67,6 +98,7 @@ for size in $sizes; do
 
     run_test "$exe" "$what" -S "$p" -R "$rel" ${eps:+-E "$eps"} \
              -B InnerBCfg.txt
+    COMPLETED_RUNS=$(( COMPLETED_RUNS + 1 ))
 
   done
 done

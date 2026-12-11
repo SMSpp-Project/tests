@@ -20,7 +20,7 @@
 1  # number of double parameters
 
 # now all the double parameters
-dblMaxTime 60  # seconds, strong branching makes the first nodes long
+dblMaxTime 14400  # four hours for the whole tree
 
 1  # number of string parameters
 

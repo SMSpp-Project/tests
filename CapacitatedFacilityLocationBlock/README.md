@@ -223,3 +223,55 @@ set out of a larger pool, and collects what each run gives into a CSV.
 This code is provided free of charge under the [GNU Lesser General Public
 License version 3.0](https://opensource.org/licenses/lgpl-3.0.html) -
 see the [LICENSE](LICENSE) file for details.
+
+## Lagrangian Branch-and-Bound
+
+The configurations follow `UCBlock/BSPar-BX.txt`, `BXLDCfg.txt` and
+`LDRSCfg.txt`. `BSPar-BX.txt` compares `BranchAndXSolver` (using
+`LagrangianDualRelaxationSolver` at every node) with `GRBMILPSolver` on the
+integer problem. Both have a 120-second budget and one search/MIP thread.
+The search is depth-first; branching chooses the most fractional binary
+variable and fixes it in its subproblem. All binary groups are eligible.
+The exact knapsack solvers are retained from the existing Lagrangian tests.
+
+`LDRSCfg.txt` disables the proximal penalty and performs one unpenalized
+solve per node; `ISCfg-LDRS.txt` gives that solve up to 10000 bundle
+iterations. `intMaxIter` in these two files has different meanings: primal
+recovery iterations in the former, bundle iterations in the latter.
+The bundle size and absolute residual stopping criterion follow UCBlock.
+These are starting settings for experiments, not tuned performance results.
+
+`BSPar-LDRS.txt` instead compares the root relaxation with the monolithic
+MIP. Its first solver solves a relaxation: its other-side bound and its
+convexified solution must not be interpreted as an integer incumbent.
+Use `get_true_lb()`, `get_true_ub()` and the true-solution methods when
+reading integer results directly from `LagrangianDualRelaxationSolver`.
+
+The configuration files and their references are relative to this directory;
+run here or provide this directory as the configuration prefix. They require
+`BranchAndXSolver`, `LagrangianDualSolver`, `BundleSolver`,
+`BinaryKnapsackBlock`, and the Gurobi backend of `MILPSolver` (also used by
+the existing `MPBCfg.txt`). Changing only the reference MIP solver does not
+change the backend of the bundle master.
+
+`BCfg-BX.txt` explicitly builds the knapsack structure before the solvers
+are attached, with continuous assignments (splittable CFL).
+`BCfg-BX-unsplittable.txt` also makes assignments binary. In both cases
+facility-opening variables are binary. Use these with the generic
+`cflblock_solver`, whose CMake target already links `BranchAndXSolver`:
+
+```sh
+# From this directory, with a CMake build in ../../build:
+../../build/tools/cflblock_solver/smspp_cflblock_solver \
+  -c ./ -B BCfg-BX.txt -S BSPar-BX.txt path/to/instance.txt
+
+../../build/tools/cflblock_solver/smspp_cflblock_solver \
+  -c ./ -B BCfg-BX-unsplittable.txt -S BSPar-BX.txt path/to/instance.txt
+```
+
+Use `-S BSPar-LDRS.txt` to inspect the root relaxation instead; CFL is a
+minimization, so the Lagrangian bound is a lower bound. The commands above
+use the default ORLib text format; specify `-f F` / `-f L` for the other
+supported text formats. `CFL_test` has a separate `-F` formulation-list
+interface: these solver configs do not replace that list. For controlled
+comparisons of the two integer solvers, use the generic tool as above.

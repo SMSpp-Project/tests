@@ -1,0 +1,24 @@
+# Monolithic integer reference for BSPar-BX.txt (same budget as BXLDCfg.txt).
+
+ComputeConfig
+
+1  # differential configuration
+
+3  # integer parameters
+intLogVerb 0
+intRelaxIntVars 0
+intMaxThread 1
+
+2  # double parameters
+dblMaxTime 120
+dblRelAcc 1e-7
+
+0  # string parameters
+
+0  # vector-of-int parameters
+
+0  # vector-of-double parameters
+
+0  # vector-of-string parameters
+
+*  # no extra Configuration
