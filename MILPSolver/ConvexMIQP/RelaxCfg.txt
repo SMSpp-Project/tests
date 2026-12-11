@@ -1,32 +1,31 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - - - - MRCfg.txt - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - RelaxCfg.txt  - - - - - - - - - - - - - - - -
 #
-# ComputeConfig of the MILPRelaxationSolver of the BranchAndXSolver [see
-# InnerBSCfg-BX-MR-*.txt, which name its inner :MILPSolver]: the inner
-# Solver has the ComputeConfig of MRInnerCfg.txt, the variable branched
-# upon is the most fractional one.
+# ComputeConfig of a :MILPSolver as the relaxation of the nodes of a
+# BranchAndXSolver [see InnerBSCfg-BX-GRB.txt and InnerBSCfg-BX-CPX.txt]:
+# that of the references [see MILPCfg.txt] on the continuous relaxation.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-ComputeConfig # exact type of the ComputeConfig object
+*MILPCfg.txt +
 
-1  # f_diff == 1 ==> all non-provided parameters are not changed
+1  # f_diff == 1 ==> only the entries below are changed
 
-0  # number of integer parameters
+1  # number of integer parameters
 
 # now all the integer parameters
-# [none]
+intRelaxIntVars  1  # the continuous relaxation
 
 0  # number of double parameters
 
 # now all the double parameters
 # [none]
 
-1  # number of string parameters
+0  # number of string parameters
 
 # now all the string parameters
-strInnerSolverCfg  MRInnerCfg.txt  # the relaxation
+# [none]
 
 0  # number of vector-of-int parameters
 
@@ -46,8 +45,6 @@ strInnerSolverCfg  MRInnerCfg.txt  # the relaxation
 # pointer to the "extra" Configuration
 *  # [none]
 
-# end of ComputeConfig
-
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - - - END MRCfg.txt - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - END RelaxCfg.txt  - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
