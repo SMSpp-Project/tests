@@ -37,20 +37,20 @@ references (`MILPCfg.txt`, a relative gap of 1e-9 and one thread), and
 the same tree of the `FASTQPAMILPSolver` explored by the `BranchAndXSolver`,
 whose relaxation is the `FASTQPARelaxationSolver` (`BXCfg.txt`,
 depth-first with the lazy protocol, with `InnerBSCfg-BX-FQ.txt`), with one
-thread and with 4, and the `BranchAndXSolver` whose relaxation is the
-`MILPRelaxationSolver` (`MRCfg.txt`), whose inner `:MILPSolver` solves the
-continuous relaxation of the nodes (`MRInnerCfg.txt`, with the dual simplex
-for GUROBI and CPLEX, which starts a node from the basis of its father,
-`MRInnerCfg-GRB.txt` and `MRInnerCfg-CPX.txt`), one row for each of
-`GRBMILPSolver` and `CPXMILPSolver` (`InnerBSCfg-BX-MR-*.txt`). The other
+thread and with 4, and the `BranchAndXSolver` whose relaxation is a
+`:MILPSolver` itself, which as every `:MILPSolver` is a `RelaxationSolver`,
+on the continuous relaxation of the nodes (`RelaxCfg.txt`), one row for
+each of `GRBMILPSolver` and `CPXMILPSolver` (`InnerBSCfg-BX-GRB.txt` and
+`InnerBSCfg-BX-CPX.txt`, with the dual simplex, which starts a node from
+the basis of its father). The other
 `:MILPSolver` do not solve all the relaxations of these instances, as
 references neither: `HiGHSMILPSolver` fails on the QP of some nodes,
 `HiGHSMILPSolver` and `DAQPMILPSolver` do not tell that a QP whose Hessian
 is singular is unbounded, and `SCIPMILPSolver`, whose continuous variables
 are unbounded, stops at the time limit with no bound; a `Solver` that is
-not in the build, or whose inner `Solver` is not, is left out. Since a
-branching changes the sides of the `BoxConstraint` of an integer variable,
-every integer variable has one, with infinite sides if it has no bound.
+not in the build, or whose inner `Solver` is not, is left out. The
+`:MILPSolver` applies a branching to the bounds of the column in the solver
+only, hence an integer variable with no bound has no `BoxConstraint`.
 The batteries are
 
 - `batches/batch-paper`: both types of rows, the four fractions of integer
