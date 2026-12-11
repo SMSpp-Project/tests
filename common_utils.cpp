@@ -295,9 +295,10 @@ std::vector< NamedSolver > named_solvers;
 
 /*--------------------------------------------------------------------------*/
 /* Whether the Solver that a Solver configured by @p cc needs are all in this
- * build: the inner Solver of a LagrangianDualSolver, those of the master of
- * a BundleSolver and those of the R3Block of an R3BSolver, recursively, the
- * name of those missing being appended to @p name. */
+ * build: the inner Solver of a LagrangianDualSolver and of a
+ * MILPRelaxationSolver, those of the master of a BundleSolver, those of a
+ * BranchAndXSolver and those of the R3Block of an R3BSolver, recursively,
+ * the name of those missing being appended to @p name. */
 
 static bool needs_there( const ComputeConfig * cc , std::string & name )
 {
@@ -321,15 +322,19 @@ static bool needs_there( const ComputeConfig * cc , std::string & name )
   };
 
  for( const auto & pair : cc->str_pars ) {
-  // a LagrangianDualSolver needs its inner Solver
-  if( ( pair.first == "str_LDSlv_ISName" ) &&
+  // a LagrangianDualSolver and a MILPRelaxationSolver need their inner
+  // Solver
+  if( ( ( pair.first == "str_LDSlv_ISName" ) ||
+        ( pair.first == "strInnerSolverName" ) ) &&
       ( ! Solver::has_Solver( pair.second ) ) ) {
    name += " with " + pair.second;
    there = false;
    }
 
-  // a BundleSolver needs the Solver of its master
-  if( pair.first == "strMPBSolverCfg" ) {
+  // a BundleSolver needs the Solver of its master, a BranchAndXSolver
+  // those of its nodes
+  if( ( pair.first == "strMPBSolverCfg" ) ||
+      ( pair.first == "strNameOfBlockSolverConfigurationFile" ) ) {
    auto mc = Configuration::deserialize( pair.second );
    if( auto mbsc = dynamic_cast< BlockSolverConfig * >( mc ) )
     bsc_there( mbsc );

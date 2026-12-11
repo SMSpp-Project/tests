@@ -267,15 +267,20 @@ static AbstractBlock * build( void )
   ( *x )[ j ].is_integer( true , eNoMod );
  AB->add_static_variable( *x , "x" );
 
- // the bounds, as BoxConstraint of the variables that have any
+ // the bounds, as BoxConstraint of the variables that have any and of
+ // all the integer ones, whose sides a branching changes [see
+ // AbstractChange::eChgLB]
+ const auto boxed = [ & ]( Index j ) {
+  return( ( j < n1 ) || ( xlb[ j ] > -INF ) || ( xub[ j ] < INF ) );
+  };
  Index nb = 0;
  for( Index j = 0 ; j < n ; ++j )
-  if( ( xlb[ j ] > -INF ) || ( xub[ j ] < INF ) )
+  if( boxed( j ) )
    ++nb;
  auto box = new std::vector< BoxConstraint >( nb );
  auto bit = box->begin();
  for( Index j = 0 ; j < n ; ++j )
-  if( ( xlb[ j ] > -INF ) || ( xub[ j ] < INF ) ) {
+  if( boxed( j ) ) {
    bit->set_variable( &( *x )[ j ] , eNoMod );
    bit->set_lhs( xlb[ j ] , eNoMod );
    bit->set_rhs( xub[ j ] , eNoMod );
