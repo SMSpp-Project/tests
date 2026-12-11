@@ -546,6 +546,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `UCBlock/InnerBCfg-balance.txt` is `InnerBCfg.txt` with the line of the
+  `UCBlock` added, as `InnerBCfg-PTDF.txt` and `InnerBCfg-CYCLE.txt` are
+  with that of the `DCNetworkBlock`, so that the formulation with the
+  balance rows in the `UCBlock` of `batch-pypsa`, `batch-conversion`,
+  `batch-ec` and `batch-ac` also gives the `ECNetworkBlock` the
+  `is_feasible()` tolerances of `ECNBCfg.txt`, which it lacked as a copy
+  of the map written before them
+
 - `SolveAll()` gives the Solver the log of `-v` [see
   `apply_solver_verbosity()`] and honours `-D`, which checks the
   configuration and computes nothing, so that both work in every tester
