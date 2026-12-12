@@ -135,7 +135,7 @@ ComputeConfig # exact type of the ComputeConfig object
 1  # number of integer parameters
 
 # now all the integer parameters
-intBoundPrune   0 # 0 full graph, 1 depth-first by bounds, 2 A*
+intBoundPrune   0 # 0 full graph, 1 B&B in topological order, 2 A*
 
 0  # number of double parameters
 
@@ -176,7 +176,7 @@ ComputeConfig # exact type of the ComputeConfig object
 1  # number of integer parameters
 
 # now all the integer parameters
-intBoundPrune   1 # 0 full graph, 1 depth-first by bounds, 2 A*
+intBoundPrune   1 # 0 full graph, 1 B&B in topological order, 2 A*
 
 0  # number of double parameters
 
@@ -217,7 +217,7 @@ ComputeConfig # exact type of the ComputeConfig object
 1  # number of integer parameters
 
 # now all the integer parameters
-intBoundPrune   2 # 0 full graph, 1 depth-first by bounds, 2 A*
+intBoundPrune   2 # 0 full graph, 1 B&B in topological order, 2 A*
 
 0  # number of double parameters
 
