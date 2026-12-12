@@ -29,7 +29,12 @@
 # of the shapes, proximal, doubly stabilized and with the trust region, with
 # the box and the linear parts, given each eps of cutoffs as the improvement
 # cutoff, as the upper one and as both [see -i and -u of the tester], with
-# the Solver of cutpar.
+# the Solver of cutpar; then, if asked for, over the scales of t (tscales,
+# with each stabilization, with and without box and lower bounds) and over
+# the master problems with an empty level set (infeas, level and doubly
+# stabilized, primal and dual, with the lower bounds on the components or
+# the global one, without and with the linear part) [see -t, -T and -I of
+# the tester].
 #
 # Tunable via environment variables:
 #   - shapes: list of "N:K:M" (default: "4:1:20 4:5:20 100:1:5 100:5:5")
@@ -48,6 +53,8 @@
 #   - cutpar: the list of BlockSolverConfig of the cutoffs (default:
 #     MPBSolvers-cut.txt, whose GRBMILPSolver stops at the upper cutoff of
 #     a linear master problem with no point)
+#   - tscales: list of "tmin:tmax" (default: none)
+#   - infeas: list of probabilities of an empty level set (default: none)
 #   - verbose: the -v of the tester [see verbose_opt of batch_common.sh],
 #     whose whole output is then shown, e.g., with 2 the time of the solves
 #     of each Solver at the end of each case; without it, a case that fails
@@ -58,6 +65,7 @@ source "$(dirname "$0")/../../batch_common.sh"   # verbose_opt
 DEFAULT_EXE=./MasterProblemBlock_test
 DEFAULT_PAR=${solvers:-MPBSolvers.txt}
 parse_batch_args "$@"
+par0=$par
 
 SECONDS=0
 shapes=${shapes:-"4:1:20 4:5:20 100:1:5 100:5:5"}
@@ -75,6 +83,8 @@ seeds=${seeds:-1}
 xref=${xref:-1}
 cutoffs=${cutoffs-"0 1e-3 1 100"}
 cutpar=${cutpar:-MPBSolvers-cut.txt}
+tscales=${tscales-}
+infeas=${infeas-}
 
 cases=0
 failures=0
@@ -175,6 +185,44 @@ for cut in $cutoffs; do
                   -b $lin -V 0 $c
               done
             done
+          done
+        done
+      done
+    done
+  done
+done
+
+# the scales of t, on the primal master problems
+par=$par0
+for ts in $tscales; do
+  IFS=: read -r tlo thi <<< "$ts"
+  for shape in $shapes; do
+    IFS=: read -r N K M <<< "$shape"
+    for lb in $lbs; do
+      for stab in $stabs; do
+        for box in 0 2; do
+          for (( seed = 0 ; seed < seeds ; seed++ )); do
+            run_case -N $N -K $K -M $M -L $lb -s $stab -x $box -b 0 -V 0 \
+              -t $tlo -T $thi
+          done
+        done
+      done
+    done
+  done
+done
+
+# an empty level set, primal and dual, the bound on the model by the lower
+# bounds of the components (with the linear part, on the box of all the
+# variables) or by the global one
+for p in $infeas; do
+  for shape in $shapes; do
+    IFS=: read -r N K M <<< "$shape"
+    for stab in 1 2; do
+      for d in 0 1; do
+        for bnd in "-L 1 -g 0 -b 0 -x 0" "-L 1 -g 0 -b 1 -x 2" \
+                   "-L 0 -g 1 -b 1 -x 0"; do
+          for (( seed = 0 ; seed < seeds ; seed++ )); do
+            run_case -N $N -K $K -M $M -s $stab -d $d $bnd -V 0 -I $p
           done
         done
       done

@@ -71,6 +71,21 @@
  * with no point gives kCutOff with no solution read, as with -u alone [see
  * MasterProblemBlock::solve_master()].
  *
+ * The proximal parameter t, drawn at the start and at each change of t, is
+ * uniform in [ 0.1 , 10.1 ], or log-uniform in [ tmin , tmax ] with -t and
+ * -T, which reach the very large and the very small t (tmin == tmax gives a
+ * constant t); with the trust region it is the radius.
+ *
+ * With -I p, each new level is put with probability p below a lower bound of
+ * the model over the box, the global lower bound or the sum of the lower
+ * bounds of the components plus the least b d on the box, so that the level
+ * set is empty and the master problem has no solution, as when a level
+ * bundle method sets its level below min f; the level stays below that bound
+ * when the box, the lower bounds or the linear part change. It needs the
+ * level (-s 1 or 2) and a bound on the model (-L 1 or -g 1, and with -b 1
+ * either -g 1 or the box on all the variables, -x 2), and the first Solver
+ * is then expected to give kInfeasible (kUnbounded on the dual master).
+ *
  * With -v 2, the time of the solves of each Solver is printed at the end.
  *
  * \author Donato Meoli \n
@@ -130,6 +145,9 @@ static double xref = 0;   ///< tolerance of the lazy reference (-r)
 static double impr = Inf< double >();  ///< the improvement cutoff (-i)
 static double upcut = Inf< double >();  ///< eps of the upper cutoff (-u)
 static bool cutoffs = false;  ///< true with -i or -u: the raw form
+static double tmin = 0;    ///< the smallest t, 0 for [ 0.1 , 10.1 ] (-t)
+static double tmax = 0;    ///< the largest t, 0 for [ 0.1 , 10.1 ] (-T)
+static double pinf = 0;    ///< probability of an empty level set (-I)
 
 static const double vtol = 1e-6;  ///< relative tolerance on the value
 static const double dtol = 1e-5;  ///< relative tolerance on d
@@ -160,6 +178,7 @@ static std::vector< double > L , Ub;   ///< the box
 static std::vector< double > bvec;    ///< the linear part
 static double t = 1;                  ///< the proximal parameter
 static double lev = Inf< double >();  ///< the level
+static bool lev_empty = false;        ///< true if the level set is empty
 static double GLB = -Inf< double >();  ///< the global lower bound
 static std::vector< bool > fict;      ///< the fictitious bounds on
 
@@ -261,17 +280,67 @@ static void new_LB( void )
  }
 
 /*--------------------------------------------------------------------------*/
-// a level below the value at x_bar, which asks for a decrease
+// a lower bound on the model m( x ) of value_of() over the box: the global
+// lower bound, or the sum of the lower bounds of the components plus the
+// least b d on the box, which needs the box on all the variables if there
+// is a linear part [see the checks of -I in main()]
+
+static double model_LB( void )
+{
+ double m = -Inf< double >();
+ if( lbmode && ( ( ! linpart ) || ( boxmode == 2 ) ) ) {
+  m = 0;
+  for( double lbk : LB )
+   m += lbk;
+  if( linpart )
+   for( int j = 0 ; j < nvar ; ++j )
+    m += std::min( bvec[ j ] * ( L[ j ] - x_bar[ j ] ) ,
+		   bvec[ j ] * ( Ub[ j ] - x_bar[ j ] ) );
+  }
+ if( glbmode )
+  m = std::max( m , GLB );
+ return( m );
+ }
+
+/*--------------------------------------------------------------------------*/
+// a level below the lower bound of the model, i.e., an empty level set
+
+static void empty_level( void )
+{
+ lev = model_LB() - 0.1 - Z( rg );
+ }
+
+/*--------------------------------------------------------------------------*/
+// a level below the value at x_bar, which asks for a decrease, or, with
+// probability pinf (-I), below the lower bound of the model
 
 static void new_level( void )
 {
  lev = Inf< double >();
+ lev_empty = false;
  if( level ) {
+  if( ( pinf > 0 ) && ( Z( rg ) < pinf ) ) {
+   lev_empty = true;
+   empty_level();
+   return;
+   }
   double f = 0;
   for( double fk : F )
    f += fk;
   lev = f - 0.1 - Z( rg );
   }
+ }
+
+/*--------------------------------------------------------------------------*/
+// a new t: uniform in [ 0.1 , 10.1 ], or log-uniform in [ tmin , tmax ]
+// with -t and -T, i.e., tmin with tmin == tmax
+
+static void new_t( void )
+{
+ if( tmin > 0 )
+  t = tmin * std::pow( tmax / tmin , Z( rg ) );
+ else
+  t = 0.1 + 10 * Z( rg );
  }
 
 /*--------------------------------------------------------------------------*/
@@ -297,7 +366,7 @@ static void generate( void )
  if( linpart )
   for( auto & bj : bvec )
    bj = 0.5 * U( rg );
- t = 0.1 + 10 * Z( rg );
+ new_t();
  new_level();
  }
 
@@ -461,7 +530,7 @@ static void change( void )
    }
 
  if( happens( 8 ) ) {
-  t = 0.1 + 10 * Z( rg );
+  new_t();
   on_all( [ & ]( MasterProblemBlock * m ) { m->set_t( t ); } );
   }
 
@@ -493,6 +562,13 @@ static void change( void )
    on_all( set_GLB );
    on_all( set_lev );
    }
+  }
+
+ // an empty level set stays empty when the box, the lower bounds or the
+ // linear part have moved the lower bound of the model
+ if( lev_empty && ( r.wchg & ( 16 | 32 | 128 ) ) ) {
+  empty_level();
+  on_all( set_lev );
   }
  }
 
@@ -817,6 +893,15 @@ static bool process_specific_arg( int opt )
    Str2Sthg( optarg , upcut );
    cutoffs = true;
    return( true );
+  case( 't' ):
+   Str2Sthg( optarg , tmin );
+   return( true );
+  case( 'T' ):
+   Str2Sthg( optarg , tmax );
+   return( true );
+  case( 'I' ):
+   Str2Sthg( optarg , pinf );
+   return( true );
   default:
    return( false );
   }
@@ -846,7 +931,7 @@ int main( int argc , char ** argv )
 		    "                                    32 lower bounds, "
 		    "64 level,\n"
 		    "                                    128 linear part\n" );
- short_opts += "N:K:M:V:L:s:l:x:b:d:g:r:i:u:";
+ short_opts += "N:K:M:V:L:s:l:x:b:d:g:r:i:u:t:T:I:";
  const std::vector< option > my_opts = {
   { "nvar" , required_argument , nullptr , 'N' } ,
   { "ncmp" , required_argument , nullptr , 'K' } ,
@@ -861,7 +946,10 @@ int main( int argc , char ** argv )
   { "global" , required_argument , nullptr , 'g' } ,
   { "xref" , required_argument , nullptr , 'r' } ,
   { "impr" , required_argument , nullptr , 'i' } ,
-  { "upcut" , required_argument , nullptr , 'u' }
+  { "upcut" , required_argument , nullptr , 'u' } ,
+  { "tmin" , required_argument , nullptr , 't' } ,
+  { "tmax" , required_argument , nullptr , 'T' } ,
+  { "infeas" , required_argument , nullptr , 'I' }
   };
  long_opts.insert( std::prev( long_opts.end() ) , my_opts.begin() ,
 		   my_opts.end() );
@@ -891,7 +979,13 @@ int main( int argc , char ** argv )
 	 "                                  Solver but the first [none]\n"
 	 "  -u, --upcut <eps>               dblUpCutOff C - eps to all the "
 	 "Solver\n"
-	 "                                  but the first [none]\n";
+	 "                                  but the first [none]\n"
+	 "  -t, --tmin <t>                  t log-uniform in [ tmin , tmax "
+	 "]\n"
+	 "                                  [ uniform in [ 0.1 , 10.1 ] ]\n"
+	 "  -T, --tmax <t>                  [ tmin ]\n"
+	 "  -I, --infeas <p>                probability of an empty level "
+	 "set [0]\n";
  process_args( argc , argv , process_specific_arg );
  require_solver_config();
 
@@ -905,6 +999,28 @@ int main( int argc , char ** argv )
   }
  level = ( stab == MasterProblemBlock::kLevel ) ||
 	 ( stab == MasterProblemBlock::kDoublyStabilized );
+ if( ( tmin < 0 ) || ( tmax < 0 ) ) {
+  cout << "error: tmin and tmax must be positive" << endl;
+  return( 1 );
+  }
+ // one of -t and -T alone is a constant t
+ if( ( tmin > 0 ) || ( tmax > 0 ) ) {
+  if( tmin <= 0 )
+   tmin = tmax;
+  if( tmax <= 0 )
+   tmax = tmin;
+  if( tmin > tmax ) {
+   cout << "error: tmin must not be larger than tmax" << endl;
+   return( 1 );
+   }
+  }
+ // an empty level set needs a level and a lower bound on the model
+ if( ( pinf > 0 ) && ( ( ! level ) || ( ! ( lbmode || glbmode ) ) ||
+		       ( linpart && ( ! glbmode ) && ( boxmode != 2 ) ) ) ) {
+  cout << "error: -I wants -s 1 or 2, and -L 1 or -g 1, and with -b 1 "
+       << "either -g 1 or -x 2" << endl;
+  return( 1 );
+  }
  auto c = Configuration::deserialize( sconf_file );
  auto list =
    dynamic_cast< SimpleConfiguration< std::vector< Configuration * > > * >(

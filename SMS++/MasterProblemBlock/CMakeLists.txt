@@ -30,8 +30,8 @@ smspp_install(MasterProblemBlock_test)
 
 # batch is the battery of the CI on the Solver of MPBSolvers-ci.txt, and
 # batch-qp that on all the backends of MPBSolvers.txt over a smaller sweep;
-# batch-long, the sweep of batch over more seeds, rounds and sizes, is run
-# by hand
+# batch-long, the sweep of batch over more seeds, rounds and sizes, the
+# scales of t and the empty level sets, is run by hand
 add_test(NAME MasterProblemBlock_test/batch
          COMMAND ${SMSpp_BASH}
                  "${CMAKE_CURRENT_SOURCE_DIR}/batch"

@@ -40,6 +40,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   two compare it with the MILP and with the run-length DP; `test.cpp` checks
   it on the nuclear unit as it does `NuclearUnitExtDPSolver`
 
+- `SMS++/MasterProblemBlock`: `-t tmin` and `-T tmax` of the tester draw
+  t log-uniform in [ tmin , tmax ] instead of in [ 0.1 , 10.1 ], and `-I p`
+  puts each new level, with probability p, below a lower bound of the model
+  over the box, so that the level set is empty and the master problem has
+  no solution; `tscales` and `infeas` of `batch` sweep them, and
+  `batch-long` runs both
+
 - `SMS++/MasterProblemBlock`: `-i eps` of the tester gives every `Solver`
   but the first the improvement cutoff eps [see
   `MasterProblemBlock::set_improvement_cutoff()`], `-u eps` the

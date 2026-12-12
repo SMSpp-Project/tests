@@ -49,6 +49,11 @@ The usage of the executable is the following:
                            but the first, in the raw form [none]
        -u, --upcut <eps>   dblUpCutOff C - eps to all the Solver but the
                            first, in the raw form [none]
+       -t, --tmin <t>      t log-uniform in [ tmin , tmax ] [ t uniform
+                           in [ 0.1 , 10.1 ] ]
+       -T, --tmax <t>      [ tmin ]
+       -I, --infeas <p>    probability that a new level is below a lower
+                           bound of the model, i.e., an empty level set [0]
 
 besides the options -e, -k, -n, -m and -q of the rounds of changes.
 
@@ -70,11 +75,12 @@ stabilizations on the primal and on the dual master problems of one
 component with short cuts, with and without lower bounds and box, no
 linear part and no vertical row, 3 rounds (24 cases). `batch-long` runs the
 sweep of `batch` on larger master problems (up to 1000 variables or 200
-cuts), over 5 seeds and 50 rounds, to be run by hand. With `verbose=2` the
-batteries show the whole output of the tester, which ends each case with
-the time of the solves of each `Solver`; without it, a case that fails
-shows its first rounds that failed, with the distance of each `Solver`
-that differs in the step from the step of the reference.
+cuts), over 5 seeds and 50 rounds, and also over the scales of t (from
+1e-4 to 1e6) and the empty level sets of `-I`, to be run by hand. With
+`verbose=2` the batteries show the whole output of the tester, which ends
+each case with the time of the solves of each `Solver`; without it, a case
+that fails shows its first rounds that failed, with the distance of each
+`Solver` that differs in the step from the step of the reference.
 
 A makefile is also provided that builds the executable including the
 `MILPSolver` and `BDMinQuadSolver` modules (and, obviously, the core SMS++
