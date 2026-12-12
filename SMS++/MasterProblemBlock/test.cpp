@@ -8,9 +8,13 @@
  * The master problem has n variables and K hard components, each a
  * PolyhedralFunctionBlock whose rows are cuts F_k( x ) >= b + g x and, with
  * -V, vertical rows b + g x <= 0, and it can have a lower bound on each
- * component (-L), a level (-l, the doubly stabilized master), a box on the
- * variables (-x) and a linear part (-b), and a global lower bound (-g); it
- * is the primal master problem, or the dual one with -d.
+ * component (-L), a box on the variables (-x) and a linear part (-b), and a
+ * global lower bound (-g); it is the primal master problem, or the dual one
+ * with -d. Its stabilization is that of -s, numbered as intMPStbl of
+ * BundleSolver: 0 the proximal term || d ||^2 / 2 t, 1 the level, i.e., the
+ * projection min || d ||^2 / 2 on the level set of the model, 2 both of
+ * them (the doubly stabilized master), 4 the trust region || d ||_inf <= t
+ * (a linear master); -l 1 is the same as -s 2.
  * The cuts are those that a bundle method would give: at the stability
  * centre x_bar each diagonal cut is below the value F_k( x_bar ), i.e., it
  * has a nonnegative linearization error, and each vertical row holds. With
@@ -18,17 +22,25 @@
  * empty again; as a bundle method does, the tester then gives the
  * fictitious bound of MasterProblemBlock::set_fictitious_LB() to each
  * component with no diagonal cut and no lower bound, unless there is a
- * global one. With no cut at all, and no level or lower bound on the
- * components, each step is also checked against its closed form: d = 0
- * with the global lower bound (the model is that bound alone), otherwise
- * the projection of - t b on the box (the stabilization alone).
+ * global one. With no cut at all, the proximal term alone and no lower
+ * bound on the components, each step is also checked against its closed
+ * form: d = 0 with the global lower bound (the model is that bound alone),
+ * otherwise the projection of - t b on the box (the stabilization alone).
  *
  * The file of -S is a SimpleConfiguration< std::vector< Configuration * > >
  * of BlockSolverConfig, each of which gets a MasterProblemBlock of its own
  * with the same data; all of them are solved, and each Solver is compared
  * with the first one in the status, in the value of the master problem and
  * in the step d; the value is computed by the tester out of d and of its
- * data, which d is also checked to satisfy (the vertical rows and the box).
+ * data, which d is also checked to satisfy (the vertical rows, the box, the
+ * level and the trust region). The trust region gives a linear master,
+ * whose optimal d need not be unique: there only the value is compared;
+ * the value of the level master is || d ||^2 / 2, which is off by about
+ * | d | times the error on d: there only d is compared. A
+ * master that the first Solver finds infeasible or unbounded (an empty
+ * level set, in the primal or in the dual form) is matched by the same
+ * status, or by kStopIter or an error of a Solver that cannot tell (e.g.,
+ * HPIPMMILPSolver), which is reported as such.
  * A Solver that throws std::invalid_argument on the master problem, i.e.,
  * that does not handle it, is reported as "n.a." and left out from then
  * on. Then, for a number of rounds, the master problems are changed in the
@@ -43,13 +55,45 @@
  * \f$ ( 1 / 2t ) \sum_j d_j^2 / w_j \f$, with the w_j drawn between 0.1
  * and 10 on a logarithmic scale; the value and the closed form of the step
  * below have it too. It is only given with the proximal stabilization,
- * i.e., without -l.
+ * i.e., with -s 0.
  *
  * With -r tol and the dual master problem, a copy of the master problem of
  * the first Solver is given the lazy reference of tolerance tol [see
  * MasterProblemBlock::set_xref_tol()], which is the same problem written at
  * a point x_ref that lags behind x_bar, and is compared with it as any
  * other Solver is.
+ *
+ * With -i eps, every Solver but the first is given the improvement cutoff
+ * eps [see MasterProblemBlock::set_improvement_cutoff()], i.e.,
+ * dblLwCutOff = C - eps, C the value of the master at the centre with the
+ * model at F_k( x_bar ); with -u eps, dblUpCutOff = C - eps, given to the
+ * Solver directly. Both put the master problems in the raw form [see
+ * MasterProblemBlock::set_v2_form()], where the cutoff of -i is set, and
+ * compare get_ub() of each Solver with that of the first, both in the frame
+ * of the Objective. A Solver that returns kCutOff is checked instead of
+ * compared: get_ub() must reach dblLwCutOff, with the value of the d it
+ * gives equal to get_ub() and below the cutoff, or get_lb() must reach
+ * dblUpCutOff, with the optimum of the first Solver not below it, i.e.,
+ * get_lb() a valid bound. With both, a Solver stopped at the upper cutoff
+ * with no point gives kCutOff with no solution read, as with -u alone [see
+ * MasterProblemBlock::solve_master()].
+ *
+ * The proximal parameter t, drawn at the start and at each change of t, is
+ * uniform in [ 0.1 , 10.1 ], or log-uniform in [ tmin , tmax ] with -t and
+ * -T, which reach the very large and the very small t (tmin == tmax gives a
+ * constant t); with the trust region it is the radius.
+ *
+ * With -I p, each new level is put with probability p below a lower bound of
+ * the model over the box, the global lower bound or the sum of the lower
+ * bounds of the components plus the least b d on the box, so that the level
+ * set is empty and the master problem has no solution, as when a level
+ * bundle method sets its level below min f; the level stays below that bound
+ * when the box, the lower bounds or the linear part change. It needs the
+ * level (-s 1 or 2) and a bound on the model (-L 1 or -g 1, and with -b 1
+ * either -g 1 or the box on all the variables, -x 2), and the first Solver
+ * is then expected to give kInfeasible (kUnbounded on the dual master).
+ *
+ * With -v 2, the time of the solves of each Solver is printed at the end.
  *
  * \author Donato Meoli \n
  *         Dipartimento di Informatica \n
@@ -62,6 +106,7 @@
 /*--------------------------------------------------------------------------*/
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <iomanip>
 #include <iostream>
@@ -97,13 +142,20 @@ static int ncmp = 1;      ///< number of hard components (-K)
 static int ncut = 5;      ///< initial cuts of each component (-M)
 static double pvert = 0;  ///< probability that a cut is vertical (-V)
 static int lbmode = 0;    ///< 1: a lower bound on each component (-L)
-static int level = 0;     ///< 1: the doubly stabilized master (-l)
+static int stab = 0;      ///< the stabilization, as intMPStbl (-s)
+static bool level;        ///< true if stab has the level (1 or 2)
 static int boxmode = 0;   ///< 0 none, 1 half the variables, 2 all (-x)
 static int linpart = 0;   ///< 1: a linear part b (-b)
 static int dualmode = 0;  ///< 1: the dual master problem (-d)
 static int glbmode = 0;   ///< 1: a global lower bound (-g)
 static double xref = 0;   ///< tolerance of the lazy reference (-r)
-static int metric = 0;    ///< 1: a diagonal metric of the proximal term (-w)
+static double impr = Inf< double >();  ///< the improvement cutoff (-i)
+static double upcut = Inf< double >();  ///< eps of the upper cutoff (-u)
+static bool cutoffs = false;  ///< true with -i or -u: the raw form
+static double tmin = 0;    ///< the smallest t, 0 for [ 0.1 , 10.1 ] (-t)
+static double tmax = 0;    ///< the largest t, 0 for [ 0.1 , 10.1 ] (-T)
+static double pinf = 0;    ///< probability of an empty level set (-I)
+static int metric = 0;     ///< 1: a diagonal metric of the proximal term (-w)
 
 static const double vtol = 1e-6;  ///< relative tolerance on the value
 static const double dtol = 1e-5;  ///< relative tolerance on d
@@ -135,6 +187,7 @@ static std::vector< double > bvec;    ///< the linear part
 static std::vector< double > wvec;    ///< the metric, empty if none
 static double t = 1;                  ///< the proximal parameter
 static double lev = Inf< double >();  ///< the level
+static bool lev_empty = false;        ///< true if the level set is empty
 static double GLB = -Inf< double >();  ///< the global lower bound
 static std::vector< bool > fict;      ///< the fictitious bounds on
 
@@ -148,8 +201,10 @@ struct Master
  std::string name;
  bool na = false;  ///< true if its Solver does not handle the master
  int status = 0;
+ double secs = 0;   ///< the time of its solves
  double value = 0;  ///< the value of the master problem at d
  double viol = 0;   ///< the violation of the rows and of the box by d
+ double lb = 0 , ub = 0;  ///< get_lb() and get_ub() of its Solver
  std::vector< double > d;
  };
 
@@ -205,19 +260,6 @@ static Cut new_cut( int k )
  }
 
 /*--------------------------------------------------------------------------*/
-// weights between 0.1 and 10 on a logarithmic scale, if there is a metric
-
-static void new_metric( void )
-{
- wvec.clear();
- if( metric && ( ! level ) ) {
-  wvec.resize( nvar );
-  for( auto & wj : wvec )
-   wj = std::pow( 10.0 , U( rg ) );
-  }
- }
-
-/*--------------------------------------------------------------------------*/
 
 static void new_box( void )
 {
@@ -247,17 +289,80 @@ static void new_LB( void )
  }
 
 /*--------------------------------------------------------------------------*/
-// a level below the value at x_bar, which asks for a decrease
+// a lower bound on the model m( x ) of value_of() over the box: the global
+// lower bound, or the sum of the lower bounds of the components plus the
+// least b d on the box, which needs the box on all the variables if there
+// is a linear part [see the checks of -I in main()]
+
+static double model_LB( void )
+{
+ double m = -Inf< double >();
+ if( lbmode && ( ( ! linpart ) || ( boxmode == 2 ) ) ) {
+  m = 0;
+  for( double lbk : LB )
+   m += lbk;
+  if( linpart )
+   for( int j = 0 ; j < nvar ; ++j )
+    m += std::min( bvec[ j ] * ( L[ j ] - x_bar[ j ] ) ,
+		   bvec[ j ] * ( Ub[ j ] - x_bar[ j ] ) );
+  }
+ if( glbmode )
+  m = std::max( m , GLB );
+ return( m );
+ }
+
+/*--------------------------------------------------------------------------*/
+// a level below the lower bound of the model, i.e., an empty level set
+
+static void empty_level( void )
+{
+ lev = model_LB() - 0.1 - Z( rg );
+ }
+
+/*--------------------------------------------------------------------------*/
+// a level below the value at x_bar, which asks for a decrease, or, with
+// probability pinf (-I), below the lower bound of the model
 
 static void new_level( void )
 {
  lev = Inf< double >();
+ lev_empty = false;
  if( level ) {
+  if( ( pinf > 0 ) && ( Z( rg ) < pinf ) ) {
+   lev_empty = true;
+   empty_level();
+   return;
+   }
   double f = 0;
   for( double fk : F )
    f += fk;
   lev = f - 0.1 - Z( rg );
   }
+ }
+
+/*--------------------------------------------------------------------------*/
+// weights between 0.1 and 10 on a logarithmic scale, if there is a metric
+
+static void new_metric( void )
+{
+ wvec.clear();
+ if( metric && ( stab == MasterProblemBlock::kProximal ) ) {
+  wvec.resize( nvar );
+  for( auto & wj : wvec )
+   wj = std::pow( 10.0 , U( rg ) );
+  }
+ }
+
+/*--------------------------------------------------------------------------*/
+// a new t: uniform in [ 0.1 , 10.1 ], or log-uniform in [ tmin , tmax ]
+// with -t and -T, i.e., tmin with tmin == tmax
+
+static void new_t( void )
+{
+ if( tmin > 0 )
+  t = tmin * std::pow( tmax / tmin , Z( rg ) );
+ else
+  t = 0.1 + 10 * Z( rg );
  }
 
 /*--------------------------------------------------------------------------*/
@@ -283,22 +388,43 @@ static void generate( void )
  if( linpart )
   for( auto & bj : bvec )
    bj = 0.5 * U( rg );
- t = 0.1 + 10 * Z( rg );
+ new_t();
  new_level();
  new_metric();
  }
 
 /*--------------------------------------------------------------------------*/
-// the global lower bound of m, in the frame of the stability centre
+// what the bound on the model in the frame of the tester, b d + sum_k
+// F_k( x ), is less in the frame of the master: that of the stability
+// centre, sum_k F_k( x_bar ), or, in the raw form, where it bounds
+// b x + sum_k F_k( x ), - b x_bar
 
-static void set_GLB( MasterProblemBlock * m )
+static double model_frame( void )
 {
- if( ! glbmode )
-  return;
+ if( cutoffs )
+  return( - dot( bvec , x_bar ) );
  double f = 0;
  for( double fk : F )
   f += fk;
- m->set_global_LB( GLB - f );
+ return( f );
+ }
+
+/*--------------------------------------------------------------------------*/
+// the global lower bound of m, in the frame of the master
+
+static void set_GLB( MasterProblemBlock * m )
+{
+ if( glbmode )
+  m->set_global_LB( GLB - model_frame() );
+ }
+
+/*--------------------------------------------------------------------------*/
+// the level of m, in the frame of the master as the global lower bound
+
+static void set_lev( MasterProblemBlock * m )
+{
+ if( level )
+  m->set_f_lev( lev - model_frame() );
  }
 
 /*--------------------------------------------------------------------------*/
@@ -308,9 +434,10 @@ static void set_GLB( MasterProblemBlock * m )
 static MasterProblemBlock * build( Configuration * bsc , double tol = 0 )
 {
  auto mpb = new MasterProblemBlock();
+ if( cutoffs )
+  mpb->set_v2_form( 1 );
  mpb->configure( ! dualmode , ncmp * bsize , nvar , ncmp , {} , {} ,
-		 level ? MasterProblemBlock::kDoublyStabilized
-		       : MasterProblemBlock::kProximal );
+		 MasterProblemBlock::stabilization_type( stab ) );
  if( ! wvec.empty() )
   mpb->set_metric( wvec );
  mpb->set_xref_tol( tol );
@@ -326,10 +453,13 @@ static MasterProblemBlock * build( Configuration * bsc , double tol = 0 )
  for( int k = 0 ; k < ncmp ; ++k )
   mpb->set_LB( k , LB[ k ] );
  set_GLB( mpb );
- if( level )
-  mpb->set_f_lev( lev );
+ set_lev( mpb );
  for( const auto & c : cuts )
   mpb->add_cut( c.k , c.slot , std::vector< double >( c.g ) , c.b , c.vert );
+ // the level is known: the master is the projection on the level set from
+ // the first solve, without the proximal one of a bundle method before it
+ if( stab == MasterProblemBlock::kLevel )
+  mpb->remove_initial_level_objective();
  return( mpb );
  }
 
@@ -389,7 +519,7 @@ static void change( void )
   on_all( set_GLB );
   if( level ) {
    new_level();
-   on_all( [ & ]( MasterProblemBlock * m ) { m->set_f_lev( lev ); } );
+   on_all( set_lev );
    }
   }
 
@@ -425,7 +555,7 @@ static void change( void )
    }
 
  if( happens( 8 ) ) {
-  t = 0.1 + 10 * Z( rg );
+  new_t();
   on_all( [ & ]( MasterProblemBlock * m ) { m->set_t( t ); } );
   }
 
@@ -445,13 +575,18 @@ static void change( void )
 
  if( level && happens( 64 ) ) {
   new_level();
-  on_all( [ & ]( MasterProblemBlock * m ) { m->set_f_lev( lev ); } );
+  on_all( set_lev );
   }
 
  if( linpart && happens( 128 ) ) {
   for( auto & bj : bvec )
    bj = 0.5 * U( rg );
   on_all( [ & ]( MasterProblemBlock * m ) { m->set_linear_part( bvec ); } );
+  // in the raw form the bounds on the model have b x_bar
+  if( cutoffs ) {
+   on_all( set_GLB );
+   on_all( set_lev );
+   }
   }
 
  // a new metric, as a bundle method may give it at a serious step, with
@@ -460,16 +595,25 @@ static void change( void )
   new_metric();
   on_all( [ & ]( MasterProblemBlock * m ) { m->set_metric( wvec ); } );
   }
+
+ // an empty level set stays empty when the box, the lower bounds or the
+ // linear part have moved the lower bound of the model
+ if( lev_empty && ( r.wchg & ( 16 | 32 | 128 ) ) ) {
+  empty_level();
+  on_all( set_lev );
+  }
  }
 
 /*--------------------------------------------------------------------------*/
 // the value of the master problem at the step d, out of the data of the
-// tester and not of the Solver: max( GLB , b d + sum_k max( LB_k ,
-// max_i b_i + g_i x ) ) + sum_j d_j^2 / 2 t w_j at x = x_bar + d (w = 1
-// without a metric), the max
-// including F_k( x_bar ) for a fictitious bound, and the largest violation
-// by x of a vertical row or of the box, relative to the largest | x_j |
-// (and 1)
+// tester and not of the Solver, at x = x_bar + d: the model m( x ) = max(
+// GLB , b d + sum_k max( LB_k , max_i b_i + g_i x ) ), the max including
+// F_k( x_bar ) for a fictitious bound, plus sum_j d_j^2 / 2 t w_j with
+// the proximal term (w = 1 without a metric), the model alone with the
+// trust region, || d ||^2 / 2 alone with the level; and the largest
+// violation by x of a vertical row, of the box and of the trust region,
+// relative to the largest | x_j | (and 1), or of the level m( x ) <= lev,
+// relative to | lev | (and 1)
 
 static double value_of( const std::vector< double > & d , double & viol )
 {
@@ -501,8 +645,20 @@ static double value_of( const std::vector< double > & d , double & viol )
  // the global lower bound is on the whole model, the linear part included
  if( glbmode )
   v = std::max( v , GLB );
+ if( stab == MasterProblemBlock::kTrustRegion )
+  for( double dj : d )
+   viol = std::max( viol , std::abs( dj ) - t );
  viol /= xn;  // relative to the size of x
- return( v + dd / ( 2 * t ) );
+ if( level )
+  viol = std::max( viol , ( v - lev ) / std::max( 1.0 , std::abs( lev ) ) );
+ switch( stab ) {
+  case( MasterProblemBlock::kLevel ):
+   return( dd / 2 );
+  case( MasterProblemBlock::kTrustRegion ):
+   return( v );
+  default:
+   return( v + dd / ( 2 * t ) );
+  }
  }
 
 /*--------------------------------------------------------------------------*/
@@ -517,16 +673,95 @@ static double wmax( void )
  }
 
 /*--------------------------------------------------------------------------*/
+// a Solver of the master m that has returned kCutOff, with C the value at
+// the centre in the frame of the tester, off the one of the Objective less
+// that of the tester: either get_ub() has reached dblLwCutOff, and the d of
+// the Solver has that value, is feasible and is not better than the
+// optimum, or get_lb() has reached dblUpCutOff, and the optimum is not
+// below the cutoff nor get_lb()
+
+static bool check_cutoff( const Master & m , double C , double off )
+{
+ const auto & ref = masters[ 0 ];
+ auto slv = m.mpb->get_registered_solvers().front();
+ const double lw = slv->get_dbl_par( Solver::dblLwCutOff );
+ const double up = slv->get_dbl_par( Solver::dblUpCutOff );
+ auto tol = []( double v ) {
+  return( vtol * std::max( 1.0 , std::abs( v ) ) );
+  };
+ const bool rok = ( ! ref.na ) && ( ref.status == Solver::kOK );
+ bool same = true;
+
+ // the cutoff of -i is C - eps in the frame of the Objective
+ if( rok && std::isfinite( lw ) &&
+     ( std::abs( lw - ( C - impr + off ) ) > tol( lw ) ) ) {
+  cout << " (dblLwCutOff " << lw << " != C - eps " << C - impr + off << ")";
+  same = false;
+  }
+
+ if( std::isfinite( lw ) && ( m.ub <= lw + tol( lw ) ) ) {
+  cout << " cutoff at ub " << setprecision( 10 ) << m.ub;
+  if( m.d.empty() ) {
+   cout << " (no solution)";
+   return( false );
+   }
+  if( m.viol > dtol ) {
+   cout << " (violation " << m.viol << ")";
+   same = false;
+   }
+  if( rok ) {
+   if( std::abs( m.value + off - m.ub ) > tol( m.ub ) ) {
+    cout << " (the value of d is " << m.value + off << ")";
+    same = false;
+    }
+   if( m.value < ref.value - tol( ref.value ) ) {
+    cout << " (below the optimum " << ref.value << ")";
+    same = false;
+    }
+   }
+  return( same );
+  }
+
+ if( std::isfinite( up ) && ( m.lb >= up - tol( up ) ) ) {
+  cout << " cutoff at lb " << setprecision( 10 ) << m.lb;
+  if( rok && ( ( ref.ub < up - tol( up ) ) ||
+	       ( m.lb > ref.ub + tol( ref.ub ) ) ) ) {
+   cout << " (above the optimum " << ref.ub << ")";
+   same = false;
+   }
+  return( same );
+  }
+
+ cout << " cutoff at neither (lb " << m.lb << ", ub " << m.ub << ")";
+ return( false );
+ }
+
+/*--------------------------------------------------------------------------*/
 // solves all the master problems and compares them with the first one
 
 static bool solve( const std::string & what )
 {
  sync_fict();
+ // C of the cutoffs, in the frame of the tester: F_k( x_bar ) is the model
+ // at x_bar; that of the Objective is off away [see off below]
+ double C = 0;
+ for( double fk : F )
+  C += fk;
+ double off = 0;
  for( auto & m : masters ) {
   if( m.na )
    continue;
+  auto slv = m.mpb->get_registered_solvers().front();
+  // the upper cutoff, once the first Solver has given the frame of the
+  // Objective
+  if( ( &m != &masters[ 0 ] ) && std::isfinite( upcut ) )
+   slv->set_par( Solver::dblUpCutOff , ( masters[ 0 ].status == Solver::kOK )
+		 ? C - upcut + off : Inf< double >() );
   try {
+   const auto start = std::chrono::steady_clock::now();
    m.status = m.mpb->solve_master();
+   m.secs += std::chrono::duration< double >(
+			    std::chrono::steady_clock::now() - start ).count();
    }
   catch( const std::invalid_argument & e ) {
    m.na = true;
@@ -536,9 +771,16 @@ static bool solve( const std::string & what )
    }
   const bool ok =
     ( m.status == Solver::kOK ) || ( m.status == Solver::kLowPrecision );
-  m.d = ok ? m.mpb->get_d_vector() : std::vector< double >();
+  // at kCutOff the d of the Solver, if it has one
+  const bool pt = ok || ( ( m.status == Solver::kCutOff ) &&
+			  slv->has_var_solution() );
+  m.d = pt ? m.mpb->get_d_vector() : std::vector< double >();
   m.viol = 0;
-  m.value = ok ? value_of( m.d , m.viol ) : std::nan( "" );
+  m.value = pt ? value_of( m.d , m.viol ) : std::nan( "" );
+  m.lb = slv->get_lb();
+  m.ub = slv->get_ub();
+  if( ( &m == &masters[ 0 ] ) && ( m.status == Solver::kOK ) )
+   off = m.ub - m.value;
   }
 
  const auto & ref = masters[ 0 ];
@@ -562,16 +804,40 @@ static bool solve( const std::string & what )
   if( ok && ( m.viol > dtol ) )
    cout << " (violation " << m.viol << ")";
   bool same = ( ! ok ) || ( m.viol <= dtol );
+  if( ( &m != &ref ) && ( m.status == Solver::kCutOff ) ) {
+   same = check_cutoff( m , C , off );
+   verdict += same ? " OK" : " KO";
+   AllPassed &= same;
+   continue;
+   }
   if( &m == &ref ) {
    if( ! same )
     verdict += " KO";
    AllPassed &= same;
    continue;
    }
-  same = same && ( ok == rok ) && ( ok || ( m.status == ref.status ) );
+  // a master with no solution that the Solver cannot tell so
+  const bool untold = ( ! ok ) && ( ( ref.status == Solver::kInfeasible ) ||
+				    ( ref.status == Solver::kUnbounded ) ) &&
+		      ( ( m.status == Solver::kStopIter ) ||
+			( m.status >= Solver::kError ) );
+  if( untold )
+   cout << " (infeasibility not told)";
+  same = same && ( ok == rok ) &&
+	 ( ok || ( m.status == ref.status ) || untold );
   if( same && ok ) {
-   same = std::abs( m.value - ref.value ) <=
-	  vtol * std::max( 1.0 , std::abs( ref.value ) );
+   // the value of the level master is || d ||^2 / 2, a function of d
+   // alone, which is compared below to its own tolerance
+   if( stab != MasterProblemBlock::kLevel )
+    same = std::abs( m.value - ref.value ) <=
+	   vtol * std::max( 1.0 , std::abs( ref.value ) );
+   // in the frame of the Objective, get_ub() too
+   if( cutoffs && ( stab != MasterProblemBlock::kLevel ) &&
+       ( std::abs( m.ub - ref.ub ) >
+	 vtol * std::max( 1.0 , std::abs( ref.ub ) ) ) ) {
+    cout << " (get_ub() " << m.ub << " != " << ref.ub << ")";
+    same = false;
+    }
    double dd = 0 , dn = 0;
    for( int j = 0 ; j < nvar ; ++j ) {
     dd = std::max( dd , std::abs( m.d[ j ] - ref.d[ j ] ) );
@@ -579,17 +845,22 @@ static bool solve( const std::string & what )
     }
    // d = - t W z*, and z* is as accurate as the Solver: the error on d is
    // measured against t times the largest weight as well, as for the
-   // closed form below
-   same = same && ( dd <= dtol * std::max( { 1.0 , dn , t * wmax() } ) );
+   // closed form below; the linear master of the trust region may have
+   // many optimal d
+   if( stab != MasterProblemBlock::kTrustRegion )
+    same = same && ( dd <= dtol * std::max( { 1.0 , dn , t * wmax() } ) );
+   if( ! same )
+    cout << " (|d - d_ref| = " << dd << ")";
    }
   verdict += same ? " OK" : " KO";
   AllPassed &= same;
   }
- // with no cuts at all and no level, the step is known in closed form:
- // with the global lower bound the model is that bound alone and d = 0,
- // otherwise the stabilization alone gives the projection of - t W b on
- // the box [see MasterProblemBlock::solve_master()]
- if( cuts.empty() && ( ! level ) && ( ! lbmode ) )
+ // with no cuts at all and the proximal term alone, the step is known in
+ // closed form: with the global lower bound the model is that bound alone
+ // and d = 0, otherwise the stabilization alone gives the projection of
+ // - t W b on the box [see MasterProblemBlock::solve_master()]
+ if( cuts.empty() && ( stab == MasterProblemBlock::kProximal ) &&
+     ( ! lbmode ) )
   for( const auto & m : masters ) {
    if( m.na || ( ( m.status != Solver::kOK ) &&
 		 ( m.status != Solver::kLowPrecision ) ) )
@@ -641,9 +912,16 @@ static bool process_specific_arg( int opt )
   case( 'L' ):
    Str2Sthg( optarg , lbmode );
    return( true );
-  case( 'l' ):
-   Str2Sthg( optarg , level );
+  case( 's' ):
+   Str2Sthg( optarg , stab );
    return( true );
+  case( 'l' ): {
+   int l = 0;
+   Str2Sthg( optarg , l );
+   stab = l ? MasterProblemBlock::kDoublyStabilized
+	    : MasterProblemBlock::kProximal;
+   return( true );
+   }
   case( 'x' ):
    Str2Sthg( optarg , boxmode );
    return( true );
@@ -652,6 +930,23 @@ static bool process_specific_arg( int opt )
    return( true );
   case( 'r' ):
    Str2Sthg( optarg , xref );
+   return( true );
+  case( 'i' ):
+   Str2Sthg( optarg , impr );
+   cutoffs = true;
+   return( true );
+  case( 'u' ):
+   Str2Sthg( optarg , upcut );
+   cutoffs = true;
+   return( true );
+  case( 't' ):
+   Str2Sthg( optarg , tmin );
+   return( true );
+  case( 'T' ):
+   Str2Sthg( optarg , tmax );
+   return( true );
+  case( 'I' ):
+   Str2Sthg( optarg , pinf );
    return( true );
   case( 'w' ):
    Str2Sthg( optarg , metric );
@@ -671,6 +966,12 @@ int main( int argc , char ** argv )
 
  docopt_desc = "SMS++ Solver of a MasterProblemBlock test.\n";
  filename_optional = true;
+ // no BlockConfig is read here, and the checks take no tolerance nor
+ // relaxation: no -B, -F, -E or -R
+ override_short_opt( 'B' );
+ override_short_opt( 'F' );
+ override_short_opt( 'E' );
+ override_short_opt( 'R' );
  round_opts = { 0 , 511 , 20 , 3 , 0.5 };
  add_round_options( "                                    1 cuts added, "
 		    "2 cuts removed,\n"
@@ -680,19 +981,25 @@ int main( int argc , char ** argv )
 		    "64 level,\n"
 		    "                                    128 linear part,\n"
 		    "                                    256 metric\n" );
- short_opts += "N:K:M:V:L:l:x:b:d:g:r:w:";
+ short_opts += "N:K:M:V:L:s:l:x:b:d:g:r:i:u:t:T:I:w:";
  const std::vector< option > my_opts = {
   { "nvar" , required_argument , nullptr , 'N' } ,
   { "ncmp" , required_argument , nullptr , 'K' } ,
   { "ncut" , required_argument , nullptr , 'M' } ,
   { "pvert" , required_argument , nullptr , 'V' } ,
   { "lb" , required_argument , nullptr , 'L' } ,
+  { "stab" , required_argument , nullptr , 's' } ,
   { "level" , required_argument , nullptr , 'l' } ,
   { "box" , required_argument , nullptr , 'x' } ,
   { "linear" , required_argument , nullptr , 'b' } ,
   { "dual" , required_argument , nullptr , 'd' } ,
   { "global" , required_argument , nullptr , 'g' } ,
   { "xref" , required_argument , nullptr , 'r' } ,
+  { "impr" , required_argument , nullptr , 'i' } ,
+  { "upcut" , required_argument , nullptr , 'u' } ,
+  { "tmin" , required_argument , nullptr , 't' } ,
+  { "tmax" , required_argument , nullptr , 'T' } ,
+  { "infeas" , required_argument , nullptr , 'I' } ,
   { "metric" , required_argument , nullptr , 'w' }
   };
  long_opts.insert( std::prev( long_opts.end() ) , my_opts.begin() ,
@@ -705,8 +1012,10 @@ int main( int argc , char ** argv )
 	 "vertical [0]\n"
 	 "  -L, --lb <0|1>                  a lower bound on each "
 	 "component [0]\n"
-	 "  -l, --level <0|1>               the doubly stabilized master "
-	 "[0]\n"
+	 "  -s, --stab <0|1|2|4>            proximal, level, doubly "
+	 "stabilized,\n"
+	 "                                  trust region [0]\n"
+	 "  -l, --level <0|1>               the same as -s 0 and -s 2\n"
 	 "  -x, --box <0|1|2>               box on no, half, all the "
 	 "variables [0]\n"
 	 "  -b, --linear <0|1>              a linear part [0]\n"
@@ -716,14 +1025,54 @@ int main( int argc , char ** argv )
 	 "the\n"
 	 "                                  lazy reference of tolerance tol "
 	 "[0]\n"
+	 "  -i, --impr <eps>                the improvement cutoff eps to all "
+	 "the\n"
+	 "                                  Solver but the first [none]\n"
+	 "  -u, --upcut <eps>               dblUpCutOff C - eps to all the "
+	 "Solver\n"
+	 "                                  but the first [none]\n"
+	 "  -t, --tmin <t>                  t log-uniform in [ tmin , tmax "
+	 "]\n"
+	 "                                  [ uniform in [ 0.1 , 10.1 ] ]\n"
+	 "  -T, --tmax <t>                  [ tmin ]\n"
+	 "  -I, --infeas <p>                probability of an empty level "
+	 "set [0]\n"
 	 "  -w, --metric <0|1>              a diagonal metric of the "
 	 "proximal\n"
-	 "                                  term, not with -l [0]\n";
+	 "                                  term, only with -s 0 [0]\n";
  process_args( argc , argv , process_specific_arg );
  require_solver_config();
 
  if( ( nvar < 1 ) || ( ncmp < 1 ) || ( ncut < 0 ) ) {
   cout << "error: nvar and ncmp must be positive, ncut nonnegative" << endl;
+  return( 1 );
+  }
+ if( ( stab < 0 ) || ( stab > 4 ) || ( stab == MasterProblemBlock::kNone ) ) {
+  cout << "error: the stabilization must be 0, 1, 2 or 4" << endl;
+  return( 1 );
+  }
+ level = ( stab == MasterProblemBlock::kLevel ) ||
+	 ( stab == MasterProblemBlock::kDoublyStabilized );
+ if( ( tmin < 0 ) || ( tmax < 0 ) ) {
+  cout << "error: tmin and tmax must be positive" << endl;
+  return( 1 );
+  }
+ // one of -t and -T alone is a constant t
+ if( ( tmin > 0 ) || ( tmax > 0 ) ) {
+  if( tmin <= 0 )
+   tmin = tmax;
+  if( tmax <= 0 )
+   tmax = tmin;
+  if( tmin > tmax ) {
+   cout << "error: tmin must not be larger than tmax" << endl;
+   return( 1 );
+   }
+  }
+ // an empty level set needs a level and a lower bound on the model
+ if( ( pinf > 0 ) && ( ( ! level ) || ( ! ( lbmode || glbmode ) ) ||
+		       ( linpart && ( ! glbmode ) && ( boxmode != 2 ) ) ) ) {
+  cout << "error: -I wants -s 1 or 2, and -L 1 or -g 1, and with -b 1 "
+       << "either -g 1 or -x 2" << endl;
   return( 1 );
   }
  auto c = Configuration::deserialize( sconf_file );
@@ -759,6 +1108,8 @@ int main( int argc , char ** argv )
    delete mpb;  // no Solver of this build
    continue;
    }
+  if( ! masters.empty() )
+   mpb->set_improvement_cutoff( impr );
   masters.push_back(
     { mpb , bsc , mpb->get_registered_solvers().front()->classname() } );
   // the same Solver on the lazy reference, right after the first one
@@ -780,6 +1131,10 @@ int main( int argc , char ** argv )
   change();
   AllPassed &= solve( "round " + std::to_string( rep ) );
   }
+
+ if( verbosity_level > 1 )
+  for( const auto & m : masters )
+   cout << m.name << ": " << m.secs << " s" << endl;
 
  // clang-format off
  if( AllPassed )

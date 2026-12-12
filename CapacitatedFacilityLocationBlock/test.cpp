@@ -5,8 +5,8 @@
  * Main for testing CapacitatedFacilityLocationBlock
  *
  * A CapacitatedFacilityLocationBlock instance is loaded from a text file,
- * and the pair BlockConfig + BlockSolverConfig of -F [see
- * read_formulations()] is applied to it. Some of the Solver of the
+ * and the BlockConfig + BlockSolverConfig of -B and -S, or the one pair of
+ * -F, is applied to it [see get_formulations()]. Some of the Solver of the
  * BlockSolverConfig may be R3BSolver, each of which solves the Block through
  * an R3Block of it (possibly, but not necessarily, a copy), made, configured
  * and kept up to date with the changes of the original Block from its own
@@ -33,10 +33,10 @@
  *
  * 1) changing demands via the abstract representation in the FF is not
  *    currently supported by CapacitatedFacilityLocationBlock, so it not
- *    attempted here regardless to the setting of bit 7 of the wchg
+ *    attempted here regardless to the setting of bit 8 of the wchg
  *    command-line parameter
  *
- * 2) changing the abstract representation (as dictated by bit 7 of the
+ * 2) changing the abstract representation (as dictated by bit 8 of the
  *    wchg command-line parameter) currently ONLY WORKS IF B1 IS IN THE
  *    STANDARD FORMULATION, SAVE FOR FIXING OPEN/CLOSED AND UNFIXING OF
  *    FACILITIES THAT SHOULD WORK IN ALL FORMULATIONS
@@ -119,6 +119,8 @@
 /*------------------------------ INCLUDES ----------------------------------*/
 /*--------------------------------------------------------------------------*/
 
+#include <algorithm>
+#include <cmath>
 #include <fstream>
 #include <sstream>
 
@@ -250,6 +252,20 @@ static double rndfctrn( void )
 {
  auto val = rndfctr();
  return( dis( rg ) < 0.6666 ? val : - val );
+ }
+
+/*--------------------------------------------------------------------------*/
+// rounds the new values of demands that were all integer, keeping them >= 1:
+// in the knapsack formulation the demands are the weights of the knapsacks,
+// which a DP solver of them wants integer
+
+static void keep_integral( vector< double > & nv ,
+			   const std::vector< double > & old )
+{
+ if( std::all_of( old.begin() , old.end() ,
+		  []( double d ) { return( d == std::round( d ) ); } ) )
+  for( auto & el : nv )
+   el = std::max( 1.0 , std::round( el ) );
  }
 
 /*--------------------------------------------------------------------------*/
@@ -667,29 +683,23 @@ int main( int argc , char **argv )
          "  -T, --cmptol <x>                relative tolerance of the\n"
          "                                  comparison of the bounds [1e-5]\n"
          "\n"
-         "The formulation (-F) is the original Block, a pair of its\n"
-         "BlockConfig and BlockSolverConfig; an R3Block of it is solved by\n"
-         "an R3BSolver of the BlockSolverConfig.\n";
+         "The original Block is configured either by -B and -S or by -F,\n"
+         "a list of one pair BlockConfig + BlockSolverConfig; an R3Block\n"
+         "of it is solved by an R3BSolver of the BlockSolverConfig.\n";
 
  process_args( argc , argv , process_specific_arg );
-
- if( fconf_file.empty() ) {
-  cerr << "Error: the formulations must be given (did you forget -F?)" << endl;
-  exit( 1 );
-  }
 
  rg.seed( seed );  // seed the pseudo-random number generator
 
  // the formulation: the original Block - - - - - - - - - - - - - - - - - -
  // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
- auto vl = read_formulations( fconf_file );
- auto & V = vl->f_value;
- auto b1p = dynamic_cast< SimpleConfiguration< std::pair< Configuration * ,
-                                       Configuration * > > * >( V.front() );
- if( ( V.size() != 1 ) || ( ! b1p ) || ( ! b1p->f_value.second ) ) {
-  cerr << "Error: " << fconf_file << " must list the original Block only, a "
-       << "pair BlockConfig + BlockSolverConfig" << endl;
+ // the BlockConfig of -B, or the one formulation of -F [see
+ // get_formulations()], with the BlockSolverConfig of its pair or of -S
+ auto forms = get_formulations();
+ if( forms.configs.size() != 1 ) {
+  cerr << "Error: " << forms.file << " must list the original Block only"
+       << endl;
   exit( 1 );
   }
 
@@ -714,7 +724,7 @@ int main( int argc , char **argv )
  m = B1->get_NFacilities();  // record number of facilities
  n = B1->get_NCustomers();   // record number of customers
 
- b_config_Block( B1 , b1p->f_value.first , fconf_file );
+ b_config_Block( B1 , forms.configs.front() , forms.file );
 
  // ensure that B1 already has all its sub-Block ready when the Solver
  // is registered, for sub-Block "appearing" during the call to
@@ -729,20 +739,17 @@ int main( int argc , char **argv )
  // clear()-ed and kept to do the cleanup at the end; each R3BSolver makes
  // its R3Block when it is attached
 
- auto as_bsc = []( Configuration * c ) {
-  auto bsc = dynamic_cast< BlockSolverConfig * >( c->clone() );
-  if( ! bsc ) {
-   cerr << "Error: " << fconf_file << " has a BlockSolverConfig that is not"
-        << endl;
-   exit( 1 );
-   }
-  return( bsc );
-  };
-
- BlockSolverConfig * bsc1 = as_bsc( b1p->f_value.second );
+ auto bsc1 = dynamic_cast< BlockSolverConfig * >(
+                                             solver_config_of( forms , 0 ) );
+ if( ! bsc1 ) {
+  cerr << "Error: the BlockSolverConfig of " << forms.file << " is not one"
+       << endl;
+  exit( 1 );
+  }
 
  // the Solver this build does not have are left out, with a warning
- s_config_Block( B1 , bsc1 , fconf_file );
+ attach_formulation_Solvers( B1 , bsc1 , forms , 0 );
+ apply_solver_verbosity( B1 );  // -v drives Solver::intLogVerb
 
  if( B1->get_registered_solvers().empty() ) {
   cout << endl << "no Solver registered to B1!" << endl;
@@ -1073,8 +1080,9 @@ int main( int argc , char **argv )
 
     if( tochange == 1 ) {     // change a single element
      auto j = Index( dis( rg ) * ( n - 1 ) );
-     auto ND = rndfctr() * B1->get_Demand( j );
-     B1->chg_customer_demand( ND , j );
+     vector< double > ND = { rndfctr() * B1->get_Demand( j ) };
+     keep_integral( ND , B1->get_Demands() );
+     B1->chg_customer_demand( ND.front() , j );
      }
     else
      if( dis( rg ) <= 0.5 ) {  // in 50% of the cases do a ranged change
@@ -1082,12 +1090,14 @@ int main( int argc , char **argv )
       rng.first = dis( rg ) * ( n - tochange );
       rng.second = rng.first  + tochange;
       auto NC = rndscale( B1->get_Demands().data() , rng );
+      keep_integral( NC , B1->get_Demands() );
       B1->chg_customer_demands( Block::MF_dbl_sp( NC ) , rng );
       }
      else {                    // in the others do a sparse change
       bool ord = ( dis( rg ) < 0.5 );
       auto sbst = GenerateRand( n , tochange , rg , ord );
       auto NC = rndscale( B1->get_Demands().data() , sbst );
+      keep_integral( NC , B1->get_Demands() );
       LOG1( "(s" );
       if( ! ord )
        LOG1( ",u" );
@@ -1348,7 +1358,7 @@ int main( int argc , char **argv )
  delete( B1 );
 
  // and the formulation
- delete( vl );
+ delete( forms.owner );
 
  // terminate - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
  // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

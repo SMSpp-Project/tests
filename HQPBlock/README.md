@@ -113,6 +113,10 @@ The usage of the executable is the following:
                               the tolerance on x of each HQPSolver, in
                               the order of the BlockSolverConfig, an
                               empty one for the default
+       -Q, --qcqp <quad|conic>
+                              the hierarchy with quadratic or conic hard
+                              rows built here, the HQPSolver compared
+                              with each other only
 
 plus the options that every SMS++ tester understands (`--help` lists them
 all), among which `-S`, the configuration, `-F`, the formulations of the

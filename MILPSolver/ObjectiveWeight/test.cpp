@@ -573,6 +573,9 @@ int main( int argc , char ** argv )
                     "the Solver attached,\n"
                     "                                    256 the "
                     "coefficients in a channel\n" );
+ // no BlockConfig is read here, so neither -B nor -F
+ override_short_opt( 'B' );
+ override_short_opt( 'F' );
  short_opts += "N:s:";
  const std::vector< option > my_opts = {
    { "nvar" , required_argument , nullptr , 'N' } ,

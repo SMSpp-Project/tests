@@ -21,7 +21,7 @@ ComputeConfig # exact type of the ComputeConfig object
 
 # now all the integer parameters
 intMaxIter   100000 # MaxIter, max number of iterations for each call
-intMaxThread      0 # MaxThread, max number of new tasks to spawn
+intMaxThread      1 # threads evaluating the components
 intEverykIt       1 # periodicity of eEverykIteration events
 intLogVerb        0 # LogVerb, log verbosity of main Bundle algorithm
 intWZNorm         2 # which norm to use in the norm-based stopping condition

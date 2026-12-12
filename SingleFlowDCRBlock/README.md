@@ -45,8 +45,8 @@ caught.
 The usage of the executable is the following:
 
        ./SingleFlowDCRBlock_test [options] [<file>]
-       -B, --bconf <file>   BlockConfig file
-       -S, --sconf <file>   BlockSolverConfig file
+       -B, --blockcfg <file>   BlockConfig file
+       -S, --solvercfg <file>  BlockSolverConfig file
        -n, --nodes <n>      nodes of the random instance [10]
        -m, --arcs <m>       arcs of the random instance [30]
        -e, --seed <n>       seed of the random instance [1]

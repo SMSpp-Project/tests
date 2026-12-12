@@ -118,6 +118,8 @@ int main( int argc , char ** argv )
  std::set_terminate( smspp_terminate );
 
  docopt_desc = "SMS++ FrankWolfeSolver generic test.\n";
+ // -F is the reference BlockSolverConfig here, not the formulations
+ override_short_opt( 'F' );
  short_opts += "k:o:a:e:r:F:V:M:";
  const std::vector< option > my_opts = {
    { "children" , required_argument , nullptr , 'k' } ,

@@ -36,13 +36,22 @@ include $(SMS++SDR)/lib/makefile-c
 CSPBkSDR = ../../CSPBlock
 include $(CSPBkSDR)/makefile-s
 
+# BundleSolver, which already includes MILPSolver
+BNDSLVSDR = ../../BundleSolver
+include $(BNDSLVSDR)/makefile-s
+
+# LagrangianDualSolver; the plain makefile, since SMS++ and MILPSolver are
+# already there, brought in by BundleSolver
+LgDSLVSDR = ../../LagrangianDualSolver
+include $(LgDSLVSDR)/makefile
+
 # main module (linking phase) - - - - - - - - - - - - - - - - - - - - - - - -
 
 # object files
-MOBJ =  $(CSPBkOBJ) $(SMS++OBJ) $(CMMNUOBJ)
+MOBJ =  $(CSPBkOBJ) $(BNDSLVOBJ) $(LgDSLVOBJ) $(SMS++OBJ) $(CMMNUOBJ)
 
 # libraries
-MLIB =  $(CSPBkLIB) $(SMS++LIB)
+MLIB =  $(CSPBkLIB) $(BNDSLVLIB) $(LgDSLVLIB) $(SMS++LIB)
 
 $(DIR)/$(NAME): $(MOBJ) $(DIR)/test.o
 	$(CC) -o $(DIR)/$(NAME) $^ $(MLIB) $(SW)
@@ -50,10 +59,10 @@ $(DIR)/$(NAME): $(MOBJ) $(DIR)/test.o
 # dependencies: every .o from its .cpp + every recursively included .h- - - -
 
 # include directives
-MINC =  $(SMS++INC) $(CSPBkINC) $(CMMNUINC)
+MINC =  $(SMS++INC) $(CSPBkINC) $(BNDSLVINC) $(LgDSLVINC) $(CMMNUINC)
 
 # includes
-MH =    $(SMS++H) $(CSPBkH) $(CMMNUH)
+MH =    $(SMS++H) $(CSPBkH) $(BNDSLVH) $(LgDSLVH) $(CMMNUH)
 
 # compile command
 

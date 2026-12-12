@@ -156,6 +156,9 @@ int main( int argc , char ** argv )
  t.check = []( Block * b ) {
   return( CheckSolutionRoundTrip( b ) && CheckWeightRoundTrip( b ) );
   };
+ // -b, the nested Benders form [see
+ // MultiStageStochasticBlock::get_Benders_form()]
+ add_Benders_form_option( t );
 
  return( stochastic_test( argc , argv , t ) );
  }

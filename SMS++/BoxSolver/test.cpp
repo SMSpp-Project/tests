@@ -659,6 +659,12 @@ int main( int argc , char **argv )
 
  docopt_desc = "SMS++ BoxSolver test.\n";
  filename_optional = true;
+ // no BlockConfig is read here, and the checks take no tolerance nor
+ // relaxation: no -B, -F, -E or -R
+ override_short_opt( 'B' );
+ override_short_opt( 'F' );
+ override_short_opt( 'E' );
+ override_short_opt( 'R' );
  round_opts = { 0 , 3 , 100 , 10 , 0.6 };
  add_round_options(
   "                                    1 bounds, 2 objective coefficients"

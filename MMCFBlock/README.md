@@ -56,13 +56,18 @@ and `MCFBlock`, as well as for quite a lot of the mechanics of the
 "core" SMS++ library.
 
 This executable, given the filename and (optionally) filetype of one MMCF
-instance, reads it in a `MMCFBlock` and solves it with the two `Solver`
-specified by the `BlockSolverConfig` described by `BSPar.txt`, thought to be
-a `:MILPSolver` and a `LagrangianDualSolver`, comparing the results (and
+instance, reads it in a `MMCFBlock` with the `BlockConfig` of `-B` and solves
+it with the `Solver` of the `BlockSolverConfig` of `-S` (e.g. `BSPar.txt`, a
+`:MILPSolver` and a `LagrangianDualSolver`), comparing the results (and
 printing the running time).
 
-        ./MMCFBlock_test file_name [typ]
+        ./MMCFBlock_test file_name -B blockcfg -S solvercfg [-t typ]
+                         [-w wprnt] [-e epochs] [-E eps] [-v N]
         typ = s*, c, p, o, d, u, m (lower or uppercase)
+        wprnt: what to print to file, bit-wise: 1 duals, 2 primal,
+               4 time & objective value [0]
+        epochs: times the instance is re-solved, overriding the
+                intNTrainRounds of the inner Solver [1]
 
 Its batches are `batch`, `batch-c`, `batch-k`, `batch-m` and `batchML`, over
 the same `data/` set. Its makefile is `makefile-xcheck`. All of them but

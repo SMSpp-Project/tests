@@ -229,9 +229,11 @@ extern std::string help;
  *  letters with a different argument, a flag where the standard one takes a
  *  value say, has to call this before appending its own: getopt_long()
  *  honours the FIRST occurrence of a letter in the string, so appending
- *  alone would leave the standard reading in force. Redefining a letter
- *  that takes the same kind of argument needs nothing, process_args()
- *  already gives the test's own dispatcher the first say. */
+ *  alone would leave the standard reading in force. The standard long name
+ *  and the lines of the letter in @ref help are erased too, so a test that
+ *  gives a letter another meaning calls this even if the argument is of the
+ *  same kind: --help then shows only its own meaning, and the standard long
+ *  name no longer reaches it. */
 
 void override_short_opt( char opt );
 

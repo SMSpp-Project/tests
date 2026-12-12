@@ -19,6 +19,12 @@ if (TARGET SMS++::CSPBlock)
     add_executable(CSPBlock_test test.cpp ../common_utils.cpp)
     target_include_directories(CSPBlock_test PRIVATE ..)
     target_link_libraries(CSPBlock_test PRIVATE SMS++::CSPBlock)
+    # the Lagrangian decomposition of a CSPBlock with a structure [see
+    # batch-structure]
+    if (TARGET SMS++::LagrangianDualSolver AND TARGET SMS++::BundleSolver)
+        target_link_libraries(CSPBlock_test PRIVATE
+                              SMS++::LagrangianDualSolver SMS++::BundleSolver)
+    endif ()
 
     smspp_install(CSPBlock_test)
 
@@ -52,6 +58,22 @@ if (TARGET SMS++::CSPBlock)
                                  FIXTURES_REQUIRED csp_fzn_extracted)
         endforeach ()
 
+        # the crosswords of the generator of CSPBlock, when it is a target of
+        # this build, otherwise the one installed, with the Lagrangian
+        # decomposition over their crossings
+        if (TARGET SMS++::LagrangianDualSolver AND TARGET SMS++::BundleSolver)
+            set(_cwgen smspp_cwgen)
+            if (TARGET cwgen)
+                set(_cwgen "$<TARGET_FILE:cwgen>")
+            endif ()
+            add_test(NAME CSPBlock_test/batches/batch-structure
+                     COMMAND ${SMSpp_BASH}
+                         "${CMAKE_CURRENT_SOURCE_DIR}/batches/batch-structure"
+                         "$<TARGET_FILE:CSPBlock_test>"
+                         BSPar-LD.txt "" ${_cwgen}
+                     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+        endif ()
+
         # the tool of CSPBlock on its example, read from FlatZinc with its
         # search and solved with the configuration installed with the tool
         if (TARGET cspblock_solver)
@@ -72,5 +94,14 @@ endif ()
 # Tag this directory's tests with their per-module CI labels
 # (the label map lives in cmake/TestLabels.cmake).
 smspp_label_tests()
+
+# the battery of the structure exercises the Lagrangian dual as well, and the
+# master problem of its bundle
+set(_batch CSPBlock_test/batches/batch-structure)
+if (TEST ${_batch})
+    set(_labels ${SMSPP_TEST_LABELS_CSPBlock} LagrangianDualSolver
+                BundleSolver MILPSolver)
+    set_tests_properties(${_batch} PROPERTIES LABELS "${_labels}")
+endif ()
 
 # --------------------------------------------------------------------------- #

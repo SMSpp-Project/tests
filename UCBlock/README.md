@@ -30,8 +30,14 @@ listing it in the `BlockSolverConfig`.
 
 The usage of the executable is the following:
 
-       ./UCBlock_test UC-file [BSC-file]
-       BSC-file: BlockSolverConfig description [BSPar.txt]
+       ./UCBlock_test UC-file {-B blockcfg | -F formulations} -S solvercfg
+                      [-r ref] [-V viol] [-E eps] [-R rel] [-v N]
+       blockcfg: (meta-)BlockConfig of the sub-Blocks (e.g. InnerBCfg.txt)
+       formulations: list of BlockConfig, in place of -B
+       solvercfg: BlockSolverConfig description (e.g. BSPar.txt)
+       ref: reference objective to compare against [none]
+       viol: how much the solution a relaxation reconstructs may violate
+             the rows it dualised [1e-1]
 
 `UCBlock_ML_test` is the same tester with the `LagrangianDualSolverML`
 library linked in, which only a build with Torch has: a `BlockSolverConfig`

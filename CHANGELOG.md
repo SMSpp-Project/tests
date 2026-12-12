@@ -12,8 +12,179 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `-w` of the tester of `MasterProblemBlock`, a diagonal metric of the
   proximal term given to every master problem [see
   `MasterProblemBlock::set_metric()`], and the change 256 of its rounds,
-  a new metric with the cuts kept as they are; `batch` runs the shapes
-  with it, primal and dual, and its changes are 511 by default
+  a new metric with the cuts kept as they are; `batch` runs the proximal
+  shapes with it, primal and dual, and its changes are 511 by default
+
+- the suite `MILPSolver/ConvexMIQP`: `MILPSolver_ConvexMIQP_test` generates
+  from a seed the random strictly convex MIQPs of the paper of FAST-QPA, and
+  those it does not have (equality and ranged rows, bounded and binary
+  integer variables, bounded continuous ones, a maximization, two kinds of
+  infeasible instance, a singular Hessian whose kernel is on the integer
+  variables, on all of them or on the continuous ones, and a zero one), and
+  cross-checks the `FASTQPAMILPSolver`, with its defaults and three
+  variants, against `GRBMILPSolver` and `CPXMILPSolver` (`BSPar.txt`),
+  checking the solution each of them writes on the data, and the
+  `FASTQPAMILPSolver` by its check of the optimality conditions
+  (`dblKKTTol`), which on a problem with no integer variable checks its dual
+  solution too; with `-r`, an instance that the `FASTQPAMILPSolver` must
+  refuse with `kError`; the batteries `batch-paper`, `batch-edge` and
+  `batch-singular`
+
+- `SMS++/MasterProblemBlock/MPBCfg-FASTQPA.txt`, the `FASTQPAMILPSolver`
+  for a list of the primal master problems and of the dual ones with few
+  cuts: it is not in `MPBSolvers.txt`, since the dual of a dual master
+  problem with hundreds of cuts, whose bounds are rows, is degenerate, and
+  FAST-QPA, meant for few rows, does not solve it
+
+- `NuclearUnitDPSolver` of UCBlock in the nuclear batteries of UCBlock:
+  `BSCfg-nuc.txt`, `BSCfg-nuc-strict.txt`, `BSCfg-nuc-lim.txt` and
+  `BSCfg-nuc-lp.txt` attach it as the 3rd Solver, serial (`NUDPCfg.txt`),
+  as the 4th, with the economic dispatches of its on nodes on 4 threads
+  (`NUDPCfg-par.txt`), and as the 5th, searching its graph by the bounds of
+  `intBoundPrune` (`NUDPCfg-bnd.txt`), after `NuclearUnitExtDPSolver`, so
+  that `batch-nuclear`, `batch-strict` and the batteries that use the other
+  two compare it with the MILP and with the run-length DP; `test.cpp` checks
+  it on the nuclear unit as it does `NuclearUnitExtDPSolver`
+
+- `SMS++/MasterProblemBlock`: `-t tmin` and `-T tmax` of the tester draw
+  t log-uniform in [ tmin , tmax ] instead of in [ 0.1 , 10.1 ], and `-I p`
+  puts each new level, with probability p, below a lower bound of the model
+  over the box, so that the level set is empty and the master problem has
+  no solution; `tscales` and `infeas` of `batch` sweep them, and
+  `batch-long` runs both
+
+- `SMS++/MasterProblemBlock`: `-i eps` of the tester gives every `Solver`
+  but the first the improvement cutoff eps [see
+  `MasterProblemBlock::set_improvement_cutoff()`], `-u eps` the
+  `dblUpCutOff` C - eps, C the value at the centre; both put the master
+  problems in the raw form and compare `get_ub()` with that of the first
+  `Solver`, and a `kCutOff` is checked to be proven by `get_ub()` and the
+  value of its d, or by `get_lb()` and the optimum; `cutoffs` of `batch`
+  runs the primal master problems of its shapes with each eps of it, as
+  `-i`, as `-u` and as both, by default `cutoffs="0 1e-3 1 100"`, with the
+  `Solver` of `cutpar`, by default `MPBSolvers-cut.txt`, whose
+  `GRBMILPSolver` stops at the upper cutoff of the trust region with no
+  point
+
+- `InvestmentBlock/batches-sddp/batch-pypsa` trains the cuts of the
+  `SDDPBlock`s with more stages a third time, with the
+  `LagrangianDualSolver` of the `UCBlock` of a stage in the forward pass too
+  (`SDDPSCfg-sddp-LDf.txt`): the value of a stage there is the upper bound
+  of the dual, which it has once its convexified solution is feasible
+
+- `CSPBlock/batches/batch-structure` solves the random crosswords of
+  `smspp_cwgen` with the structure of `BPar-D.txt`, one sub-`CSPBlock` per
+  slot and the crossings in the father, and checks the bound of the
+  `LagrangianDualSolver` of `BSPar-LD.txt`, whose sub-`CSPBlock` are solved
+  by `TableCSPSolver` (`SubBSCfg.txt`), against the optimum of
+  `FlatZincCSPSolver` on the whole instance
+
+- the makefiles of `MILPSolver/ObjectiveWeight`, `SATBlock` and
+  `SMS++/BendersBFunction`, which link the same modules as their
+  CMakeLists.txt; in `SMS++/BendersBFunction`, `make linearization` builds
+  `BendersBFunction_linearization_test`
+
+- `InvestmentBlock/batches-sddp/batch-pypsa` and `batch-man0euvre` train the
+  cuts of the `SDDPBlock`s with more stages a second time with the
+  `LagrangianDualSolver` of the `UCBlock` of a stage in the backward pass
+  and HiGHS in the forward one (`SDDPSCfg-sddp-LD.txt`,
+  `UCBSCfg-sddp-LD.txt`), and simulate the scenarios on these cuts with
+  HiGHS and GUROBI as on the others: the backward and forward values of a
+  training must be finite, and the mean of the simulations no lower than the
+  optimum of PyPSA; only where GUROBI, which solves the master problem of
+  the dual, is in the build, and in `batch-man0euvre` only outside CI, where
+  the 12 stages take longer than a runner allows
+
+- `SMS++/MasterProblemBlock`: `MPBSolvers.txt` compares with the
+  `GRBMILPSolver` of the reference the `:MILPSolver` that solve a convex QP
+  (CPLEX, MOSEK, DAQP, qpOASES, Clarabel, OSQP, PIQP, ProxQP, HPIPM, PERMON),
+  each by an `MPBCfg-<backend>.txt`, a differential override of `QPCfg.txt`
+  with the tolerances that the comparison needs, while HiGHS, SCIP,
+  PIPS-IPM++, quadprog and qpmad are left out, since they fail on master
+  problems that the others solve (the comment of `MPBSolvers.txt` says how);
+  `-s` of the tester chooses the stabilization as `intMPStbl` of
+  `BundleSolver` (proximal, level, doubly stabilized, trust region), `-l 1`
+  being `-s 2`, the step is checked against the level and the trust region
+  too, only the value is compared on the linear master of the trust region and
+  only the step on the level one, and a master with no solution matches the
+  `kStopIter` or the error of a `Solver` that cannot tell it, and with `-v 2`
+  the time of the solves of each `Solver` is printed at the end; `batch`
+  sweeps the four stabilizations on the primal and on the dual master, takes
+  the list of `Solver` as its `< par file >` (`MPBSolvers.txt` by default),
+  and the CI gives it `MPBSolvers-ci.txt` (the reference with DAQP and
+  BDMinQuad); the new `batch-qp`, also in the CI, compares all the backends of
+  `MPBSolvers.txt` on a smaller sweep (one shape, no linear part nor vertical
+  rows, 3 rounds), and a case that fails shows its first rounds that failed,
+  with the distance of the step of each `Solver` that differs from that of the
+  reference
+
+- `batch` of the suite `PlanningBlock` runs `BSPar-PSS.txt`, which compares
+  the `PlanningSearchSolver` of `PSSCfg.txt` with the heuristics of
+  `intPSSHeur` (the relaxation in every state, by the `:MILPSolver` of
+  `HeurBSCfg-LP.txt` or by the Lagrangian dual of `HeurBSCfg-LD.txt`, lazy
+  A* and HDA* with the potentials of their dual solutions, the potentials
+  alone) on each continuous relaxation of the battery, against the cost of
+  the optimal plan
+
+- `batch` of the suite `PlanningBlock` also solves the state equation with
+  the labels combined (`BCfg-S-L.txt`) and the optimal cost partitioning
+  over the interesting patterns of at most two variables, without and with
+  the labels (`BCfg-G2.txt`, `BCfg-G2-L.txt`), against their values
+
+- `MSSB_test -b` solves the nested Benders form of a
+  `MultiStageStochasticBlock`, the option being `add_Benders_form_option()`
+  of `stochastic_test`, which `TSSB_test` uses as well; `batch-planning` of
+  the suite `MultiStageStochasticBlock` solves the design of the gripper on
+  it, over three stages with two levels of Benders (`BSPar-NBDS.txt`) and
+  over four with one per level (`BSPar-NBDS-4.txt`), against the MILP.
+  `planning_stochastic_gen` takes lists in -L and -K, one entry per stage
+  below the first, and with -g a soft goal
+
+- `TwoStageStochasticBlock/planning_stochastic_gen` writes a stochastic
+  planning task as a `TwoStageStochasticBlock`, or with -L as a
+  `MultiStageStochasticBlock` of three stages, whose scenarios are the
+  `PlanningBlock` of a task, with its structure over a horizon (-T),
+  changed through the methods factory in the costs, the availability of
+  the operators or the initial state; the here-and-now `Variable` are the
+  operators of the first steps of each stage and, with -d, the design
+  `Variable` of the operators. `batch-planning` of the suite
+  `TwoStageStochasticBlock` cross-checks on the gripper task the MILP on
+  the deterministic equivalent and the Lagrangian dual over the scenarios,
+  and that of the suite `MultiStageStochasticBlock` HiGHS and GUROBI on the
+  deterministic equivalent of three stages, as the continuous relaxation
+  and as the integer problem (`BSPar-MS-IP.txt`), against the values of the
+  deterministic task when the costs do not change; both batteries carry the
+  label `PlanningBlock` too. With -x the PlanningBlock has the structure
+  with no time index, and `batch-planning` of the suite
+  `TwoStageStochasticBlock` solves the design with linear second stages
+  (`PBCfg-relax.txt` in `InnerBCfg.txt`) on its Benders form by the MILP
+  and by `BendersDecompositionSolver`, with a MILP master and in the convex
+  regime, which all give the optimum
+- the suite `PlanningBlock`, which cross-checks a `:MILPSolver` and a
+  `LagrangianDualSolver` with a `BundleSolver` and an `MCFSolver` in each
+  `MCFBlock` on the structures of a `PlanningBlock`: the continuous
+  relaxations with no time index and over a horizon, which both solve, and
+  the integer problem over a horizon, with the cost of the optimal plan,
+  and the same `:MILPSolver` with a `BendersDecompositionSolver` on the
+  star topology over a horizon, whose master holds the center and whose
+  subproblems are the leaves
+- `PlanningBlock/planning_sddp_gen` writes a planning task split into
+  stages as an `SDDPBlock`, the problem of each stage being the
+  `PlanningBlock` with a future cost on its final state, the one-hot
+  encoding of the values of the variables, and its scenarios being
+  multipliers of the costs of the operators at each stage but the first;
+  with -c each stage copies its state, for SDDiP, and with -g its goal is
+  soft. `batches/batch-sddp` trains the cuts by `sddp_solver`: with linear
+  stages solved by HiGHS, the lower bound must be the continuous
+  relaxation over the whole horizon on the gripper and the line split in 2
+  to 5 stages, and the reference value on the gripper with 5 scenarios;
+  with SDDiP, the integer stage in the forward pass and the Lagrangian dual
+  of the copy of the state in the backward one, it must be the cost of the
+  optimal plan however the horizon is split, and with 5 scenarios over two
+  stages the expected cost of the policy; the simulations of the scenarios
+  must give the same costs with the cuts read from `BellmanValuesOUT.nc4`
+  and from `BellmanValuesOUT.csv`. `MILPCfg.txt` asks HiGHS for a gap of
+  1e-9
 
 - `UCBlock_test/thermal`: the setters of the data of ThermalUnitBlock (maximum
   power, availability, costs, initial power and up/down time, replicate), by
@@ -56,7 +227,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `TUBCfg-T-PC-TRes.txt`); `TUDPS_test` gets the options `-a` (relative
   tolerance of the comparison, 1e-4 as before by default) and `-f` (the
   schedule must satisfy the rows), and a Solver that stops before closing
-  its gap is compared on the interval between its bound and its value
+  its gap is compared on the interval between its bound and its value; the
+  MILP separates the Perspective Cuts up to 1e-9 instead of the default
+  1e-7 (the differential override of the `BlockConfig` in
+  `TUBForm-strict.txt`), since on `S12ramp55_24`, whose optimum of 6.57 is
+  small against its terms of about 100, the default threshold leaves the
+  MILP about 1.5e-5 (relative) under its optimum, more than the relative
+  1e-6 of the comparison; the plan4res units are run a second time with
+  the spinning reserves priced at -2, which makes the dynamic programmes
+  run the residual-ramp transition, the secondary one at -0.5 on one unit
+  out of two (`-s v,w` prices the two reserves apart), which gives the
+  reward of the reserves its two breakpoints, `run-validation` runs `batch-strict`
+  too, and `TUDPS_test` scales the violation of a row by the magnitude of
+  its terms, a Perspective Cut with right-hand side 0 being violated by the
+  rounding of terms of 1e9 and more
 
 - `InvestmentBlock`: `batches-sddp/batch` asks the trainer of `sddp_solver`
   for 3 simulations in the forward pass of an `SDDPBlock` with 2 scenarios
@@ -249,6 +433,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- every master problem solved by `GRBMILPSolver` with the simplex, in the
+  suites of the decomposition methods, is given to the barrier after
+  `intIPMFallback` 100000 iterations, with `BarConvTol` 1e-12: on the
+  largest instances of `MMCFBlock` the simplex of the QP otherwise stalls
+  for millions of iterations that the barrier does in a few dozen, and only
+  that tight a gap gives multipliers that the stopping test of the bundle
+  accepts
+
+- `InvestmentBlock/batches-sddp/batch-pypsa` holds the simulations on the
+  cuts of 4 stages, as `batch-man0euvre` those of 12, only to a mean of each
+  Solver no lower than the optimum of PyPSA, no longer to HiGHS and GUROBI
+  agreeing scenario by scenario: the stages have more than one optimal
+  release of the water, from which the two Solvers may take different ones
+
 - no tester reads its verbosity from the environment any more: `run_test`
   of `batch_common.sh` turns the shell variable `verbose` of the battery
   (`verbose=2 ./batch ...`, `verbose=1 ctest ...`) into the option `-v` of
@@ -360,6 +558,68 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `cmake/FindCPLEX.cmake`, the one of the core being used
 
 ### Fixed
+
+- `UCBlock/InnerBCfg-balance.txt` is `InnerBCfg.txt` with the line of the
+  `UCBlock` added, as `InnerBCfg-PTDF.txt` and `InnerBCfg-CYCLE.txt` are
+  with that of the `DCNetworkBlock`, so that the formulation with the
+  balance rows in the `UCBlock` of `batch-pypsa`, `batch-conversion`,
+  `batch-ec` and `batch-ac` also gives the `ECNetworkBlock` the
+  `is_feasible()` tolerances of `ECNBCfg.txt`, which it lacked as a copy
+  of the map written before them
+
+- `SolveAll()` gives the Solver the log of `-v` [see
+  `apply_solver_verbosity()`] and honours `-D`, which checks the
+  configuration and computes nothing, so that both work in every tester
+  that solves through it, as its help says
+- `override_short_opt()` also erases the standard long name and the help of
+  the letter: `fw_test -F` and the `-E` and `-R` of `SVM_test` no longer
+  show two meanings, and the testers that read no BlockConfig, no
+  formulation, no BlockSolverConfig, no tolerance or no relaxation no
+  longer advertise `-B`, `-F`, `-S`, `-E` or `-R`, which getopt now refuses
+- `CFL_test -k 8` rounds the new demands of an instance whose demands are
+  integer, since in the knapsack formulation they are the weights of the
+  knapsacks, which `CoreDPBinaryKnapsackSolver` wants integer
+- the :MILPSolver of `CFLBSCfg-ldvscuts.txt` solves the continuous
+  relaxation with the separation loop (`intRelaxIntVars` 2), whose bound is
+  the Lagrangian dual of the knapsack formulation, and `batch-ldvscuts` is
+  among the tests of `ctest` at the default tolerance; the bound of the root
+  node of the integer program, which it took, lay on either side of the
+  Lagrangian dual
+- the READMEs of UCBlock, TwoStageStochasticBlock (`TSSB_test` and
+  `TSSB_BDS_test`), MMCFBlock, AbstractBlock (`Box_test`),
+  SingleFlowDCRBlock, MCFBlock, HQPBlock, compare_formulations and SVMBlock
+  give the command lines that the testers have
+
+- `CFL_test` takes the original Block from `-B` and `-S` as well as from
+  `-F`, as the other testers do [see `get_formulations()`], where it
+  refused any run without `-F`, and with `-v` its Solver write their log
+  on the standard output
+
+- `CapacitatedFacilityLocationBlock/CFLBCfg-KF-LD.txt` and
+  `CFLBCfg-KF-SFsep.txt` declare the knapsack structure, so that the
+  knapsack sub-Block of the facilities exist as soon as the BlockConfig is
+  applied: a tool that attaches the Solver right after it, as
+  `smspp_cflblock_solver`, stopped with "LagrangianDualSolver: no
+  sub-Block"
+
+- `UCBlock/LDCfg-easy.txt` declares the residual of the `BundleSolver` 0
+  below 1e-5 instead of 1e-4: on `EC_CO_Test` the bundle stopped on a
+  residual whose gap estimate was 1.5e-6 (relative), above its `dblRelAcc`
+  of 1e-6, and the solution of the `LagrangianDualSolver` was worth 5.6 less
+  than the bound it reported, which `batch-ec` refused
+
+- the `BundleSolver` inside the `LagrangianDualRelaxationSolver` of
+  `MultiKnapsackAssignBlock` (`BXBSCfg.txt`, `BXBSCfg-delta.txt`) and inside
+  the `PrimalProximalHeur` and `LagrangianDualRelaxationSolver` of
+  `GeneralizedAssignmentBlock` solves the Lagrangian dual up to 1e-7, as
+  `LDCfg.txt` meant, instead of its default 1e-6: the `dblRelAcc` of the
+  ComputeConfig of a `PrimalProximalHeur` is that of its heuristic, so the
+  accuracy of the inner `Solver` now is in its `ISCfg-LD.txt`
+
+- `SMS++/MasterProblemBlock`: the level of the doubly stabilized master is
+  given in the frame of the stability centre, as the global lower bound,
+  rather than in that of the data, where it did not ask for the decrease it
+  is meant to
 
 - `cross_check()` fails a `Solver` that has a solution and gives no finite
   bound on the side it is read on, whatever its tolerance: a relaxation

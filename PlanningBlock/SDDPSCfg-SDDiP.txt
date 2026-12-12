@@ -1,0 +1,27 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - -  SDDPSCfg-SDDiP.txt - - - - - - - - - - - - - - -
+#
+# The BlockSolverConfig of the SDDPBlock of a multistage planning task with
+# the copy of the state (planning_sddp_gen -c): the ParallelSDDPSolver of
+# SDDPCfg-SDDiP.txt, with one simulation per pass.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one
+
+1  # number of (the names of) Solver in this BlockSolverConfig
+
+# now all the names of the Solver
+ParallelSDDPSolver    # name of 1st Solver (the trainer)
+
+1  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig
+*SDDPCfg-SDDiP.txt
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - -  END SDDPSCfg-SDDiP.txt - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

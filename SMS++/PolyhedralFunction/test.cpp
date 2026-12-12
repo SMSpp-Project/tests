@@ -962,6 +962,13 @@ int main( int argc , char **argv )
   "                                    64 delete variables\n"
  #endif
   );
+ // the configurations are fixed files, and the checks take no
+ // tolerance nor relaxation: no -B, -F, -S, -E or -R
+ override_short_opt( 'B' );
+ override_short_opt( 'F' );
+ override_short_opt( 'S' );
+ override_short_opt( 'E' );
+ override_short_opt( 'R' );
  short_opts += "N:d:V:X:";
  const std::vector< option > my_opts = {
    { "nvar"   , required_argument , nullptr , 'N' } ,

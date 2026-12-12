@@ -22,7 +22,9 @@ intDoEasy 1 # do easy components for (some) LagBFunction
 3  # number of double parameters
 
 # now all the double parameters
-dblNZEps  1e-4 # threshold to declare 0 the || residual ||
+dblNZEps  1e-5 # threshold to declare 0 the || residual ||: with 1e-4
+               # the gap t* || z* || of a residual still declared 0
+               # is above dblRelAcc
 dbltStar  1e+4 # multiplies || residual || to estimate the gap
 dbltInit  1e-3 # initial value for t
 

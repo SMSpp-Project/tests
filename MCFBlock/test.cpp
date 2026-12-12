@@ -381,6 +381,9 @@ int main( int argc , char **argv )
  // the test only appends its own knobs
 
  docopt_desc = "SMS++ MCFBlock-vs-MILP test.\n";
+ // no BlockConfig is read here, so neither -B nor -F
+ override_short_opt( 'B' );
+ override_short_opt( 'F' );
  round_opts = { 1 , 255 , 40 , 10 , 0.5 };
  add_round_options(
   "                                    1 costs, 2 capacities, "
