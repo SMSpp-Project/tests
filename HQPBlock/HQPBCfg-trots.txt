@@ -1,0 +1,22 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - HQPBCfg-trots.txt - - - - - - - - - - - - - - -
+#
+# The BlockConfig of the HQPBlock of the formulation F0 of
+# HQPForms-trots.txt, all the hard rows in the model: that of HQPBCfg.txt
+# with the hard rows checked at the solution of each HQPSolver to 1e-3 [see
+# HQPBlock::is_feasible()], the tolerance on the fixed slacks of
+# HQPCfg-trots.txt, which the interior-point inner Solvers, whose
+# tolerances are relative to doses of tens of Gy, leave by some 1e-4.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*HQPBCfg.txt +
+
+1  # the number of slots that change
+
+is_feasible  SimpleConfiguration<double>  1e-3
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END HQPBCfg-trots.txt - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

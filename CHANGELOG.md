@@ -68,6 +68,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `GRBMILPSolver` stops at the upper cutoff of the trust region with no
   point
 
+- `HQPBlock/HQPForms-trots.txt`, `HQPBCfg-trots-lazy.txt` and
+  `HQPBSCfg-trots-lazy.txt`: the formulations of the cases of TROTS, all the
+  hard rows in the model or the linear ones lazy
+
+- `HQPBlock/HQPForms-conic.txt` has six more formulations, the variants of
+  the cuts at the boundary point: the conic rows in the lifted formulation
+  (`HQPBCfg-cuts-lift.txt`), with 16 initial cuts (`HQPBCfg-cuts-init.txt`),
+  with two cuts of a row at each separation (`HQPBCfg-cuts-multi.txt`),
+  with the ageing of the cuts (`HQPBCfg-cuts-age.txt`), and two
+  combinations (`HQPBCfg-cuts-turbo.txt`, `HQPBCfg-cuts-lift-init.txt`), so
+  that `batch-qcqp` checks that they give the same levels
+
 - `InvestmentBlock/batches-sddp/batch-pypsa` trains the cuts of the
   `SDDPBlock`s with more stages a third time, with the
   `LagrangianDualSolver` of the `UCBlock` of a stage in the forward pass too
@@ -434,6 +446,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   former
 
 ### Changed
+
+- `HQPBlock/batches/batch-trots` loads each case of TROTS once for each
+  formulation of `HQPForms-trots.txt`, all the hard rows in the model or
+  the linear ones lazy (`HQPBCfg-trots-lazy.txt`, whose `HQPSolver` of
+  `HQPBSCfg-trots-lazy.txt` separate them), and checks the hard rows at
+  the solution of each `HQPSolver`; `HQPBlock_test` takes `-F` also with an
+  instance file with no reference, and prints how many lazy rows have
+  entered the model; the slacks of the levels of TROTS are fixed 3% above
+  their values (`dblSlackRelTol` in `HQPCfg-trots.txt`) rather than `1e-3`
+  above them, which is out of scale on levels whose values range from 0 to
+  5e4
 
 - every master problem solved by `GRBMILPSolver` with the simplex, in the
   suites of the decomposition methods, is given to the barrier after

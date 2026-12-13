@@ -50,12 +50,15 @@
 #include <cmath>
 #include <iostream>
 #include <map>
+#include <memory>
 #include <string>
 #include <vector>
 
 #include <Eigen/Dense>
 
 #include "BlockSolverConfig.h"
+
+#include "common_utils.h"
 
 #include "HQPBlock.h"
 
@@ -338,14 +341,15 @@ inline double rel( double a , double b , double floor = 1 )
 /*--------------------------------------------------------------------------*/
 /// the name of the inner Solver of an HQPSolver, with its
 /// BlockSolverConfig and the parameters of the HQPSolver ("one" if
-/// intOneInner)
+/// intOneInner), or that of a class derived from HQPSolver with none
 
 inline std::string label( HQPSolver * s )
 {
  return( ( s->get_Block() ? s->get_Block()->classname() + ", " :
                             std::string() ) +
          ( s->get_inner_Solver() ? s->get_inner_Solver()->classname()
-                                 : std::string( "none" ) ) +
+           : ( s->classname() != "HQPSolver" ) ? s->classname()
+                                               : std::string( "none" ) ) +
          " (" + s->get_str_par( HQPSolver::strInnerBSC ) + ")" +
          " prox " + std::to_string( s->get_int_par(
                                       HQPSolver::intProxCenter ) ) +
@@ -388,13 +392,24 @@ inline std::vector< HQPSolver * > attach( Block & block ,
   if( ! bsc )
    throw( std::invalid_argument( "attach: " + file + " is neither a "
                                  "BlockSolverConfig nor a map of them" ) );
- if( bsc )
-  bsc->apply( & block );
+
+ // a Solver that this build does not have (e.g., HQPDAQPSolver without
+ // DAQP) is a nullptr, so that the others keep their positions
+ Dropped dropped;
+ if( bsc ) {
+  std::unique_ptr< BlockSolverConfig > cl( bsc->clone() );
+  dropped = drop_missing_Solvers( cl.get() , file , true );
+  cl->apply( & block );
+  }
 
  std::vector< HQPSolver * > res;
  for( auto s : block.get_registered_solvers() )
   if( auto h = dynamic_cast< HQPSolver * >( s ) )
    res.push_back( h );
+ for( auto it = dropped.rbegin() ; it != dropped.rend() ; ++it )
+  res.insert( res.begin() + std::min( res.size() ,
+                                      std::size_t( it->first ) ) ,
+              nullptr );
  return( res );
  }
 

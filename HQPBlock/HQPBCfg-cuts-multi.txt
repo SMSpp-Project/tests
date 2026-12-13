@@ -1,0 +1,21 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - HQPBCfg-cuts-multi.txt  - - - - - - - - - - - - -
+#
+# The BlockConfig of the HQPBlock of the formulation F4 of
+# HQPForms-conic.txt: that of HQPBCfg-cuts.txt with two cuts of each
+# violated row at each separation, at the boundary point and at the
+# current one [see HQPBlock::generate_dynamic_constraints()].
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+
+*HQPBCfg-cuts.txt +
+
+1  # the number of slots that change
+
+dynamic_constraints  SimpleConfiguration<std::vector<double>>  3 1e-6 3 2
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - END HQPBCfg-cuts-multi.txt  - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

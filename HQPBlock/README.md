@@ -55,6 +55,20 @@ each inner Solver and setting,
   the levels (`intOneInner 1`), each level starting from the solution of
   the previous one rather than from the same level of the previous solve;
 
+- the 17th is the 16th with level 1 given to qpOASES (`vstrInnerCfg`, the
+  `BlockSolverConfig` that a level may have instead of that of
+  `strInnerBSC`, and `vintLevelBSCfg`, the one of each level), with one
+  inner Solver for the levels of DAQP and one for that of qpOASES, and the
+  18th is the 15th with levels 0 and 2 given to DAQP, left out, as the
+  15th, of the hierarchies with no stage structure;
+
+- the 19th is `HQPDAQPSolver` of HQPBlock in the third setting, the whole
+  hierarchy by the hierarchical mode of DAQP, with the center of the
+  regularization at 0 and no inner Solver; it gives for every level the
+  solution of the whole hierarchy, hence `batch-generated` checks the
+  values of its levels and not its `x` (`-X` 1e100); it is left out of a
+  build without DAQP and of the hierarchies with nonlinear hard rows;
+
 while the `HQPDistBlock`, where each hierarchy built by the tester is split
 among 3 owners of consecutive blocks of columns, is solved once for each
 formulation of `HQPDistForms.txt`, given with `-F`, a pair of a
@@ -95,7 +109,8 @@ those of the previous formulation, in the positions of `-E`, `-X` and
 `-I`.
 
 An `HQPSolver` whose inner Solver is not in the build is reported and left
-out, and if none of them has one the tester has nothing to do and says so
+out, and so is a Solver that the build does not have (keeping the positions
+of the others), and if none of them has one the tester has nothing to do and says so
 with the status 77; one whose inner Solver does not apply to a hierarchy
 (it throws `std::invalid_argument`, as `HQPStageSolver` does on a hierarchy
 with no stage structure) is reported and left out for that hierarchy.
@@ -189,10 +204,12 @@ The batteries are:
   on levels with almost no interior, and the quadratic rows, or the
   conic ones, as the cuts that the `HQPBlock` separates, of Kelley
   (`HQPBCfg.txt`, conic only) or at the boundary point
-  (`HQPBCfg-cuts.txt`), with inner Solvers that solve and separate in a
-  loop (`intRelaxIntVars 2`), MOSEK (again at `1e-8`), DAQP and qpOASES,
-  the active-set ones also with a single inner Solver for all the levels
-  (`HQPBSCfg-cuts.txt`);
+  (`HQPBCfg-cuts.txt`), and the conic ones also in the lifted
+  formulation, with initial cuts, with two cuts of a row at a time and
+  with the ageing of the cuts (`HQPBCfg-cuts-*.txt`), with inner Solvers
+  that solve and separate in a loop (`intRelaxIntVars 2`), MOSEK (again at
+  `1e-8`), DAQP and qpOASES, the active-set ones also with a single inner
+  Solver for all the levels (`HQPBSCfg-cuts.txt`);
 
 - `batches/batch-radial`, the instances that HQPBlock distributes in
   `data/nc4` (some steps of a centralized Model Predictive Control of 8
@@ -210,12 +227,21 @@ The batteries are:
   taken out of `Protons.zip`, downloaded from Zenodo the first time, and
   converted by `tools/trots2nc4.py` of HQPBlock, with the constraints of
   the case as hard rows, in the directory `TROTS_DIR` (default `trots`);
-  `BSPar-trots.txt` gives the `HQPBlock` the `HQPSolver` of
-  `HQPBSCfg-trots.txt`, with the slacks fixed up to `1e-3`
-  (`HQPCfg-trots.txt`) and MOSEK (`InnerBSCfg-mosek-tol8.txt`) or Gurobi
-  (`InnerBSCfg-gurobi.txt`) as inner Solvers, one for each level or one for
-  all of them; the weighted sum of the objectives of the case, of which
-  the solution of TROTS is the optimum, is also converted
+  the `HQPBlock` is loaded once for each formulation of
+  `HQPForms-trots.txt`, given with `-F`: all the hard rows in the model
+  (`HQPBCfg-trots.txt`), with the `HQPSolver` of `HQPBSCfg-trots.txt`,
+  the slacks of each level fixed 3% above their values
+  (`dblSlackRelTol` in `HQPCfg-trots.txt`) and MOSEK
+  (`InnerBSCfg-mosek-tol8.txt`) or Gurobi (`InnerBSCfg-gurobi.txt`) as
+  inner Solvers, one for each level or one for all of them, and the linear
+  hard rows lazy (`HQPBCfg-trots-lazy.txt`, those with a single nonzero
+  as bounds, the rows violated by more than `1e-4` entering the model),
+  with those of `HQPBSCfg-trots-lazy.txt`, whose inner Solvers (MOSEK, and
+  the barrier of Gurobi on the dual of `InnerBSCfg-gurobi-bar-cuts.txt`)
+  separate them after each solve; all are compared with each other, and
+  the hard rows of the data are checked at the solution of each to `1e-3`
+  (`HQPBCfg-trots.txt`); the weighted sum of the objectives of the
+  case, of which the solution of TROTS is the optimum, is also converted
   (`trots2nc4.py --weighted`) and solved by MOSEK and Gurobi
   (`AbstractBSCfg-trots.txt`). A case takes hours and some 25 GB of
   memory, hence the battery is run by hand and is not among the tests of

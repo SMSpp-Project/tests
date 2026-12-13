@@ -15,17 +15,25 @@
 #     (HQPCfg-free.txt);
 #   - the center of the regularization at 0 (HQPCfg-prox0.txt).
 #
-# Each ComputeConfig is one of these three with the inner Solver changed;
-# an HQPSolver whose inner Solver is not in the build is left out. The 13th
-# and the 14th are DAQP and qpOASES in the first setting with each solve
-# from scratch (InnerBSCfg-daqp-cold.txt, InnerBSCfg-qpoases-cold.txt),
-# rather than from the previous solve of the same level, against which the
-# batteries compare the iterations of the first and of the fourth. The last
-# is HQPStageSolver in the first setting (InnerBSCfg-stage.txt), the Riccati
-# recursion over the stages of a hierarchy that has them, left out of those
-# that have none. The 16th is DAQP in the first setting with a single inner
-# Solver for all the levels (intOneInner), each level starting from the
-# solution of the previous one.
+# Each ComputeConfig is one of these three with the inner Solver, or what the
+# notes below say, changed; an HQPSolver whose inner Solver is not in the
+# build is left out. The 13th and the 14th are DAQP and qpOASES in the first
+# setting with each solve from scratch (InnerBSCfg-daqp-cold.txt,
+# InnerBSCfg-qpoases-cold.txt), rather than from the previous solve of the
+# same level, against which the batteries compare the iterations of the first
+# and of the fourth. The 15th is HQPStageSolver in the first setting
+# (HQPCfg-stage.txt), the Riccati recursion over the stages of a hierarchy
+# that has them, left out of those that have none. The 16th is DAQP in the
+# first setting with a single inner Solver for all the levels
+# (HQPCfg-one.txt), each level starting from the solution of the previous
+# one. The 17th is the 16th with level 1 given to qpOASES (vstrInnerCfg,
+# vintLevelBSCfg), one inner Solver for DAQP and one for qpOASES; the 18th is
+# the 15th with levels 0 and 2 given to DAQP, left out, as the 15th, of the
+# hierarchies with no stages. The 19th is HQPDAQPSolver, the whole hierarchy
+# by the hierarchical mode of DAQP, with the center at 0 (HQPCfg-prox0.txt,
+# whose inner Solver it ignores); it is left out of a build without DAQP and
+# of the hierarchies with nonlinear hard rows, and it gives for every level
+# the solution of the last one.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -34,7 +42,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one: values are being set
 
-16  # number of (the names of) Solver in this BlockSolverConfig
+19  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 HQPSolver  # 1st: DAQP, the base
@@ -53,8 +61,11 @@ HQPSolver  # 13th: DAQP, the base, each solve from scratch
 HQPSolver  # 14th: qpOASES, the base, each solve from scratch
 HQPSolver  # 15th: HQPStageSolver, the base
 HQPSolver  # 16th: DAQP, the base, one inner Solver for all the levels
+HQPSolver  # 17th: the 16th, qpOASES on level 1
+HQPSolver  # 18th: HQPStageSolver, the base, DAQP on levels 0 and 2
+HQPDAQPSolver  # 19th: the whole hierarchy by DAQP, center at 0
 
-16  # number of ComputeConfig in this BlockSolverConfig
+19  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
@@ -486,7 +497,13 @@ strInnerBSC  InnerBSCfg-qpoases-cold.txt  # the inner Solver
 *  # [none]
 
 # 15: HQPStageSolver, the base
-*HQPCfg.txt +
+*HQPCfg-stage.txt
+
+# 16: DAQP, the base, one inner Solver for all the levels
+*HQPCfg-one.txt
+
+# 17: the 16th, qpOASES on level 1
+*HQPCfg-one.txt +
 
 1  # f_diff == 1 ==> only the entries below are changed
 
@@ -500,38 +517,38 @@ strInnerBSC  InnerBSCfg-qpoases-cold.txt  # the inner Solver
 # now all the double parameters
 # [none]
 
-1  # number of string parameters
+0  # number of string parameters
 
 # now all the string parameters
-strInnerBSC  InnerBSCfg-stage.txt  # the inner Solver
+# [none]
 
-0  # number of vector-of-int parameters
+1  # number of vector-of-int parameters
 
 # now all the vector-of-int parameters
-# [none]
+vintLevelBSCfg  2 -1 0  # level 1 to the 1st of vstrInnerCfg
 
 0  # number of vector-of-double parameters
 
 # now all the vector-of-double parameters
 # [none]
 
-0  # number of vector-of-string parameters
+1  # number of vector-of-string parameters
 
 # now all the vector-of-string parameters
-# [none]
+vstrInnerCfg  1 InnerBSCfg-qpoases.txt  # the other inner Solver
 
 # pointer to the "extra" Configuration
 *  # [none]
 
-# 16: DAQP, the base, one inner Solver for all the levels
-*HQPCfg.txt +
+# 18: HQPStageSolver, the base, DAQP on levels 0 and 2
+*HQPCfg-stage.txt +
 
 1  # f_diff == 1 ==> only the entries below are changed
 
-1  # number of integer parameters
+0  # number of integer parameters
 
 # now all the integer parameters
-intOneInner  1  # one inner Solver for all the levels
+# [none]
 
 0  # number of double parameters
 
@@ -543,23 +560,26 @@ intOneInner  1  # one inner Solver for all the levels
 # now all the string parameters
 # [none]
 
-0  # number of vector-of-int parameters
+1  # number of vector-of-int parameters
 
 # now all the vector-of-int parameters
-# [none]
+vintLevelBSCfg  3 0 -1 0  # levels 0 and 2 to the 1st of vstrInnerCfg
 
 0  # number of vector-of-double parameters
 
 # now all the vector-of-double parameters
 # [none]
 
-0  # number of vector-of-string parameters
+1  # number of vector-of-string parameters
 
 # now all the vector-of-string parameters
-# [none]
+vstrInnerCfg  1 InnerBSCfg-daqp.txt  # the other inner Solver
 
 # pointer to the "extra" Configuration
 *  # [none]
+
+# 19: the whole hierarchy by DAQP, center at 0
+*HQPCfg-prox0.txt
 
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
