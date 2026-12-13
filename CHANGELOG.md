@@ -433,6 +433,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `MMCFBlock/LDCfg.txt` stops the bundle on the test of `dblNZEps` alone
+  (`dbltStar` -1e3), in the infinity norm (`intWZNorm` 0) with `dblNZEps`
+  1e-4 and `dblRelAcc` 1e-6: with the structural scaling of the rows, the
+  default of `LagrangianDualSolver`, the components of z* are the residuals
+  of the rows relative to their sides, the relative feasibility test of the
+  LP solvers, and this one setting stops all the instances of the
+  batteries within 1e-6 of the optimum, with no scaling, with it and with
+  the metric, while the test of `dbltStar` 1e3 stopped p35 and many
+  Mnetgen instances at gaps up to 6e-3 with the scaling
+
 - `BDSMCfg-INV.txt` of `TwoStageStochasticBlock` sets `intCertBound` 1 of
   `BundleSolver`, i.e., the master goes on until the lower bound that the
   Benders decomposition reads is certified: with the diagonal metric that

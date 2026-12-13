@@ -19,8 +19,12 @@ intDoEasy            0 # do easy components for (some) LagBFunction
 intMaxIter       10000 # max number of iterations for each call
 intMaxThread         8 # threads evaluating the components
 intLogVerb           4 # log verbosity of main Bundle algorithm
-# which norm to use in the norm-based stopping condition
-intWZNorm            2
+# which norm to use in the norm-based stopping condition: the infinity
+# norm, with dblNZEps absolute; with the structural scaling of the rows
+# (intRowScaling 1, the default) the i-th component of z* is the residual of
+# row i relative to its side, so that this is the relative feasibility test
+# of the LP solvers and one dblNZEps fits all the instances
+intWZNorm            0
 # discard items when they have been useless for <this> iterations
 intBPar1            20
 intBPar2           400 # max bundle size per component
@@ -52,11 +56,13 @@ intTrgtMng           0 # bit-wise encoding targets and accuracies management:
 15  # number of double parameters
 
 # now all the double parameters
-dblRelAcc         1e-5 # relative accuracy required to solution
+dblRelAcc         1e-6 # relative accuracy required to solution
 # stopping parameter: threshold to declare 0 the || residual ||
-dblNZEps          1e-5
-# stopping parameter: multiplied to || residual || to estimate gap
-dbltStar          1e+3
+dblNZEps          1e-4
+# stopping parameter: multiplied to || residual || to estimate gap; < 0, the
+# stop is the one of dblNZEps alone, which does not depend on the scale of
+# the multipliers, and | dbltStar | is only used by the t-strategies
+dbltStar         -1e+3
 # first parameter for dynamic max n. of items per iteration
 dblBPar5             4
 # a NS is possible if (~) Fi( Lambda1 ) >= Fi( Lambda ) + | m1 | v*
