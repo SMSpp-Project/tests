@@ -1,0 +1,72 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - -  MMFLPBSCfg-GRB-bar.txt - - - - - - - - - - - - -
+#
+# A txt description of a BlockSolverConfig for the Block of the Linear
+# Programs of the MMCFMaxMinSolver, solved by GRBMILPSolver with the
+# barrier and no crossover (no warm start from the previous Linear
+# Program), whose duals are accurate as the barrier is: those of the rows
+# that do not block are small but not zero, hence dblFreezeTol 1e-3 in
+# BSPar-MMF.txt
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one
+
+1  # number of (the names of) Solver in this BlockSolverConfig
+
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+GRBMILPSolver
+
+1  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig
+# 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# ComputeConfig of the :MILPSolver: MILPCfg.txt with the barrier (Method,
+# a Gurobi parameter) and no crossover
+
+*MILPCfg.txt +
+
+1  # f_diff == 1 ==> only the entries listed below are changed
+
+2  # number of integer parameters
+
+# now all the integer parameters
+Method     2  # barrier
+Crossover  0  # no crossover
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - -  END MMFLPBSCfg-GRB-bar.txt - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

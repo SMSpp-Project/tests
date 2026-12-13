@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- the tester `MMCFMaxMin_test` of the suite `MMCFBlock` and its battery
+  `batch-mmf`: the max-min fair rates of `MMCFMaxMinSolver` (`BSPar-MMF.txt`,
+  linear and binary and linear with HiGHS and Gurobi, linear with the
+  barrier of Gurobi and with the Lagrangian decomposition of
+  `MMFLDBSCfg.txt`) on small NCFlow instances (`data-mmf`), a commodity per
+  pair and per origin, against those of the exact algorithm of Danna et al.
+  in the code of Soroush
+
 - the suite `MILPSolver/ConvexMIQP`: `MILPSolver_ConvexMIQP_test` generates
   from a seed the random strictly convex MIQPs of the paper of FAST-QPA, and
   those it does not have (equality and ranged rows, bounded and binary

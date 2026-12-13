@@ -292,6 +292,28 @@ if (TARGET SMS++::MMCFBlock AND
              WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 endif ()
 
+# The fourth executable computes the max-min fair rates of small traffic
+# engineering instances (data-mmf) with the MMCFMaxMinSolver of BSPar-MMF.txt,
+# whose Linear Programs are solved by a :MILPSolver, and compares them with
+# the rates computed by another code (the .rates of each instance).
+if (TARGET SMS++::MMCFBlock AND
+    TARGET SMS++::MILPSolver)
+
+    add_executable(MMCFMaxMin_test mmf_test.cpp ../common_utils.cpp)
+    target_include_directories(MMCFMaxMin_test PRIVATE ..)
+    target_link_libraries(MMCFMaxMin_test PRIVATE
+                          SMS++::MMCFBlock
+                          SMS++::MILPSolver)
+
+    smspp_install(MMCFMaxMin_test)
+
+    add_test(NAME MMCFMaxMin_test/batches/batch-mmf
+             COMMAND ${SMSpp_BASH}
+                     ${CMAKE_CURRENT_SOURCE_DIR}/batches/batch-mmf
+                     $<TARGET_FILE:MMCFMaxMin_test>
+             WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+endif ()
+
 # The benchmark of the machine-learning driven bundle on the instances of
 # this Block: the harness is the generic one (../ml_bench.cpp), which
 # reads whichever instance it is given, and this suite compiles into it

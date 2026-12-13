@@ -1,13 +1,15 @@
 # test/MMCFBlock
 
-This directory hosts two testers for `MMCFBlock`, sharing the same instance
-data (retrieved / generated as described below):
+This directory hosts the testers of `MMCFBlock`, the first two sharing the
+same instance data (retrieved / generated as described below):
 
 - `MMCF_test`, which loads an instance in a `MMCFBlock`, solves it and
   cross-checks the result against the entirely different `MMCFCplex` solver;
 - `MMCFBlock_test`, which loads the same instance and cross-checks every
   `Solver` of its `BlockSolverConfig` (a `:MILPSolver` and a
-  `LagrangianDualSolver`) against each other.
+  `LagrangianDualSolver`) against each other;
+- `MMCFND_test`, for `MMCFNetworkDesignBlock`;
+- `MMCFMaxMin_test`, for the max-min fair rates of `MMCFMaxMinSolver`.
 
 ## `MMCF_test` (vs the `MMCFCplex` reference)
 
@@ -87,6 +89,35 @@ to solve than the flow one.
 
 All the tests passing confirms that no regressions have been done for the
 tested modules, in particular for the used `Solver`.
+
+
+## `MMCFMaxMin_test` (max-min fair rates)
+
+A tester for `MMCFMaxMinSolver`: it reads an `MMCFBlock` out of a netCDF
+file, computes the max-min fair rates of its pairs of an origin and a
+destination with every `Solver` of the `BlockSolverConfig` of `-S` and
+compares them with the reference rates of `-a` (one per line, in the order
+of `MMCFMaxMinSolver::get_rates()`), up to the relative gap of `-g`; with
+`-w prefix` the rates of the i-th `Solver` are written to `prefix.i`:
+
+        ./MMCFMaxMin_test -S BSPar-MMF.txt -a rates [-g gap] [-w prefix] \
+                          instance.nc4
+
+Its batch is `batch-mmf`, its makefile `makefile-mmf`. `BSPar-MMF.txt` has
+six `MMCFMaxMinSolver` (`MMFCfg.txt`): the linear and the binary and linear
+algorithm with the Linear Programs solved by HiGHS (`MMFLPBSCfg.txt`) and by
+Gurobi (`MMFLPBSCfg-GRB.txt`), the linear one with the barrier of Gurobi
+without crossover (`MMFLPBSCfg-GRB-bar.txt`) and with the Lagrangian
+decomposition of `MMFLDBSCfg.txt` (`LDCfg.txt` with the components down to
+the `MCFBlock`); the Solvers of a build without Gurobi are skipped. The
+instances in `data-mmf` are NCFlow topologies (`toy-network`,
+`toy-network-2`, `toy-network-3`, `b4-teavar`) with traffic matrices drawn
+by the generators of NCFlow, capacity 1000 on every arc, converted by
+`MMCFBlock/tools/ncflow2nc4.py` with a commodity per pair and (the `-o`
+ones) per origin; their `.rates` are those of the exact algorithm of Danna
+et al. in the code of Soroush (Namyar et al., NSDI 2024) with Gurobi, given
+all the simple paths of each pair, so that its path formulation is the arc
+formulation of `MMCFBlock`.
 
 
 ## The benchmark of the machine-learning driven bundle
