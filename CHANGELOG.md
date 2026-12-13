@@ -433,6 +433,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `BDSMCfg-INV.txt` of `TwoStageStochasticBlock` sets `intCertBound` 1 of
+  `BundleSolver`, i.e., the master goes on until the lower bound that the
+  Benders decomposition reads is certified: with the diagonal metric that
+  `BundleSolver` updates by default the master of
+  `batch-pypsa-invest` stopped on the test of `dbltStar` at the right
+  value with a residual above `dblNZEps`, and the decomposition returned
+  -inf
+
 - every master problem solved by `GRBMILPSolver` with the simplex, in the
   suites of the decomposition methods, is given to the barrier after
   `intIPMFallback` 100000 iterations, with `BarConvTol` 1e-12: on the

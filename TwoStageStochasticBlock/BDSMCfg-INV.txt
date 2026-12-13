@@ -30,7 +30,7 @@ ComputeConfig # exact type of the ComputeConfig object
 1  # f_diff == 0 ==> all non-provided parameters are set to the default value
    # f_diff == 1 ==> all non-provided parameters are not changed
 
-14  # number of integer parameters
+15  # number of integer parameters
 
 # now all the integer parameters
 intMPStbl         0 # stabilization: 0 = proximal, 1 = level,
@@ -60,6 +60,8 @@ inttSPar1        12 # long-term t-strategy (0 = none, 4 = soft, 8 = hard,
                     # stabilization against the model is what finds it
 # maximum number of function evaluations at each iteration
 intMaxNrEvls      2
+intCertBound      1 # no stop until the lower bound is certified, which is
+                    # what the Benders decomposition reads of the master
 
 15  # number of double parameters
 
