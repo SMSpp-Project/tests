@@ -595,6 +595,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `InvestmentBlock/BSCfg.txt` gives `HiGHSMILPSolver` one thread: with
+  the stages solved in parallel by `SDDPSolver` (`batches-sddp/batch-man0euvre`
+  with the Lagrangian), HiGHS left to its default started half the cores in
+  each of them, and the process ended in `std::terminate`
+
 - `TSSB_test -b` solves again the two-stage Benders form of the instance
   also when it is a `MultiStageStochasticBlock`, as `batch-pypsa-modular`
   wants, while `MSSB_test -b` solves the nested one: since
