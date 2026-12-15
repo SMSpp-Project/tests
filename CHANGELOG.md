@@ -446,6 +446,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   10: with the structural scaling the multipliers of the capacities are
   divided by their sides, and from t = 10 most of the iterations on the
   Canad instances were serious steps along the same z* while t grew
+- `MMCFBlock/LDCfg.txt` caps t at `dbltMaior` 1e8 instead of 1e6: with the
+  structural scaling 34 of the 132 Mnetgen instances ended with t at 1e6,
+  none does at 1e8, and the median of the iterations goes from 36 to 34
 
 - `BDSMCfg-INV.txt` of `TwoStageStochasticBlock` sets `intCertBound` 1 of
   `BundleSolver`, i.e., the master goes on until the lower bound that the

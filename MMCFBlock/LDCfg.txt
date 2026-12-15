@@ -74,7 +74,7 @@ dblmxIncr           10 # max increase of t
 dblmnIncr          1.5 # min increase of t (each time it is increased)
 dblmxDecr          0.1 # max decrease of t
 dblmnDecr         0.66 # min decrease of t (each time it is decreased)
-dbltMaior         1e+6 # maximum value for t
+dbltMaior         1e+8 # maximum value for t
 dbltMinor         1e-6 # minimum value for t
 # initial value for t: the structural scaling divides the multipliers of
 # the capacities by their sides, and the scaled space wants a larger t
