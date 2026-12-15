@@ -19,7 +19,7 @@ dblFAccSol 1e-8
 str_LDSlv_ISName ParallelBundleSolver
 str_LDSlv_ISCfg Bundle.txt
 str_LagBF_BSCfg FlowBSC.txt
-strRecoveryBSC - # disable auxiliary primal solvers; Gurobi is the Bundle LP master only
+strRecoveryBSC RecoveryBSC.txt # DCRPolishSolver only; Gurobi is the Bundle LP master only
 0
 0
 0

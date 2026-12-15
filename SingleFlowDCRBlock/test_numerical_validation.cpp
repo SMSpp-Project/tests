@@ -1,4 +1,4 @@
-#include "dcr_primal_validation.h"
+#include "DCRPrimal.h"
 #include "compare/scaled_dcr_certificate.h"
 #include "MultiFlowDCRBlock.h"
 #include <iostream>

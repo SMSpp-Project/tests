@@ -1,0 +1,10 @@
+ComputeConfig
+1
+0
+1
+dblMaxTime 0.1 # the time PrimalProximalHeur keeps for the final recovery
+0
+0
+0
+0
+*

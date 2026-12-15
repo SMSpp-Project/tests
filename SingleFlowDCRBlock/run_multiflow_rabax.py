@@ -84,7 +84,7 @@ def main():
     if not paths:ap.error('no MFDCR instances selected')
     flow_accuracy={tokens[0]:float(tokens[1]) for line in ((args.snapshot_from/'base-configs/FlowBX.txt') if args.snapshot_from else (SUITE/'multiflow-rabax/FlowBX.txt')).read_text().splitlines() if (tokens:=line.split('#',1)[0].split()) and tokens[0] in ('dblAbsAcc','dblRelAcc')}
     if args.flow_accuracy is not None:flow_accuracy={name:args.flow_accuracy for name in ('dblAbsAcc','dblRelAcc')}
-    plan=dict(instances=len(paths),jobs=args.jobs,bundle_threads=args.bundle_threads,outer_tree_threads=1,inner_tree_threads=1,outer_seconds_quick=args.seconds,outer_seconds_refine=args.refine_seconds,node_seconds_quick=args.node_seconds,node_seconds_refine=refine_node_seconds,flow_accuracy_override=args.flow_accuracy,flow_objective_tolerances=flow_accuracy,primal_recovery=False,gurobi_role='bundle_LP_master_only',chain=['BranchAndXSolver','LagrangianDualRelaxationSolver','ParallelBundleSolver','BranchAndXSolver','SFDCRBRelaxationSolver'])
+    plan=dict(instances=len(paths),jobs=args.jobs,bundle_threads=args.bundle_threads,outer_tree_threads=1,inner_tree_threads=1,outer_seconds_quick=args.seconds,outer_seconds_refine=args.refine_seconds,node_seconds_quick=args.node_seconds,node_seconds_refine=refine_node_seconds,flow_accuracy_override=args.flow_accuracy,flow_objective_tolerances=flow_accuracy,primal_recovery='DCRPolishSolver',gurobi_role='bundle_LP_master_only',chain=['BranchAndXSolver','LagrangianDualRelaxationSolver','ParallelBundleSolver','BranchAndXSolver','SFDCRBRelaxationSolver'])
     plan.update(variant=args.variant,profile=args.profile)
     plan['primal_validation']='outward-rounded physical checks; solver-free fixed-path polishing; strict UB recorded separately'
     plan['gurobi_bound_validation']='LP outer relaxation, outward-rounded dual residual over a finite box'
@@ -118,14 +118,14 @@ def main():
         for prefix,sources in (
             ('libLagrangianDualSolver',('LagrangianDualSolver/include/PrimalProximalHeur.h','LagrangianDualSolver/src/PrimalProximalHeur.cpp','LagrangianDualSolver/include/LagrangianDualSolver.h','LagrangianDualSolver/src/LagrangianDualSolver.cpp')),
             ('libBundleSolver',('BundleSolver/src/BundleSolver.cpp',)),
-            ('libSingleFlowDCRBlock',('SingleFlowDCRBlock/include/MultiFlowDCRBlock.h','SingleFlowDCRBlock/src/MultiFlowDCRBlock.cpp','SingleFlowDCRBlock/include/SingleFlowDCRBlock.h','SingleFlowDCRBlock/src/SingleFlowDCRBlock.cpp')),
+            ('libSingleFlowDCRBlock',('SingleFlowDCRBlock/include/MultiFlowDCRBlock.h','SingleFlowDCRBlock/include/DCRPrimal.h','SingleFlowDCRBlock/include/DCRPolishSolver.h','SingleFlowDCRBlock/src/DCRPolishSolver.cpp','SingleFlowDCRBlock/src/MultiFlowDCRBlock.cpp','SingleFlowDCRBlock/include/SingleFlowDCRBlock.h','SingleFlowDCRBlock/src/SingleFlowDCRBlock.cpp')),
         ):
             library=next(path for name,path in linked_libraries.items() if name.startswith(prefix))
             if any((PROJECT/source).stat().st_mtime>library.stat().st_mtime for source in sources):
                 ap.error('rebuild '+prefix+': primal validation sources are newer than '+str(library))
         if (SUITE/'test_multiflow.cpp').stat().st_mtime>args.exe.stat().st_mtime:
             ap.error('rebuild MultiFlowDCRBlock_test: tester source is newer than executable')
-        for source in ('compare/scaled_gurobi_solver.cpp','compare/scaled_dcr_model.h','compare/scaled_dcr_certificate.h','dcr_primal_validation.h'):
+        for source in ('compare/scaled_gurobi_solver.cpp','compare/scaled_dcr_model.h','compare/scaled_dcr_certificate.h'):
             if (SUITE/source).stat().st_mtime>args.exe.stat().st_mtime:ap.error('rebuild MultiFlowDCRBlock_test: '+source+' is newer than executable')
         exe,env,hashes=module.freeze(args.exe.resolve(),run)
         # MILP backends are factory plugins, absent from the tester's ldd graph.
@@ -177,12 +177,15 @@ def main():
     if args.flow_accuracy is not None:
         for name in ('dblRelAcc','dblAbsAcc'):override(run/'configs/FlowBX.txt',name,args.flow_accuracy)
         for name in ('dblRelAcc','dblAbsAcc'):override(run/'configs/FlowGurobi.txt',name,args.flow_accuracy)
+    # the only primal recovery allowed is DCRPolishSolver, which repairs the
+    # rates of a point on its own paths and solves no optimization problem
     recovery=[line.split('#',1)[0].split() for line in (run/'configs/LDRS.txt').read_text().splitlines()]
-    if [tokens[1] for tokens in recovery if tokens[:1]==['strRecoveryBSC']]!=['-']:
-        ap.error('this campaign requires strRecoveryBSC -: auxiliary primal recovery must be disabled')
+    recovery=[tokens[1] for tokens in recovery if tokens[:1]==['strRecoveryBSC']]
+    if recovery!=['-'] and not (len(recovery)==1 and (run/'configs'/recovery[0]).is_file() and [w for w in (run/'configs'/recovery[0]).read_text().split() if w.endswith('Solver')]==['DCRPolishSolver']):
+        ap.error('this campaign allows no primal recovery but DCRPolishSolver: strRecoveryBSC is '+' '.join(recovery))
     inputs={str(p.relative_to(args.data.resolve())):module.digest(p) for p in paths}
     shutil.copy2((origin/'CMakeCache.txt') if args.snapshot_from else (build_root/'CMakeCache.txt'),run/'CMakeCache.txt')
-    sources=('compare/scaled_gurobi_solver.cpp','compare/scaled_dcr_model.h','compare/scaled_dcr_certificate.h','dcr_primal_validation.h','run_multiflow_rabax.py','run_multiflow_comparison.py','run_comparison.py')
+    sources=('compare/scaled_gurobi_solver.cpp','compare/scaled_dcr_model.h','compare/scaled_dcr_certificate.h','run_multiflow_rabax.py','run_multiflow_comparison.py','run_comparison.py')
     for source in sources:
         target=run/'sources'/source;target.parent.mkdir(parents=True,exist_ok=True)
         shutil.copy2((origin/'sources'/source) if args.snapshot_from else (SUITE/source),target)
