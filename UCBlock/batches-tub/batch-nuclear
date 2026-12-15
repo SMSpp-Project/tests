@@ -5,9 +5,10 @@
 #
 # runs the single-NuclearUnitBlock instances on the T + Perspective-Cuts
 # formulation (TUBCfg-T-PC.txt), solving each with the MILPSolver (1st /
-# reference), the NuclearUnitExtDPSolver (2nd) and the NuclearUnitDPSolver,
-# serial (3rd), on 4 threads (4th) and by the bounds (5th), of BSCfg-nuc.txt
-# and comparing them. A NuclearUnitBlock is-a ThermalUnitBlock, so the same
+# reference), the NuclearUnitExtDPSolver (2nd), the NuclearUnitDPSolver,
+# serial (3rd), on 4 threads (4th) and by the bounds (5th), and the
+# NuclearUnitExtDPSolver with the cost-to-go per label (6th), of
+# BSCfg-nuc.txt and comparing them. A NuclearUnitBlock is-a ThermalUnitBlock, so the same
 # tester drives it; the nuclear DP solvers only differ in the
 # BlockSolverConfig of this directory.
 #

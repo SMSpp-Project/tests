@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `UCBlock/BSCfg-nuc.txt` attaches as the 6th Solver the
+  `NuclearUnitExtDPSolver` that bounds its states also by the cost-to-go
+  per label (`intWCtg` 2, `NUEDPCfg-wctg2.txt`), so that `batch-nuclear`
+  and `batch-edf` compare it with the others
+
 - `HQPBlock`: the 4th `HQPSolver` of `HQPBSCfg-trots-lazy.txt`, MOSEK with
   8 threads and tolerances `1e-6` (`InnerBSCfg-mosek-trots.txt`,
   `MOSEKCfg-trots.txt`) as the single inner Solver, with which
