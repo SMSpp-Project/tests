@@ -600,6 +600,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   with the Lagrangian), HiGHS left to its default started half the cores in
   each of them, and the process ended in `std::terminate`
 
+- `InvestmentBlock/UCBSCfg-sddp-LD.txt` gives the Bundle of the Lagrangian
+  dual a positive `dbltStar`: with the absolute threshold of the residual
+  as the only stopping test, near the optimum the noise of the oracle kept
+  it in null steps, up to the 10000 iterations of a call in
+  `batches-sddp/batch-man0euvre`
+
 - `TSSB_test -b` solves again the two-stage Benders form of the instance
   also when it is a `MultiStageStochasticBlock`, as `batch-pypsa-modular`
   wants, while `MSSB_test -b` solves the nested one: since

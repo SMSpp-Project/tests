@@ -38,10 +38,12 @@ intMaxThread  1  # one thread, as the rest of the battery
 intWZNorm     2  # the threshold of the residual is the absolute one
 intFrcLstSS   1  # the components evaluated last at the returned point
 
-0  # number of double parameters
+1  # number of double parameters
 
 # now all the double parameters
-# [none]
+dbltStar   1e+3  # > 0: also stop when Sigma + tStar / 2 || z* ||^2 is
+                 # within dblRelAcc, which the absolute threshold of the
+                 # residual alone may never see with an inexact oracle
 
 1  # number of string parameters
 
