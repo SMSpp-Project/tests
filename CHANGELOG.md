@@ -30,6 +30,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `BlockSolverConfig`, each with its own time; it is built with
   `TUDPS_test`
 
+- `UCBlock/BSCfg-nuc.txt` attaches as the 6th Solver the
+  `NuclearUnitExtDPSolver` that bounds its states also by the cost-to-go
+  per label (`intWCtg` 2, `NUEDPCfg-wctg2.txt`), so that `batch-nuclear`
+  and `batch-edf` compare it with the others
+
 - `HQPBlock`: the 4th `HQPSolver` of `HQPBSCfg-trots-lazy.txt`, MOSEK with
   8 threads and tolerances `1e-6` (`InnerBSCfg-mosek-trots.txt`,
   `MOSEKCfg-trots.txt`) as the single inner Solver, with which
@@ -620,6 +625,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the stages solved in parallel by `SDDPSolver` (`batches-sddp/batch-man0euvre`
   with the Lagrangian), HiGHS left to its default started half the cores in
   each of them, and the process ended in `std::terminate`
+
+- `InvestmentBlock/UCBSCfg-sddp-LD.txt` gives the Bundle of the Lagrangian
+  dual a positive `dbltStar`: with the absolute threshold of the residual
+  as the only stopping test, near the optimum the noise of the oracle kept
+  it in null steps, up to the 10000 iterations of a call in
+  `batches-sddp/batch-man0euvre`
 
 - `TSSB_test -b` solves again the two-stage Benders form of the instance
   also when it is a `MultiStageStochasticBlock`, as `batch-pypsa-modular`
