@@ -13,6 +13,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   8 threads and tolerances `1e-6` (`InnerBSCfg-mosek-trots.txt`,
   `MOSEKCfg-trots.txt`) as the single inner Solver, with which
   `Head-and-Neck_05` of TROTS is solved
+- the battery `batches-tub/batch-edf` of the suite `UCBlock`: the test
+  `Block`s of the nuclear unit of EDF (`1UC_Data/edf` in the data of
+  `UCBlock`), each solved on the formulations of `NUBForm.txt` by the
+  `Solver` of `BSCfg-nuc.txt` and checked against its optimum, the value of
+  the expected output of EDF; `TUDPS_test` takes that optimum with `-r`,
+  the 1st `Solver` of each copy having to give it at the first solve
 
 - the tester `MMCFMaxMin_test` of the suite `MMCFBlock` and its battery
   `batch-mmf`: the max-min fair rates of `MMCFMaxMinSolver` (`BSPar-MMF.txt`,

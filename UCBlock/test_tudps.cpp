@@ -18,6 +18,9 @@
  * the copies are compared with each other: they are the same unit, hence
  * whatever their formulation they must have the same optimum.
  *
+ * Given the optimum of the instance (-r), the value of the 1st Solver of
+ * each copy at the first solve, before any change, must be that optimum.
+ *
  * \author Antonio Frangioni \n
  *         Dipartimento di Informatica \n
  *         Universita' di Pisa \n
@@ -840,6 +843,8 @@ static bool process_specific_arg( int opt )
                has_qcost = true;                return( true );
   case( 'x' ): Str2Sthg( optarg , fix_mod );
                fix_mod = std::max( 1 , fix_mod );  return( true );
+  case( 'r' ): Str2Sthg( optarg , RefObjective );
+                                               return( true );
   default:                                     return( false );
   }
  }
@@ -1294,9 +1299,11 @@ static bool CrossCheck( const std::vector< Reading > & rd )
 /*--------------------------------------------------------------------------*/
 
 // solves every copy of the unit with all its Solver, then compares the
-// copies with each other
+// copies with each other and, if @p ref is not NaN, the 1st Solver of each
+// with the optimum @p ref
 
-static bool SolveCopies( void )
+static bool SolveCopies( double ref =
+			 std::numeric_limits< double >::quiet_NaN() )
 {
  bool ok = true;
  std::vector< Reading > rd( formulations.size() );
@@ -1314,6 +1321,16 @@ static bool SolveCopies( void )
 
  if( ! CrossCheck( rd ) )
   ok = false;
+
+ if( ! std::isnan( ref ) )
+  for( std::size_t k = 0 ; k < rd.size() ; ++k )
+   if( ! ( rd[ k ].hs && rel_close( rd[ k ].fo , ref , cmp_tol ) ) ) {
+    std::cerr << "Error: " << formulations[ k ].name << " S0 gives "
+	      << token( rd[ k ].hs , rd[ k ].rtrn , rd[ k ].fo )
+	      << " but the optimum of the instance is " << fmt_obj( ref )
+	      << std::endl;
+    ok = false;
+    }
 
  return( ok );
  }
@@ -1340,7 +1357,7 @@ int main( int argc , char **argv )
   "                                    coefficients,\n"
   "                                    128 also via abstract\n"
   "                                    representation\n" );
- short_opts += "d:ua:fs:o:x:";
+ short_opts += "d:ua:fs:o:x:r:";
  const std::vector< option > my_opts = {
    { "sdcost"   , required_argument , nullptr , 'd' } ,
    { "mustrun"  , no_argument , nullptr , 'u' } ,
@@ -1348,7 +1365,8 @@ int main( int argc , char **argv )
    { "feasible" , no_argument , nullptr , 'f' } ,
    { "rescost"  , required_argument , nullptr , 's' } ,
    { "qcost"    , required_argument , nullptr , 'o' } ,
-   { "fixmod"   , required_argument , nullptr , 'x' } };
+   { "fixmod"   , required_argument , nullptr , 'x' } ,
+   { "ref"      , required_argument , nullptr , 'r' } };
  long_opts.insert( std::prev( long_opts.end() ) ,
                    my_opts.begin() , my_opts.end() );
  help += "  -d, --sdcost <v>                shut-down cost of the unit at\n"
@@ -1372,7 +1390,10 @@ int main( int argc , char **argv )
          "  -x, --fixmod <k>                fixes to 0 one modulation\n"
          "                                  Variable out of k and to 1 the\n"
          "                                  one at the middle of the\n"
-         "                                  horizon\n";
+         "                                  horizon\n"
+         "  -r, --ref <v>                   the optimum of the instance,\n"
+         "                                  that the 1st Solver must give\n"
+         "                                  at the first solve [none]\n";
 
  process_args( argc , argv , process_specific_arg );
 
@@ -1450,7 +1471,7 @@ int main( int argc , char **argv )
 
  LOG1( "First call: " );
 
- bool AllPassed = SolveCopies();
+ bool AllPassed = SolveCopies( RefObjective );
  Index n_solved = 1;
 
  // main loop - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
