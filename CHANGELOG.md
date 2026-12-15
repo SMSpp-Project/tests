@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `HQPBlock`: the 4th `HQPSolver` of `HQPBSCfg-trots-lazy.txt`, MOSEK with
+  8 threads and tolerances `1e-6` (`InnerBSCfg-mosek-trots.txt`,
+  `MOSEKCfg-trots.txt`) as the single inner Solver, with which
+  `Head-and-Neck_05` of TROTS is solved
+
 - the tester `MMCFMaxMin_test` of the suite `MMCFBlock` and its battery
   `batch-mmf`: the max-min fair rates of `MMCFMaxMinSolver` (`BSPar-MMF.txt`,
   linear and binary and linear with HiGHS and Gurobi, linear with the

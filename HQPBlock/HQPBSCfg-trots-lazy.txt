@@ -3,16 +3,18 @@
 #
 # The BlockSolverConfig of the HQPBlock of an instance of TROTS whose linear
 # hard inequality rows are lazy (the formulation F1 of HQPForms-trots.txt):
-# an HQPSolver in the setting of HQPCfg-trots.txt for each inner Solver
-# that separates them after each solve, MOSEK (InnerBSCfg-mosek-cuts.txt)
-# with an inner Solver for each level (the 1st) and with a single one for
-# all of them (intOneInner, the 2nd), and the barrier of Gurobi
-# (InnerBSCfg-gurobi-bar-cuts.txt) with a single one (the 3rd), so that
-# the tester compares them with each other and with those of
-# HQPBSCfg-trots.txt. The dual simplex of Gurobi, DAQP and qpOASES are not
-# here: the first loses its basis at each row added, the second cycles on
-# the many almost parallel rows of the doses, the third wants a positive
-# definite Hessian, which the cases of TROTS do not have.
+# an HQPSolver in the setting of HQPCfg-trots.txt for each inner Solver that
+# separates them after each solve, MOSEK (InnerBSCfg-mosek-cuts.txt) with an
+# inner Solver for each level (the 1st) and with a single one for all of them
+# (intOneInner, the 2nd), and the barrier of Gurobi
+# (InnerBSCfg-gurobi-bar-cuts.txt) with a single one (the 3rd), so that the
+# tester compares them with each other and with those of HQPBSCfg-trots.txt;
+# the 4th is MOSEK with 8 threads and tolerances 1e-6
+# (InnerBSCfg-mosek-trots.txt) with a single one, the setting that solves the
+# larger cases, e.g., Head-and-Neck_05. The dual simplex of Gurobi, DAQP and
+# qpOASES are not here: the first loses its basis at each row added, the
+# second cycles on the many almost parallel rows of the doses, the third
+# wants a positive definite Hessian, which the cases of TROTS do not have.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -21,14 +23,15 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one: values are being set
 
-3  # number of (the names of) Solver in this BlockSolverConfig
+4  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 HQPSolver  # 1st: MOSEK
 HQPSolver  # 2nd: MOSEK, one inner Solver
 HQPSolver  # 3rd: Gurobi, barrier, one inner Solver
+HQPSolver  # 4th: MOSEK, 8 threads, one inner Solver
 
-3  # number of ComputeConfig in this BlockSolverConfig
+4  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 *HQPCfg-trots.txt +
@@ -123,6 +126,43 @@ intOneInner  1  # one inner Solver for all the levels
 
 # now all the string parameters
 strInnerBSC  InnerBSCfg-gurobi-bar-cuts.txt # the inner Solver
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+*HQPCfg-trots.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+1  # number of integer parameters
+
+# now all the integer parameters
+intOneInner  1  # one inner Solver for all the levels
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strInnerBSC  InnerBSCfg-mosek-trots.txt     # the inner Solver
 
 0  # number of vector-of-int parameters
 

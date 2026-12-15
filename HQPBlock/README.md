@@ -237,8 +237,11 @@ The batteries are:
   hard rows lazy (`HQPBCfg-trots-lazy.txt`, those with a single nonzero
   as bounds, the rows violated by more than `1e-4` entering the model),
   with those of `HQPBSCfg-trots-lazy.txt`, whose inner Solvers (MOSEK, and
-  the barrier of Gurobi on the dual of `InnerBSCfg-gurobi-bar-cuts.txt`)
-  separate them after each solve; all are compared with each other, and
+  the barrier of Gurobi on the dual of `InnerBSCfg-gurobi-bar-cuts.txt`,
+  and MOSEK with 8 threads and tolerances `1e-6` of
+  `InnerBSCfg-mosek-trots.txt`, the setting that solves the larger cases,
+  e.g., `Head-and-Neck_05`) separate them after each solve; all are
+  compared with each other, and
   the hard rows of the data are checked at the solution of each to `1e-3`
   (`HQPBCfg-trots.txt`); the weighted sum of the objectives of the
   case, of which the solution of TROTS is the optimum, is also converted
