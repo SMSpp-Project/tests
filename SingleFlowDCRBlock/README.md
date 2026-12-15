@@ -936,9 +936,14 @@ The outer branching constraints are dualized in the LDRS master
 branching. `int_LDSlv_iBCopy=0` keeps original variable identities for the outer
 branching. `intPenConstrBins=1` includes routing binaries even when their
 original direct objective coefficient is zero. The proximal penalty is zero,
-so the SFDCR oracle retains a linear objective. `strRecoveryBSC -` disables
-all auxiliary primal recovery solvers, including the module's default Gurobi
-recovery. `intNoRecoveryIfFeasible=1` retains admissible points found by the
+so the SFDCR oracle retains a linear objective. `strRecoveryBSC` is
+`RecoveryBSC.txt`, whose only Solver is DCRPolishSolver: an integral
+convexified point whose rates miss the strict check (a rate of 1e-4 left on
+an arc out of the path by a linearization weighted next to nothing) is
+repaired on its own paths, with no optimization, instead of being discarded;
+no Gurobi recovery is run. `Polish.txt` gives it `dblMaxTime=0.1`, since
+that is the time LDRS keeps aside for its final recovery (half of the node
+time if the recovery Solver had no limit). `intNoRecoveryIfFeasible=1` retains admissible points found by the
 Lagrangian iterations. `dblFAccSol=1e-8` belongs to LDRS itself:
 physical flow constraints and relaxed coupling rows must both pass before
 an incumbent is saved. The resolved MFDCR feasibility tolerance is forwarded
@@ -1017,9 +1022,9 @@ shared libraries, the Gurobi backend plugin and BSCs, and stores its archive
 under `log/multiflow-rabax/<timestamp>/`. Each input/attempt has stdout/stderr,
 `outer-tree.csv`, machine-readable `solve-result.json`, configurations and the
 command. Inner parallel flows do not append to a shared relaxation logfile.
-`metadata.json` records that primal recovery is disabled and Gurobi is the
-master only. The runner rejects configurations that re-enable auxiliary
-recovery, and freezes the BSCs and native Gurobi library with the runtime.
+`metadata.json` records that the only primal recovery is DCRPolishSolver
+and Gurobi is the master only. The runner rejects configurations with any
+other recovery, and freezes the BSCs and native Gurobi library with the runtime.
 Quick/refine times are accumulated while attempt records are preserved.
 `summary.json` separates `tester_passed` (valid answers, possibly open),
 `closed`, `reported_infeasible`, and `errors`. `tester_failed` preserves all
@@ -1120,7 +1125,8 @@ stopping can still leave an unresolved interval. Oracle logs retain both
 `native_lower` and `checked_lower`, and `certificate_seconds`; verification
 time is included in solver compute time.
 
-All three variants additionally receive the same strict primal validation.
+All three variants additionally receive the same strict primal validation
+(DCRPrimal.h of the module, the same code as DCRPolishSolver).
 It uses outward-rounded physical checks and can polish the saved rates on
 the SAME integer paths: remove tolerated capacity excess, then compensate
 delay using spare capacity on other selected arcs. This invokes no additional

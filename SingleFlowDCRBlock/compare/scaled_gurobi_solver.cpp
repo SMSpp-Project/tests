@@ -4,7 +4,7 @@
 #include "MultiFlowDCRBlock.h"
 #include "scaled_dcr_model.h"
 #include "scaled_dcr_certificate.h"
-#include "../dcr_primal_validation.h"
+#include "DCRPrimal.h"
 #include <atomic>
 #include <fstream>
 #include <memory>
