@@ -22,12 +22,19 @@
 
 #include "common_utils.h"
 
+// the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined
+// [see SMSpp_TESTS_IMPORT in CMakeLists.txt of the tests], else from the
+// headers
+#ifdef SMSPP_TESTS_IMPORT
+import smspp;
+#else
 #include "AbstractBlock.h"
 #include "BendersBFunction.h"
 #include "FRealObjective.h"
 #include "FRowConstraint.h"
 #include "LinearFunction.h"
 #include "OneVarConstraint.h"
+#endif
 
 #include <iostream>
 #include <filesystem>
@@ -1782,15 +1789,27 @@ int main( int argc , char ** argv )
  // reading command line parameters - - - - - - - - - - - - - - - - - - - - -
  // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
- if( argc < 2 ) {
+ docopt_desc = "SMS++ BendersBFunction linearization test.\n";
+ filename_optional = true;
+ // the BlockSolverConfig of the master is the positional argument, the
+ // other configurations are fixed files: no -B, -F, -S, -E or -R
+ override_short_opt( 'B' );
+ override_short_opt( 'F' );
+ override_short_opt( 'S' );
+ override_short_opt( 'E' );
+ override_short_opt( 'R' );
+ process_args( argc , argv );
+
+ if( filename.empty() ) {
   std::cerr << "The path to the file containing the description of a "
    "BlockSolverConfig of the Solver for the master problem must be provided "
    "as argument." << std::endl;
-  std::cerr << "Usage: " << argv[ 0 ] << " PATH" << std::endl;
+  std::cerr << "Usage: " << argv[ 0 ] << " [ -v [ level ] ] PATH"
+            << std::endl;
   return( 1 );
  }
 
- solver_filename = argv[ 1 ];
+ solver_filename = filename;
 
  // the two runs are the same tests with the two orders of the data mapping
  run( false );

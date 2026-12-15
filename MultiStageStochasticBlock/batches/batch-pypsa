@@ -2,7 +2,7 @@
 #
 # usage: batch-pypsa < exe file > < par file > < solver > < log file >
 #        < exe file > = path of the executable file, default MSSB_test
-#        < par file > = BlockSolverConfig file, default BSPar-MS.txt
+#        < par file > = BlockSolverConfig file, default BSPar-MS-GRB.txt
 #        < solver > = 0 or 1, default 0
 #        < log file > = name of log file, default no log
 #
@@ -23,9 +23,9 @@
 #
 # The reference is the optimum of the equivalent flat network solved by PyPsa,
 # which coincides with the tree one as long as the only here-and-now Variable
-# are the design ones. Unlike the two-stage batch, this one checks the
-# :MILPSolver on the deterministic equivalent against that reference alone,
-# and not against a LagrangianDualSolver as well: relaxing the outer
+# are the design ones. The deterministic equivalent is solved by HiGHS and by
+# GUROBI, checked against each other and against that reference [see
+# BSPar-MS-GRB.txt], and not against a LagrangianDualSolver: relaxing the outer
 # non-anticipativity constraints leaves one TwoStageStochasticBlock per
 # LagBFunction, and a LagBFunction requires its inner Block to carry an
 # FRealObjective of its own [see LagBFunction.cpp], which a
@@ -36,7 +36,7 @@
 source "$(dirname "$0")/../../batch_common.sh"
 
 DEFAULT_EXE=./MSSB_test
-DEFAULT_PAR=BSPar-MS.txt
+DEFAULT_PAR=BSPar-MS-GRB.txt
 DEFAULT_SLV=0
 parse_batch_args "$@"
 

@@ -9,14 +9,17 @@
 #   - F0, the structure kConsensus (HQPDistBCfg-cons.txt), with the
 #     HQPSolver of HQPDistBSCfg.txt;
 #   - F1, the structure kBenders (HQPDistBCfg-bds.txt), with those of
-#     HQPDistBSCfg-bds.txt.
+#     HQPDistBSCfg-bds.txt;
+#   - F2, the same structure, with the HQPSolver of
+#     HQPDistBSCfg-bds-keep.txt, which keeps its reformulation and hence
+#     wants an HQPDistBlock of its own.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 SimpleConfiguration<std::vector<Configuration*>>  # exact type
 
-2  # number of formulations
+3  # number of formulations
 
 # now all the formulations - - - - - - - - - - - - - - - - - - - - - - - - -
 # F0: kConsensus
@@ -30,6 +33,12 @@ SimpleConfiguration<std::pair<Configuration*,Configuration*>>
 
 *HQPDistBCfg-bds.txt    # its BlockConfig
 *HQPDistBSCfg-bds.txt   # its BlockSolverConfig
+
+# F2: kBenders, the reformulation kept
+SimpleConfiguration<std::pair<Configuration*,Configuration*>>
+
+*HQPDistBCfg-bds.txt        # its BlockConfig
+*HQPDistBSCfg-bds-keep.txt  # its BlockSolverConfig
 
 # end of the formulations - - - - - - - - - - - - - - - - - - - - - - - - - -
 

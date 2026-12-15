@@ -1,0 +1,76 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - BSPar-MS-GRB-dual.txt - - - - - - - - - - - - -
+#
+# The BlockSolverConfig of BSPar-MS-GRB.txt with the dual simplex in place
+# of the interior point method of MILPCfg.txt for the HiGHSMILPSolver, the
+# two :MILPSolver being checked against each other and against the
+# reference [see batches/batch-man0euvre]. On the deterministic equivalent
+# of man0euvre_d12_s21_o3 the interior point method of HiGHS takes 2110 s
+# without crossover, and more than 2150 s with it, as do its first-order
+# method and the dual simplex without presolve, the primal simplex more
+# than 900 s, while the dual simplex takes about 265 s and GUROBI 55 s.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one
+
+2  # number of (the names of) Solver in this BlockSolverConfig
+
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+HiGHSMILPSolver       # name of 1st Solver
+GRBMILPSolver         # name of 2nd Solver
+
+2  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig
+# 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# that of MILPCfg.txt, with the dual simplex
+
+*MILPCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+1  # number of integer parameters
+
+# now all the integer parameters
+simplex_strategy 1    # the dual simplex
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+solver     simplex    # the simplex method for the (LP) relaxation
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 2nd ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+*MILPCfg-GRB.txt      # ComputeConfig of the GRBMILPSolver
+
+# end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END BSPar-MS-GRB-dual.txt - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

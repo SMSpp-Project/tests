@@ -176,6 +176,15 @@
 
 #include "common_utils.h"
 
+// the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined
+// [see SMSpp_TESTS_IMPORT in CMakeLists.txt of the tests], else from the
+// headers
+#ifdef SMSPP_TESTS_IMPORT
+import smspp;
+#if( LOG_LEVEL >= 3 )
+import smspp.milpsolver;
+#endif
+#else
 #if( LOG_LEVEL >= 3 )
  #include "MILPSolver.h"
 #endif
@@ -183,6 +192,7 @@
 #include "PolyhedralFunctionBlock.h"
 
 #include "UpdateSolver.h"
+#endif
 
 /*--------------------------------------------------------------------------*/
 /*-------------------------------- USING -----------------------------------*/
@@ -994,6 +1004,12 @@ int main( int argc , char **argv )
   "                                    4096 apply one global PFB\n"
   "                                    epigraph scale\n"
   );
+ // no BlockConfig is read here, and the checks take no tolerance nor
+ // relaxation: no -B, -F, -E or -R
+ override_short_opt( 'B' );
+ override_short_opt( 'F' );
+ override_short_opt( 'E' );
+ override_short_opt( 'R' );
  short_opts += "N:d:f:V:X:";
  const std::vector< option > my_opts = {
    { "nvar" , required_argument , nullptr , 'N' } ,

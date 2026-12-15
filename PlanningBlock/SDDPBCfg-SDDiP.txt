@@ -1,0 +1,20 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - -  SDDPBCfg-SDDiP.txt - - - - - - - - - - - - - - -
+#
+# The BlockConfig of the stages of the SDDPBlock of a multistage planning
+# task with the copy of the state (planning_sddp_gen -c), given to
+# sddp_solver with -B: as SDDPBCfg.txt, but the PlanningBlock of each stage
+# as it is, i.e., an integer program [see SDDPSCfg-SDDiP.txt].
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+SimpleConfiguration<std::map<std::string,Configuration*>>
+
+1  # the number of elements in the map
+
+PolyhedralFunctionBlock *PFBCfg.txt     # linearized representation
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - -  END SDDPBCfg-SDDiP.txt - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

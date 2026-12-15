@@ -5,12 +5,12 @@
  * Reads an instance of the Capacitated Warehouse Location problem and
  * produces an AbstractBlock associated with that instance.
  *
- * \author Rafael Durbano Lobato \n
- *         Dipartimento di Informatica \n
- *         Universita' di Pisa \n
- * 
  * \author Enrico Calandrini \n
  *         Dipartimento di Matematica \n
+ *         Universita' di Pisa \n
+ * 
+ * \author Rafael Durbano Lobato \n
+ *         Dipartimento di Informatica \n
  *         Universita' di Pisa \n
  *
  * \copyright &copy; by Rafael Durbano Lobato
@@ -20,12 +20,19 @@
 /*------------------------------ INCLUDES ----------------------------------*/
 /*--------------------------------------------------------------------------*/
 
+// the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined
+// [see SMSpp_TESTS_IMPORT in CMakeLists.txt of the tests], else from the
+// headers
+#ifdef SMSPP_TESTS_IMPORT
+import smspp;
+#else
 #include "AbstractBlock.h"
 #include "BendersBFunction.h"
 #include "BlockSolverConfig.h"
 #include "FRealObjective.h"
 #include "FRowConstraint.h"
 #include "LinearFunction.h"
+#endif
 
 #include <iostream>
 #include <filesystem>

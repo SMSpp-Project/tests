@@ -5,9 +5,10 @@
 #
 # runs the single-NuclearUnitBlock instances on the T + Perspective-Cuts
 # formulation (TUBCfg-T-PC.txt), solving each with the MILPSolver (1st /
-# reference) and the NuclearUnitExtDPSolver (2nd) of BSCfg-nuc.txt and
-# comparing the two. A NuclearUnitBlock is-a ThermalUnitBlock, so the same
-# tester drives it; the nuclear DP solver only differs in the
+# reference), the NuclearUnitExtDPSolver (2nd) and the NuclearUnitDPSolver,
+# serial (3rd), on 4 threads (4th) and by the bounds (5th), of BSCfg-nuc.txt
+# and comparing them. A NuclearUnitBlock is-a ThermalUnitBlock, so the same
+# tester drives it; the nuclear DP solvers only differ in the
 # BlockSolverConfig of this directory.
 #
 # Two sets of instances are run. The first one (singlebus-nuclear) has the
@@ -24,16 +25,16 @@
 # again and the rules that a start-up brings into play are exercised too;
 # each unit has spinning
 # reserves and reactive power, and is run in four regimes: energy only, a
-# rewarded spinning reserve (TUDPS_RESCOST), a priced reactive power
-# (TUDPS_QCOST) and a few rounds of changes of the costs, plus a run with
-# part of the modulation variables fixed (TUDPS_FIXMOD). Each run compares
-# the formulations of NUBForm.txt with each other (the T formulation with
-# Perspective Cuts and its tight forms of the rules); outside CI, each unit
-# with the operating rules is also solved once with the compact
-# formulations of the rules of NUBForm-rules.txt, and the first unit of the
-# first seed of each family once with the flows on the label graph of
-# NUBForm-graph.txt, which take up to hours on a unit. In CI only the first
-# unit of the first seed of each family is run.
+# rewarded spinning reserve (-s), a priced reactive power (-o) and a few
+# rounds of changes of the costs, plus a run with part of the modulation
+# variables fixed (-x). Each run compares the formulations of NUBForm.txt
+# with each other (the T formulation with Perspective Cuts and its tight
+# forms of the rules); outside CI, each unit with the operating rules is
+# also solved once with the compact formulations of the rules of
+# NUBForm-rules.txt, and the first unit of the first seed of each family
+# once with the flows on the label graph of NUBForm-graph.txt, which take
+# up to hours on a unit. In CI only the first unit of the first seed of
+# each family is run.
 
 # shared CLI/run helpers - - - - - - - - - - - - - - - - - - - - - - - - - -
 source "$(dirname "$0")/../../batch_common.sh"
@@ -75,12 +76,12 @@ fi
 
 for f in $files; do
   run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 0 -F "$forms" -n 0
-  TUDPS_RESCOST=-0.05 \
-   run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 0 -F "$forms" -n 0
-  TUDPS_QCOST=-0.01 \
-   run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 0 -F "$forms" -n 0
-  TUDPS_FIXMOD=7 \
-   run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 0 -F "$forms" -n 0
+  run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 0 -F "$forms" -n 0 \
+   -s -0.05
+  run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 0 -F "$forms" -n 0 \
+   -o -0.01
+  run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 0 -F "$forms" -n 0 \
+   -x 7
   if [ -z "$CI" ]; then
     run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 0 -F "$rules" -n 0
     case "$f" in

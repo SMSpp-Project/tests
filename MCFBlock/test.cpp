@@ -107,9 +107,17 @@
 
 #include "common_utils.h"
 
+// the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined
+// [see SMSpp_TESTS_IMPORT in CMakeLists.txt of the tests], else from the
+// headers
+#ifdef SMSPP_TESTS_IMPORT
+import smspp;
+import smspp.mcfblock;
+#else
 #include "MCFBlock.h"
 #if SET_EPS
  #include "CDASolver.h"
+#endif
 #endif
 
 /*--------------------------------------------------------------------------*/
@@ -373,6 +381,9 @@ int main( int argc , char **argv )
  // the test only appends its own knobs
 
  docopt_desc = "SMS++ MCFBlock-vs-MILP test.\n";
+ // no BlockConfig is read here, so neither -B nor -F
+ override_short_opt( 'B' );
+ override_short_opt( 'F' );
  round_opts = { 1 , 255 , 40 , 10 , 0.5 };
  add_round_options(
   "                                    1 costs, 2 capacities, "

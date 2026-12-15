@@ -35,7 +35,7 @@ int_LDSlv_iBCopy       0 # 1 if sub-Block must be R3B-copied
 intPushCostToOwner     1 # whether sub-Block Objective are changed
 intDoEasy              0 # do easy components for (some) LagBFunction
 intMaxIter         10000 # max number of iterations for each call
-intMaxThread           1 # MaxThread, max number of new tasks to spawn
+intMaxThread           1 # threads evaluating the components
 intLogVerb             0 # log verbosity of main Bundle algorithm
 intTrgtMng            31 # bit-wise targets and accuracies management
 intWZNorm              2 # which norm to use in the norm-based stopping

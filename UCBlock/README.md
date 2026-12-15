@@ -13,7 +13,8 @@ description of a `UCBlock` (instance of the Unit-Commitment problem),
 solves it with every `Solver` listed in the given `BlockSolverConfig`
 and cross-checks their results against each other, and against a
 reference objective value where one is known (printing the running
-time of each). Every `Solver` enters the comparison as its
+time of each and, on Linux, the peak of the resident memory of the
+process while it computed, which plays no part in the verdict). Every `Solver` enters the comparison as its
 `[get_lb(), get_ub()]` interval, valid by the base `Solver` contract,
 and is measured against the best bounds all of them together provide,
 the optimum not being known: every `Solver` has to be correct, i.e. not
@@ -29,8 +30,14 @@ listing it in the `BlockSolverConfig`.
 
 The usage of the executable is the following:
 
-       ./UCBlock_test UC-file [BSC-file]
-       BSC-file: BlockSolverConfig description [BSPar.txt]
+       ./UCBlock_test UC-file {-B blockcfg | -F formulations} -S solvercfg
+                      [-r ref] [-V viol] [-E eps] [-R rel] [-v N]
+       blockcfg: (meta-)BlockConfig of the sub-Blocks (e.g. InnerBCfg.txt)
+       formulations: list of BlockConfig, in place of -B
+       solvercfg: BlockSolverConfig description (e.g. BSPar.txt)
+       ref: reference objective to compare against [none]
+       viol: how much the solution a relaxation reconstructs may violate
+             the rows it dualised [1e-1]
 
 `UCBlock_ML_test` is the same tester with the `LagrangianDualSolverML`
 library linked in, which only a build with Torch has: a `BlockSolverConfig`
@@ -172,6 +179,14 @@ the one the rest of the suite already uses, rather than a copy of it), and a
 run of the decomposition alone takes `TUBCfg-T.txt`, the plain `T`
 formulation, which gives the identical result much faster, the oracle having
 its own dynamic programme and making no use of the abstract one.
+
+## The test Blocks of the nuclear unit of EDF
+
+[`batches-tub/batch-edf`](batches-tub/batch-edf) runs `TUDPS_test` on the
+test `Block`s of the nuclear unit of EDF (`1UC_Data/edf` in the data of
+`UCBlock`), each the unit alone with the price signal of EDF in its
+`LinearTerm`, and gives with `-r` the optimum of each, the value of the
+output EDF expects; the 1st `:Solver` has to give it at the first solve.
 
 ## The scenarios of a unit commitment, and their reduction
 

@@ -11,6 +11,8 @@ if (NOT hasParent)
     # Solvers
     find_package(MILPSolver)
     find_package(BendersDecompositionSolver)
+    find_package(LagrangianDualSolver)
+    find_package(BundleSolver)
 endif ()
 
 # Skip the suite if some module its labels declare is not in the build
@@ -30,10 +32,22 @@ if (TARGET SMS++::BendersDecompositionSolver)
                           PRIVATE SMS++::BendersDecompositionSolver)
 endif ()
 
+# the inner Solver of the Lagrangian dual of the HQPDistBlock [see
+# InnerBSCfg-lds.txt] and the Solver of the dual, which the tester leaves out
+# when the build does not have them
+if (TARGET SMS++::LagrangianDualSolver AND TARGET SMS++::BundleSolver)
+    target_link_libraries(HQPBlock_test
+                          PRIVATE SMS++::LagrangianDualSolver
+                                  SMS++::BundleSolver)
+endif ()
+
 smspp_install(HQPBlock_test)
 
 # the hierarchies built by the tester
 add_batch_test(HQPBlock_test batches/batch-generated)
+
+# the hierarchies with quadratic and conic hard rows built by the tester
+add_batch_test(HQPBlock_test batches/batch-qcqp)
 
 # the instances of HQPBlock, downloaded and extracted when the tests that
 # read them are run, not when they are built [see the CMakeLists.txt of the
@@ -53,5 +67,17 @@ set_tests_properties(HQPBlock_test/batches/batch-radial PROPERTIES
 # Tag this directory's tests with their per-module CI labels
 # (the label map lives in cmake/TestLabels.cmake).
 smspp_label_tests()
+
+# The HQPDistBlock of batch-generated is solved also by the Benders
+# decomposition and by the Lagrangian dual, which the tester takes only when
+# they are in the build [see HQPDistBSCfg-bds.txt and HQPDistBSCfg.txt], so
+# the battery is labelled with them here rather than in the map of the
+# directory, which would skip the suite without them.
+set(_batch HQPBlock_test/batches/batch-generated)
+foreach (_mod BendersDecompositionSolver BundleSolver LagrangianDualSolver)
+    if (TEST ${_batch} AND TARGET SMS++::${_mod})
+        set_property(TEST ${_batch} APPEND PROPERTY LABELS ${_mod})
+    endif ()
+endforeach ()
 
 # --------------------------------------------------------------------------- #

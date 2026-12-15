@@ -45,7 +45,14 @@
 
 #include <getopt.h>
 
+// the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined
+// [see SMSpp_TESTS_IMPORT in CMakeLists.txt of the tests], else from the
+// headers
+#ifdef SMSPP_TESTS_IMPORT
+import smspp;
+#else
 #include "Block.h"
+#endif
 
 /*--------------------------------------------------------------------------*/
 
@@ -54,8 +61,9 @@ namespace SMSpp_di_unipi_it {
 /// what a tester of a stochastic Block says of it
 /** The class of the Block it reads, for the messages, how to tell that the
  * Block read is one, and what it adds to the common part: options of its
- * own, a Block that the Solver are attached to in place of the one read,
- * and a check of each copy after the Solver have run. */
+ * own, a Block that the Solver are attached to in place of the one read
+ * (and how it is disposed of), and a check of each copy after the Solver
+ * have run. */
 
 struct StochasticTester {
  std::string classname;                   ///< e.g. TwoStageStochasticBlock
@@ -69,6 +77,9 @@ struct StochasticTester {
  ///< the Block read
  std::function< bool( Block * ) > check = nullptr;
  ///< a check of each copy after the Solver have run, if any
+ std::function< void( Block * ) > release = nullptr;
+ ///< deletes a Block that transform() has given, if deleting it is not
+ ///< enough; not given, the Block is deleted
  };
 
 /// the main of a tester of a stochastic Block, returning its exit code
@@ -77,6 +88,21 @@ struct StochasticTester {
  * PrimalProximalHeur) and the reference objective value. */
 
 int stochastic_test( int argc , char ** argv , StochasticTester & t );
+
+/// gives the tester the option -b, the Solver attached to the Benders form
+/** With -b the Solver are attached to the Benders form of the Block read,
+ * a TwoStageStochasticBlock or a class derived from it [see
+ * TwoStageStochasticBlock::get_Benders_form()], rather than to the Block
+ * itself: the two describe the same problem, but a Solver that keeps the
+ * here-and-now Variable in a master of its own needs them in a single copy
+ * in the root, which the extensive form on file does not have. If
+ * \p nested, the form is the one of the class of the Block read (the
+ * nested one of a MultiStageStochasticBlock), else it is always the
+ * two-stage one of TwoStageStochasticBlock, whose subproblems have no
+ * Variable of their own above the leaves. The form is given back to the
+ * Block before both are deleted. */
+
+void add_Benders_form_option( StochasticTester & t , bool nested );
 
 }  // end( namespace SMSpp_di_unipi_it )
 

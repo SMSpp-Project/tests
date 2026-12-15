@@ -32,6 +32,7 @@ set(SMSPP_TEST_LABELS_PolyhedralFunctionBlock
     "SMS++;BundleSolver;MILPSolver")
 set(SMSPP_TEST_LABELS_MasterProblemBlock        "SMS++;MILPSolver")
 set(SMSPP_TEST_LABELS_QuadFunction              "SMS++;MILPSolver")
+set(SMSPP_TEST_LABELS_ConvexMIQP                "SMS++;MILPSolver")
 set(SMSPP_TEST_LABELS_ObjectiveWeight           "SMS++;MILPSolver")
 set(SMSPP_TEST_LABELS_compare_formulations      "SMS++")
 # the four testers posed on an AbstractBlock ask for modules beyond these two,
@@ -48,9 +49,10 @@ set(SMSPP_TEST_LABELS_CapacitatedFacilityLocationBlock
     "MCFClassSolver;MCFLemonSolver;MILPSolver")
 # MMCFBlock hosts two testers: MMCF_test (vs the MMCFCplex reference) and
 # MMCFBlock_test (cross-check of a :MILPSolver and a LagrangianDualSolver), so
-# the label is the union of what the two exercise
+# the label is the union of what the two exercise; only batch-c asks for
+# MCFLemonSolver, which is then set on that test alone
 set(SMSPP_TEST_LABELS_MMCFBlock
-    "BundleSolver;LagrangianDualSolver;MCFLemonSolver;MMCFBlock;MILPSolver")
+    "BundleSolver;LagrangianDualSolver;MMCFBlock;MILPSolver")
 set(SMSPP_TEST_LABELS_UCBlock
     "BundleSolver;LagrangianDualSolver;UCBlock;MILPSolver")
 set(SMSPP_TEST_LABELS_MCFBlock
@@ -73,8 +75,16 @@ set(SMSPP_TEST_LABELS_SATBlock                  "SATBlock;MILPSolver")
 set(SMSPP_TEST_LABELS_SatellitesBlock
     "BundleSolver;LagrangianDualSolver;SatellitesBlock;MILPSolver")
 set(SMSPP_TEST_LABELS_MultiKnapsackAssignBlock
-    "BundleSolver;LagrangianDualSolver;MultiKnapsackAssignBlock;MILPSolver")
+    "BranchAndXSolver;BundleSolver;LagrangianDualSolver"
+    "MultiKnapsackAssignBlock;MILPSolver")
+set(SMSPP_TEST_LABELS_GeneralizedAssignmentBlock
+    "SMS++;BinaryKnapsackBlock;BranchAndXSolver;BundleSolver"
+    "LagrangianDualSolver;GeneralizedAssignmentBlock;MILPSolver;SubGradSolver")
 set(SMSPP_TEST_LABELS_HQPBlock                  "HQPBlock;MILPSolver")
+set(SMSPP_TEST_LABELS_CSPBlock                  "CSPBlock")
+set(SMSPP_TEST_LABELS_PlanningBlock
+    "SMS++;MCFBlock;MCFClassSolver;BundleSolver;LagrangianDualSolver"
+    "PlanningBlock;MILPSolver")
 
 # Attach the labels of the current directory (keyed by its name) to every test
 # it registered, dynamic batch-file test names included, and tell ctest that

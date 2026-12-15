@@ -1,0 +1,20 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - HQPBCfg-cuts-lift-init.txt  - - - - - - - - - - - -
+#
+# The BlockConfig of the HQPBlock of the formulation F7 of
+# HQPForms-conic.txt: that of HQPBCfg-cuts-lift.txt with the two initial
+# cuts of each term [see HQPBlock::generate_abstract_constraints()].
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+
+*HQPBCfg-cuts-lift.txt +
+
+1  # the number of slots that change
+
+static_constraints  SimpleConfiguration<std::vector<int>>  3 1 0 1
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - END HQPBCfg-cuts-lift-init.txt  - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

@@ -51,6 +51,14 @@
 #include <iostream>
 #include <random>
 
+// the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined
+// [see SMSpp_TESTS_IMPORT in CMakeLists.txt of the tests], else from the
+// headers
+#ifdef SMSPP_TESTS_IMPORT
+import smspp;
+import smspp.bendersdecompositionsolver;
+import smspp.svmblock;
+#else
 #include "AbstractBlock.h"
 
 #include "DQuadFunction.h"
@@ -63,6 +71,7 @@
 #include "BlockSolverConfig.h"
 #include "SMOSolver.h"
 #include "SVCBlock.h"
+#endif
 
 using namespace SMSpp_di_unipi_it;
 

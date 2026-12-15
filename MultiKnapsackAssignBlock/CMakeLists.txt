@@ -13,6 +13,7 @@ if (NOT hasParent)
     find_package(LagrangianDualSolver)
     find_package(BundleSolver)
     find_package(SubGradSolver)
+    find_package(BranchAndXSolver)
 endif ()
 
 # Skip the suite if some module its labels declare is not in the build
@@ -35,6 +36,8 @@ if (TARGET SMS++::MultiKnapsackAssignBlock)
         target_link_libraries(MultiKnapsackAssignBlock_test
                               PRIVATE SMS++::SubGradSolver)
     endif ()
+    target_link_libraries(MultiKnapsackAssignBlock_test
+                          PRIVATE SMS++::BranchAndXSolver)
 
     smspp_install(MultiKnapsackAssignBlock_test)
 

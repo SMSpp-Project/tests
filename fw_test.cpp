@@ -29,10 +29,17 @@
 
 #include "common_utils.h"
 
+// the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined
+// [see SMSpp_TESTS_IMPORT in CMakeLists.txt of the tests], else from the
+// headers
+#ifdef SMSPP_TESTS_IMPORT
+import smspp;
+#else
 #include "DQuadFunction.h"
 #include "FRealObjective.h"
 #include "PolyhedralFunctionBlock.h"   // for the two-block Polyhedral path
 #include "QuadFunction.h"
+#endif
 
 #include <random>
 #include <sstream>
@@ -111,6 +118,8 @@ int main( int argc , char ** argv )
  std::set_terminate( smspp_terminate );
 
  docopt_desc = "SMS++ FrankWolfeSolver generic test.\n";
+ // -F is the reference BlockSolverConfig here, not the formulations
+ override_short_opt( 'F' );
  short_opts += "k:o:a:e:r:F:V:M:";
  const std::vector< option > my_opts = {
    { "children" , required_argument , nullptr , 'k' } ,

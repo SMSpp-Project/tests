@@ -2,10 +2,12 @@
 # - - - - - - - - - - - - - - - BSCfg-nuc.txt - - - - - - - - - - - - - - - -
 #
 # BlockSolverConfig that attaches to a single NuclearUnitBlock the
-# :MILPSolver as the 1st (reference) Solver and NuclearUnitExtDPSolver as the
-# 2nd one, so that TUDPS_test compares the dynamic program with the MILP in
-# the formulation of the BlockConfig of the unit (e.g., T with Perspective
-# Cuts)
+# :MILPSolver as the 1st (reference) Solver, NuclearUnitExtDPSolver as the
+# 2nd one and the DP over the on-intervals (NuclearUnitDPSolver) as the 3rd,
+# serial, the 4th, with its economic dispatches on 4 threads, and the 5th,
+# by the bounds of intBoundPrune, so that TUDPS_test compares the dynamic
+# programs with the MILP in the formulation of the BlockConfig of the unit
+# (e.g., T with Perspective Cuts)
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -14,7 +16,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one
 
-2  # number of (the names of) Solver in this BlockSolverConfig
+5  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 #CPXMILPSolver         # name of 1st Solver
@@ -22,13 +24,37 @@ GRBMILPSolver          # name of 1st Solver
 #SCIPMILPSolver        # name of 1st Solver
 #HiGHSMILPSolver       # name of 1st Solver
 NuclearUnitExtDPSolver # name of 2nd Solver
+NuclearUnitDPSolver    # name of 3rd Solver
+NuclearUnitDPSolver    # name of 4th Solver
+NuclearUnitDPSolver    # name of 5th Solver
 
-1  # number of ComputeConfig in this BlockSolverConfig
+5  # number of ComputeConfig in this BlockSolverConfig
 
-# now all the ComputeConfig (the 2nd Solver has none)
+# now all the ComputeConfig
 # 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 *MILPCfg-NUB.txt
 
+# 2nd ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# NuclearUnitExtDPSolver has none
+
+*  # [none]
+
+# 3rd ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of NuclearUnitDPSolver, serial
+
+*NUDPCfg.txt
+
+# 4th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of NuclearUnitDPSolver, on 4 threads
+
+*NUDPCfg-par.txt
+
+# 5th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of NuclearUnitDPSolver, by the bounds
+
+*NUDPCfg-bnd.txt
+
+# end of 5th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

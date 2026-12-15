@@ -81,6 +81,14 @@
 #include <chrono>
 #include <random>
 
+// the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined
+// [see SMSpp_TESTS_IMPORT in CMakeLists.txt of the tests], else from the
+// headers
+#ifdef SMSPP_TESTS_IMPORT
+#include <cmath>
+#include "common_utils.h"
+import smspp;
+#else
 #include "AbstractBlock.h"
 
 #include <cmath>
@@ -96,6 +104,7 @@
 #include "LinearFunction.h"
 
 #include "OneVarConstraint.h"
+#endif
 
 /*--------------------------------------------------------------------------*/
 /*-------------------------------- USING -----------------------------------*/
@@ -447,6 +456,11 @@ int main( int argc , char **argv )
 
  docopt_desc = "SMS++ LagrangianDualSolver-on-AbstractBlock test.\n";
  filename_optional = true;
+ // no BlockConfig is read here, and no Solver is read as a
+ // relaxation: no -B, -F or -R
+ override_short_opt( 'B' );
+ override_short_opt( 'F' );
+ override_short_opt( 'R' );
  round_opts = { 0 , 15 , 40 , 10 , 0.5 };
  add_round_options(
   "                                    1 bounds, 2 obj coeffs, "

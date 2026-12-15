@@ -14,7 +14,8 @@
 # runs are those of the control horizon 3 (radial8_s*), whose files have no
 # stage structure, and two consecutive steps of the control horizon 10
 # (radial8_N010_s040 and s041), which have it, so that HQPStageSolver (the
-# 15th HQPSolver of BSPar.txt) solves these and is left out of the others;
+# 15th HQPSolver of BSPar.txt, and the 18th with DAQP on levels 0 and 2)
+# solves these and is left out of the others;
 # the other instances with the stage structure, where the dense inner
 # Solvers take minutes per level, are left to the unit test of HQPBlock,
 # which solves them with HQPStageSolver alone.
@@ -35,7 +36,15 @@ data=../../HQPBlock/data/nc4
 # the steps in their order, each with the previous one if it is the step
 # before it - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-for run in radial8_s radial8_N010_s04; do
+# in CI only the control horizon 3: there the dense inner Solvers spend
+# minutes per level on the two steps of the horizon 10, which take the job
+# beyond its time, and HQPStageSolver solves them in the unit test
+runs="radial8_s radial8_N010_s04"
+if [ -n "$CI" ]; then
+  runs=radial8_s
+fi
+
+for run in $runs; do
   prev=""
   prev_step=-2
   for f in "${data}"/${run}*.nc4; do

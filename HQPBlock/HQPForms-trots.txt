@@ -1,0 +1,38 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - HQPForms-trots.txt  - - - - - - - - - - - - - -
+#
+# The formulations of the HQPBlock of an instance of TROTS that batch-trots
+# solves with -F, each with its BlockConfig and its BlockSolverConfig:
+#
+#   - F0, all the hard rows in the model (HQPBCfg-trots.txt), with the
+#     HQPSolver of HQPBSCfg-trots.txt;
+#   - F1, the linear hard inequality rows lazy (HQPBCfg-trots-lazy.txt),
+#     with those of HQPBSCfg-trots-lazy.txt, whose inner Solvers separate
+#     them.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+
+SimpleConfiguration<std::vector<Configuration*>>  # exact type
+
+2  # number of formulations
+
+# now all the formulations - - - - - - - - - - - - - - - - - - - - - - - - -
+# F0: all the hard rows in the model
+SimpleConfiguration<std::pair<Configuration*,Configuration*>>
+
+*HQPBCfg-trots.txt        # its BlockConfig
+*HQPBSCfg-trots.txt       # its BlockSolverConfig
+
+# F1: the linear hard inequality rows lazy
+SimpleConfiguration<std::pair<Configuration*,Configuration*>>
+
+*HQPBCfg-trots-lazy.txt   # its BlockConfig
+*HQPBSCfg-trots-lazy.txt  # its BlockSolverConfig
+
+# end of the formulations - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END HQPForms-trots.txt  - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

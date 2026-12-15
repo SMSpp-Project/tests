@@ -33,7 +33,15 @@
 
 #include "common_utils.h"
 
+// the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined
+// [see SMSpp_TESTS_IMPORT in CMakeLists.txt of the tests], else from the
+// headers
+#ifdef SMSPP_TESTS_IMPORT
+import smspp;
+import smspp.singleflowdcrblock;
+#else
 #include "MultiFlowDCRBlock.h"
+#endif
 
 /*--------------------------------------------------------------------------*/
 /*-------------------------------- USING -----------------------------------*/
@@ -63,6 +71,8 @@ int main( int argc , char ** argv )
 
  docopt_desc = "SMS++ MultiFlowDCRBlock test.\n";
 
+ // one BlockConfig at most, by -B: no -F
+ override_short_opt( 'F' );
  process_args( argc , argv , process_specific_arg );
  require_solver_config();
 

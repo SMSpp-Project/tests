@@ -23,7 +23,7 @@
 
 # now all the integer parameters
 intApplyStrategy 1     # branch by fixing in the sub-Blocks
-intMaxThread 0         # threads the primal recovery spawns: none
+intMaxThread 1         # threads of the primal recovery: one
 intBPar2 100000        # bundle size, the purged columns come back
 intWZNorm 2            # absolute Euclidean norm of the violation
 

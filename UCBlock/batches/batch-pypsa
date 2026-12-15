@@ -83,6 +83,11 @@ REF_OBJ[smspp_3n_3c_1gext_1h_1bext_2l_co2_hydro.nc]=7.898750861e+10
 # same network InvestmentBlock/batch-pypsa has with the design in an
 # InvestmentBlock over the UCBlock
 REF_OBJ[smspp_mod_t48_s1_b2c_det_ucblock.nc]=3.511271121e+07
+# the PyPSA-Eur network of the stochastic batteries (network_small_fewsectors,
+# 24 hours), the first scenario of its tree c3_d3_both as a deterministic
+# capacity expansion (tree_instance_generator.py --det), the same network
+# InvestmentBlock/batch-pypsa has with the design in an InvestmentBlock
+REF_OBJ[smspp_network_small_fewsectors__snap24.nc]=2.540638371e+09
 # the edge cases of the network (data/gen_network_cases.py of UCBlock), whose
 # DC lines have a susceptance, so that PTDF, CYCLE and KIRCHHOFF below each
 # write their own constraints: parallel lines in the same and in opposite
@@ -98,7 +103,8 @@ REF_OBJ[smspp_net_link.nc]=5.743333333e+03
 # run all the instances - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # each instance with each formulation of the network: PTDF, CYCLE and the
-# KIRCHHOFF of InnerBCfg.txt, the list of InnerBForm-DCN.txt; the instance is
+# KIRCHHOFF of InnerBCfg.txt, also with its balance rows in the UCBlock, the
+# list of InnerBForm-DCN.txt; the instance is
 # read once per formulation, and the Solver of all the copies are compared
 # with each other as well as with the reference
 for what in ../../UCBlock/data/nc4/pypsa-data/ucblock/smspp_*.nc \

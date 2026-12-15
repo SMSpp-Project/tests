@@ -7,10 +7,11 @@
 #
 # The claim is that the DP optima agree with the MILP optima, in objective
 # value and in the recovered schedule, on randomised instances with reserves
-# and possibly reactive power. Four batches make it: the academic instances
+# and possibly reactive power. Five batches make it: the academic instances
 # across every thermal formulation with perspective cuts, the plan4res
-# instances that carry reserves, the single-bus instances under T+P/C, and the
-# nuclear units.
+# instances that carry reserves, the single-bus instances under T+P/C, the
+# nuclear units, and the strict battery, with the MILP at a gap of 1e-9, the
+# schedules checked against its rows and the reserves priced.
 #
 # A batch stops at its first disagreement and returns non-zero, so the exit
 # code is the verdict; the per-batch output is kept for the ones that need
@@ -30,7 +31,7 @@ mkdir -p "$out"
 echo "run-validation: $exe, output in $out"
 
 rc_all=0
-for b in batch batch-reserve batch-singlebus-tpc batch-nuclear; do
+for b in batch batch-reserve batch-singlebus-tpc batch-nuclear batch-strict; do
   [ -x "$here/$b" ] || { echo "  $b: missing"; continue; }
   t0=$SECONDS
   ( cd "$here/.." && "$here/$b" "$exe" ) > "$out/$b.out" 2>&1

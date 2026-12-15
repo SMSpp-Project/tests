@@ -449,68 +449,32 @@ static bool test_investment_solvers( InvestmentBlock * investment_block ,
 
 /*--------------------------------------------------------------------------*/
 
-void process_my_args( int argc , char ** argv ) {
- exe = get_filename( argv[ 0 ] );
- if( argc < 2 ) {
-  std::cout << exe << ": no input file\n"
-   << "Try " << exe << "' --help' for more information.\n";
-  exit( 1 );
- }
-
- // Support the batch invocation:
- //   test <nc-file> <block-config> <solver-config> 0 <ref-objective>
- //
- // Semantics:
- // - load the InvestmentBlock from <nc-file>
- // - apply <block-config> as external BlockConfig
- // - apply <solver-config> as external BlockSolverConfig
- // - if a reference objective is provided, compare the first solver to it
- //
- // This branch is taken only when the first argument is not an option.
- if( argv[ 1 ][ 0 ] != '-' ) {
-  filename = std::string( argv[ 1 ] );
-
-  if( argc >= 3 )
-   bconf_file = std::string( argv[ 2 ] );
-
-  if( argc >= 4 )
-   sconf_file = std::string( argv[ 3 ] );
-
-  if( argc >= 6 )
-   RefObjective = std::stod( argv[ 5 ] );
-
-  bconf_file = resolve_with_prefix( conf_prefix , bconf_file );
-  sconf_file = resolve_with_prefix( conf_prefix , sconf_file );
-
-  return;
- }
-
- while( true ) { // options
-  auto opt = getopt_long( argc , argv , short_opts.data() ,
-                          long_opts.data() , nullptr );
-  if( opt == -1 ) break;
-  if( process_standard_arg( opt ) ) // if it is a standard one
-   continue; // next
-
-  switch( opt ) { // non-standard options
-  case 'o' : RefObjective = std::stod( optarg );
-   break;
-  case 'x' : initial_point_filename = std::string( optarg );
-   break;
-  case '?' : // Unrecognized option
-  default : std::cout << "Try " << exe << "' --help' for more information"
-    << std::endl;
-   exit( 1 );
+static bool process_my_arg( int opt )
+{
+ switch( opt ) {
+  case 'o': RefObjective = std::stod( optarg );             return( true );
+  case 'x': initial_point_filename = std::string( optarg ); return( true );
+  default:                                                   return( false );
   }
- } // end( while( true ) )
-
- if( optind < argc ) // last argument == [InvestmentBlock] filename
-  filename = std::string( argv[ optind ] );
- else {
-  std::cout << exe << ": no input file" << std::endl
-   << "Try " << exe << "' --help' for more information" << std::endl;
-  exit( 1 );
  }
+
+/*--------------------------------------------------------------------------*/
+
+void process_my_args( int argc , char ** argv ) {
+ process_args( argc , argv , process_my_arg );
+
+ // the positional form of the batteries, the options anywhere:
+ //   test <nc-file> <block-config> <solver-config> 0 <ref-objective>
+ // <nc-file> is the instance, the others are the BlockConfig, the
+ // BlockSolverConfig and the reference the first Solver is compared to
+ if( optind + 1 < argc )
+  bconf_file = std::string( argv[ optind + 1 ] );
+
+ if( optind + 2 < argc )
+  sconf_file = std::string( argv[ optind + 2 ] );
+
+ if( optind + 4 < argc )
+  RefObjective = std::stod( argv[ optind + 4 ] );
 
  bconf_file = resolve_with_prefix( conf_prefix , bconf_file );
  sconf_file = resolve_with_prefix( conf_prefix , sconf_file );

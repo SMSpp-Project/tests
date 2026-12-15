@@ -65,7 +65,7 @@ intMnSSC              0
 intMnNSC              1
 # long-term t-strategy (0 = none, 4 = soft, 8 = hard, 12 = balancing)
 inttSPar1            12
-intMaxThread          0 # threads the primal recovery spawns: none
+intMaxThread          1 # threads of the primal recovery: one
 # maximum number of function evaluations at each iteration
 intMaxNrEvls          2
 # if all the components need be computed at the optimum

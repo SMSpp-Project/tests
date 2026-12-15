@@ -37,9 +37,17 @@
 
 #include "common_utils.h"
 
+// the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined
+// [see SMSpp_TESTS_IMPORT in CMakeLists.txt of the tests], else from the
+// headers
+#ifdef SMSPP_TESTS_IMPORT
+import smspp;
+import smspp.milpsolver;
+#else
 #include "AbstractBlock.h"
 
 #include "MILPSolver.h"
+#endif
 
 /*--------------------------------------------------------------------------*/
 /*-------------------------------- USING -----------------------------------*/
@@ -94,8 +102,9 @@ static bool search_opt( std::string file_name , double* opt_value , char type )
   file >> word;
   bool opt_found = false;
 
-  // Now we should be reading lp files name until we reach the END word
-  while( word != "END" ) {
+  // Now we should be reading lp files name until we reach the END word, or
+  // the end of the file if it has none or cannot be opened
+  while( file && ( word != "END" ) ) {
     if( word == file_name ) {
       // We found the right file
 
@@ -182,6 +191,9 @@ int main( int argc , char **argv )
 
  docopt_desc = "SMS++ MILPSolver test on the quadratic Functions of an LP\n"
                "file.\n";
+ // no BlockConfig is read here, so neither -B nor -F
+ override_short_opt( 'B' );
+ override_short_opt( 'F' );
  short_opts += "t:r:";
  const std::vector< option > my_opts = {
    { "type" , required_argument , nullptr , 't' } ,

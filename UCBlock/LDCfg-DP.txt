@@ -20,7 +20,7 @@ intPushCostToOwner     0 # the value of intPushCostToOwner for the LagBF
 # then those of BundleSolver as its inner Solver
 intDoEasy              0 # do easy components for (some) LagBFunction
 intMaxIter         10000 # max number of iterations for each call
-intMaxThread           8 # MaxThread, max number of new tasks to spawn
+intMaxThread           8 # threads evaluating the components
 intLogVerb             0 # log verbosity of main Bundle algorithm
 # which norm to use in the norm-based stopping condition
 intWZNorm             10

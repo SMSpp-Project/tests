@@ -24,6 +24,16 @@
 /*------------------------------ INCLUDES ----------------------------------*/
 /*--------------------------------------------------------------------------*/
 
+// the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined
+// [see SMSpp_TESTS_IMPORT in CMakeLists.txt of the tests], else from the
+// headers
+#ifdef SMSPP_TESTS_IMPORT
+import smspp;
+import smspp.scenarioreductionsolver;
+import smspp.stochasticblock;
+import smspp.twostagestochasticblock;
+import smspp.ucblock;
+#else
 #include "AbstractPath.h"
 #include "BlockSolverConfig.h"
 #include "ColVariable.h"
@@ -39,6 +49,7 @@
 #include "IntermittentUnitBlock.h"
 #include "BatteryUnitBlock.h"
 #include "DesignNetworkBlock.h"
+#endif
 
 #include <chrono>
 #include <cmath>

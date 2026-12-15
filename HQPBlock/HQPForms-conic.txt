@@ -1,0 +1,86 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - HQPForms-conic.txt  - - - - - - - - - - - - - -
+#
+# The formulations of the HQPBlock of the hierarchy with conic hard rows
+# that batch-qcqp builds with -Q conic, as in HQPForms-quad.txt, the conic
+# rows being cuts in all of them:
+#
+#   - F0, the cuts of Kelley at the default tolerance (HQPBCfg.txt);
+#   - F1, the cuts at the boundary point, the sum-exp ones in the
+#     logarithmic form (HQPBCfg-cuts.txt);
+#   - F2, the rows in the lifted formulation, a column for each term
+#     (HQPBCfg-cuts-lift.txt);
+#   - F3, F1 with 16 initial cuts of each row (HQPBCfg-cuts-init.txt);
+#   - F4, F1 with two cuts of a row at each separation
+#     (HQPBCfg-cuts-multi.txt);
+#   - F5, F1 with the cuts inactive at 20 separations in a row removed
+#     (HQPBCfg-cuts-age.txt);
+#   - F6, F3 with two cuts at each separation (HQPBCfg-cuts-turbo.txt);
+#   - F7, F2 with two initial cuts of each term
+#     (HQPBCfg-cuts-lift-init.txt),
+#
+# all with the HQPSolver of HQPBSCfg-cuts.txt, so that the tester checks
+# that the ways of separating the cuts give the same levels.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+
+SimpleConfiguration<std::vector<Configuration*>>  # exact type
+
+8  # number of formulations
+
+# now all the formulations - - - - - - - - - - - - - - - - - - - - - - - - -
+# F0: the cuts of Kelley at the default tolerance
+SimpleConfiguration<std::pair<Configuration*,Configuration*>>
+
+*HQPBCfg.txt                  # its BlockConfig
+*HQPBSCfg-cuts.txt            # its BlockSolverConfig
+
+# F1: the cuts at the boundary point
+SimpleConfiguration<std::pair<Configuration*,Configuration*>>
+
+*HQPBCfg-cuts.txt             # its BlockConfig
+*HQPBSCfg-cuts.txt            # its BlockSolverConfig
+
+# F2: the rows in the lifted formulation, a column for each term
+SimpleConfiguration<std::pair<Configuration*,Configuration*>>
+
+*HQPBCfg-cuts-lift.txt        # its BlockConfig
+*HQPBSCfg-cuts.txt            # its BlockSolverConfig
+
+# F3: F1 with 16 initial cuts of each row
+SimpleConfiguration<std::pair<Configuration*,Configuration*>>
+
+*HQPBCfg-cuts-init.txt        # its BlockConfig
+*HQPBSCfg-cuts.txt            # its BlockSolverConfig
+
+# F4: F1 with two cuts of a row at each separation
+SimpleConfiguration<std::pair<Configuration*,Configuration*>>
+
+*HQPBCfg-cuts-multi.txt       # its BlockConfig
+*HQPBSCfg-cuts.txt            # its BlockSolverConfig
+
+# F5: F1 with the cuts inactive at 20 separations in a row removed
+SimpleConfiguration<std::pair<Configuration*,Configuration*>>
+
+*HQPBCfg-cuts-age.txt         # its BlockConfig
+*HQPBSCfg-cuts.txt            # its BlockSolverConfig
+
+# F6: F3 with two cuts at each separation
+SimpleConfiguration<std::pair<Configuration*,Configuration*>>
+
+*HQPBCfg-cuts-turbo.txt       # its BlockConfig
+*HQPBSCfg-cuts.txt            # its BlockSolverConfig
+
+# F7: F2 with two initial cuts of each term
+SimpleConfiguration<std::pair<Configuration*,Configuration*>>
+
+*HQPBCfg-cuts-lift-init.txt   # its BlockConfig
+*HQPBSCfg-cuts.txt            # its BlockSolverConfig
+
+# end of the formulations - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END HQPForms-conic.txt  - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

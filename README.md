@@ -1,9 +1,13 @@
 # SMS++ System Tests
 
+[![Pipeline](https://gitlab.com/smspp/tests/badges/develop/pipeline.svg)](https://gitlab.com/smspp/tests/-/pipelines?ref=develop)
 [![Release](https://gitlab.com/smspp/tests/-/badges/release.svg)](https://gitlab.com/smspp/tests/-/releases)
-[![Documentation](https://img.shields.io/badge/docs-Doxygen-blue)](https://smspp.gitlab.io/smspp-project/)
+[![Doxygen](https://img.shields.io/badge/docs-Doxygen-blue)](https://smspp.gitlab.io/smspp-project/)
+[![Sphinx](https://img.shields.io/badge/docs-Sphinx-blue)](https://smspp.gitlab.io/smspp-project/sphinx/)
+[![Manual](https://img.shields.io/badge/docs-Manual-blue)](https://smspp.gitlab.io/smspp-project/manual/)
 [![C++ Standard](https://img.shields.io/badge/C%2B%2B-20-blue.svg)](https://en.cppreference.com/w/cpp/20)
 [![License: LGPL v3](https://img.shields.io/badge/License-LGPL_v3-blue.svg)](https://www.gnu.org/licenses/lgpl-3.0)
+[![Platforms](https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Windows-lightgrey)](https://github.com/SMSpp-Project/smspp-project/actions/workflows/platforms.yml)
 
 A set of system tests for the SMS++ core library and several other
 modules.
@@ -98,6 +102,11 @@ the `test` directory of the module itself.
   (such as `MILPSolver` and its derived classes `CPXMILPSolver` ,
   `SCIPMILPSolver` , `GRBMILPSolver` and `HiGHSMILPSolver`).
 
+- [`ConvexMIQP`](MILPSolver/ConvexMIQP), the random convex MIQPs, with a
+  positive definite or a singular Hessian, generated from a seed on which
+  the `FASTQPAMILPSolver` is cross-checked against `GRBMILPSolver` and
+  `CPXMILPSolver`, together with the check of its optimality conditions.
+
 - [`ObjectiveWeight`](MILPSolver/ObjectiveWeight), the weight of the
   `Objective` of a Block in the `:MILPSolver`: a random tree of
   `AbstractBlock` with a weight on each `Objective` is checked against its
@@ -177,10 +186,13 @@ the `test` directory of the module itself.
   against PyPSA and on small instances with known optima, and the units that
   convert energy among carriers, `ConversionUnitBlock`, in
   `batch-conversion`, against PyPSA and against the known optima of
-  multi-energy instances), as well as for
+  multi-energy instances, and single scenarios of the EDF case Man0euVRE
+  with the expansion in the `UCBlock`, in `batch-man0euvre`, against PyPSA),
+  as well as for
   quite a lot of the mechanics of the SMS++ core library. The same suite runs
-  `TUDPS_test`, which compares the `ThermalUnitExtDPSolver` specialised
-  Dynamic Programming `:Solver` with a `:MILPSolver` on some of the (many)
+  `TUDPS_test`, which compares the specialised Dynamic Programming `:Solver`
+  (`ThermalUnitExtDPSolver`, and `ThermalUnitDPSolver` with and without its
+  search by bounds) with a `:MILPSolver` on some of the (many)
   different formulations `ThermalUnitBlock` supports, and the formulations
   with each other, the unit being read once per `BlockConfig` of the list
   that the battery gives with `-F`; its batches are in
@@ -210,12 +222,22 @@ the `test` directory of the module itself.
   `gen_sddp_initud.py` writes, where a thermal unit with a minimum up time
   is started up at the end of a stage, or one with a minimum down time is
   shut down there; where the `InvestmentFunction` cannot pass the state, a
-  known defect, its value is printed and not held to the reference. The
-  battery `batches-design/batch` converts by the tool `design_converter` each
-  network of the `UCBlock` archive written with the design in its units and
-  lines into an `InvestmentBlock`, and holds its value to the PyPSA objective
-  of the same network written by pypsa2smspp as an `InvestmentBlock`
-  (`batches/ref-pypsa`, which `batch-pypsa` reads too).
+  known defect, its value is printed and not held to the reference; then the
+  trainer of `sddp_solver` must refuse more simulations than the scenarios.
+  The battery `batches-sddp/batch-pypsa` simulates by `sddp_solver` the
+  `SDDPBlock`s of the PyPSA-Eur network, with HiGHS and with GUROBI on each
+  stage, and holds their mean to the optimum of PyPSA with one stage, and
+  to be no lower than it with four, and `batches-sddp/batch-man0euvre` does
+  the same on the cases of Man0euVRE with one stage and with twelve; in both
+  the cuts of the stages are trained again with the `LagrangianDualSolver`
+  of the `UCBlock` of a stage in the backward pass (`SDDPSCfg-sddp-LD.txt`)
+  and, in `batch-pypsa`, in both passes (`SDDPSCfg-sddp-LDf.txt`), and the
+  policy of each training is held to the same checks. The
+  battery `batches-design/batch` converts by the tool `design_converter`
+  each network of the `UCBlock` archive written with the design in its units
+  and lines into an `InvestmentBlock`, and holds its value to the PyPSA
+  objective of the same network written by pypsa2smspp as an
+  `InvestmentBlock` (`batches/ref-pypsa`, which `batch-pypsa` reads too).
 
 - [`TwoStageStochasticBlock`](TwoStageStochasticBlock), a tester that loads a
   `TwoStageStochasticBlock` from a netCDF file, attaches one or two `:Solver`
@@ -235,12 +257,22 @@ the `test` directory of the module itself.
   `CSSCScenarioReductionSolver` and reports the gap of the reduced problem;
   it registers no test of its own, being run by the `batches-scenred`
   batteries of the `UCBlock` and `CapacitatedFacilityLocationBlock` suites on
-  the instances their generators write.
+  the instances their generators write. Its `batch-planning` solves the
+  stochastic planning tasks that `planning_stochastic_gen` writes out of a
+  task of `PlanningBlock`, with uncertain costs, availability of the
+  operators or initial state, and a prefix of the plan or the operators to
+  build shared by the scenarios, by the MILP on the deterministic
+  equivalent and by the Lagrangian dual over the scenarios.
 
 - [`MultiStageStochasticBlock`](MultiStageStochasticBlock), a tester that loads
   a `MultiStageStochasticBlock` from a netCDF file, attaches a `:Solver`
   through a `BlockSolverConfig` and compares its result against a reference
-  objective value.
+  objective value; `batch-man0euvre` attaches two, HiGHS by the dual simplex
+  and GUROBI on the deterministic equivalent of the trees of the cases of
+  Man0euVRE, and compares them with each other too, and `batch-planning`
+  does the same on the stochastic planning tasks of three stages that
+  `planning_stochastic_gen` writes, as the continuous relaxation and as the
+  integer problem.
 
 - [`LukFiBlock`](LukFiBlock): a very simple main for running tests with
   [LukFiBlock](https://gitlab.com/smspp/lukfiblock). It just creates one
@@ -271,14 +303,46 @@ the `test` directory of the module itself.
   independent implementation of the null-space approach, hence with all the
   others, on random and degenerate hierarchies built by the tester, on a
   step of Model Predictive Control that changes the data of the same Block,
-  and on the instances that `HQPBlock` distributes.
+  and on the instances that `HQPBlock` distributes; the proton cases of
+  TROTS, the Radiotherapy Optimisation Test Set, are solved by MOSEK and
+  Gurobi as inner Solvers, compared with each other and with the solution
+  of TROTS, by a battery run by hand.
+
+- [`CSPBlock`](CSPBlock), a tester of the `Block` of the constraint
+  satisfaction and optimization problems of constraint programming, loaded
+  from FlatZinc: every `Solver` of the `BlockSolverConfig`, the
+  `FlatZincCSPSolver` running CP-SAT, Gecode and Chuffed through MiniZinc,
+  is cross-checked against the others and against the known optima of the
+  instances that `CSPBlock` distributes (RCPSP of PSPLIB, graph colouring,
+  Golomb rulers and quasigroup completion).
+
+- [`PlanningBlock`](PlanningBlock), a tester of the `Block` of the
+  classical planning tasks in the finite-domain representation, loaded from
+  the file `output.sas` of Fast Downward, with one `MCFBlock` per state
+  variable: a `:MILPSolver` on the whole tree and a `LagrangianDualSolver`
+  relaxing the rows that link the `MCFBlock`s and the operators are
+  cross-checked on the continuous relaxations, which they both solve, and
+  on the integer problem over a horizon, of which the Lagrangian dual is a
+  relaxation, and the same `:MILPSolver` with a `BendersDecompositionSolver`
+  on the star topology, whose master holds the center and whose
+  subproblems are the leaves, on the tasks of the unit test of the module.
+  Its `planning_sddp_gen` writes a task split into stages as an
+  `SDDPBlock`, each stage a `PlanningBlock` with a future cost on its final
+  state, and `batches/batch-sddp` trains the cuts by `sddp_solver` with
+  linear stages solved by HiGHS: deterministic, the lower bound is the
+  continuous relaxation over the whole horizon, and with random costs the
+  value that CPLEX gives as well; by SDDiP, with the Lagrangian dual of the
+  copy of the state in each stage, it is the cost of the optimal plan, and
+  with random costs over two stages the expected cost of the policy, which
+  the simulations give the same with the cuts in netCDF and in CSV.
 
 ### Posed on no Block in particular
 
 - [`compare_formulations`](compare_formulations),  very simple tester for
   testing different formulations of some problem obtained by
   `BlockConfig`-uring in two different ways two copies of the same `:Block`
-  and solving them with two copies of the same `:Solver`.
+  and solving them with two copies of the same `:Solver`; next to it,
+  `cross_check_test`, the unit test of the verdict of `cross_check()`.
 
 - [`import_modules`](import_modules), built when `SMSpp_BUILD_MODULE` is
   `ON`: a program that imports the C++20 module of each SMS++ module in the
@@ -317,6 +381,13 @@ cmake ..
 cmake --build .
 ```
 
+With `-DSMSpp_TESTS_IMPORT=ON`, which needs the C++20 modules of SMS++
+(`SMSpp_BUILD_MODULE`, i.e., Clang and Ninja), the testers import the modules
+(`import smspp;`, `import smspp.ucblock;` and so on) instead of including
+the headers, and the suite runs on them as on the others; the tester of
+`InvestmentBlock`, built with OpenMP as its library, keeps the headers,
+since a module is imported only with the flags it was built with.
+
 ### Build and install with makefiles
 
 Carefully hand-crafted makefiles have also been developed for those unwilling
@@ -334,12 +405,16 @@ one (for the common case in which this is used together with other modules
 that already include them). The makefiles in turn recursively include all the
 required other makefiles, hence one should only need to edit the makefile
 of each executable for compilation type (C++ compiler and its options) and it
-all should be good to go. In case some of the external libraries are not at
+all should be good to go. In a folder with more than one tester, `make` builds
+the first and each other has a target of its own (`mirror`, `readwrite` and
+`bds` in `SMS++/AbstractBlock`, `linearization` in `SMS++/BendersBFunction`);
+`import_modules` has no makefile, since the C++20 modules it imports are
+built by CMake only. In case some of the external libraries are not at
 their default location, it should only be necessary to create the
 `../extlib/makefile-paths` out of the `extlib/makefile-default-paths-*` for
 your OS `*` and edit the relevant bits (commenting out all the rest).
 
-Check the [SMS++ installation wiki](https://gitlab.com/smspp/smspp-project/-/wikis/Customize-the-configuration#location-of-required-libraries)
+Check the [SMS++ installation wiki](https://gitlab.com/smspp/smspp-project/-/wikis/Customize-the-configuration#location-of-external-libraries)
 for further details.
 
 
@@ -350,6 +425,17 @@ corresponding directory in the copy of the directory tree in the build/ folder
 if you use CMake); look at the `README.md` in the folder and/or run it for
 instructions. In several cases a (bash) batch is available to run
 a default sequence of tests (this may take a while).
+
+The testers that cross-check several `Solver` print, next to the value each
+of them returns, its running time and, on Linux, the peak of the resident
+memory of the process while it computed (by `/proc/self/status`, the peak
+being brought down to the resident memory before each `Solver`), which
+plays no part in the verdict. A `Solver` that has a solution owes a finite
+bound on the side it is read on, whatever the tolerance `-E` declares for
+it: a relaxation declared by `-R` the one on its side whatever its status,
+any other `Solver` at least one of the two when it returns `kOK`. An
+interval such as `[ -inf , inf ]`, which no comparison can contradict, then
+makes the verdict `KO`.
 
 In case you use CMake, you can see all the (bash) batch tests available by
 running:
@@ -369,6 +455,11 @@ or you can choose a specific one from the batch test list and run it with:
 ```sh
 ctest -V -R <batch-test-name> -C Release
 ```
+
+Every tester understands `-v [ level ]`, which asks for the log of each
+round and, from level 2, for that of each `Solver`; a battery passes it to
+the testers it runs when its shell variable `verbose` is set, e.g.,
+`verbose=2 ctest -V -R <batch-test-name>` or `verbose=1 ./batch ...`.
 
 Each test is also tagged, via CTest labels, with the modules it exercises, so
 you can run all and only the tests relevant to one module with:
@@ -398,19 +489,21 @@ conduct, and the process for submitting merge requests to us.
 
 ### Current Lead Authors
 
-- **Antonio Frangioni**  
-  Dipartimento di Informatica  
-  Università di Pisa
-
 - **Enrico Calandrini**  
   Dipartimento di Informatica  
   Universita' di Pisa
 
-- **Rafael Durbano Lobato**  
+- **Antonio Frangioni**  
   Dipartimento di Informatica  
   Università di Pisa
 
 - **Donato Meoli**  
+  Dipartimento di Informatica  
+  Università di Pisa
+
+### Previous Lead Authors
+
+- **Rafael Durbano Lobato**  
   Dipartimento di Informatica  
   Università di Pisa
 

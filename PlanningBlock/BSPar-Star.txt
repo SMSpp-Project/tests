@@ -1,0 +1,43 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - -  BSPar-Star.txt - - - - - - - - - - - - - - -
+#
+# BlockSolverConfig for a PlanningBlock with the structure kStar
+# (BCfg-Star.txt), registering the two Solver to be cross-checked:
+#
+#   - :MILPSolver                 the abstract representation of the whole
+#                                 tree (MILPCfg.txt)
+#   - BendersDecompositionSolver  the operators of the master and the flows
+#                                 of the center in the master, one
+#                                 subproblem per leaf (BDSCfg.txt)
+#
+# The LagrangianDualSolver of BSPar.txt has no place here, since with kStar
+# the father has Variable of its own. Given an integer master the
+# continuous relaxation of a leaf has an integer solution, hence the two
+# Solver solve the same problem.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one
+
+2  # number of (the names of) Solver in this BlockSolverConfig
+
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+GRBMILPSolver               # name of 1st Solver
+#CPXMILPSolver              #   (uncomment the available backend)
+#SCIPMILPSolver
+#HiGHSMILPSolver
+BendersDecompositionSolver  # name of 2nd Solver
+
+2  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+*MILPCfg.txt                # ComputeConfig of the :MILPSolver
+*BDSCfg.txt                 # ComputeConfig of the
+                            # BendersDecompositionSolver
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - END BSPar-Star.txt  - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

@@ -35,10 +35,15 @@ several times, the results are compared.
 
 The usage of the executable is the following:
 
-    ./LagrangianDualSolver_Box_test seed [wchg nvar nson dens #rounds #chng %chng]
-       wchg: what to change, coded bit-wise [17]
+    ./LagrangianDualSolver_Box_test -S solvercfg [-e seed] [-k wchg]
+           [-N nvar] [-s nson] [-d dens] [-n #rounds] [-m #chng] [-q %chng]
+           [-E eps] [-v N]
+       solvercfg: BlockSolverConfig description (e.g. BSPar.txt)
+       seed: seed of the random generator [0]
+       wchg: what to change, coded bit-wise [15]
              0 = bounds, 1 = objective
              2 = linking coefficients, 3 = linking lhs/rhs
+             4 = quadratic Objective forced, 5 = Lagrangian heuristic
              6 = a linking constraint is added or removed
              7 = weights on the Objective of the sub-Block (and of the root)
        nvar: number of variables [10]
@@ -171,8 +176,10 @@ what keeping a subproblem in the master costs, and what the Block is given
 back as at the end of a `compute()`. The instances that make each of them
 matter are built on purpose, i.e., with the subproblems feasible everywhere
 for the optimality cuts and infeasible at some first-stage point for the
-feasibility ones, and in the nested shape a subproblem has when it is a model
-of its own rather than a bare set of rows. One more instance has `Constraint`
+feasibility ones, in the nested shape a subproblem has when it is a model of
+its own rather than a bare set of rows, and with a minimum shipment on every
+second-stage `Variable`, a lower bound that the feasibility cut counts
+through the multipliers of the columns. One more instance has `Constraint`
 on the first-stage `Variable` alone, a ramp between consecutive ones and a
 minimum on their sum that the starting point violates: the master of the
 MILP regime reads them out of the master `Block`, and the `BundleSolver` of

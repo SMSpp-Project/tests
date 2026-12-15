@@ -1,0 +1,29 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - MKABSCfg-srg.txt  - - - - - - - - - - - - - -
+#
+# The BlockSolverConfig that the R3BSolver of BSPar.txt applies to the copy
+# of the MultiKnapsackAssignBlock in the surrogate formulation [see
+# R3BSCfg-srg.txt]: the LagrangianDualSolver of LDCfg.txt, which relaxes all
+# its static Constraint, the "select" ones as well, and solves the surrogate
+# BinaryKnapsackBlock by the Solver of SubBSPar.txt as the other ones.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one
+
+1  # number of (the names of) Solver in this BlockSolverConfig
+
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+LagrangianDualSolver  # name of 1st Solver
+
+1  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+*LDCfg.txt            # ComputeConfig of the LagrangianDualSolver
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - END MKABSCfg-srg.txt  - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

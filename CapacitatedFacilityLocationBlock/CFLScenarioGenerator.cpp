@@ -21,6 +21,17 @@
 #include <random>
 #include <string>
 
+#include "common_utils.h"
+
+// the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined
+// [see SMSpp_TESTS_IMPORT in CMakeLists.txt of the tests], else from the
+// headers
+#ifdef SMSPP_TESTS_IMPORT
+import smspp;
+import smspp.capacitatedfacilitylocationblock;
+import smspp.stochasticblock;
+import smspp.twostagestochasticblock;
+#else
 #include "BlockSolverConfig.h"
 #include "CapacitatedFacilityLocationBlock.h"
 #include "Configuration.h"
@@ -28,8 +39,7 @@
 #include "Solver.h"
 #include "StochasticBlock.h"
 #include "TwoStageStochasticBlock.h"
-
-#include "common_utils.h"
+#endif
 
 using namespace std;
 using namespace SMSpp_di_unipi_it;

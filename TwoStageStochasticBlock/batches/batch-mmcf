@@ -25,6 +25,8 @@
 # The instances are written by mmcf_tssb_gen out of the Canad instances of
 # tests/MMCFBlock.
 
+source "$( dirname "$0" )/../../batch_common.sh"   # verbose_opt
+
 exe="${1:-./TSSB_test}"
 gen="${2:-./mmcf_tssb_gen}"
 shift 2 2> /dev/null
@@ -45,11 +47,11 @@ run() {
   "$gen" -i "$data/$inst" -o "$tmp/$inst.nc4" $args > /dev/null || return 1
   echo "== $inst ($args)"
   for m in LD LDLD LDrec; do
-    "$exe" -B InnerBCfg.txt -S BSPar-MMCF-$m.txt -R ",r" "$tmp/$inst.nc4" ||
+    "$exe" $(verbose_opt) -B InnerBCfg.txt -S BSPar-MMCF-$m.txt -R ",r" "$tmp/$inst.nc4" ||
       fail=1
   done
   for m in BDS BDSLD; do
-    "$exe" -b -B InnerBCfg.txt -S BSPar-MMCF-$m.txt "$tmp/$inst.nc4" ||
+    "$exe" $(verbose_opt) -b -B InnerBCfg.txt -S BSPar-MMCF-$m.txt "$tmp/$inst.nc4" ||
       fail=1
   done
   }

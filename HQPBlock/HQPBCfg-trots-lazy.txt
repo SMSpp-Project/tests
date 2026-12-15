@@ -1,0 +1,27 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - HQPBCfg-trots-lazy.txt  - - - - - - - - - - - - -
+#
+# The BlockConfig of the HQPBlock of the formulation F1 of
+# HQPForms-trots.txt: that of HQPBCfg-trots.txt with the linear hard
+# inequality rows lazy, the 1000 most violated by more than 1e-4 entering
+# the model at each separation, and those with a single nonzero (x >= 0,
+# t >= 0) as bounds, always in it [see
+# HQPBlock::generate_abstract_constraints() and
+# HQPBlock::generate_dynamic_constraints()]; 1e-4 Gy is far below the
+# 1e-3 of the check of the hard rows at the solution, while less is of the
+# order of the accuracy of the interior point methods, which then add a
+# few rows at a time for ever.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*HQPBCfg-trots.txt +
+
+2  # the number of slots that change
+
+static_constraints   SimpleConfiguration<std::pair<int,int>>  6 1000
+dynamic_constraints  SimpleConfiguration<double>  1e-4
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - END HQPBCfg-trots-lazy.txt  - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

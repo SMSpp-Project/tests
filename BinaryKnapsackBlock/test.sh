@@ -4,6 +4,7 @@ set -u
 
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 cd "$script_dir" || exit 1
+source "$script_dir/../batch_common.sh"   # verbose_opt
 
 BinaryKnapsackBlock_test=${1:-$script_dir/BinaryKnapsackBlock_test}
 solver_config=${2:-$script_dir/BSPar-times.txt}
@@ -38,7 +39,7 @@ for N in 10 100 1000 10000 100000; do
           printf '[%s %s %s %s %s %s %s 1 %s]: ' \
             "$seed" "$wchg" "$N" "$n_repeat" "$delta" "$nW" "$nP" "$nM"
 
-          "$BinaryKnapsackBlock_test" \
+          "$BinaryKnapsackBlock_test" $(verbose_opt) \
             -S "$solver_config" \
             -e "$seed" \
             -k "$wchg" \

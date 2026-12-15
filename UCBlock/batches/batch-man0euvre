@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+#
+# usage: batch-man0euvre < exe file > < par file > < log file >
+#        < exe file > = path of the executable file, default UCBlock_test
+#        < par file > = BlockSolverConfig file, default BSPar-MILP-HiGHS.txt
+#        < log file > = name of log file, default no log
+#
+# the instances of the EDF case Man0euVRE (SPSUnipi/RESILIENT-instances,
+# cases-man0euvre, 16 regions, 12 days) as pypsa2smspp writes a single
+# scenario of them, a UCBlock with the expansion in its units and lines:
+# three scenarios of the generator of plan4res/resilient (the years 2020,
+# 2030 and 2040 of the first climate), each solved in the formulation of
+# InnerBCfg.txt by the two :MILPSolver of BSPar-MILP-HiGHS.txt, which are
+# compared with each other and checked against the optimum of PyPSA + HiGHS
+# on the same network, the objective constant included; the instances are
+# in the data of UCBlock, whose directory MAN0EUVRE_DIR gives [see
+# CMakeLists.txt]
+
+# shared CLI/run helpers - - - - - - - - - - - - - - - - - - - - - - - - - -
+source "$(dirname "$0")/../../batch_common.sh"
+DEFAULT_EXE=./UCBlock_test
+DEFAULT_PAR=BSPar-MILP-HiGHS.txt
+parse_batch_args "$@"
+
+# reference objective values dictionary - - - - - - - - - - - - - - - - - - -
+# each entry: [ file name ] = PyPsa objective value
+declare -A REF_OBJ
+REF_OBJ[man0euvre_d12_2020_0_uc.nc]=5.0123345445184e+10
+REF_OBJ[man0euvre_d12_2030_0_uc.nc]=4.5378848419078e+10
+REF_OBJ[man0euvre_d12_2040_0_uc.nc]=4.7481924893973e+10
+
+# run all the instances - - - - - - - - - - - - - - - - - - - - - - - - - - -
+dir="${MAN0EUVRE_DIR:-../../UCBlock/data/nc4/pypsa-data/man0euvre}"
+n=0
+for what in "${dir}"/man0euvre_*_uc.nc; do
+    # skip if pattern did not match any file
+    if [ ! -f "$what" ]; then
+      continue
+    fi
+    base=$(basename "$what")
+    ref=${REF_OBJ[$base]}
+    if [ -z "$ref" ]; then
+      echo "No reference objective defined for file: $base"
+      exit 1
+    fi
+    run_test "$exe" "$what" -S "$par" -B InnerBCfg.txt -r "$ref"
+    n=$(( n + 1 ))
+done
+
+# a directory with no instance is an archive that is not there
+if [ "$n" -eq 0 ]; then
+  echo "No instance in $dir"
+  exit 1
+fi
+
+# the end - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

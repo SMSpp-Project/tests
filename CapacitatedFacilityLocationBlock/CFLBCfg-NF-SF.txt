@@ -34,7 +34,7 @@ SimpleConfiguration<int>
 
 # static_variables
 SimpleConfiguration<int>
-0  # 0 = Natural, 1 = Knapsack, 2 = Flow (Formulation)
+0  # 0 = Natural, 1 = Knapsack, 2 / 3 = Benders (Formulation)
 
 # dynamic_variables
 *  # [none]

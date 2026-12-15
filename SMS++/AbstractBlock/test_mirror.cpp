@@ -30,6 +30,15 @@
 #include <iomanip>
 #include <iostream>
 
+#include "common_utils.h"
+
+// the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined
+// [see SMSpp_TESTS_IMPORT in CMakeLists.txt of the tests], else from the
+// headers
+#ifdef SMSPP_TESTS_IMPORT
+import smspp;
+import smspp.binaryknapsackblock;
+#else
 #include "AbstractBlock.h"
 #include "BinaryKnapsackBlock.h"
 #include "BlockSolverConfig.h"
@@ -41,8 +50,7 @@
 #include "OneVarConstraint.h"
 #include "Solver.h"
 #include "UpdateSolver.h"
-
-#include "common_utils.h"
+#endif
 
 /*--------------------------------------------------------------------------*/
 /*-------------------------------- USING -----------------------------------*/
@@ -215,8 +223,19 @@ static AbstractBlock * build_toy( void )
 
 int main( int argc , char ** argv )
 {
- if( argc > 1 )
-  solver_name = argv[ 1 ];
+ docopt_desc = "SMS++ AbstractBlock::mirror() test.\n";
+ filename_optional = true;   // the positional is the name of the Solver
+ // the positional argument names the Solver, and the configurations
+ // are fixed: no -B, -F, -S, -E or -R
+ override_short_opt( 'B' );
+ override_short_opt( 'F' );
+ override_short_opt( 'S' );
+ override_short_opt( 'E' );
+ override_short_opt( 'R' );
+ process_args( argc , argv );
+
+ if( ! filename.empty() )
+  solver_name = filename;
  else
   solver_name = first_Solver_of( SolverNames ,
                                  "the checks of the mirrored Block" );

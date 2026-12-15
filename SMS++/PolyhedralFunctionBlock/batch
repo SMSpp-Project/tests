@@ -91,7 +91,7 @@ for dual in $duals; do
               printf "[-e $seed -k $scaled_what -N $size -d $dens -f $nf "
               printf "%s]: " "-n $cur_iter -m $nchg -q $pchg -V $vert"
 
-              "$PolyhedralFunctionBlock_test" -e $seed -k $scaled_what \
+              "$PolyhedralFunctionBlock_test" $(verbose_opt) -e $seed -k $scaled_what \
                   -N $size -d $dens -f $nf -n $cur_iter -m $nchg \
                   -q $pchg -V $vert ${sconf:+-S "$sconf"}
 

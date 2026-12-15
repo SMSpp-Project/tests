@@ -36,7 +36,7 @@ ComputeConfig # exact type of the ComputeConfig object
 intMPStbl            0
 intDoEasy            0 # do not do easy components even for LagBFunction
 intMaxIter       10000 # MaxIter, max number of iterations for each call
-intMaxThread        10 # MaxThread, max number of new tasks to spawn
+intMaxThread        10 # threads evaluating the components
 intLogVerb           2 # LogVerb, log verbosity of main Bundle algorithm
 # which norm to use in the norm-based stopping condition
 intWZNorm            2
@@ -98,7 +98,7 @@ strMPBSolverCfg             MPBCfg.txt
 str_LagBF_BSCfg       LPBSCfg-K-DP.txt
                                         # this is for the Knapsack
                                         # relaxation, using
-                                        # DPBinaryKnapsackSolver
+                                        # CoreDPBinaryKnapsackSolver
 strLogFileName               logLD.txt
 
 0  # number of vector-of-int parameters

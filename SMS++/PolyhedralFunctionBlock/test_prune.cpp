@@ -28,10 +28,19 @@
 #include <algorithm>
 #include <iostream>
 
+#include <vector>
+
+// the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined
+// [see SMSpp_TESTS_IMPORT in CMakeLists.txt of the tests], else from the
+// headers
+#ifdef SMSPP_TESTS_IMPORT
+import smspp;
+#else
 #include "BlockSolverConfig.h"
 #include "ColVariable.h"
 #include "PolyhedralFunction.h"
 #include "PolyhedralFunctionBlock.h"
+#endif
 
 using namespace SMSpp_di_unipi_it;
 

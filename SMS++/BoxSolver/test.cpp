@@ -119,12 +119,20 @@
 
 #include <random>
 
+// the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined
+// [see SMSpp_TESTS_IMPORT in CMakeLists.txt of the tests], else from the
+// headers
+#ifdef SMSPP_TESTS_IMPORT
+#include "common_utils.h"
+import smspp;
+import smspp.milpsolver;
+#else
 #include "AbstractBlock.h"
 
 #include "common_utils.h"
 
-// if SMSpp_ensure_load() need not be used, BoxSolver.h need not be included
-// unless DIRECTION_TEST > 0
+// the linker keeps BoxSolver [see SMSpp_force_load_<class>], hence
+// BoxSolver.h need not be included unless DIRECTION_TEST > 0
 #if DIRECTION_TEST
  #include "BoxSolver.h"
 #endif
@@ -140,6 +148,7 @@
 #include "LinearFunction.h"
 
 #include "OneVarConstraint.h"
+#endif
 
 /*--------------------------------------------------------------------------*/
 /*-------------------------------- USING -----------------------------------*/
@@ -558,9 +567,7 @@ static bool SolveBoth( void )
    bool ok = false;
    std::string verdict = "KO";
    bool decided = false;
-   if( hs1st && hs2nd && ( abs( fo1st - fo2nd ) <= 2e-6 *
-			   max( double( 1 ) , max( abs( fo1st ) ,
-						   abs( fo2nd ) ) ) ) ) {
+   if( hs1st && hs2nd && rel_close( fo1st , fo2nd , 2e-6 ) ) {
     ok = true; verdict = "OK(f)"; decided = true;
     }
 
@@ -652,6 +659,12 @@ int main( int argc , char **argv )
 
  docopt_desc = "SMS++ BoxSolver test.\n";
  filename_optional = true;
+ // no BlockConfig is read here, and the checks take no tolerance nor
+ // relaxation: no -B, -F, -E or -R
+ override_short_opt( 'B' );
+ override_short_opt( 'F' );
+ override_short_opt( 'E' );
+ override_short_opt( 'R' );
  round_opts = { 0 , 3 , 100 , 10 , 0.6 };
  add_round_options(
   "                                    1 bounds, 2 objective coefficients"

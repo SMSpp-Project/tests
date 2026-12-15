@@ -31,7 +31,15 @@
 
 #include "stochastic_test.h"
 
+// the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined
+// [see SMSpp_TESTS_IMPORT in CMakeLists.txt of the tests], else from the
+// headers
+#ifdef SMSPP_TESTS_IMPORT
+import smspp;
+import smspp.multistagestochasticblock;
+#else
 #include "MultiStageStochasticBlock.h"
+#endif
 
 #include <SMSnetCDF.h>
 #include <Solution.h>
@@ -110,10 +118,13 @@ static bool CheckWeightRoundTrip( Block * block )
 {
  bool ok = false;
  try {
+  // through the file-level serialize(), which writes the data after all
+  // the variables are defined [see NcDeferredPuts in SMSnetCDF.h]: writing
+  // each variable as it is defined costs quadratic time on a large tree
   NcMemFile f;
-  auto g = f.addGroup( "Block" );
-  block->serialize( g );
-  std::unique_ptr< Block > back( Block::new_Block( g , nullptr ) );
+  block->serialize( f , eBlockFile );
+  std::unique_ptr< Block > back( Block::new_Block( f.getGroup( "Block_0" ) ,
+						   nullptr ) );
   const auto w0 = objective_weights( block );
   const auto w1 = objective_weights( back.get() );
   ok = ( w0.size() == w1.size() );
@@ -145,6 +156,9 @@ int main( int argc , char ** argv )
  t.check = []( Block * b ) {
   return( CheckSolutionRoundTrip( b ) && CheckWeightRoundTrip( b ) );
   };
+ // -b, the nested Benders form [see
+ // MultiStageStochasticBlock::get_Benders_form()]
+ add_Benders_form_option( t , true );
 
  return( stochastic_test( argc , argv , t ) );
  }

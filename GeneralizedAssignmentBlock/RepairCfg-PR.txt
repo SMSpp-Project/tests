@@ -1,0 +1,56 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - RepairCfg-PR.txt  - - - - - - - - - - - - - -
+#
+# ComputeConfig of the RepairGeneralizedAssignmentSolver of RepairCfg-EC.txt
+# that goes on, after the ejection chains, with 20 iterations of the path
+# relinking between the best assignment and a pool of the 10 best ones,
+# within the same time limit; it starts from the assignment the Variables
+# hold, if they hold one, and it prices the candidates by the duals of the
+# assignment constraints, if there are any.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*RepairCfg-EC.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+4  # number of integer parameters
+
+# now all the integer parameters
+intStart           1  # start from the given assignment
+intPrices          1  # the duals of "assign" price the candidates
+intPathRelink     20  # iterations of the path relinking
+intElite          10  # assignments in the pool of the path relinking
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END RepairCfg-PR.txt  - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

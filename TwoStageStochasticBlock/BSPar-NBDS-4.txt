@@ -1,0 +1,41 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - BSPar-NBDS-4.txt  - - - - - - - - - - - - - - -
+#
+# As BSPar-NBDS.txt, but with one BendersDecompositionSolver per level of
+# a tree of four stages: the subproblems of the root are solved by
+# BDSSCfg-NB2.txt, whose subproblems are solved by BDSSCfg-NB.txt.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one
+
+2  # number of (the names of) Solver in this BlockSolverConfig
+
+GRBMILPSolver              # 1st Solver: MILP
+BendersDecompositionSolver # 2nd Solver: nested Benders
+
+2  # number of ComputeConfig in this BlockSolverConfig
+
+*MILPCfg-IP.txt
+*BDSCfg-MMCF.txt +
+1  # f_diff == 1 ==> only the entries listed below are changed
+
+0  # number of integer parameters
+
+0  # number of double parameters
+
+1  # number of string parameters
+
+str_Bsub_BSCfg  BDSSCfg-NB2.txt  # BlockSolverConfig of the subproblems
+
+0  # number of vector-of-int parameters
+0  # number of vector-of-double parameters
+0  # number of vector-of-string parameters
+*  # [none]
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END BSPar-NBDS-4.txt  - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
