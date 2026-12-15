@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `HQPBlock`: the nonlinear hard rows as cones, the formulations F2 of
+  `HQPForms-quad.txt` and F8 of `HQPForms-conic.txt` (`HQPBCfg-cone.txt`),
+  solved in `batch-qcqp` by MOSEK and Clarabel (`HQPBSCfg-cone.txt`), and
+  F2 of `HQPForms-trots.txt` (`HQPBCfg-trots-cone.txt`), solved in
+  `batch-trots` by MOSEK with 8 threads (`HQPBSCfg-trots-cone.txt`)
 - `HQPBlock`: the 4th `HQPSolver` of `HQPBSCfg-trots-lazy.txt`, MOSEK with
   8 threads and tolerances `1e-6` (`InnerBSCfg-mosek-trots.txt`,
   `MOSEKCfg-trots.txt`) as the single inner Solver, with which

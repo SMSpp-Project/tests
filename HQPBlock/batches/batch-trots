@@ -6,7 +6,8 @@
 #        < log file > = name of log file, default no log
 #
 # Every HQPSolver of the formulations of HQPForms-trots.txt (all the hard
-# rows in the model, and the linear ones lazy) on the proton cases of
+# rows in the model, the linear ones lazy, and also the nonlinear ones as
+# cones) on the proton cases of
 # TROTS, the Radiotherapy Optimisation Test Set (S. Breedveld, B. Heijmen,
 # Data in Brief 12:143-149, 2017), against each other and against the
 # solution of TROTS, which the instance carries (HQPPoint): the values of

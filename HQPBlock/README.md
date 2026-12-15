@@ -209,7 +209,12 @@ The batteries are:
   with the ageing of the cuts (`HQPBCfg-cuts-*.txt`), with inner Solvers
   that solve and separate in a loop (`intRelaxIntVars 2`), MOSEK (again at
   `1e-8`), DAQP and qpOASES, the active-set ones also with a single inner
-  Solver for all the levels (`HQPBSCfg-cuts.txt`);
+  Solver for all the levels (`HQPBSCfg-cuts.txt`), and both kinds as
+  cones (`HQPBCfg-cone.txt`), with MOSEK (with no presolve, without which its
+  interior point stalls on the last level of the conic hierarchy,
+  `InnerBSCfg-mosek-cone.txt`) and Clarabel as inner
+  Solvers, one for each level or one for all of them
+  (`HQPBSCfg-cone.txt`);
 
 - `batches/batch-radial`, the instances that HQPBlock distributes in
   `data/nc4` (some steps of a centralized Model Predictive Control of 8
@@ -240,7 +245,9 @@ The batteries are:
   the barrier of Gurobi on the dual of `InnerBSCfg-gurobi-bar-cuts.txt`,
   and MOSEK with 8 threads and tolerances `1e-6` of
   `InnerBSCfg-mosek-trots.txt`, the setting that solves the larger cases,
-  e.g., `Head-and-Neck_05`) separate them after each solve; all are
+  e.g., `Head-and-Neck_05`) separate them after each solve, and the
+  latter also with the nonlinear hard rows as cones
+  (`HQPBCfg-trots-cone.txt`, `HQPBSCfg-trots-cone.txt`); all are
   compared with each other, and
   the hard rows of the data are checked at the solution of each to `1e-3`
   (`HQPBCfg-trots.txt`); the weighted sum of the objectives of the

@@ -11,7 +11,8 @@
 # against MOSEK, DAQP and qpOASES with the rows as cuts, on the conic ones
 # (HQPForms-conic.txt) the latter with the cuts of Kelley, with those at
 # the boundary point and with the variants of the latter (the lifted
-# formulation, initial cuts, two cuts at a time, the ageing of the cuts).
+# formulation, initial cuts, two cuts at a time, the ageing of the cuts);
+# on both, MOSEK and Clarabel with the nonlinear hard rows as cones.
 # The values of the levels are held to 1e-5 (-E), as those of MOSEK in
 # batch-generated.
 

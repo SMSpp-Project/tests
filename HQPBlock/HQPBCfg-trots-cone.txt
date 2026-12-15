@@ -1,0 +1,22 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - HQPBCfg-trots-cone.txt  - - - - - - - - - - - - - -
+#
+# The BlockConfig of the HQPBlock of the formulation F2 of
+# HQPForms-trots.txt: that of HQPBCfg-trots-lazy.txt with the nonlinear
+# hard rows as cones (bits 8, 16 and 32) [see
+# HQPBlock::generate_abstract_constraints()], the linear hard inequality
+# rows still lazy.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+
+*HQPBCfg-trots-lazy.txt +
+
+1  # the number of slots that change
+
+static_constraints  SimpleConfiguration<std::pair<int,int>>  62 1000
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - END HQPBCfg-trots-cone.txt  - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

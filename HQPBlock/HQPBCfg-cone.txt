@@ -1,0 +1,25 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - HQPBCfg-cone.txt  - - - - - - - - - - - - - - -
+#
+# The BlockConfig of the HQPBlock of the formulation F2 of
+# HQPForms-quad.txt and F8 of HQPForms-conic.txt: that of HQPBCfg.txt with
+# all the nonlinear hard rows as cones, the quadratic ones in the rotated
+# second-order cone (bit 8), the sum-exp ones in the exponential cone (bit
+# 16), the p-norm ones in the power cone, or in the second-order cone for
+# p = 2 (bit 32), with the auxiliary columns of their terms [see
+# HQPBlock::generate_abstract_variables() and
+# HQPBlock::generate_abstract_constraints()].
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+
+*HQPBCfg.txt +
+
+1  # the number of slots that change
+
+static_constraints  SimpleConfiguration<int>  56
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END HQPBCfg-cone.txt  - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

@@ -8,7 +8,10 @@
 #     HQPSolver of HQPBSCfg-trots.txt;
 #   - F1, the linear hard inequality rows lazy (HQPBCfg-trots-lazy.txt),
 #     with those of HQPBSCfg-trots-lazy.txt, whose inner Solvers separate
-#     them.
+#     them;
+#   - F2, F1 with the nonlinear hard rows as cones
+#     (HQPBCfg-trots-cone.txt), with the HQPSolver of
+#     HQPBSCfg-trots-cone.txt, whose inner Solver takes them.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -16,7 +19,7 @@
 
 SimpleConfiguration<std::vector<Configuration*>>  # exact type
 
-2  # number of formulations
+3  # number of formulations
 
 # now all the formulations - - - - - - - - - - - - - - - - - - - - - - - - -
 # F0: all the hard rows in the model
@@ -30,6 +33,12 @@ SimpleConfiguration<std::pair<Configuration*,Configuration*>>
 
 *HQPBCfg-trots-lazy.txt   # its BlockConfig
 *HQPBSCfg-trots-lazy.txt  # its BlockSolverConfig
+
+# F2: F1 with the nonlinear hard rows as cones
+SimpleConfiguration<std::pair<Configuration*,Configuration*>>
+
+*HQPBCfg-trots-cone.txt   # its BlockConfig
+*HQPBSCfg-trots-cone.txt  # its BlockSolverConfig
 
 # end of the formulations - - - - - - - - - - - - - - - - - - - - - - - - - -
 
