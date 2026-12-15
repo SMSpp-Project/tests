@@ -313,7 +313,8 @@ int SMSpp_di_unipi_it::stochastic_test( int argc , char ** argv ,
 
 /*--------------------------------------------------------------------------*/
 
-void SMSpp_di_unipi_it::add_Benders_form_option( StochasticTester & t )
+void SMSpp_di_unipi_it::add_Benders_form_option( StochasticTester & t ,
+						  bool nested )
 {
  static bool BenForm = false;  // the Solver attached to the Benders form
 
@@ -338,7 +339,7 @@ void SMSpp_di_unipi_it::add_Benders_form_option( StochasticTester & t )
   * describe the same problem, so a :MILPSolver reading the assembled one
   * whole is still solving the extensive form and is the reference of the
   * cross-check. */
- t.transform = []( Block * b ) -> Block * {
+ t.transform = [ nested ]( Block * b ) -> Block * {
   if( ! BenForm )
    return( b );
 
@@ -347,7 +348,8 @@ void SMSpp_di_unipi_it::add_Benders_form_option( StochasticTester & t )
   b->generate_objective();
 
   auto tssb = static_cast< TwoStageStochasticBlock * >( b );
-  Block * root = tssb->get_Benders_form();
+  Block * root = nested ? tssb->get_Benders_form()
+                       : tssb->TwoStageStochasticBlock::get_Benders_form();
   if( ! root )
    std::cout << std::endl
              << "Error: the Block has no Benders form [see "
@@ -367,14 +369,18 @@ void SMSpp_di_unipi_it::add_Benders_form_option( StochasticTester & t )
 
  // the Benders form holds the leaves of the TwoStageStochasticBlock, which
  // have to go back to it before either is deleted
- t.release = []( Block * b ) {
+ t.release = [ nested ]( Block * b ) {
   auto it = owner.find( b );
   if( it == owner.end() ) {
    delete b;
    return;
    }
   b->unregister_Solvers( true );
-  it->second->give_back_Benders_form( static_cast< AbstractBlock * >( b ) );
+  auto form = static_cast< AbstractBlock * >( b );
+  if( nested )
+   it->second->give_back_Benders_form( form );
+  else
+   it->second->TwoStageStochasticBlock::give_back_Benders_form( form );
   delete it->second;
   owner.erase( it );
   };

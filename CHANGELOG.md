@@ -584,6 +584,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `TSSB_test -b` solves again the two-stage Benders form of the instance
+  also when it is a `MultiStageStochasticBlock`, as `batch-pypsa-modular`
+  wants, while `MSSB_test -b` solves the nested one: since
+  `get_Benders_form()` is virtual, the shared option gave `TSSB_test` the
+  nested form of such an instance, whose subproblems hold the copies of the
+  Variable of the stage above, which `LagrangianDualSolver` refuses
+  (`BSPar-BDS-2S-LD.txt` and `BSPar-BDS-2S-CVX-LD.txt`, run outside the CI)
+
 - `UCBlock/InnerBCfg-balance.txt` is `InnerBCfg.txt` with the line of the
   `UCBlock` added, as `InnerBCfg-PTDF.txt` and `InnerBCfg-CYCLE.txt` are
   with that of the `DCNetworkBlock`, so that the formulation with the
