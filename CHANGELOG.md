@@ -442,6 +442,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   batteries within 1e-6 of the optimum, with no scaling, with it and with
   the metric, while the test of `dbltStar` 1e3 stopped p35 and many
   Mnetgen instances at gaps up to 6e-3 with the scaling
+- `MMCFBlock/LDCfg.txt` starts the bundle from `dbltInit` 1e4 instead of
+  10: with the structural scaling the multipliers of the capacities are
+  divided by their sides, and from t = 10 most of the iterations on the
+  Canad instances were serious steps along the same z* while t grew
 
 - `BDSMCfg-INV.txt` of `TwoStageStochasticBlock` sets `intCertBound` 1 of
   `BundleSolver`, i.e., the master goes on until the lower bound that the
