@@ -14,7 +14,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   of `NuclearUnitBlock` with the default one (`NUBForm-rules.txt`: F1T, F0, F2
   and its variants, F3a, F3b, F4, on the T formulation without Perspective
   Cuts, and F2 on the SUSD formulation with the caps of the runs by the reach
-  of the rules, `NUBCfg-SUSD-F2-RC.txt`), and on the first unit of each family
+  of the rules, `NUBCfg-SUSD-F2-RC.txt`; F2 with the coupled rows of the
+  stability, with the starts and the ends continuous, with the automaton of
+  the modulations and with the perspective cuts on the cases of the move,
+  and the formulation of Jenkins et al., `NUBCfg-T-F2-CS.txt`,
+  `NUBCfg-T-F2-CB.txt`, `NUBCfg-T-F2A.txt`, `NUBCfg-T-PC-F2-CP.txt`,
+  `NUBCfg-T-JZ.txt`), and on the first unit of each family
   the flows on the label graph of the rules (`NUBForm-graph.txt`), which take
   up to hours on a unit, the `:MILPSolver` of a single unit being
   written once in `MILPCfg-NUB.txt`
