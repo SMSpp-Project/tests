@@ -101,7 +101,7 @@ for f in $files; do
                  -n 0 ;;
     esac
   fi
-  run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 7 -F "$forms" -n 5
+  run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 15 -F "$forms" -n 5
 done
 
 # the end - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

@@ -231,6 +231,10 @@ static void GetU( std::vector< bool > & U )
 
 /*--------------------------------------------------------------------------*/
 
+static int rule_kind = 0;  // the cost of the rules that rule_cost() draws
+
+static double rule_cost( Index i );
+
 static double fixed_cost( Index i )
 {
  // returns the original fixed cost multiplied by a factor uniformly
@@ -1267,6 +1271,69 @@ static void change_linear_costs( CostChange chg )
 
 /*--------------------------------------------------------------------------*/
 
+// returns the current cost of the rules of the kind rule_kind at the
+// instant i [see change_rule_costs()] multiplied by a factor
+// uniformly distributed in [ 0 , 2 ], 0 if the unit has no such cost
+
+static double rule_cost( Index i )
+{
+ auto NUBlock = dynamic_cast< NuclearUnitBlock * >( TUBlock );
+ const auto & cost = rule_kind == 0 ? NUBlock->get_down_modulation_cost() :
+                     ( rule_kind == 1 ? NUBlock->get_deep_decrease_cost()
+                                 : NUBlock->get_down_modulation_start_cost() );
+ return( cost.empty() ? 0.0 : cost[ i ] * 2 * dis( rg ) );
+ }
+
+/*--------------------------------------------------------------------------*/
+
+// makes the change @p chg of one of the costs of the operating rules of the
+// nuclear unit TUBlock: those of the downward steps ( @p which 0 ), of the
+// deep decreases ( 1 ) or of the downward modulations ( 2 ), each of which
+// a unit has only if it is loaded with a nonzero cost of that kind; via the
+// abstract representation the coefficients are those of the Variable that
+// carry the cost [see NuclearUnitBlock::generate_objective()]
+
+static void change_rule_costs( CostChange chg , int which )
+{
+ auto NUBlock = dynamic_cast< NuclearUnitBlock * >( TUBlock );
+ const auto & cost = which == 0 ? NUBlock->get_down_modulation_cost() :
+                     ( which == 1 ? NUBlock->get_deep_decrease_cost()
+                                  : NUBlock->get_down_modulation_start_cost() );
+ ColVariable * x = which == 0 ? NUBlock->get_modulation_down() :
+                   ( which == 1 ? NUBlock->get_deep_decrease()
+                                : NUBlock->get_modulation_start_down() );
+ if( cost.empty() || ( ! x ) )
+  return;
+
+ const Index tochange = chg.newcsts.size();
+ Subset nms = chg.ranged ? Subset( tochange ) : chg.nms;
+ if( chg.ranged )
+  for( Index i = 0 ; i < tochange ; ++i )
+   nms[ i ] = chg.strt + i;
+
+ if( chg.abstr ) {
+  LOG1( "(a) - " );
+  auto of = objective_function();
+  for( auto & i : nms )
+   i = of->is_active( x + i );
+  of->modify_linear_coefficients( std::move( chg.newcsts ) ,
+                                  std::move( nms ) , false );
+  return;
+  }
+
+ LOG1( "(p) - " );
+ Block::MF_dbl_sp v( chg.newcsts );
+ if( which == 0 )
+  NUBlock->set_down_modulation_costs( v , std::move( nms ) , false );
+ else
+  if( which == 1 )
+   NUBlock->set_deep_decrease_costs( v , std::move( nms ) , false );
+  else
+   NUBlock->set_down_modulation_start_costs( v , std::move( nms ) , false );
+ }
+
+/*--------------------------------------------------------------------------*/
+
 // compares what the 1st Solver gave on each copy of the unit, i.e., the
 // formulations with each other: they are the same unit, hence they must have
 // the same optimum, up to the tolerance with which the Solver of each copy
@@ -1381,7 +1448,9 @@ int main( int argc , char **argv )
  add_round_options(
   "                                    1 fixed costs, 2 quadratic\n"
   "                                    coefficients, 4 linear\n"
-  "                                    coefficients,\n"
+  "                                    coefficients, 8 costs of the\n"
+  "                                    operating rules of a nuclear\n"
+  "                                    unit,\n"
   "                                    128 also via abstract\n"
   "                                    representation\n" );
  short_opts += "d:ua:fs:o:x:r:";
@@ -1555,6 +1624,24 @@ int main( int argc , char **argv )
     for( const auto & v : formulations ) {
      use_formulation( v );
      change_linear_costs( chg );
+     }
+    }
+
+  // change the costs of the operating rules- - - - - - - - - - - - - - - - -
+  // each nonnegative, the original one scaled by a factor in [ 0 , 2 ]
+  if( ( wchg & 8 ) && dynamic_cast< NuclearUnitBlock * >( TUBlock ) &&
+      ( dis( rg ) <= p_change ) )
+   if( Index tochange = std::min( time_horizon ,
+                                  Index( dis( rg ) * n_change ) ) ) {
+    const int which = int( dis( rg ) * 3 ) % 3;
+    LOG1( "changed " << tochange << " costs of the rules (" << which <<
+          ")" );
+    use_formulation( formulations.front() );
+    rule_kind = which;
+    const auto chg = draw_change( tochange , rule_cost );
+    for( const auto & v : formulations ) {
+     use_formulation( v );
+     change_rule_costs( chg , which );
      }
     }
 
