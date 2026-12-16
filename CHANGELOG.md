@@ -16,12 +16,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Cuts, and F2 on the SUSD formulation with the caps of the runs by the reach
   of the rules, `NUBCfg-SUSD-F2-RC.txt`; F2 with the coupled rows of the
   stability, with the starts and the ends continuous, with the automaton of
-  the modulations and with the perspective cuts on the cases of the move,
-  and the formulation of Jenkins et al., `NUBCfg-T-F2-CS.txt`,
+  the modulations, with the perspective cuts on the cases of the move and
+  with the rows of the convex hull of the cases of the move on the pair of
+  outputs, and the formulation of Jenkins et al., `NUBCfg-T-F2-CS.txt`,
   `NUBCfg-T-F2-CB.txt`, `NUBCfg-T-F2A.txt`, `NUBCfg-T-PC-F2-CP.txt`,
-  `NUBCfg-T-JZ.txt`), and on the first unit of each family
-  the flows on the label graph of the rules (`NUBForm-graph.txt`), which take
-  up to hours on a unit, the `:MILPSolver` of a single unit being
+  `NUBCfg-T-F2-PH.txt`, `NUBCfg-T-JZ.txt`, with the codes of the formulation
+  of `NuclearUnitBlock` in the bits 8-11), and on the first unit of each
+  family the flows on the label graph of the rules (`NUBForm-graph.txt`),
+  which take up to hours on a unit, the `:MILPSolver` of a single unit being
   written once in `MILPCfg-NUB.txt`
 
 - `UCBlock/BlockCopySolver`, a `Solver` of the testers that solves a copy of
