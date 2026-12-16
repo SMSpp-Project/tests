@@ -15,7 +15,7 @@
 # Two sets of instances are run. The first one (singlebus-nuclear) has the
 # modulations of a single instant, i.e., the original model of the class. The
 # second one (nuclear/48, see UCBlock/tools/json2netCDF/gen-nuclear) has the
-# operating rules of nuclear units in eight families: l0 the original model,
+# operating rules of nuclear units in ten families: l0 the original model,
 # e1 modulations of several instants at the full ramp, e2 + daily limits on
 # the modulations and the start-ups, e3 + deep decreases, e4 + the costs of
 # the downward steps and of the deep decreases, e5 + the stability that
@@ -23,7 +23,10 @@
 # that a start-up is there to follow), e6 + the output split into three
 # bands, e7 the whole set of the rules on a load whose trough lies below the
 # minimum power, so that the unit has to shut down at night and start up
-# again and the rules that a start-up brings into play are exercised too;
+# again and the rules that a start-up brings into play are exercised too,
+# e8 e4 + a cost of each downward modulation with the deep decreases counted
+# once per modulation, e9 e7 + a limit on the start-ups of each week; to
+# which the units of nuclear/96 with the values of EDF (x1) are added;
 # each unit has spinning
 # reserves and reactive power, and is run in four regimes: energy only, a
 # rewarded spinning reserve (-s), a priced reactive power (-o) and a few
@@ -52,6 +55,7 @@ source "$(dirname "$0")/../../batch_common.sh"
 
 DATADIR=../../UCBlock/data/nc4/1UC_Data/singlebus-nuclear
 RULESDIR=../../UCBlock/data/nc4/1UC_Data/nuclear/48
+EDFDIR=../../UCBlock/data/nc4/1UC_Data/nuclear/96
 
 TUDPS_test=${1:-./TUDPS_test}
 par=BSCfg-nuc.txt
@@ -74,9 +78,10 @@ done
 
 # the operating rules - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 if [ -n "$CI" ]; then
-  files=$( ls "${RULESDIR}"/*_seed1_NUB0_*.nc4 2>/dev/null )
+  files=$( ls "${RULESDIR}"/*_seed1_NUB0_*.nc4 \
+              "${EDFDIR}"/*_seed1_NUB0_x1.nc4 2>/dev/null )
 else
-  files=$( ls "${RULESDIR}"/*.nc4 2>/dev/null )
+  files=$( ls "${RULESDIR}"/*.nc4 "${EDFDIR}"/*_x1.nc4 2>/dev/null )
 fi
 
 if [ -z "$files" ]; then
