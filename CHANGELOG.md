@@ -489,6 +489,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `SMS++/MasterProblemBlock/MPBSolvers.txt` no longer compares
+  `PERMONMILPSolver`, whose SMALXE ends with a breakdown on 3 of the 8
+  primal master problems of the level stabilization, whose Hessian is
+  singular; its `MPBCfg-PERMON.txt` stays for the others
+
 - `UCBlock/BSCfg-nuc-lim.txt` attaches the Solver of `BSCfg-nuc.txt`, the
   6th one included, its `:MILPSolver` being that of `MILPCfg-NUB.txt` with
   the time limit of 300 seconds
