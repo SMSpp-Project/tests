@@ -18,7 +18,7 @@
 1  # number of integer parameters
 
 # now all the integer parameters
-MSK_IPAR_INTPNT_SOLVE_FORM  1  # the primal form
+MSK_IPAR_SOLVE_FORM  1  # the primal form
 
 0  # number of double parameters
 
