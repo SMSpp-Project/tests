@@ -55,9 +55,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `batch-mmf`: the max-min fair rates of `MMCFMaxMinSolver` (`BSPar-MMF.txt`,
   linear and binary and linear with HiGHS and Gurobi, linear with the
   barrier of Gurobi and with the Lagrangian decomposition of
-  `MMFLDBSCfg.txt`) on small NCFlow instances (`data-mmf`), a commodity per
-  pair and per origin, against those of the exact algorithm of Danna et al.
-  in the code of Soroush
+  `MMFLDBSCfg.txt`, linear with HiGHS from scratch, `intScratch`) on small
+  NCFlow instances (`data-mmf`), a commodity per pair and per origin,
+  against those of the exact algorithm of Danna et al. in the code of
+  Soroush, with the time of each `compute()`
 
 - the suite `MILPSolver/ConvexMIQP`: `MILPSolver_ConvexMIQP_test` generates
   from a seed the random strictly convex MIQPs of the paper of FAST-QPA, and

@@ -7,9 +7,9 @@
  * fair rates of its pairs of an origin and a destination, and the rates
  * are compared with those of the reference file of -a (one rate per line,
  * in the order of MMCFMaxMinSolver::get_rates()), computed by some other
- * code; the number of Linear Programs and the iterations of the inner
- * Solver are printed. A Solver whose inner
- * Solver is not in this build is skipped.
+ * code; the number of Linear Programs, the iterations of the inner
+ * Solver and the wall-clock time of compute() are printed. A Solver whose
+ * inner Solver is not in this build is skipped.
  *
  * Usage:
  *
@@ -45,6 +45,7 @@ import smspp.mmcfblock;
 #include "BlockSolverConfig.h"
 #endif
 
+#include <chrono>
 #include <cmath>
 #include <fstream>
 #include <iomanip>
@@ -142,7 +143,10 @@ int main( int argc , char ** argv )
    ++i;
    continue;
    }
+  const auto start = std::chrono::steady_clock::now();
   const int st = mms->compute();
+  const std::chrono::duration< double > time =
+   std::chrono::steady_clock::now() - start;
   if( ( st == Solver::kError ) && ( ! mms->get_inner_Solver() ) ) {
    std::cout << filename << " | Solver " << i << ": no inner Solver of "
              << mms->get_str_par( MMCFMaxMinSolver::strInnerBSC )
@@ -167,12 +171,15 @@ int main( int argc , char ** argv )
    }
   ok &= same;
   std::cout << filename << " | Solver " << i << " (intSearch "
-            << mms->get_int_par( MMCFMaxMinSolver::intSearch ) << ", "
+            << mms->get_int_par( MMCFMaxMinSolver::intSearch )
+            << ", intScratch "
+            << mms->get_int_par( MMCFMaxMinSolver::intScratch ) << ", "
             << mms->get_str_par( MMCFMaxMinSolver::strInnerBSC )
             << "): status " << st << ", " << mms->get_num_LP() << " LP, "
             << mms->get_levels().size() << " linear steps, "
             << mms->get_elapsed_iterations() << " iterations, "
-            << "max error " << err << " -> " << ( same ? "OK" : "KO" )
+            << "max error " << err << ", time " << time.count() << " s -> "
+            << ( same ? "OK" : "KO" )
             << std::endl;
   ++i;
   }
