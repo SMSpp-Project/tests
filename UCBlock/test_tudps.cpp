@@ -406,6 +406,8 @@ struct Reading {
  int rtrn = Solver::kError;       // what compute() returned
  bool hs = false;                 // whether it has a solution
  double fo = 0;                   // the value of the solution, if any
+ double lb = 0;                   // its lower bound: fo, or less if the
+                                  // Solver stopped before closing its gap
  };
 
 /*--------------------------------------------------------------------------*/
@@ -428,6 +430,25 @@ static std::string token( bool hs , int rtrn , double fo )
 double cmp_tol = 1e-4;   // relative tolerance of the comparison of the optima
 bool chk_feas = false;   // the schedule of each other Solver must satisfy the
                          // rows of the formulation of the copy
+
+/*--------------------------------------------------------------------------*/
+
+// true if the optimum can be what both @p a and @p b say, i.e., if the
+// intervals [ lb , fo ] of the two meet up to the tolerance of the
+// comparison: the two values are the same when both have closed their gap,
+// and fo is +INF for a Solver that stopped before finding a solution
+
+static bool agree( const Reading & a , const Reading & b )
+{
+ if( ( a.lb == a.fo ) && ( b.lb == b.fo ) )
+  return( rel_close( a.fo , b.fo , cmp_tol ) );
+ double sc = 1;
+ for( const double v : { a.lb , a.fo , b.lb , b.fo } )
+  if( std::isfinite( v ) )
+   sc = std::max( sc , std::abs( v ) );
+ sc *= cmp_tol;
+ return( ( a.lb <= b.fo + sc ) && ( b.lb <= a.fo + sc ) );
+ }
 
 /*--------------------------------------------------------------------------*/
 
@@ -553,7 +574,15 @@ static bool SolveAll( const std::vector< std::string > & names ,
                    && ( rtrn1st != Solver::kInfeasible ) )
                  || ( rtrn1st == Solver::kLowPrecision ) );
   double fo1st = Slvr1->get_var_value();
-  rd = { t1 , rtrn1st , hs1st , fo1st };
+  rd = { t1 , rtrn1st , hs1st , fo1st , fo1st };
+  if( rtrn1st != Solver::kOK ) {
+   const double lb = Slvr1->get_lb();
+   if( std::isfinite( lb ) && ( lb < fo1st ) )
+    rd.lb = lb;
+   else
+    if( ! std::isfinite( fo1st ) )
+     rd.lb = -INF;  // neither a solution nor a bound
+   }
   #if( ( LOG_LEVEL > 1 ) || ( CHECK_SOLUTIONS > 0 ) )
    if( hs1st ) {
     if( ! Slvr1->has_var_solution() ) {
@@ -694,12 +723,7 @@ static bool SolveAll( const std::vector< std::string > & names ,
    // the optimum is in [ lo1st , fo1st ], lo1st being the lower bound of
    // the 1st Solver when it stopped before closing its gap (e.g., on a
    // time limit); the other Solver must give a value in that interval
-   double lo1st = fo1st;
-   if( rtrn1st != Solver::kOK ) {
-    const double lb = Slvr1->get_lb();
-    if( std::isfinite( lb ) && ( lb < fo1st ) )
-     lo1st = lb;
-    }
+   const double lo1st = rd.lb;
    const double sc = cmp_tol * std::max( { double( 1 ) , std::abs( fo1st ) ,
                                            std::abs( fo2nd ) } );
    if( hs1st && hs2nd && std::isfinite( fo2nd ) &&
@@ -1246,7 +1270,10 @@ static void change_linear_costs( CostChange chg )
 // compares what the 1st Solver gave on each copy of the unit, i.e., the
 // formulations with each other: they are the same unit, hence they must have
 // the same optimum, up to the tolerance with which the Solver of each copy
-// are compared [see SolveAll()], or be all infeasible or all unbounded
+// are compared [see SolveAll()], or be all infeasible or all unbounded; a
+// 1st Solver that stopped before closing its gap (e.g., on a time limit)
+// only gives an interval [ lb , fo ], which must contain the optimum of the
+// others [see agree()]
 
 static bool CrossCheck( const std::vector< Reading > & rd )
 {
@@ -1267,7 +1294,7 @@ static bool CrossCheck( const std::vector< Reading > & rd )
  if( all_hs ) {
   ok = true;
   for( const auto & r : rd )
-   if( ! rel_close( r.fo , rd.front().fo , cmp_tol ) )
+   if( ! agree( r , rd.front() ) )
     ok = false;
   if( ok )
    verdict = "OK(f)";
@@ -1324,7 +1351,7 @@ static bool SolveCopies( double ref =
 
  if( ! std::isnan( ref ) )
   for( std::size_t k = 0 ; k < rd.size() ; ++k )
-   if( ! ( rd[ k ].hs && rel_close( rd[ k ].fo , ref , cmp_tol ) ) ) {
+   if( ! ( rd[ k ].hs && agree( rd[ k ] , { 0 , 0 , true , ref , ref } ) ) ) {
     std::cerr << "Error: " << formulations[ k ].name << " S0 gives "
 	      << token( rd[ k ].hs , rd[ k ].rtrn , rd[ k ].fo )
 	      << " but the optimum of the instance is " << fmt_obj( ref )

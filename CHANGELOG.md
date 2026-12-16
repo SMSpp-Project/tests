@@ -16,6 +16,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `batch-trots` by MOSEK with 8 threads on the primal form of the problem
   (`HQPBSCfg-trots-cone.txt`, `InnerBSCfg-mosek-trots-cone.txt`,
   `MOSEKCfg-trots-cone.txt`) and each level scaled by `intLevelScale 2`
+
+- the battery `batch-nuclear` of `TUDPS_test` also compares, outside CI and
+  once per unit with the operating rules, the compact formulations of the rules
+  of `NuclearUnitBlock` with the default one (`NUBForm-rules.txt`: F1T, F0, F2
+  and its variants, F3a, F3b, F4, on the T formulation without Perspective
+  Cuts, and F2 on the SUSD formulation with the caps of the runs by the reach
+  of the rules, `NUBCfg-SUSD-F2-RC.txt`; F2 with the coupled rows of the
+  stability, with the starts and the ends continuous, with the automaton of
+  the modulations and with the perspective cuts on the cases of the move,
+  and the formulation of Jenkins et al., `NUBCfg-T-F2-CS.txt`,
+  `NUBCfg-T-F2-CB.txt`, `NUBCfg-T-F2A.txt`, `NUBCfg-T-PC-F2-CP.txt`,
+  `NUBCfg-T-JZ.txt`, with the codes of the formulation of
+  `NuclearUnitBlock` in the bits 8-11), and on the first unit of each
+  family the flows on the label graph of the rules (`NUBForm-graph.txt`),
+  whose `:MILPSolver` stops at 300 seconds (`BSCfg-nuc-lim.txt`), the
+  `:MILPSolver` of a single unit being written once in `MILPCfg-NUB.txt`;
+  `TUDPS_test` compares the copies of the unit as `SolveAll()` compares
+  the Solver of one, a copy whose 1st Solver stops before closing its gap
+  giving the interval between its bound and its value, which must contain
+  the optimum of the others
+
+- `UCBlock/BlockCopySolver`, a `Solver` of the testers that solves a copy of
+  its `Block` in the formulation of a `BlockConfig` of its own, so that the
+  formulations can be compared in one run as further `Solver` of one
+  `BlockSolverConfig`, each with its own time; it is built with
+  `TUDPS_test`
+
+- `UCBlock/BSCfg-nuc.txt` attaches as the 6th Solver the
+  `NuclearUnitExtDPSolver` that bounds its states also by the cost-to-go
+  per label (`intWCtg` 2, `NUEDPCfg-wctg2.txt`), so that `batch-nuclear`
+  and `batch-edf` compare it with the others
+
 - `HQPBlock`: the 4th `HQPSolver` of `HQPBSCfg-trots-lazy.txt`, MOSEK with
   8 threads and tolerances `1e-6` (`InnerBSCfg-mosek-trots.txt`,
   `MOSEKCfg-trots.txt`) as the single inner Solver, with which
@@ -469,6 +501,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `UCBlock/BSCfg-nuc-lim.txt` attaches the Solver of `BSCfg-nuc.txt`, the
+  6th one included, its `:MILPSolver` being that of `MILPCfg-NUB.txt` with
+  the time limit of 300 seconds
+
 - `HQPBlock/batches/batch-trots` loads each case of TROTS once for each
   formulation of `HQPForms-trots.txt`, all the hard rows in the model or
   the linear ones lazy (`HQPBCfg-trots-lazy.txt`, whose `HQPSolver` of
@@ -610,6 +646,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the stages solved in parallel by `SDDPSolver` (`batches-sddp/batch-man0euvre`
   with the Lagrangian), HiGHS left to its default started half the cores in
   each of them, and the process ended in `std::terminate`
+
+- `InvestmentBlock/UCBSCfg-sddp-LD.txt` gives the Bundle of the Lagrangian
+  dual a positive `dbltStar`: with the absolute threshold of the residual
+  as the only stopping test, near the optimum the noise of the oracle kept
+  it in null steps, up to the 10000 iterations of a call in
+  `batches-sddp/batch-man0euvre`
 
 - `TSSB_test -b` solves again the two-stage Benders form of the instance
   also when it is a `MultiStageStochasticBlock`, as `batch-pypsa-modular`
