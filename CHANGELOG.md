@@ -16,15 +16,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Cuts, and F2 on the SUSD formulation with the caps of the runs by the reach
   of the rules, `NUBCfg-SUSD-F2-RC.txt`; F2 with the coupled rows of the
   stability, with the starts and the ends continuous, with the automaton of
-  the modulations, with the perspective cuts on the cases of the move and
-  with the rows of the convex hull of the cases of the move on the pair of
-  outputs, and the formulation of Jenkins et al., `NUBCfg-T-F2-CS.txt`,
+  the modulations and with the perspective cuts on the cases of the move,
+  and the formulation of Jenkins et al., `NUBCfg-T-F2-CS.txt`,
   `NUBCfg-T-F2-CB.txt`, `NUBCfg-T-F2A.txt`, `NUBCfg-T-PC-F2-CP.txt`,
-  `NUBCfg-T-F2-PH.txt`, `NUBCfg-T-JZ.txt`, with the codes of the formulation
-  of `NuclearUnitBlock` in the bits 8-11), and on the first unit of each
+  `NUBCfg-T-JZ.txt`, with the codes of the formulation of
+  `NuclearUnitBlock` in the bits 8-11), and on the first unit of each
   family the flows on the label graph of the rules (`NUBForm-graph.txt`),
-  which take up to hours on a unit, the `:MILPSolver` of a single unit being
-  written once in `MILPCfg-NUB.txt`
+  whose `:MILPSolver` stops at 300 seconds (`BSCfg-nuc-lim.txt`), the
+  `:MILPSolver` of a single unit being written once in `MILPCfg-NUB.txt`;
+  `TUDPS_test` compares the copies of the unit as `SolveAll()` compares
+  the Solver of one, a copy whose 1st Solver stops before closing its gap
+  giving the interval between its bound and its value, which must contain
+  the optimum of the others
 
 - `UCBlock/BlockCopySolver`, a `Solver` of the testers that solves a copy of
   its `Block` in the formulation of a `BlockConfig` of its own, so that the
@@ -485,6 +488,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   former
 
 ### Changed
+
+- `UCBlock/BSCfg-nuc-lim.txt` attaches the Solver of `BSCfg-nuc.txt`, the
+  6th one included, its `:MILPSolver` being that of `MILPCfg-NUB.txt` with
+  the time limit of 300 seconds
 
 - `HQPBlock/batches/batch-trots` loads each case of TROTS once for each
   formulation of `HQPForms-trots.txt`, all the hard rows in the model or

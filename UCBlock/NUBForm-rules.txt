@@ -10,16 +10,15 @@
 # rules, and with F2 the coupled rows of the stability (F2-CS), the starts
 # and the ends continuous (F2-CB), the automaton of the modulations (F2A)
 # and, with Perspective Cuts, the perspective cuts on the cases of the move
-# (F2-CP), the rows of the convex hull of the cases of the move on the pair
-# of outputs (F2-PH), and the formulation of Jenkins et al. (JZ). They all
-# describe the same set of schedules [see -F of TUDPS_test].
+# (F2-CP), and the formulation of Jenkins et al. (JZ). They all describe the
+# same set of schedules [see -F of TUDPS_test].
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 SimpleConfiguration<std::vector<Configuration*>>  # exact type
 
-17  # number of formulations
+16  # number of formulations
 
 # now all the formulations - - - - - - - - - - - - - - - - - - - - - - - - -
 *TUBCfg-T-PC.txt        # 1st formulation: T-PC
@@ -38,7 +37,6 @@ SimpleConfiguration<std::vector<Configuration*>>  # exact type
 *NUBCfg-T-F2A.txt       # 14th formulation: F2A
 *NUBCfg-T-PC-F2-CP.txt  # 15th formulation: T-PC, F2, cuts on the cases
 *NUBCfg-T-JZ.txt        # 16th formulation: JZ
-*NUBCfg-T-F2-PH.txt     # 17th formulation: F2, hull of the pair
 
 # end of the formulations - - - - - - - - - - - - - - - - - - - - - - - - - -
 

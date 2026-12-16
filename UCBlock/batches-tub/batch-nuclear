@@ -8,9 +8,9 @@
 # reference), the NuclearUnitExtDPSolver (2nd), the NuclearUnitDPSolver,
 # serial (3rd), on 4 threads (4th) and by the bounds (5th), and the
 # NuclearUnitExtDPSolver with the cost-to-go per label (6th), of
-# BSCfg-nuc.txt and comparing them. A NuclearUnitBlock is-a ThermalUnitBlock, so the same
-# tester drives it; the nuclear DP solvers only differ in the
-# BlockSolverConfig of this directory.
+# BSCfg-nuc.txt and comparing them. A NuclearUnitBlock is-a
+# ThermalUnitBlock, so the same tester drives it; the nuclear DP solvers
+# only differ in the BlockSolverConfig of this directory.
 #
 # Two sets of instances are run. The first one (singlebus-nuclear) has the
 # modulations of a single instant, i.e., the original model of the class. The
@@ -33,9 +33,19 @@
 # forms of the rules); outside CI, each unit with the operating rules is
 # also solved once with the compact formulations of the rules of
 # NUBForm-rules.txt, and the first unit of the first seed of each family
-# once with the flows on the label graph of NUBForm-graph.txt, which take
-# up to hours on a unit. In CI only the first unit of the first seed of
-# each family is run.
+# once with the flows on the label graph of NUBForm-graph.txt. Their MILP
+# grows with the labels: on the unit of e3, whose deep decreases multiply
+# them, F5 has 28000 rows and 13000 columns, closed in about 4 minutes, and
+# F6 106000 rows and 49000 columns, whose continuous relaxation at the root
+# (a QP, by the quadratic cost, which the MILP solver only solves by the
+# dual simplex) is not solved in 15 minutes, which held the battery for
+# hours. The flows are therefore solved by the Solver of BSCfg-nuc-lim.txt,
+# whose :MILPSolver stops at 300 seconds, and a copy that stops there
+# passes if the interval between its bound and its value contains the
+# optimum of the reference and the values of the dynamic programs on it,
+# so that the battery ends in bounded time and checks the flows as far as
+# their MILP goes. In CI only the first unit of the first seed of each
+# family is run.
 
 # shared CLI/run helpers - - - - - - - - - - - - - - - - - - - - - - - - - -
 source "$(dirname "$0")/../../batch_common.sh"
