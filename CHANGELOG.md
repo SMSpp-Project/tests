@@ -511,6 +511,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `MMCFBlock/LDCfg.txt` caps t at `dbltMaior` 1e8 instead of 1e6: with the
   structural scaling 34 of the 132 Mnetgen instances ended with t at 1e6,
   none does at 1e8, and the median of the iterations goes from 36 to 34
+- `MMCFBlock/MMFLDBSCfg.txt`, which reads `LDCfg.txt`, sets `dblNZEps`
+  1e-6, `dbltMaior` 1e12 and `intMetricUpd` 0: with the rows of the rates
+  scaled by their demands, the `dblNZEps` 1e-4 of `LDCfg.txt` let the
+  bundle stop at levels off by up to 1e-5, which froze the commodities at
+  wrong rates on 5 of the 12 instances of `batch-mmf`; on those with
+  several destinations per commodity, whose oracles are inexact, the noise
+  reductions need t up to 1e12; and a metric learned on one Linear Program
+  slowed down the next one by up to 2000 iterations
 
 - `BDSMCfg-INV.txt` of `TwoStageStochasticBlock` sets `intCertBound` 1 of
   `BundleSolver`, i.e., the master goes on until the lower bound that the
