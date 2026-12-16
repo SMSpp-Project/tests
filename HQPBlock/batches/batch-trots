@@ -18,9 +18,11 @@
 # the AbstractBlock (tools/trots2nc4.py --weighted), compared with each
 # other and with the value of the solution of TROTS. The
 # cases are those of the variable TROTS_CASES (default Protons_04, the
-# smallest one), each converted by tools/trots2nc4.py of HQPBlock, the
-# constraints and x >= 0 as hard rows; the MAT file of a case is taken out
-# of Protons.zip of TROTS (2.3 GB, downloaded from Zenodo the first time),
+# smallest one; TROTS_CASES=cover gives those of the variable cover, of
+# different sizes and protocols), each converted by tools/trots2nc4.py of
+# HQPBlock, the constraints and x >= 0 as hard rows; the MAT file of a case
+# is taken out of the zip of its protocol in TROTS (e.g., Protons.zip, 2.3
+# GB, Head-and-Neck.zip, 7 GB, downloaded from Zenodo the first time),
 # and the file and the instances are kept in the directory TROTS_DIR
 # (default trots, in the test directory). The converter needs Python 3 with
 # numpy, scipy, h5py and netCDF4 (PYTHON, default python3).
@@ -43,15 +45,21 @@ parse_batch_args "$@"
 
 dir="${TROTS_DIR:-trots}"
 py="${PYTHON:-python3}"
-zip="${dir}/Protons.zip"
-url="https://zenodo.org/records/2708302/files/Protons.zip?download=1"
 conv=../../HQPBlock/tools/trots2nc4.py
 
 mkdir -p "${dir}" || exit 1
 
 # each case, downloaded and converted if it is not there - - - - - - - - - -
 
-for c in ${TROTS_CASES:-Protons_04}; do
+# cases of different sizes and protocols, run with TROTS_CASES=cover
+cover="Protons_04 Protons_08 Protons_06 Head-and-Neck_05 Head-and-Neck_02
+  Prostate_VMAT_107 Prostate_VMAT_305"
+cases="${TROTS_CASES:-Protons_04}"
+[ "${cases}" = cover ] && cases="${cover}"
+
+for c in ${cases}; do
+  zip="${dir}/${c%_*}.zip"
+  url="https://zenodo.org/records/2708302/files/${c%_*}.zip?download=1"
   nc4="${dir}/${c}.nc4"
   ws="${dir}/${c}-weighted.nc4"
   if [ ! -e "${dir}/${c}.mat" ] && { [ ! -e "${nc4}" ] || [ ! -e "${ws}" ]; }
@@ -69,8 +77,14 @@ zipfile.ZipFile(sys.argv[1]).extract(sys.argv[2], sys.argv[3])' \
     out="${nc4}"
     [ -n "${opt}" ] && out="${ws}"
     if [ ! -e "${out}" ]; then
-      "${py}" "${conv}" ${opt} "${dir}/${c}.mat" "${out}.part" &&
-        mv "${out}.part" "${out}" || { echo "cannot convert ${c}"; exit 1; }
+      if ! "${py}" "${conv}" ${opt} "${dir}/${c}.mat" "${out}.part"; then
+        rm -f "${out}.part"
+        # the weighted sum is refused if it has nonlinear objectives
+        [ -n "${opt}" ] && { echo "no weighted sum of ${c}"; continue; }
+        echo "cannot convert ${c}"
+        exit 1
+      fi
+      mv "${out}.part" "${out}"
     fi
     if [ -n "${opt}" ]; then
       run_test "$exe" -S "$par" "${out}"

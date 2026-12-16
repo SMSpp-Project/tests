@@ -20,6 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   8 threads and tolerances `1e-6` (`InnerBSCfg-mosek-trots.txt`,
   `MOSEKCfg-trots.txt`) as the single inner Solver, with which
   `Head-and-Neck_05` of TROTS is solved
+- `HQPBlock`: `batch-trots` takes the cases of any protocol of TROTS out of
+  the zip of the protocol, and `TROTS_CASES=cover` gives 7 cases of
+  different sizes (proton, head-and-neck and prostate VMAT ones); a weighted
+  sum that `trots2nc4.py` refuses (nonlinear objectives) is skipped
 - the battery `batches-tub/batch-edf` of the suite `UCBlock`: the test
   `Block`s of the nuclear unit of EDF (`1UC_Data/edf` in the data of
   `UCBlock`), each solved on the formulations of `NUBForm.txt` by the

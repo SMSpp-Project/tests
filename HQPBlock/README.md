@@ -227,9 +227,12 @@ The batteries are:
   and the iterations of that step are printed (not compared, since a step
   may need no more than one iteration per level even from scratch);
 
-- `batches/batch-trots`, the proton cases of TROTS, the Radiotherapy
-  Optimisation Test Set (`Protons_04` unless `TROTS_CASES` lists others),
-  taken out of `Protons.zip`, downloaded from Zenodo the first time, and
+- `batches/batch-trots`, the cases of TROTS, the Radiotherapy
+  Optimisation Test Set (`Protons_04` unless `TROTS_CASES` lists others;
+  `TROTS_CASES=cover` gives 7 proton, head-and-neck and prostate cases of
+  different sizes, those that `trots2nc4.py` converts), taken out of the
+  zip of their protocol (e.g., `Protons.zip`), downloaded from Zenodo the
+  first time, and
   converted by `tools/trots2nc4.py` of HQPBlock, with the constraints of
   the case as hard rows, in the directory `TROTS_DIR` (default `trots`);
   the `HQPBlock` is loaded once for each formulation of
@@ -255,7 +258,8 @@ The batteries are:
   the hard rows of the data are checked at the solution of each to `1e-3`
   (`HQPBCfg-trots.txt`); the weighted sum of the objectives of the
   case, of which the solution of TROTS is the optimum, is also converted
-  (`trots2nc4.py --weighted`) and solved by MOSEK and Gurobi
+  (`trots2nc4.py --weighted`, which refuses it if it has nonlinear
+  objectives) and solved by MOSEK and Gurobi
   (`AbstractBSCfg-trots.txt`). A case takes hours and some 25 GB of
   memory, hence the battery is run by hand and is not among the tests of
   the suite.
