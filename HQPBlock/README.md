@@ -235,7 +235,9 @@ The batteries are:
   (`InnerBSCfg-mosek-tol8.txt`) or Gurobi (`InnerBSCfg-gurobi.txt`) as
   inner Solvers, one for each level or one for all of them, and the linear
   hard rows lazy (`HQPBCfg-trots-lazy.txt`, those with a single nonzero
-  as bounds, the rows violated by more than `1e-4` entering the model),
+  as bounds, the rows violated by more than `1e-4` entering the model,
+  the cuts of the nonlinear ones separated at `1e-7` relative to the
+  scale of the row),
   with those of `HQPBSCfg-trots-lazy.txt`, whose inner Solvers (MOSEK, and
   the barrier of Gurobi on the dual of `InnerBSCfg-gurobi-bar-cuts.txt`,
   and MOSEK with 8 threads and tolerances `1e-6` of

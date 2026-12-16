@@ -7,10 +7,14 @@
 # the model at each separation, and those with a single nonzero (x >= 0,
 # t >= 0) as bounds, always in it [see
 # HQPBlock::generate_abstract_constraints() and
-# HQPBlock::generate_dynamic_constraints()]; 1e-4 Gy is far below the
-# 1e-3 of the check of the hard rows at the solution, while less is of the
+# HQPBlock::generate_dynamic_constraints()]; 1e-4 is far below the 1e-3
+# of the check of the hard rows at the solution, while less is of the
 # order of the accuracy of the interior point methods, which then add a
-# few rows at a time for ever.
+# few rows at a time for ever. The cuts of the nonlinear hard rows (the
+# epigraphs of the sum-exp and p-norm objectives, whose right-hand side is
+# 0) are separated at 1e-7 relative to the scale of the row, which
+# 1e-4 would leave to a value of a level of 1e-4 (e.g., the LTCP of
+# Head-and-Neck_05) an error of the order of the value itself.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -19,8 +23,9 @@
 
 2  # the number of slots that change
 
-static_constraints   SimpleConfiguration<std::pair<int,int>>  6 1000
-dynamic_constraints  SimpleConfiguration<double>  1e-4
+static_constraints  SimpleConfiguration<std::pair<int,int>>  6 1000
+dynamic_constraints  SimpleConfiguration<std::vector<double>>
+                     5 1e-7 0 1 0 1e-4
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - END HQPBCfg-trots-lazy.txt  - - - - - - - - - - - -
