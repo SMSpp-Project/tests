@@ -5,8 +5,11 @@
 # nonlinear hard rows are cones (the formulation F2 of HQPForms-trots.txt):
 # the 4th HQPSolver of HQPBSCfg-trots-lazy.txt alone, MOSEK with 8 threads
 # and tolerances 1e-6 (InnerBSCfg-mosek-trots.txt) as the single inner
-# Solver, which takes the cones and separates the lazy rows; Gurobi does
-# not take the cones.
+# Solver, which takes the cones and separates the lazy rows, on the primal
+# form of the problem (InnerBSCfg-mosek-trots-cone.txt), and the
+# Objective of each level scaled to about 1 by its estimate at the
+# solution of the previous one (intLevelScale 2); Gurobi does not take the
+# cones.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -27,10 +30,11 @@ HQPSolver  # 1st: MOSEK, 8 threads, one inner Solver
 
 1  # f_diff == 1 ==> only the entries below are changed
 
-1  # number of integer parameters
+2  # number of integer parameters
 
 # now all the integer parameters
-intOneInner  1  # one inner Solver for all the levels
+intOneInner    1  # one inner Solver for all the levels
+intLevelScale  2  # each level solved at value about 1
 
 0  # number of double parameters
 
@@ -40,7 +44,7 @@ intOneInner  1  # one inner Solver for all the levels
 1  # number of string parameters
 
 # now all the string parameters
-strInnerBSC  InnerBSCfg-mosek-trots.txt     # the inner Solver
+strInnerBSC  InnerBSCfg-mosek-trots-cone.txt  # the inner Solver
 
 0  # number of vector-of-int parameters
 

@@ -247,8 +247,11 @@ The batteries are:
   `InnerBSCfg-mosek-trots.txt`, the setting that solves the larger cases,
   e.g., `Head-and-Neck_05`) separate them after each solve, and the
   latter also with the nonlinear hard rows as cones
-  (`HQPBCfg-trots-cone.txt`, `HQPBSCfg-trots-cone.txt`); all are
-  compared with each other, and
+  (`HQPBCfg-trots-cone.txt`, `HQPBSCfg-trots-cone.txt`), MOSEK there
+  working on the primal form of the problem (`MOSEKCfg-trots-cone.txt`),
+  on which the exponential cones of the sum-exp rows do not stall it, and
+  each level scaled by `intLevelScale 2`; all are compared with each
+  other, and
   the hard rows of the data are checked at the solution of each to `1e-3`
   (`HQPBCfg-trots.txt`); the weighted sum of the objectives of the
   case, of which the solution of TROTS is the optimum, is also converted
