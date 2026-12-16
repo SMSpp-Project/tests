@@ -13,9 +13,7 @@
 # of LDCfg.txt is tightened to the levels, which the freezing has to tell
 # apart well within the 1e-4 of dblNZEps there; t may grow up to 1e12, the
 # 1e6 of the rows not scaled times the square of a demand, for the noise
-# reductions of the oracles of the commodities with several destinations,
-# and the metric is not updated, as one learned on a Linear Program slows
-# down the next one
+# reductions of the oracles of the commodities with several destinations
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -40,7 +38,7 @@ LagrangianDualSolver
 
 1  # f_diff == 1 ==> only the entries listed below are changed
 
-8  # number of integer parameters
+7  # number of integer parameters
 
 # now all the integer parameters
 int_InnerS_WVarSCfg 0  # use first Configuration in the "cache"
@@ -50,7 +48,6 @@ intRecursive        1  # the components are the leaves
 intDoEasy           7  # easy components, with their duals
 intRstAlg           2  # the bundle kept across compute()
 intLogVerb          0  # log verbosity of main Bundle algorithm
-intMetricUpd        0  # the metric of the bundle not updated
 
 3  # number of double parameters
 
