@@ -1,13 +1,14 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - BSCfg-nuc.txt - - - - - - - - - - - - - - - -
 #
-# BlockSolverConfig that attaches, to a (single-TUB) NuclearUnitBlock,
-# a :MILPSolver as the 1st (reference) Solver, the EXT DP solver
-# (NuclearUnitExtDPSolver) as the 2nd Solver and the DP over the
-# on-intervals (NuclearUnitDPSolver) as the 3rd, serial, the 4th, with its
-# economic dispatches on 4 threads, and the 5th, by the bounds of
-# intBoundPrune, so the batch compares the nuclear DPs against the MILP on
-# the T+PC formulation.
+# BlockSolverConfig that attaches to a single NuclearUnitBlock the
+# :MILPSolver as the 1st (reference) Solver, NuclearUnitExtDPSolver as the
+# 2nd one and the DP over the on-intervals (NuclearUnitDPSolver) as the 3rd,
+# serial, the 4th, with its economic dispatches on 4 threads, and the 5th,
+# by the bounds of intBoundPrune, and NuclearUnitExtDPSolver again as the
+# 6th, which bounds its states also by the cost-to-go per label (intWCtg 2),
+# so that TUDPS_test compares the dynamic programs with the MILP in the
+# formulation of the BlockConfig of the unit (e.g., T with Perspective Cuts)
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -16,105 +17,28 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one
 
-5  # number of (the names of) Solver in this BlockSolverConfig
-# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
-#CPXMILPSolver                  # name of 1st Solver
-GRBMILPSolver                   # name of 1st Solver
-#SCIPMILPSolver                 # name of 1st Solver
-#HiGHSMILPSolver                # name of 1st Solver
-NuclearUnitExtDPSolver          # name of 2nd Solver
-NuclearUnitDPSolver             # name of 3rd Solver
-NuclearUnitDPSolver             # name of 4th Solver
-NuclearUnitDPSolver             # name of 5th Solver
+6  # number of (the names of) Solver in this BlockSolverConfig
 
-5  # number of ComputeConfig in this BlockSolverConfig
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+#CPXMILPSolver         # name of 1st Solver
+GRBMILPSolver          # name of 1st Solver
+#SCIPMILPSolver        # name of 1st Solver
+#HiGHSMILPSolver       # name of 1st Solver
+NuclearUnitExtDPSolver # name of 2nd Solver
+NuclearUnitDPSolver    # name of 3rd Solver
+NuclearUnitDPSolver    # name of 4th Solver
+NuclearUnitDPSolver    # name of 5th Solver
+NuclearUnitExtDPSolver # name of 6th Solver
+
+6  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig
 # 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# this is the ComputeConfig of GRBMILPSolver
-
-ComputeConfig # exact type of the ComputeConfig object
-
-1  # f_diff == 0 ==> all non-provided parameters are set to the default value
-   # f_diff == 1 ==> all non-provided parameters are not changed
-
-3  # number of integer parameters
-
-# now all the integer parameters
-intLogVerb      0 # log verbosity of the MILPSolver
-intRelaxIntVars 0 # nonzero if the continuous relaxation is solved
-intCutSepPar    7 # separate user cuts + lazy constraints (needed by P/C)
-
-0  # number of double parameters
-
-# now all the double parameters
-# [none]
-
-## All specific HiGHS parameter
-#primal_feasibility_tolerance 1e-9
-
-0  # number of string parameters
-
-# now all the string parameters
-#strOutputFile  1tub.lp
-
-0  # number of vector-of-int parameters
-
-# now all the vector-of-int parameters
-# [none]
-
-0  # number of vector-of-double parameters
-
-# now all the vector-of-double parameters
-# [none]
-
-0  # number of vector-of-string parameters
-
-# now all the vector-of-string parameters
-# [none]
-
-# pointer to the "extra" Configuration
-*  # [none]
+*MILPCfg-NUB.txt
 
 # 2nd ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# this is the ComputeConfig of NuclearUnitExtDPSolver
+# NuclearUnitExtDPSolver has none
 
-ComputeConfig # exact type of the ComputeConfig object
-
-1  # f_diff == 0 ==> all non-provided parameters are set to the default value
-   # f_diff == 1 ==> all non-provided parameters are not changed
-
-0  # number of integer parameters
-
-# now all the integer parameters
-# [none]
-
-0  # number of double parameters
-
-# now all the double parameters
-# [none]
-
-0  # number of string parameters
-
-# now all the string parameters
-# [none]
-
-0  # number of vector-of-int parameters
-
-# now all the vector-of-int parameters
-# [none]
-
-0  # number of vector-of-double parameters
-
-# now all the vector-of-double parameters
-# [none]
-
-0  # number of vector-of-string parameters
-
-# now all the vector-of-string parameters
-# [none]
-
-# pointer to the "extra" Configuration
 *  # [none]
 
 # 3rd ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -132,7 +56,13 @@ ComputeConfig # exact type of the ComputeConfig object
 
 *NUDPCfg-bnd.txt
 
-# end of 5th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+# 6th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of NuclearUnitExtDPSolver, by the cost-to-go per
+# label
+
+*NUEDPCfg-wctg2.txt
+
+# end of 6th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

@@ -1,0 +1,20 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - HQPBCfg-cuts-turbo.txt  - - - - - - - - - - - - -
+#
+# The BlockConfig of the HQPBlock of the formulation F6 of
+# HQPForms-conic.txt: the initial cuts of HQPBCfg-cuts-init.txt and the
+# two cuts at each separation of HQPBCfg-cuts-multi.txt.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+
+*HQPBCfg-cuts-init.txt +
+
+1  # the number of slots that change
+
+dynamic_constraints  SimpleConfiguration<std::vector<double>>  3 1e-6 3 2
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - END HQPBCfg-cuts-turbo.txt  - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

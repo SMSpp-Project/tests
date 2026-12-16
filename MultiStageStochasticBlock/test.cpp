@@ -158,7 +158,7 @@ int main( int argc , char ** argv )
   };
  // -b, the nested Benders form [see
  // MultiStageStochasticBlock::get_Benders_form()]
- add_Benders_form_option( t );
+ add_Benders_form_option( t , true );
 
  return( stochastic_test( argc , argv , t ) );
  }

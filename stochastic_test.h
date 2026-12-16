@@ -95,10 +95,14 @@ int stochastic_test( int argc , char ** argv , StochasticTester & t );
  * TwoStageStochasticBlock::get_Benders_form()], rather than to the Block
  * itself: the two describe the same problem, but a Solver that keeps the
  * here-and-now Variable in a master of its own needs them in a single copy
- * in the root, which the extensive form on file does not have. The form is
- * given back to the Block before both are deleted. */
+ * in the root, which the extensive form on file does not have. If
+ * \p nested, the form is the one of the class of the Block read (the
+ * nested one of a MultiStageStochasticBlock), else it is always the
+ * two-stage one of TwoStageStochasticBlock, whose subproblems have no
+ * Variable of their own above the leaves. The form is given back to the
+ * Block before both are deleted. */
 
-void add_Benders_form_option( StochasticTester & t );
+void add_Benders_form_option( StochasticTester & t , bool nested );
 
 }  // end( namespace SMSpp_di_unipi_it )
 

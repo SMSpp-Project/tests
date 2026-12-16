@@ -5,8 +5,9 @@
  * Main for testing TwoStageStochasticBlock.
  *
  * The common part is that of every stochastic Block [see stochastic_test.h],
- * with -b, which attaches the Solver to the Benders form of the instance
- * [see add_Benders_form_option()].
+ * with -b, which attaches the Solver to the two-stage Benders form of the
+ * instance, also when it is a MultiStageStochasticBlock [see
+ * add_Benders_form_option()].
  *
  * \author Antonio Frangioni \n
  *         Dipartimento di Informatica \n
@@ -47,7 +48,7 @@ int main( int argc , char ** argv )
  t.is_one = []( Block * b ) {
   return( dynamic_cast< TwoStageStochasticBlock * >( b ) != nullptr );
   };
- add_Benders_form_option( t );
+ add_Benders_form_option( t , false );
 
  return( stochastic_test( argc , argv , t ) );
  }

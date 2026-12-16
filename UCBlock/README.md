@@ -180,6 +180,14 @@ run of the decomposition alone takes `TUBCfg-T.txt`, the plain `T`
 formulation, which gives the identical result much faster, the oracle having
 its own dynamic programme and making no use of the abstract one.
 
+## The test Blocks of the nuclear unit of EDF
+
+[`batches-tub/batch-edf`](batches-tub/batch-edf) runs `TUDPS_test` on the
+test `Block`s of the nuclear unit of EDF (`1UC_Data/edf` in the data of
+`UCBlock`), each the unit alone with the price signal of EDF in its
+`LinearTerm`, and gives with `-r` the optimum of each, the value of the
+output EDF expects; the 1st `:Solver` has to give it at the first solve.
+
 ## The scenarios of a unit commitment, and their reduction
 
 `UCScenarioGenerator` reads a unit commitment instance and writes a set of

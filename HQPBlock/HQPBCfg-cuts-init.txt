@@ -1,0 +1,21 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - HQPBCfg-cuts-init.txt - - - - - - - - - - - - - -
+#
+# The BlockConfig of the HQPBlock of the formulation F3 of
+# HQPForms-conic.txt: that of HQPBCfg-cuts.txt with 16 initial cuts of
+# each nonlinear hard row, e.g., a 16-gon tangent to a disk, within 1.9%
+# of it [see HQPBlock::generate_abstract_constraints()].
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+
+*HQPBCfg-cuts.txt +
+
+1  # the number of slots that change
+
+static_constraints  SimpleConfiguration<std::vector<int>>  3 1 0 16
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - END HQPBCfg-cuts-init.txt - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
