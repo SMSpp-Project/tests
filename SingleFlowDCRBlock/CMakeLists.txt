@@ -74,7 +74,7 @@ if (TARGET SMS++::SingleFlowDCRBlock)
     file(GLOB BATCH_FILES "${CMAKE_CURRENT_SOURCE_DIR}/batches/*")
     foreach (BATCH_FILE ${BATCH_FILES})
         # Long manual campaigns are launched explicitly.
-        if(BATCH_FILE MATCHES "/(batch-instances-rabax-overnight|batch-subsolver-gurobi-1t|batch-subsolver-rabax|batch-compare-new-sfdcr-gurobi)$")
+        if(BATCH_FILE MATCHES "/(batch-instances-rabax-overnight|batch-subsolver-gurobi-1t|batch-subsolver-rabax|batch-compare-new-sfdcr-gurobi|batch-rabax-only)$")
             continue()
         endif()
         # Remove the source directory prefix to get the batch name

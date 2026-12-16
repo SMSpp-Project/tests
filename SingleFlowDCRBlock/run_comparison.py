@@ -278,6 +278,17 @@ def accuracy_configuration(text, accuracy):
     return '\n'.join(lines) + '\n'
 
 
+def compare_selected(results, modes):
+    if set(modes)=={'dfs','bestfirst','gurobi'}:
+        return compare_three(results['dfs'],results['bestfirst'],results['gurobi'])
+    from itertools import combinations
+    pairs={a+'_vs_'+b:compare(results.get(a,{}),results.get(b,{})) for a,b in combinations(modes,2)}
+    for value in pairs.values():value.pop('speedup_gurobi_over_sfdcr',None)
+    return dict(all_closed=all(results.get(m,{}).get('closed',False) for m in modes),
+                bound_conflict=any(x['bound_conflict'] for x in pairs.values()),
+                uncertified_bound_conflict=any(x.get('uncertified_bound_conflict',False) for x in pairs.values()),
+                comparisons=pairs)
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--data', type=Path, default=PROJECT / 'SingleFlowDCRBlock/data/subsolver_comparison')
@@ -300,7 +311,9 @@ def main():
     ap.add_argument('--limit', type=int, default=0)
     ap.add_argument('--min-free-gb', type=float, default=2)
     ap.add_argument('--plan', action='store_true')
+    ap.add_argument('--solvers', nargs='+', choices=('dfs','bestfirst','gurobi'), default=['dfs','bestfirst','gurobi'])
     args = ap.parse_args()
+    solver_modes = tuple(dict.fromkeys(args.solvers))
     for key in ('accuracy', 'relaxation_accuracy'):
         value = getattr(args, key)
         if value is not None and (not math.isfinite(value) or value <= 0):
@@ -339,7 +352,7 @@ def main():
     if not paths:
         ap.error('no inputs selected')
     plan = dict(routing_model='single_simple_path', branching='two_arc_closures', instances=len(paths), jobs=args.jobs, trees=['DFS', 'BestFirst'],
-                solvers=['DFS', 'BestFirst', 'Gurobi'],
+                solvers=[{'dfs':'DFS','bestfirst':'BestFirst','gurobi':'Gurobi'}[m] for m in solver_modes],
                 scheduling='global quick pass, then refine unresolved SFDCR results; rotated order within each instance',
                 threads_per_solver=1, inherit_bounds=1, gurobi_seconds='unlimited',
                 gurobi_retry_overlays=[p.name for p in sorted((SUITE / 'compare').glob('Gurobi-retry-*.prm'))],
@@ -421,14 +434,15 @@ def main():
                'tests/SingleFlowDCRBlock/compare/scaled_dcr_model.h']
     write_json(run / 'metadata.json', dict(plan=plan, argv=os.sys.argv, data=str(data),
                fingerprints=fingerprints, source_sha256={k: digest(PROJECT / k) for k in sources}))
-    check = subprocess.run([str(frozen), '--check-license'], cwd=run, env=env,
-                           capture_output=True, text=True)
-    (run / 'license-check.log').write_text(check.stdout + check.stderr)
-    if check.returncode:
-        write_json(run / 'summary.json', dict(planned=len(paths), attempted=0,
-                                             stop_reason='license_check_failed'))
-        print('License check failed: ' + str(run / 'license-check.log'), flush=True)
-        return 2
+    if 'gurobi' in solver_modes:
+        check = subprocess.run([str(frozen), '--check-license'], cwd=run, env=env,
+                               capture_output=True, text=True)
+        (run / 'license-check.log').write_text(check.stdout + check.stderr)
+        if check.returncode:
+            write_json(run / 'summary.json', dict(planned=len(paths), attempted=0,
+                                                 stop_reason='license_check_failed'))
+            print('License check failed: ' + str(run / 'license-check.log'), flush=True)
+            return 2
     stop = threading.Event()
     def stop_requested(signum, frame):
         stop.set()
@@ -501,9 +515,9 @@ def main():
         index, path = item
         key = str(path.relative_to(data));case = run / 'instances' / Path(key).with_suffix('')
         results = {} if phase == 'quick' else {
-            name: rows[key][name] for name in ('dfs', 'bestfirst', 'gurobi')}
-        order = ['dfs', 'bestfirst', 'gurobi']
-        order = order[index % 3:] + order[:index % 3]
+            name: rows[key][name] for name in solver_modes}
+        order = list(solver_modes)
+        order = order[index % len(order):] + order[:index % len(order)]
         for label in order:
             if stop.is_set():
                 break
@@ -529,7 +543,7 @@ def main():
                                       'gurobi', 'unlimited',
                                       gurobi_parameters=gurobi_retries[retry]))
                 results['gurobi'] = aggregate_gurobi_attempts(trials, peers)
-        pair = compare_three(*(results.get(m, {}) for m in ('dfs','bestfirst','gurobi')))
+        pair = compare_selected(results, solver_modes)
         row = dict(instance=key, phase=phase,
                    critical_case=(critical_cases.index(key)+1 if key in critical_cases else None),
                    sha256=hashes[key], **results, **pair)
@@ -550,22 +564,22 @@ def main():
         write_json(run / 'summary.json', dict(counter_scope='unique_instances_in_this_run', planned=len(paths), attempted=len(rows),
                    all_closed=sum(r.get('all_closed', False) for r in rows.values()),
                    closed_by_solver={m: sum(bool(r.get(m, {}).get('closed')) for r in rows.values())
-                                     for m in ('dfs','bestfirst','gurobi')},
+                                     for m in solver_modes},
                    bound_conflicts=sum(r.get('bound_conflict', False) for r in rows.values()),
                    uncertified_bound_conflicts=sum(r.get('uncertified_bound_conflict', False)
                                                    for r in rows.values()),
                    numerical_warning_cases=sum(bool(r.get('gurobi', {}).get('numerical_warnings')) for r in rows.values()),
                    logging_failures=sum(not all(r.get(m, {}).get('logging_ok')
-                                                for m in ('dfs', 'bestfirst', 'gurobi')) for r in rows.values()),
+                                                for m in solver_modes) for r in rows.values()),
                    classifications=dict(Counter('error' if 'error' in r else
                      'bound_conflict' if r['bound_conflict'] else 'all_closed' if r['all_closed']
-                     else 'open' if all(r.get(m, {}).get('consistent') for m in ('dfs','bestfirst','gurobi'))
+                     else 'open' if all(r.get(m, {}).get('consistent') for m in solver_modes)
                      else 'invalid_or_solver_error' for r in rows.values())), final=final,
                    stop_reason=reason if final else 'running'))
     fields = ['instance', 'phase', 'critical_case', 'all_closed', 'bound_conflict',
               'uncertified_bound_conflict',
               'speedup_gurobi_over_dfs', 'speedup_gurobi_over_bestfirst', 'error']
-    fields += [mode+'_'+key for mode in ('dfs','bestfirst','gurobi')
+    fields += [mode+'_'+key for mode in solver_modes
                for key in ('seconds','lb','ub','attempts','strategy','threads','status','nodes',
                            'cost','feasible','rounded_feasible','logging_ok','log_file')]
     def snapshot_results():
@@ -576,7 +590,7 @@ def main():
             for row in rows.values():
                 jf.write(json.dumps(row, allow_nan=False) + '\n')
                 flat = {k: row.get(k) for k in fields}
-                for mode in ('dfs', 'bestfirst', 'gurobi'):
+                for mode in solver_modes:
                     for key in ('seconds', 'lb', 'ub', 'attempts', 'strategy', 'threads',
                                 'status', 'nodes', 'cost', 'feasible', 'rounded_feasible',
                                 'logging_ok', 'log_file'):
@@ -595,7 +609,7 @@ def main():
             for phase in ('quick', 'refine'):
                 items = [(i, p) for i, p in enumerate(paths) if phase == 'quick' or
                     (str(p.relative_to(data)) in rows and any(needs_refinement(
-                        rows[str(p.relative_to(data))].get(m, {})) for m in ('dfs', 'bestfirst')))]
+                        rows[str(p.relative_to(data))].get(m, {})) for m in solver_modes if m != 'gurobi'))]
                 progress.write(f'[phase] {phase} inputs={len(items)}\n')
                 todo = iter(items);pending = {};exhausted = False
                 phase_done = 0
@@ -636,7 +650,7 @@ def main():
     write_json(run / 'not_run.json', [k for k in hashes if k not in rows])
     print('FINISHED ' + (run / 'summary.json').read_text(), flush=True)
     return int(any('error' in r or r.get('bound_conflict') or
-                   not all(r.get(m, {}).get('consistent') for m in ('dfs', 'bestfirst', 'gurobi')) for r in rows.values()))
+                   not all(r.get(m, {}).get('consistent') for m in solver_modes) for r in rows.values()))
 
 
 if __name__ == '__main__':

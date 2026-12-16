@@ -64,6 +64,7 @@ def main():
     ap.add_argument('--bundle-threads',type=int,default=4)
     ap.add_argument('--variant',choices=('sfdcr','gurobi-oracles','gurobi-direct'),default='sfdcr')
     ap.add_argument('--snapshot-from',type=Path,help='reuse a hash-verified campaign runtime and base configurations')
+    ap.add_argument('--prepare-only',action='store_true',help='freeze current runtime/configuration without solving')
     ap.add_argument('--profile',action='store_true',help='per-instance PPH/Bundle timing and iteration logs')
     ap.add_argument('--seconds',type=float,default=60)
     ap.add_argument('--node-seconds',type=float,default=10,help='quick LDRS node cap; default: 10 seconds')
@@ -191,6 +192,7 @@ def main():
         shutil.copy2((origin/'sources'/source) if args.snapshot_from else (SUITE/source),target)
     config_sources=[] if args.snapshot_from else [*(SUITE/'multiflow-rabax').glob('*.txt'),SUITE/'MPBCfg.txt',SUITE/'compare/Gurobi.prm']
     write(run/'metadata.json',dict(plan=plan,arguments={k:str(v) if isinstance(v,Path) else v for k,v in vars(args).items()},fingerprints=hashes,inputs=inputs,source_sha256=saved['source_sha256'] if args.snapshot_from else {s:module.digest(SUITE/s) for s in sources},configuration_source_sha256=saved['configuration_source_sha256'] if args.snapshot_from else {str(p.relative_to(SUITE)):module.digest(p) for p in config_sources}))
+    if args.prepare_only:return 0
     stopped=threading.Event()
     for sig in (signal.SIGINT,signal.SIGTERM):signal.signal(sig,lambda *_:stopped.set())
     rows={}

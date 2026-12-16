@@ -109,6 +109,13 @@ int main(int argc,char **argv) {
    lb=std::abs(lb)>=GRB_INFINITY/2?std::copysign(INFINITY,lb):lb*objective_scale;
    grb(GRBgetdblattr(g.model,"NodeCount",&nodes));
   }
+  if(mode=="sfdcr" && std::ifstream("relaxation.log").peek()==std::char_traits<char>::eof()) {
+   // Some current node solvers close a node without emitting a detailed
+   // stream. Record the actual solve outcome explicitly in that case.
+   std::ofstream summary("relaxation.log",std::ios::app);
+   summary<<std::setprecision(17)<<"[solve_summary] detailed_stream_empty=1 status="<<status
+          <<" nodes="<<nodes<<" seconds="<<solve<<" LB="<<lb<<" UB="<<ub<<'\n';
+  }
   Check c=check(b,x,r);if(!x.empty()) c.rounded_feasible=check(b,x,r,true).feasible;
   std::ofstream solution("solution.csv");solution<<std::setprecision(17)<<"arc,x,r\n";
   for(unsigned a=0;a<x.size();++a)solution<<a<<','<<x[a]<<','<<r[a]<<'\n';

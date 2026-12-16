@@ -1190,6 +1190,24 @@ watch -n 5 python3 tests/SingleFlowDCRBlock/show_multiflow_progress.py RUN_DIREC
 
 The monitor distinguishes pending, running, finished and failed passes and
 prints optima, open cases, reported infeasibilities, errors and warnings.
+
+For a combined RaBAX-only campaign, use
+`bash tests/SingleFlowDCRBlock/batches/batch-rabax-only --jobs 32 --bundle-workers 1 2 4`.
+It creates a single `log/rabax-only/<timestamp>/` archive. SFDCR runs DFS and
+BestFirst on all exported inputs with 32 concurrent instance slots. In
+parallel, MFDCR runs the RaBAX/SFDCR oracle with 1, 2 and 4 Bundle workers,
+sequential passes with respectively 32, 16 and 8 concurrent instances.
+Each group therefore has its own nominal 32-thread budget. Direct Gurobi
+and Gurobi flow-oracle comparison runs are excluded; the MFDCR Bundle LP
+master still uses its configured solver. The same physical configurations,
+quick/refine ordering, frozen runtime and per-input logging are reused.
+
+The archive contains `SFDCR`, `MFDCR-w1`, `MFDCR-w2`, `MFDCR-w4`, the frozen
+`MFDCR-prepared` runtime, `console.log`, `pid` and live `status.json`.
+`show_multiflow_progress.py` also accepts this combined archive. At completion
+`audit.json` checks exit codes, completeness, input integrity, logging and
+bound compatibility across the MFDCR worker counts. Open intervals are
+reported separately from errors; `checks_passed` records the final verdict.
 `tail -f` on the launcher's `console.log` shows pass transitions; the per-pass
 `progress.log` shows individual completed instances. Counts refer to unique
 inputs within a pass, so a refine attempt does not increase the input count.

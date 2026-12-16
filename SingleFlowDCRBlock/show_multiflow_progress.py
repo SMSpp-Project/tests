@@ -15,6 +15,23 @@ def main():
     parser.add_argument('directory', type=Path)
     args = parser.parse_args()
     root = args.directory.resolve()
+    combined = read(root / 'status.json')
+    if 'stages' in combined:
+        print(root)
+        print('Stage        status       inputs        closed    open  errors warnings')
+        names=['SFDCR']+['MFDCR-w'+str(w) for w in combined.get('bundle_workers',[1,2,4])]
+        for name in names:
+            stage=combined['stages'].get(name,{})
+            data=stage.get('summary',{})
+            state='pending' if not stage else 'running'
+            if 'returncode' in stage:state='finished' if stage['returncode']==0 else 'failed'
+            attempted=data.get('attempted',0);closed=data.get('all_closed',data.get('closed',0))
+            errors=data.get('errors',sum(v for k,v in data.get('classifications',{}).items() if k in ('error','invalid_or_solver_error','bound_conflict')))
+            opened=data.get('open',max(0,attempted-closed-errors))
+            print(f"{name:12} {state:10} {str(attempted)+'/'+str(data.get('planned','?')):>12} {closed:9} {opened:7} {errors:7} {data.get('instances_with_warnings',data.get('numerical_warning_cases',0)):8}")
+        audit=combined.get('audit')
+        if audit:print('Final audit:',json.dumps({k:v for k,v in audit.items() if k!='results'}))
+        return
     summary = read(root / 'summary.json')
     plan = read(root / 'plan.json')
     passes = summary.get('passes', plan.get('schedule', []))

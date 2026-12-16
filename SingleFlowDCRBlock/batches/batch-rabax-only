@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+suite="$(cd -- "$(dirname -- "$0")/.." && pwd)"
+mkdir -p "$suite/log/rabax-only"
+run="$(mktemp -d "$suite/log/rabax-only/$(date -u +%Y%m%dT%H%M%SZ)-XXXXXXXX")"
+nohup setsid python3 -u "$suite/run_rabax_only.py" --run-directory "$run" "$@" > "$run/console.log" 2>&1 < /dev/null &
+pid=$!
+sleep 0.3
+kill -0 "$pid"
+printf '%s\n' "$pid" > "$run/pid"
+printf 'RUN_DIRECTORY=%s\nPID=%s\nConsole=%s/console.log\n' "$run" "$pid" "$run"
