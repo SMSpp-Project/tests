@@ -17,9 +17,15 @@
 # iterations than the same ones solving from scratch (the 13th and the 14th,
 # -I). HQPStageSolver (the 15th, and the 18th with DAQP on levels 0 and 2)
 # solves only the hierarchy with the stage structure, and the tester leaves
-# it out of the others. HQPDAQPSolver (the 19th) gives for every level the
-# solution of the whole hierarchy, which is not that of each level with the
-# regularization: its x is not checked (-X 1e100).
+# it out of the others. HQPDAQPSolver (the 19th, and the 20th with the
+# optimal faces) gives for every level the solution of the whole hierarchy,
+# which is not that of each level with the regularization: its x is not
+# checked (-X 1e100). The 20th fixes the slacks of each level at their
+# values without the regularization, which differ by O(eps) from those of
+# the reference, eps being 1e-3 here: the values of its levels are held to
+# 5e-2 (they differ by up to 4e-2, and by 100 times less with eps 1e-5).
+# The 21st (intMergeZero) gives a merged level the solution of the level
+# it is merged into, and its x is not checked either.
 #
 # The interior-point inner Solvers of BSPar.txt (MOSEK, Clarabel: the 7th to
 # the 12th HQPSolver) are held to 1e-5 on the values of the levels rather
@@ -71,9 +77,9 @@ DEFAULT_PAR=BSPar.txt
 parse_batch_args "$@"
 
 # the tolerances on the values (-E) and on x (-X) of each HQPSolver
-vtol=,,,,,,1e-5,1e-5,1e-5,1e-5,1e-5,1e-5,,,,,,,,,,,,5e-5,,1e-5,1e-5
+vtol=,,,,,,1e-5,1e-5,1e-5,1e-5,1e-5,1e-5,,,,,,,,5e-2,,,,,,5e-5,,1e-5,1e-5
 vtol=$vtol,3e-4,1e-5
-xtol=,,,,,,,,,,,,,,,,,,1e100,,,,,,,1e-2,,3e-3,1e-2
+xtol=,,,,,,,,,,,,,,,,,,1e100,1e100,1e100,,,,,,,1e-2,,3e-3,1e-2
 
 run_test "$exe" -S "$par" -F HQPDistForms.txt -E "$vtol" -X "$xtol" \
   -I 1:13,4:14

@@ -67,7 +67,13 @@ each inner Solver and setting,
   regularization at 0 and no inner Solver; it gives for every level the
   solution of the whole hierarchy, hence `batch-generated` checks the
   values of its levels and not its `x` (`-X` 1e100); it is left out of a
-  build without DAQP and of the hierarchies with nonlinear hard rows;
+  build without DAQP and of the hierarchies with nonlinear hard rows, and
+  so is the 20th, the 19th with each level reduced to its optimal face
+  before the next one (`intOptFace`);
+
+- the 21st is DAQP in the third setting with each level that was zero at
+  the previous `compute()` merged into the next one (`intMergeZero` 2),
+  which the steps reached by `Modification` exercise;
 
 while the `HQPDistBlock`, where each hierarchy built by the tester is split
 among 3 owners of consecutive blocks of columns, is solved once for each

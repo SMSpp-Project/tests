@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- the battery `batch-generated` of `HQPBlock_test` compares two more
+  Solvers (`HQPBSCfg.txt`): `HQPDAQPSolver` with each level reduced to its
+  optimal face (`intOptFace`), held to 5e-2 on the values of the levels as
+  it fixes their slacks without the regularization, and `HQPSolver` with
+  the levels zero at the previous `compute()` merged into the next one
+  (`intMergeZero`), whose `x` is not checked
 - the battery `batch-nuclear` of `TUDPS_test` also compares, outside CI and
   once per unit with the operating rules, the compact formulations of the rules
   of `NuclearUnitBlock` with the default one (`NUBForm-rules.txt`: F1T, F0, F2

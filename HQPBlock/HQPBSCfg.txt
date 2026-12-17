@@ -33,7 +33,12 @@
 # by the hierarchical mode of DAQP, with the center at 0 (HQPCfg-prox0.txt,
 # whose inner Solver it ignores); it is left out of a build without DAQP and
 # of the hierarchies with nonlinear hard rows, and it gives for every level
-# the solution of the last one.
+# the solution of the last one. The 20th is the 19th with each level reduced
+# to its optimal face before the next one (intOptFace), whose rows held as
+# equalities keep the working set of the next levels nondegenerate. The
+# 21st is the 3rd with each level that was zero at the previous compute()
+# merged into the next one (intMergeZero 2), which the steps reached by
+# Modification exercise.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -42,7 +47,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one: values are being set
 
-19  # number of (the names of) Solver in this BlockSolverConfig
+21  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 HQPSolver  # 1st: DAQP, the base
@@ -64,8 +69,10 @@ HQPSolver  # 16th: DAQP, the base, one inner Solver for all the levels
 HQPSolver  # 17th: the 16th, qpOASES on level 1
 HQPSolver  # 18th: HQPStageSolver, the base, DAQP on levels 0 and 2
 HQPDAQPSolver  # 19th: the whole hierarchy by DAQP, center at 0
+HQPDAQPSolver  # 20th: the 19th, each level reduced to its optimal face
+HQPSolver  # 21st: DAQP, center at 0, the levels zero before merged
 
-19  # number of ComputeConfig in this BlockSolverConfig
+21  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
@@ -580,6 +587,82 @@ vstrInnerCfg  1 InnerBSCfg-daqp.txt  # the other inner Solver
 
 # 19: the whole hierarchy by DAQP, center at 0
 *HQPCfg-prox0.txt
+
+# 20: the 19th, each level reduced to its optimal face
+*HQPCfg-prox0.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+1  # number of integer parameters
+
+# now all the integer parameters
+intOptFace  1  # the optimal face of each level
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 21: DAQP, center at 0, the levels zero before merged
+*HQPCfg-prox0.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+1  # number of integer parameters
+
+# now all the integer parameters
+intMergeZero  2  # every level zero before merged into the next one
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
 
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
