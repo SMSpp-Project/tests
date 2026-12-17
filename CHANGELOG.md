@@ -691,6 +691,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- the thermal checks of `UCBlock_test` name their directory by a random
+  number rather than by `getpid()`, which the clang++ of MSYS2 does not
+  declare; `cross_check_test`, `compare_formulations` and
+  `import_modules_test` get the DLLs they need copied next to them, as
+  the other testers do, without which `cross_check_unit_test` did not
+  start on Windows
+
 - `HQPBlock/MOSEKCfg-trots.txt` sets to `1e-6` also the tolerances of the
   interior point of MOSEK on the conic problems
   (`MSK_DPAR_INTPNT_CO_TOL_*`), which MOSEK reads instead of the quadratic
