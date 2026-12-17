@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `HQPBlock/HQPBSCfg.txt` attaches as the 20th and the 21st HQPSolver
+  `HQPStageSolver` with the residuals of the rows updated along the steps
+  (`intResUpdate` 50, `HQPStageCfg-res.txt`) and with the warm start
+  shifted by one stage (`intWarmStart` 2, `HQPStageCfg-shift.txt`), as
+  differential overrides of `HQPCfg-stage.txt`; the positions of the
+  tolerances of `batch-generated` follow
+
 - the battery `batch-nuclear` of `TUDPS_test` also compares, outside CI and
   once per unit with the operating rules, the compact formulations of the rules
   of `NuclearUnitBlock` with the default one (`NUBForm-rules.txt`: F1T, F0, F2
