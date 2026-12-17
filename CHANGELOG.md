@@ -497,6 +497,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `HQPBlock/HQPBCfg-trots-lazy.txt` separates the cuts of the nonlinear
+  hard rows of TROTS at the boundary point and those of the sum-exp rows in
+  the logarithmic form (bits 1 and 2 of the method in
+  `dynamic_constraints`): with the cuts at the point in the exponential
+  form level 0 of `Prostate_VMAT_107` and `Prostate_VMAT_305` did not end
+  in 999 passes, while now all their 11 levels do
 - `SMS++/MasterProblemBlock/MPBSolvers.txt` no longer compares
   `PERMONMILPSolver`, whose SMALXE ends with a breakdown on 3 of the 8
   primal master problems of the level stabilization, whose Hessian is
@@ -643,6 +649,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `HQPBlock/MOSEKCfg-trots.txt` sets to `1e-6` also the tolerances of the
+  interior point of MOSEK on the conic problems
+  (`MSK_DPAR_INTPNT_CO_TOL_*`), which MOSEK reads instead of the quadratic
+  ones (`MSK_DPAR_INTPNT_QO_TOL_*`) when the hard rows are cones: left at
+  `1e-8`, level 1 of `Head-and-Neck_02` of TROTS stopped on
+  `MSK_RES_TRM_STALL`, while with them it ends optimal
 - `InvestmentBlock/BSCfg.txt` gives `HiGHSMILPSolver` one thread: with
   the stages solved in parallel by `SDDPSolver` (`batches-sddp/batch-man0euvre`
   with the Lagrangian), HiGHS left to its default started half the cores in
