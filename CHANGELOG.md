@@ -490,6 +490,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `InvestmentBlock/test.cpp` reads the flow of a `HydroUnitBlock` with
+  `get_flow_rate_value()`, since an arc may not have the flow Variable
 - `SMS++/MasterProblemBlock/MPBSolvers.txt` no longer compares
   `PERMONMILPSolver`, whose SMALXE ends with a breakdown on 3 of the 8
   primal master problems of the level stabilization, whose Hessian is
