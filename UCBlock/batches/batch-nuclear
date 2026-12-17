@@ -50,12 +50,13 @@ REF_OBJ[smspp_nuclear_rules.nc]=1.628610300e+06
 
 # run all the instances - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-for what in ../../UCBlock/data/nc4/pypsa-data/nuclear/smspp_*.nc; do
+# every instance of the dictionary is there, otherwise the battery fails
 
-    # skip if pattern did not match any file
-    if [ ! -f "$what" ]; then
-      continue
-    fi
+for base in "${!REF_OBJ[@]}"; do
+    need_files "../../UCBlock/data/nc4/pypsa-data/nuclear/${base}"
+done
+
+for what in ../../UCBlock/data/nc4/pypsa-data/nuclear/smspp_*.nc; do
 
     base=$(basename "$what")
 

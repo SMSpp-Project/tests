@@ -490,6 +490,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `batch-nuclear` (of `batches-tub` and of `batches`) and `batch-edf` fail
+  when an instance they run is missing, by `need_files` of
+  `batch_common.sh`, instead of passing with fewer runs or none: every
+  family of `1UC_Data/nuclear` (l0, e1-e9 and x1), the instances of
+  `singlebus-nuclear`, `pypsa-data/nuclear` and `1UC_Data/edf` have to be
+  there.
+- the last run of each unit of `batch-nuclear` changes the costs half of
+  the times through the abstract representation (`-k 143` instead of
+  `-k 15`), and `TUDPS_test` changes the three costs of the operating rules
+  of a nuclear unit in turn rather than one drawn at random, so that every
+  run changes the cost of the downward modulations too.
+
 - `SMS++/MasterProblemBlock/MPBSolvers.txt` no longer compares
   `PERMONMILPSolver`, whose SMALXE ends with a breakdown on 3 of the 8
   primal master problems of the level stabilization, whose Hessian is
