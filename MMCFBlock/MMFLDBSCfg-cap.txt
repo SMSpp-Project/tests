@@ -1,0 +1,90 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - MMFLDBSCfg-cap.txt  - - - - - - - - - - - - - - -
+#
+# A txt description of a BlockSolverConfig for the slack copy of the
+# MMCFMaxMinSolver with intSearch 2, solved by the LagrangianDualSolver with
+# the BundleSolver of LDCfg.txt, which relaxes the mutual capacity
+# constraints only, so that its components are the MCFBlock of each
+# commodity, uncapacitated, solved by MCFSolver<MCFSimplex> (the arcs closed
+# to a commodity rule out MCFSolver<SPTree>), and whose master problem is
+# solved by BDMinQuadSolver; the bundle is kept across the Newton steps and
+# the levels (intRstAlg 2), and all the components are evaluated last at
+# the multipliers it returns (intFrcLstSS 1), whose distances the
+# MMCFMaxMinSolver reads from their potentials
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one
+
+1  # number of (the names of) Solver in this BlockSolverConfig
+
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+LagrangianDualSolver
+
+1  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig
+# 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# ComputeConfig of the LagrangianDualSolver: LDCfg.txt, the components the
+# MCFBlock of the slack copy, none easy, more accurate and silent
+
+*LDCfg.txt +
+
+1  # f_diff == 1 ==> only the entries listed below are changed
+
+11 # number of integer parameters
+
+# now all the integer parameters
+int_InnerS_WVarSCfg 0  # use first Configuration in the "cache"
+int_LDSlv_iBCopy    0  # 1 if sub-Block must be R3B-copied
+intPushCostToOwner  0  # the value of intPushCostToOwner for the LagBF
+intRecursive        0  # the components are the MCFBlock
+intDoEasy           0  # no easy components
+intRstAlg           2  # the bundle kept across compute()
+intBPar2           50  # max bundle size per component
+intFrcLstSS         1  # all the components evaluated at the solution
+intMPPrimal         1  # the primal master problem, the only one that
+                       # BDMinQuadSolver takes
+intMPHScaling       0  # nor does it take the scaling of the components
+intLogVerb          0  # log verbosity of main Bundle algorithm
+
+1  # number of double parameters
+
+# now all the double parameters
+dblRelAcc        1e-9  # relative accuracy required to solution
+
+2  # number of string parameters
+
+# now all the string parameters
+str_LagBF_BSCfg  LPBSCfg-F.txt    # MCFSolver<MCFSimplex>
+# BlockSolverConfig for the MasterProblemBlock's Solver
+strMPBSolverCfg  ../SMS++/PolyhedralFunctionBlock/MPBCfg-BDMQ.txt
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+1  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+vstr_LDSl_Cfg
+1  # number of elements
+GetInnerVarSolConfig.txt
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - END MMFLDBSCfg-cap.txt  - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

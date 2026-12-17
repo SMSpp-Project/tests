@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- the battery `batch-mmf` of `MMCFMaxMin_test` also computes the max-min
+  fair rates with the Newton method of `MMCFMaxMinSolver` (`intSearch` 2),
+  the slack copy solved by HiGHS and by the Lagrangian decomposition of its
+  capacities (`MMFLDBSCfg-cap.txt`), with `MCFSolver<MCFSimplex>` for the
+  components and `BDMinQuadSolver` for the master problem
+
 - `HQPBlock/HQPBSCfg.txt` attaches as the 20th and the 21st HQPSolver
   `HQPStageSolver` with the residuals of the rows updated along the steps
   (`intResUpdate` 50, `HQPStageCfg-res.txt`) and with the warm start

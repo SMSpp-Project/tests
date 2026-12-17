@@ -17,7 +17,7 @@ ComputeConfig # exact type of the ComputeConfig object
 
 # now all the integer parameters
 intLogVerb   0 # log verbosity: one line per Linear Program if positive
-intSearch    0 # 0 = linear, 1 = binary and linear
+intSearch    0 # 0 = linear, 1 = binary and linear, 2 = Newton
 
 1  # number of double parameters
 
