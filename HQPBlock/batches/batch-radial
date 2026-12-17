@@ -14,7 +14,8 @@
 # runs are those of the control horizon 3 (radial8_s*), whose files have no
 # stage structure, and two consecutive steps of the control horizon 10
 # (radial8_N010_s040 and s041), which have it, so that HQPStageSolver (the
-# 15th HQPSolver of BSPar.txt, and the 18th with DAQP on levels 0 and 2)
+# 15th HQPSolver of BSPar.txt, the 18th with DAQP on levels 0 and 2, the
+# 20th with the residuals updated and the 21st with the warm start shifted)
 # solves these and is left out of the others;
 # the other instances with the stage structure, where the dense inner
 # Solvers take minutes per level, are left to the unit test of HQPBlock,

@@ -69,6 +69,13 @@ each inner Solver and setting,
   values of its levels and not its `x` (`-X` 1e100); it is left out of a
   build without DAQP and of the hierarchies with nonlinear hard rows;
 
+- the 20th and the 21st are the 15th with the residuals of the rows
+  updated along the steps (`InnerBSCfg-stage-res.txt`, with `intResUpdate`
+  50 in `HQPStageCfg-res.txt`) and with the warm start shifted by one
+  stage (`InnerBSCfg-stage-shift.txt`, with `intWarmStart` 2 in
+  `HQPStageCfg-shift.txt`), left out, as the 15th, of the hierarchies with
+  no stage structure;
+
 while the `HQPDistBlock`, where each hierarchy built by the tester is split
 among 3 owners of consecutive blocks of columns, is solved once for each
 formulation of `HQPDistForms.txt`, given with `-F`, a pair of a
@@ -237,12 +244,14 @@ The batteries are:
   hard rows lazy (`HQPBCfg-trots-lazy.txt`, those with a single nonzero
   as bounds, the rows violated by more than `1e-4` entering the model,
   the cuts of the nonlinear ones separated at `1e-7` relative to the
-  scale of the row),
+  scale of the row, at the boundary point and those of the sum-exp rows
+  in the logarithmic form),
   with those of `HQPBSCfg-trots-lazy.txt`, whose inner Solvers (MOSEK, and
   the barrier of Gurobi on the dual of `InnerBSCfg-gurobi-bar-cuts.txt`,
-  and MOSEK with 8 threads and tolerances `1e-6` of
-  `InnerBSCfg-mosek-trots.txt`, the setting that solves the larger cases,
-  e.g., `Head-and-Neck_05`) separate them after each solve; all are
+  and MOSEK with 8 threads and tolerances `1e-6`, on the quadratic and on
+  the conic problems, of `InnerBSCfg-mosek-trots.txt`, the setting that
+  solves the larger cases, e.g., `Head-and-Neck_05`) separate them after
+  each solve; all are
   compared with each other, and
   the hard rows of the data are checked at the solution of each to `1e-3`
   (`HQPBCfg-trots.txt`); the weighted sum of the objectives of the
