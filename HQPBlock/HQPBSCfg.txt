@@ -36,7 +36,14 @@
 # the solution of the last one. The 20th and the 21st are the 15th with the
 # residuals of the rows updated along the steps (InnerBSCfg-stage-res.txt)
 # and with the warm start shifted by one stage (InnerBSCfg-stage-shift.txt),
-# left out, as the 15th, of the hierarchies with no stages.
+# left out, as the 15th, of the hierarchies with no stages. The 22nd is the
+# 19th with the equality rows of the levels solved and the hard ones
+# eliminated with the coordinates they fix (intEqReduction). The 23rd is the
+# 1st with each level of the leading run of those that were zero at the
+# previous compute() merged into the next one (intMergeZero 1), which the
+# steps reached by Modification exercise. The 24th is the 1st with DAQP
+# eliminating the equality rows also when it starts from the previous
+# working set (InnerBSCfg-daqp-eqred.txt).
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -45,7 +52,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one: values are being set
 
-21  # number of (the names of) Solver in this BlockSolverConfig
+24  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 HQPSolver  # 1st: DAQP, the base
@@ -69,8 +76,11 @@ HQPSolver  # 18th: HQPStageSolver, the base, DAQP on levels 0 and 2
 HQPDAQPSolver  # 19th: the whole hierarchy by DAQP, center at 0
 HQPSolver  # 20th: HQPStageSolver, the base, residuals updated
 HQPSolver  # 21st: HQPStageSolver, the base, warm start shifted
+HQPDAQPSolver  # 22nd: the 19th, the equality rows eliminated
+HQPSolver  # 23rd: DAQP, the base, the levels zero before merged
+HQPSolver  # 24th: DAQP, the base, the equality rows eliminated
 
-21  # number of ComputeConfig in this BlockSolverConfig
+24  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
@@ -643,6 +653,120 @@ strInnerBSC  InnerBSCfg-stage-res.txt  # the inner Solver
 
 # now all the string parameters
 strInnerBSC  InnerBSCfg-stage-shift.txt  # the inner Solver
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 22: the 19th, the equality rows eliminated
+*HQPCfg-prox0.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+1  # number of integer parameters
+
+# now all the integer parameters
+intEqReduction  1  # the equality rows of the levels solved eliminated
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 23: DAQP, the base, the levels zero before merged
+*HQPCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+1  # number of integer parameters
+
+# now all the integer parameters
+intMergeZero  1  # the leading levels zero before merged
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 24: DAQP, the base, the equality rows eliminated
+*HQPCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+0  # number of integer parameters
+
+# now all the integer parameters
+# [none]
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strInnerBSC  InnerBSCfg-daqp-eqred.txt  # the inner Solver
 
 0  # number of vector-of-int parameters
 

@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- the battery `batch-generated` of `HQPBlock_test` compares three more
+  Solvers (`HQPBSCfg.txt`): `HQPDAQPSolver` eliminating the equality rows
+  of the levels solved (`intEqReduction`), which must take fewer
+  iterations than the one that does not, `HQPSolver` with the levels zero
+  at the previous `compute()` merged into the next one (`intMergeZero`),
+  whose `x` is not checked, and `HQPSolver` with DAQP eliminating the
+  equality rows also from a warm start (`intDAQPEqReduction`)
 - the battery `batch-mmf` of `MMCFMaxMin_test` also computes the max-min
   fair rates with the Newton method of `MMCFMaxMinSolver` (`intSearch` 2),
   the slack copy solved by HiGHS and by the Lagrangian decomposition of its

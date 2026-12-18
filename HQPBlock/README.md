@@ -76,6 +76,22 @@ each inner Solver and setting,
   `HQPStageCfg-shift.txt`), left out, as the 15th, of the hierarchies with
   no stage structure;
 
+- the 22nd is the 19th with the equality rows of the levels solved and the
+  hard ones eliminated with the coordinates they fix (`intEqReduction`),
+  which must take fewer iterations than the 19th in the steps reached by
+  `Modification` (`-I`), and whose `x` is not checked either;
+
+- the 23rd is DAQP in the first setting with each level of the leading run
+  of those that were zero at the previous `compute()` merged into the next
+  one (`intMergeZero` 1), which the steps reached by `Modification`
+  exercise; a merged level has the solution of the level it is merged
+  into, hence its `x` is not checked;
+
+- the 24th is DAQP in the first setting eliminating the equality rows also
+  when it starts from the previous working set
+  (`InnerBSCfg-daqp-eqred.txt`, with `intDAQPEqReduction` 1 in
+  `DAQPCfg-eqred.txt`);
+
 while the `HQPDistBlock`, where each hierarchy built by the tester is split
 among 3 owners of consecutive blocks of columns, is solved once for each
 formulation of `HQPDistForms.txt`, given with `-F`, a pair of a
