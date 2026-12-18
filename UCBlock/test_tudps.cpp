@@ -25,15 +25,16 @@
  * have already seen when they were attached, each change issuing its
  * Modification: they fix to 0 and free again the Variable m_t, d_t and
  * delta_t of the operating rules of a nuclear unit (16), change its
- * modulation ramps (32), the availability, the initial power and the
- * initial up/down time of the unit (64), and give a negative cost to its
- * deep decreases and to the starts of its downward modulations through the
- * Objective (256). A change that a copy refuses, as the setters that check
- * the new data do, is undone on the copies that took it, hence made to
- * none. The rows of the MILP bound delta_t and s^-_t only from below, so
- * that the 1st Solver (the :MILPSolver) is not exact for negative costs:
- * from the first change of 256 on, the 1st Solver is left out and the 2nd
- * one is the reference of the others and of the copies.
+ * modulation ramps (32), the availability, the maximum power, the initial
+ * power and the initial up/down time of the unit (64), and give a negative cost to its deep decreases and to the
+ * starts of its downward modulations through the Objective (256). A change
+ * that a copy refuses, as the setters that check the new data do, is undone
+ * on the copies that took it, hence made to none. With the deep decreases
+ * counted at every instant the rows (31) of the MILP bound delta_t only
+ * from below, so that the 1st Solver (the :MILPSolver) is not exact for a
+ * negative cost of them: from the first such change on, the 1st Solver is
+ * left out and the 2nd one is the reference of the others and of the
+ * copies.
  *
  * \author Antonio Frangioni \n
  *         Dipartimento di Informatica \n
@@ -1564,17 +1565,51 @@ static double availability( Index i )
 
 /*--------------------------------------------------------------------------*/
 
-// -k 64: changes, in turn at random, the availability of the unit at
-// @p tochange instants, its initial power (only if it is on before the
-// horizon, where it enters the model; uniformly distributed between the
-// operational bounds at 0) or its initial up/down time (by at most 3, in
-// the same state); each of them is refused by the setter where it would
-// change the Variable or break the data, and then made to no copy
+// returns a maximum power of the unit at the instant i, the current one
+// times a factor uniformly distributed in [ 0.85 , 1.15 ]
+
+static double max_power( Index i )
+{
+ return( TUBlock->get_max_power( i ) * ( 0.85 + 0.3 * dis( rg ) ) );
+ }
+
+/*--------------------------------------------------------------------------*/
+
+// -k 64: changes, in turn at random, the availability or the maximum power
+// of the unit at @p tochange instants, its initial power (only if it is on
+// before the horizon, where it enters the model; uniformly distributed
+// between the operational bounds at 0) or its initial up/down time (by at
+// most 3, in the same state); each of them is refused by the setter where
+// it would change the Variable or break the data, and then made to no copy
 
 static void change_thermal_data( Index tochange )
 {
- const int what = std::min( int( 3 * dis( rg ) ) , 2 );
+ const int what = std::min( int( 4 * dis( rg ) ) , 3 );
  use_formulation( formulations.front() );
+
+ if( what == 3 ) {
+  const auto chg = draw_change( tochange , max_power );
+  const auto ts = instants( chg );
+  std::vector< double > old( tochange );
+  for( Index i = 0 ; i < tochange ; ++i )
+   old[ i ] = TUBlock->get_max_power( ts[ i ] );
+
+  auto set = [ & ]( const std::vector< double > & val ) {
+   if( chg.ranged )
+    TUBlock->set_maximum_power( Block::MF_dbl_sp( val ) ,
+                                Range( chg.strt , chg.strt + tochange ) );
+   else {
+    Subset nms( chg.nms );
+    TUBlock->set_maximum_power( Block::MF_dbl_sp( val ) , std::move( nms ) ,
+                                false );
+    }
+   };
+
+  LOG1( "changed " << tochange << " maximum powers - " );
+  to_every_copy( [ & ]() { set( chg.newcsts ); } ,
+                 [ & ]() { set( old ); } );
+  return;
+  }
 
  if( what == 0 ) {
   const auto chg = draw_change( tochange , availability );
@@ -1685,7 +1720,8 @@ static double negative_rule_cost( Index i )
 // -k 256: gives a negative cost to the deep decreases and to the starts of
 // the downward modulations of the nuclear unit at @p tochange instants,
 // through the Objective, each where every copy has its terms; after the
-// first such change the 1st Solver is left out [see ref_slvr]
+// first negative cost of the deep decreases counted at every instant the
+// 1st Solver is left out [see ref_slvr]
 
 static void change_rule_costs_negative( Index tochange )
 {
@@ -1708,7 +1744,9 @@ static void change_rule_costs_negative( Index tochange )
    use_formulation( v );
    change_rule_costs( chg , which );
    }
-  ref_slvr = 1;
+  if( ( which == 1 ) &&
+      ( ! static_cast< NuclearUnitBlock * >( TUBlock )->deep_once() ) )
+   ref_slvr = 1;
   }
  }
 

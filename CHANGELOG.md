@@ -518,6 +518,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `-k 64` of `TUDPS_test` also changes the maximum power of the unit, and
+  `-k 256` leaves the `:MILPSolver` out of the comparison only after a
+  negative cost of the deep decreases counted at every instant, the
+  formulations being exact for the other costs of the rules of any sign
+
 - `InvestmentBlock/test.cpp` reads the flow of a `HydroUnitBlock` with
   `get_flow_rate_value()`, since an arc may not have the flow Variable
 - The checks of `UCBlock/test.cpp` attach their Solvers with the
