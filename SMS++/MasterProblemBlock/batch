@@ -18,14 +18,17 @@
 #   - the lower bounds on the components (lbs), the stabilization (stabs,
 #     0 proximal, 1 level, 2 doubly stabilized, 4 trust region [see -s of
 #     the tester]), the box on none, half or all the variables (boxes), the
-#     linear part (lins) and the fraction of vertical rows (verts)
+#     linear part (lins) and the fraction of vertical rows (verts), the
+#     first Solver also with the exact constants every aref moves [see -a
+#     of the tester]
 # and then over the master problems whose components start empty (empties,
 # triplets with M = 0), primal or dual, with and without a global lower
 # bound, lower bounds on the components, box and linear part, and over the
 # dual master problems of the shapes, with each stabilization, with and
 # without box, with the linear parts (lins) and the vertical rows (verts),
 # whose first Solver is also given the lazy reference of tolerance xref
-# [see -r of the tester], and, with cutoffs, over the primal master problems
+# [see -r of the tester] and the exact constants every aref moves [see -a
+# of the tester], and, with cutoffs, over the primal master problems
 # of the shapes, proximal, doubly stabilized and with the trust region, with
 # the box and the linear parts, given each eps of cutoffs as the improvement
 # cutoff, as the upper one and as both [see -i and -u of the tester], with
@@ -48,6 +51,7 @@
 #   - pchg:  probability of each kind of change (default: 0.5)
 #   - seeds: number of random seeds per configuration (default: 1)
 #   - xref:  tolerance of the lazy reference (default: 1)
+#   - aref:  moves between exact constants (default: 1)
 #   - cutoffs: the eps of the cutoffs (default: "0 1e-3 1 100", the last
 #     reaching the upper cutoff by the bound; set and empty, none)
 #   - cutpar: the list of BlockSolverConfig of the cutoffs (default:
@@ -81,6 +85,7 @@ nchg=${nchg:-3}
 pchg=${pchg:-0.5}
 seeds=${seeds:-1}
 xref=${xref:-1}
+aref=${aref:-1}
 cutoffs=${cutoffs-"0 1e-3 1 100"}
 cutpar=${cutpar:-MPBSolvers-cut.txt}
 tscales=${tscales-}
@@ -125,7 +130,7 @@ for shape in $shapes; do
           for vert in $verts; do
             for (( seed = 0 ; seed < seeds ; seed++ )); do
               run_case -N $N -K $K -M $M -L $lb -s $stab -x $box -b $lin \
-                -V $vert
+                -V $vert -a $aref
             done
           done
         done
@@ -162,7 +167,7 @@ for shape in $shapes; do
         for vert in $verts; do
           for (( seed = 0 ; seed < seeds ; seed++ )); do
             run_case -N $N -K $K -M $M -L 0 -s $stab -x $box -b $lin \
-              -V $vert -d 1 -r $xref
+              -V $vert -d 1 -r $xref -a $aref
           done
         done
       done

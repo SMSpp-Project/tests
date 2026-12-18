@@ -46,6 +46,8 @@ The usage of the executable is the following:
        -g, --global <0|1>  a global lower bound [0]
        -r, --xref <tol>    the first dual master also with the lazy
                            reference of tolerance tol [0]
+       -a, --aref <r>      the first master also with the constants
+                           recomputed exactly every r moves [0]
        -i, --impr <eps>    the improvement cutoff eps to all the Solver
                            but the first, in the raw form [none]
        -u, --upcut <eps>   dblUpCutOff C - eps to all the Solver but the
