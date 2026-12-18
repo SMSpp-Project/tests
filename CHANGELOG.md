@@ -497,6 +497,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `InvestmentBlock/test.cpp` reads the flow of a `HydroUnitBlock` with
+  `get_flow_rate_value()`, since an arc may not have the flow Variable
 - `batch-nuclear` (of `batches-tub` and of `batches`) and `batch-edf` fail
   when an instance they run is missing, by `need_files` of
   `batch_common.sh`, instead of passing with fewer runs or none: every

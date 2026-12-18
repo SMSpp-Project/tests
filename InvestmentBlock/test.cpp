@@ -527,8 +527,7 @@ bool update_hydro_unit( Block * previous_block , Block * block ,
  std::vector< double > flow_rate( number_generators );
 
  for( Index g = 0 ; g < number_generators ; ++g )
-  flow_rate[ g ] =
-   previous_unit->get_flow_rate( g , time_horizon - 1 )->get_value();
+  flow_rate[ g ] = previous_unit->get_flow_rate_value( g , time_horizon - 1 );
 
  unit->set_initial_flow_rate( Block::MF_dbl_sp( flow_rate ) );
 
