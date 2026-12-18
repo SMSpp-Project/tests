@@ -33,7 +33,10 @@
 # by the hierarchical mode of DAQP, with the center at 0 (HQPCfg-prox0.txt,
 # whose inner Solver it ignores); it is left out of a build without DAQP and
 # of the hierarchies with nonlinear hard rows, and it gives for every level
-# the solution of the last one.
+# the solution of the last one. The 20th and the 21st are the 15th with the
+# residuals of the rows updated along the steps (InnerBSCfg-stage-res.txt)
+# and with the warm start shifted by one stage (InnerBSCfg-stage-shift.txt),
+# left out, as the 15th, of the hierarchies with no stages.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -42,7 +45,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one: values are being set
 
-19  # number of (the names of) Solver in this BlockSolverConfig
+21  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 HQPSolver  # 1st: DAQP, the base
@@ -64,8 +67,10 @@ HQPSolver  # 16th: DAQP, the base, one inner Solver for all the levels
 HQPSolver  # 17th: the 16th, qpOASES on level 1
 HQPSolver  # 18th: HQPStageSolver, the base, DAQP on levels 0 and 2
 HQPDAQPSolver  # 19th: the whole hierarchy by DAQP, center at 0
+HQPSolver  # 20th: HQPStageSolver, the base, residuals updated
+HQPSolver  # 21st: HQPStageSolver, the base, warm start shifted
 
-19  # number of ComputeConfig in this BlockSolverConfig
+21  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
@@ -580,6 +585,82 @@ vstrInnerCfg  1 InnerBSCfg-daqp.txt  # the other inner Solver
 
 # 19: the whole hierarchy by DAQP, center at 0
 *HQPCfg-prox0.txt
+
+# 20: HQPStageSolver, the base, residuals updated
+*HQPCfg-stage.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+0  # number of integer parameters
+
+# now all the integer parameters
+# [none]
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strInnerBSC  InnerBSCfg-stage-res.txt  # the inner Solver
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 21: HQPStageSolver, the base, warm start shifted
+*HQPCfg-stage.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+0  # number of integer parameters
+
+# now all the integer parameters
+# [none]
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strInnerBSC  InnerBSCfg-stage-shift.txt  # the inner Solver
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
 
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 

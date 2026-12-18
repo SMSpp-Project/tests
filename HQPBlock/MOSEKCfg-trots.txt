@@ -8,7 +8,10 @@
 # matrix that the threads factorize in parallel, and with 1e-8 [see
 # MOSEKCfg-tol8.txt] some levels stop on MSK_RES_TRM_STALL, depending on
 # the path, while 1e-6 is still far below the 3% by which the slacks of the
-# levels already optimised are relaxed [see HQPCfg-trots.txt].
+# levels already optimised are relaxed [see HQPCfg-trots.txt]. MOSEK reads
+# the tolerances of the quadratic problems (MSK_DPAR_INTPNT_QO_TOL_*) or
+# those of the conic ones (MSK_DPAR_INTPNT_CO_TOL_*, e.g., when the hard
+# rows are cones) according to the type of the problem, so both are set.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -22,12 +25,16 @@
 # now all the integer parameters
 intMaxThread  8  # 8 threads
 
-3  # number of double parameters
+7  # number of double parameters
 
 # now all the double parameters
-MSK_DPAR_INTPNT_QO_TOL_REL_GAP  1e-6  # relative gap
-MSK_DPAR_INTPNT_QO_TOL_PFEAS    1e-6  # primal feasibility
-MSK_DPAR_INTPNT_QO_TOL_DFEAS    1e-6  # dual feasibility
+MSK_DPAR_INTPNT_QO_TOL_REL_GAP  1e-6  # relative gap, quadratic
+MSK_DPAR_INTPNT_QO_TOL_PFEAS    1e-6  # primal feasibility, quadratic
+MSK_DPAR_INTPNT_QO_TOL_DFEAS    1e-6  # dual feasibility, quadratic
+MSK_DPAR_INTPNT_CO_TOL_REL_GAP  1e-6  # relative gap, conic
+MSK_DPAR_INTPNT_CO_TOL_PFEAS    1e-6  # primal feasibility, conic
+MSK_DPAR_INTPNT_CO_TOL_DFEAS    1e-6  # dual feasibility, conic
+MSK_DPAR_INTPNT_CO_TOL_MU_RED   1e-6  # complementarity, conic
 
 0  # number of string parameters
 

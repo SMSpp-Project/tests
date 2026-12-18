@@ -232,6 +232,7 @@ static void GetU( std::vector< bool > & U )
 /*--------------------------------------------------------------------------*/
 
 static int rule_kind = 0;  // the cost of the rules that rule_cost() draws
+static unsigned n_rule_chg = 0;  // the changes of the costs of the rules
 
 static double rule_cost( Index i );
 
@@ -1633,7 +1634,11 @@ int main( int argc , char **argv )
       ( dis( rg ) <= p_change ) )
    if( Index tochange = std::min( time_horizon ,
                                   Index( dis( rg ) * n_change ) ) ) {
-    const int which = int( dis( rg ) * 3 ) % 3;
+    // the three costs in turn, so that every run with three changes of
+    // them changes each (the draw is kept, so that the next ones are as
+    // they were)
+    dis( rg );
+    const int which = int( n_rule_chg++ % 3 );
     LOG1( "changed " << tochange << " costs of the rules (" << which <<
           ")" );
     use_formulation( formulations.front() );
