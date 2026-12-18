@@ -503,6 +503,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `CSPBlock/FlatZincCfg.txt` asks for the CP-SAT of OR-Tools as `cp-sat`,
+  its name in the bundle of MiniZinc from 2.8.6 on, which
+  `FlatZincCSPSolver` passes to an older driver as `com.google.ortools.sat`
+
 - `InvestmentBlock/test.cpp` reads the flow of a `HydroUnitBlock` with
   `get_flow_rate_value()`, since an arc may not have the flow Variable
 - `batch-nuclear` (of `batches-tub` and of `batches`) and `batch-edf` fail
