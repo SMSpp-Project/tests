@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `MasterProblemBlock_test` takes `-a <r>`, a copy of the first master
+  problem that recomputes the constants of the cuts exactly every `r`
+  moves of the reference (`set_alpha_refresh()`), and `batch` gives it
+  (`aref`, default 1) to the primal and to the dual sweeps
+
 - the battery `batch-mmf` of `MMCFMaxMin_test` also computes the max-min
   fair rates with the Newton method of `MMCFMaxMinSolver` (`intSearch` 2),
   the slack copy solved by HiGHS and by the Lagrangian decomposition of its

@@ -56,6 +56,12 @@
  * a point x_ref that lags behind x_bar, and is compared with it as any
  * other Solver is.
  *
+ * With -a r, a copy of the master problem of the first Solver recomputes
+ * the constants of its cuts from their raw constants at every r-th move of
+ * the centre [see MasterProblemBlock::set_alpha_refresh()], which is the
+ * same problem up to the roundings, and is compared with it as any other
+ * Solver is.
+ *
  * With -i eps, every Solver but the first is given the improvement cutoff
  * eps [see MasterProblemBlock::set_improvement_cutoff()], i.e.,
  * dblLwCutOff = C - eps, C the value of the master at the centre with the
@@ -142,6 +148,7 @@ static int linpart = 0;   ///< 1: a linear part b (-b)
 static int dualmode = 0;  ///< 1: the dual master problem (-d)
 static int glbmode = 0;   ///< 1: a global lower bound (-g)
 static double xref = 0;   ///< tolerance of the lazy reference (-r)
+static int aref = 0;      ///< moves between exact constants (-a)
 static double impr = Inf< double >();  ///< the improvement cutoff (-i)
 static double upcut = Inf< double >();  ///< eps of the upper cutoff (-u)
 static bool cutoffs = false;  ///< true with -i or -u: the raw form
@@ -405,10 +412,11 @@ static void set_lev( MasterProblemBlock * m )
  }
 
 /*--------------------------------------------------------------------------*/
-// the MasterProblemBlock of a BlockSolverConfig, with the data above and
-// the lazy reference of tolerance tol
+// the MasterProblemBlock of a BlockSolverConfig, with the data above, the
+// lazy reference of tolerance tol and the exact constants every r moves
 
-static MasterProblemBlock * build( Configuration * bsc , double tol = 0 )
+static MasterProblemBlock * build( Configuration * bsc , double tol = 0 ,
+				   int r = 0 )
 {
  auto mpb = new MasterProblemBlock();
  if( cutoffs )
@@ -416,6 +424,7 @@ static MasterProblemBlock * build( Configuration * bsc , double tol = 0 )
  mpb->configure( ! dualmode , ncmp * bsize , nvar , ncmp , {} , {} ,
 		 MasterProblemBlock::stabilization_type( stab ) );
  mpb->set_xref_tol( tol );
+ mpb->set_alpha_refresh( r );
  mpb->generate_abstract_variables();
  mpb->generate_abstract_constraints();
  if( linpart )
@@ -885,6 +894,9 @@ static bool process_specific_arg( int opt )
   case( 'r' ):
    Str2Sthg( optarg , xref );
    return( true );
+  case( 'a' ):
+   Str2Sthg( optarg , aref );
+   return( true );
   case( 'i' ):
    Str2Sthg( optarg , impr );
    cutoffs = true;
@@ -931,7 +943,7 @@ int main( int argc , char ** argv )
 		    "                                    32 lower bounds, "
 		    "64 level,\n"
 		    "                                    128 linear part\n" );
- short_opts += "N:K:M:V:L:s:l:x:b:d:g:r:i:u:t:T:I:";
+ short_opts += "N:K:M:V:L:s:l:x:b:d:g:r:a:i:u:t:T:I:";
  const std::vector< option > my_opts = {
   { "nvar" , required_argument , nullptr , 'N' } ,
   { "ncmp" , required_argument , nullptr , 'K' } ,
@@ -945,6 +957,7 @@ int main( int argc , char ** argv )
   { "dual" , required_argument , nullptr , 'd' } ,
   { "global" , required_argument , nullptr , 'g' } ,
   { "xref" , required_argument , nullptr , 'r' } ,
+  { "aref" , required_argument , nullptr , 'a' } ,
   { "impr" , required_argument , nullptr , 'i' } ,
   { "upcut" , required_argument , nullptr , 'u' } ,
   { "tmin" , required_argument , nullptr , 't' } ,
@@ -974,6 +987,9 @@ int main( int argc , char ** argv )
 	 "the\n"
 	 "                                  lazy reference of tolerance tol "
 	 "[0]\n"
+	 "  -a, --aref <r>                  the first master also with the "
+	 "exact\n"
+	 "                                  constants every r moves [0]\n"
 	 "  -i, --impr <eps>                the improvement cutoff eps to all "
 	 "the\n"
 	 "                                  Solver but the first [none]\n"
@@ -1059,9 +1075,15 @@ int main( int argc , char ** argv )
   masters.push_back(
     { mpb , bsc , mpb->get_registered_solvers().front()->classname() } );
   // the same Solver on the lazy reference, right after the first one
-  if( ( masters.size() == 1 ) && dualmode && ( xref > 0 ) ) {
+  const bool first = ( masters.size() == 1 );
+  if( first && dualmode && ( xref > 0 ) ) {
    auto lazy = build( bsc , xref );
    masters.push_back( { lazy , bsc , masters[ 0 ].name + "(xref)" } );
+   }
+  // and with the exact constants
+  if( first && ( aref > 0 ) ) {
+   auto exact = build( bsc , 0 , aref );
+   masters.push_back( { exact , bsc , masters[ 0 ].name + "(aref)" } );
    }
   }
  if( masters.size() < 2 ) {
