@@ -1931,9 +1931,12 @@ bool check_var_solutions( Block * block , double tol )
 
   if( std::abs( value - reported ) >
       tol * std::max( { 1.0 , std::abs( value ) , std::abs( reported ) } ) ) {
-   std::cerr << "Error: the solution of Solver " << h << " is worth "
-             << fmt_obj( value ) << ", but it reports "
-             << fmt_obj( reported ) << std::endl;
+   // a Solver of a relaxation not declared so by -R fails here, its value
+   // not being that of what it writes: hence the hint
+   std::cerr << "Error: the solution of Solver " << h << " ("
+             << slvr->classname() << ") is worth " << fmt_obj( value )
+             << ", but it reports " << fmt_obj( reported )
+             << " (if it solves a relaxation, -R must say so)" << std::endl;
    allok = false;
    }
   }
