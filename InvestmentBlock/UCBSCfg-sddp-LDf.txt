@@ -1,0 +1,32 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - UCBSCfg-sddp-LDf.txt  - - - - - - - - - - - - -
+#
+# UCBSCfg-sddp-LD.txt with the negative dbltStar of LDCfg-sddp.txt for the
+# Lagrangian dual, the Solver of both passes of SDDPSCfg-sddp-LDf.txt: in
+# the forward pass the value of a stage is the upper bound of the dual,
+# which is finite only once || z* || <= dblNZEps, the only stopping test
+# with dbltStar <= 0; with a positive one the Bundle may stop before, and
+# the value of the forward pass is then +INF.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one
+
+2  # number of (the names of) Solver in this BlockSolverConfig
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+HiGHSMILPSolver       # name of 1st Solver
+LagrangianDualSolver  # name of 2nd Solver (both passes)
+
+2  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig
+*MILPCfg-sddp.txt
+
+*LDCfg-sddp.txt
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END UCBSCfg-sddp-LDf.txt  - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

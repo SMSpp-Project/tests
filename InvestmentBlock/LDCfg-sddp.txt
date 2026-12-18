@@ -1,0 +1,56 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - LDCfg-sddp.txt  - - - - - - - - - - - - - -
+#
+# ComputeConfig of the LagrangianDualSolver of the UCBlock of a stage [see
+# UCBSCfg-sddp-LD.txt and UCBSCfg-sddp-LDf.txt]: that of LDCfg.txt of
+# UCBlock with one thread, the absolute threshold of the residual and the
+# components evaluated last at the returned point. The negative dbltStar of
+# LDCfg.txt is kept, hence the only stopping test is || z* || <= dblNZEps,
+# after which the convexified solution is feasible and the upper bound of
+# the dual is finite, as the forward pass of SDDPSCfg-sddp-LDf.txt needs.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*../UCBlock/LDCfg.txt +
+
+1  # f_diff == 1 ==> only the entries listed below are changed
+
+3  # number of integer parameters
+
+# now all the integer parameters
+intMaxThread  1  # one thread, as the rest of the battery
+intWZNorm     2  # the threshold of the residual is the absolute one
+intFrcLstSS   1  # the components evaluated last at the returned point
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+str_LagBF_BSCfg  BSCfg.txt  # BlockSolverConfig of the components
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - END LDCfg-sddp.txt  - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

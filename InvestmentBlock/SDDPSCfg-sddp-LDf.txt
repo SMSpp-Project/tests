@@ -1,11 +1,12 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - SDDPSCfg-sddp-LDf.txt - - - - - - - - - - - - -
 #
-# SDDPSCfg-sddp-LD.txt with the LagrangianDualSolver of UCBSCfg-sddp-LD.txt
-# in the forward pass too: the value of a stage there is the upper bound of
-# the dual [see BendersBFunction::get_value()], which it has once its
-# convexified solution is feasible, i.e., || z* || <= dblNZEps, which the
-# negative dbltStar of LDCfg.txt of UCBlock waits for.
+# SDDPSCfg-sddp-LD.txt with the LagrangianDualSolver of the UCBlock of a
+# stage in the forward pass too, that of UCBSCfg-sddp-LDf.txt: the value of
+# a stage there is the upper bound of the dual [see
+# BendersBFunction::get_value()], which it has once its convexified
+# solution is feasible, i.e., || z* || <= dblNZEps, which the negative
+# dbltStar of LDCfg-sddp.txt waits for.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -64,7 +65,7 @@ SimpleConfiguration<std::vector<Configuration*>>
 3  # the number of elements in the vector
 
 *                     # no BlockConfig
-*UCBSCfg-sddp-LD.txt  # the BlockSolverConfig of the UCBlock of each stage
+*UCBSCfg-sddp-LDf.txt # the BlockSolverConfig of the UCBlock of each stage
 
 SimpleConfiguration<std::map<std::string,Configuration*>>
 

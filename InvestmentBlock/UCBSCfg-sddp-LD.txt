@@ -5,10 +5,12 @@
 # second Solver, the one of the backward pass of SDDPSCfg-sddp-LD.txt: a
 # LagrangianDualSolver over the units and the network of the UCBlock, each a
 # linear program of the Solver of BSCfg.txt and its master problem of
-# MPBCfg.txt, with the parameters of the dual of a UCBlock of PyPSA [see
-# LDCfg.txt and BSPar-PYPSA.txt of UCBlock]. Its components are evaluated
-# last at the multipliers it returns, where the duals of the water balances
-# that make the slope of a cut belong.
+# MPBCfg.txt, with the parameters of LDCfg-sddp.txt. Its components are
+# evaluated last at the multipliers it returns, where the duals of the
+# water balances that make the slope of a cut belong. Its dbltStar is
+# positive, since with the threshold of the residual as the only stopping
+# test the noise of the oracle kept it in null steps near the optimum
+# (batch-man0euvre).
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -27,16 +29,14 @@ LagrangianDualSolver  # name of 2nd Solver (the backward pass)
 # now all the ComputeConfig
 *MILPCfg-sddp.txt
 
-*../UCBlock/LDCfg.txt +
+*LDCfg-sddp.txt +
 
 1  # f_diff == 1 ==> only the entries below are changed
 
-3  # number of integer parameters
+0  # number of integer parameters
 
 # now all the integer parameters
-intMaxThread  1  # one thread, as the rest of the battery
-intWZNorm     2  # the threshold of the residual is the absolute one
-intFrcLstSS   1  # the components evaluated last at the returned point
+# [none]
 
 1  # number of double parameters
 
@@ -45,10 +45,10 @@ dbltStar   1e+3  # > 0: also stop when Sigma + tStar / 2 || z* ||^2 is
                  # within dblRelAcc, which the absolute threshold of the
                  # residual alone may never see with an inexact oracle
 
-1  # number of string parameters
+0  # number of string parameters
 
 # now all the string parameters
-str_LagBF_BSCfg  BSCfg.txt  # BlockSolverConfig of the components
+# [none]
 
 0  # number of vector-of-int parameters
 

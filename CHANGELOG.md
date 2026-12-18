@@ -712,6 +712,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `InvestmentBlock/batches-sddp/batch-pypsa` with `SDDPSCfg-sddp-LDf.txt`
+  gives again a finite value of the forward pass on the instance `hydro`:
+  the Lagrangian dual of both passes has its own `UCBSCfg-sddp-LDf.txt`
+  with the negative `dbltStar` of `LDCfg-sddp.txt`, whose only stopping
+  test waits for the finite upper bound that the forward pass reads, while
+  `UCBSCfg-sddp-LD.txt` keeps the positive one for the backward pass of
+  `batch-man0euvre`; the part common to both is `LDCfg-sddp.txt`
+
 - `HQPBlock/MOSEKCfg-trots.txt` sets to `1e-6` also the tolerances of the
   interior point of MOSEK on the conic problems
   (`MSK_DPAR_INTPNT_CO_TOL_*`), which MOSEK reads instead of the quadratic
