@@ -123,7 +123,7 @@ meta-`BlockSolverConfig` that dispatches by classname: the father goes to
 one `FrankWolfeSolver` per variant of the decomposition, the way the `BSPar`
 of a suite do with the `:Solver` of its `Block`, so that a single run
 cross-checks the variants against one another and all of them against the
-reference; the variants are vanilla, Away-step, Blended Pairwise, Away-step
+reference; the variants are vanilla, Away-step, pairwise, Away-step
 with aggregation, vanilla with the oracles in parallel, and the two that take
 the direction from a stabilized master of two and of ten pieces, the master of
 the last being a `MasterProblemBlock` solved by the `:Solver` of

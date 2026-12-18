@@ -15,10 +15,15 @@ source "$(dirname "$0")/cfl_battery.sh" "$@"
 # the original Block, whose BlockSolverConfig solves an R3Block of it
 forms=CFLBForm-ld.txt
 
-# wchg = 257 = change facility costs (bit 0) and the abstract representation
-# (+256)
-wchg=257
+# wchg = 1281 = change facility costs (bit 0), the abstract representation
+# (+256) and the maximum number of open facilities (+1024)
+wchg=1281
 maxseed=1
+
+# when the row of the maximum number of open facilities binds, the bundle
+# stops up to some 1e-5 away from the continuous relaxation, while an R3
+# Block that loses the row is off by whole percents
+cmptol=1e-4
 
 # ORLib - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 

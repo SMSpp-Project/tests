@@ -48,6 +48,11 @@ MOBJ =  $(LukFiOBJ) $(SMS++OBJ) $(BNDSLVOBJ)
 # libraries
 MLIB =  $(SMS++LIB) $(BNDSLVLIB) $(LukFiLIB)
 
+# the objects of the modules as their shared libraries, with the classes
+# that wrap an external library in their plugins, as the makefile-c of a
+# module has them [see SMSppSOlib in lib/makefile-shared of SMS++]
+$(eval $(call SMSppSOlib,M))
+
 $(DIR)/$(NAME): $(MOBJ) $(DIR)/main.o
 	$(CC) -o $(DIR)/$(NAME) $(DIR)/main.o $(MOBJ) $(MLIB) $(SW)
 

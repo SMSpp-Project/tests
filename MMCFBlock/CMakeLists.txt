@@ -155,11 +155,10 @@ if (TARGET SMS++::MMCFBlock AND
         target_link_libraries(MMCF_test PRIVATE SMS++::BundleSolver)
     endif ()
 
-    # the ML batch asks for BundleSolverML by name, and the class is in the
-    # factory only if its library is linked [see BundleSolver/CMakeLists.txt]
-    if (TARGET SMS++::BundleSolverML)
-        target_link_libraries(MMCF_test PRIVATE SMS++::BundleSolverML)
-    endif ()
+    # the ML batch asks for BundleSolverML by name, which the factory loads
+    # where its library is a plugin, and which is linked where it is static
+    # [see smspp_link_modules() in SMSppModule.cmake of SMS++]
+    smspp_link_modules(MMCF_test BundleSolverML)
 
     if (TARGET SMS++::MILPSolver)
         target_link_libraries(MMCF_test PRIVATE SMS++::MILPSolver)
@@ -218,11 +217,10 @@ if (TARGET SMS++::MMCFBlock)
         target_link_libraries(MMCFBlock_test PRIVATE SMS++::MCFClassSolver)
     endif ()
 
-    # batchML asks for BundleSolverML by name, and the class is in the
-    # factory only if its library is linked [see BundleSolver/CMakeLists.txt]
-    if (TARGET SMS++::BundleSolverML)
-        target_link_libraries(MMCFBlock_test PRIVATE SMS++::BundleSolverML)
-    endif ()
+    # batchML asks for BundleSolverML by name, which the factory loads where
+    # its library is a plugin, and which is linked where it is static [see
+    # smspp_link_modules() in SMSppModule.cmake of SMS++]
+    smspp_link_modules(MMCFBlock_test BundleSolverML)
 
     smspp_install(MMCFBlock_test)
 

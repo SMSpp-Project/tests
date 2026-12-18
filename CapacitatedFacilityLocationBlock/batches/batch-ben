@@ -16,10 +16,11 @@ source "$(dirname "$0")/cfl_battery.sh" "$@"
 forms=CFLBForm-ben.txt
 
 # wchg = 287 = change facility/transportation costs, capacities, demands,
-# close facilities (bits 0..4) and the abstract representation (+256).
-# fix-open (bit 6) is not supported by BenForm; re-open (bit 5) and
-# problem-type change (bit 7) are left out.
-wchg=287
+# close facilities (bits 0..4), the abstract representation (+256) and the
+# maximum number of open facilities (+1024). fix-open (bit 6) is not
+# supported by BenForm; re-open (bit 5) and problem-type change (bit 7) are
+# left out.
+wchg=1311
 maxseed=1
 
 # ORLib - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

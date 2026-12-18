@@ -522,10 +522,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `dynamic_constraints`): with the cuts at the point in the exponential
   form level 0 of `Prostate_VMAT_107` and `Prostate_VMAT_305` did not end
   in 999 passes, while now all their 11 levels do
+
+- the comments of `BinaryKnapsackBlock/FWCfg.txt`, `FatherBSCfg.txt` and
+  `README.md` call `intAlgorithm` 2 the pairwise method, which is what
+  `AlgBPCG` does, and those of `LukFiBlock/LukFiB.txt` give the range of
+  the functions (1 to 26), the function of index 1 (Rosenbrock), those that
+  read the number of variables (23 to 25) and the one of `intNrCmp` and
+  `intseed` (25, MaxQR)
+
+- `CFL_test` changes the maximum number of open facilities as well (+1024
+  in `wchg`), which `batch-cuts`, `batch-ld` and `batch-ben` do, with the
+  row of it in the `BlockConfig` of the original Block and of the copy R3
+  Block (bit 3 of `static_constraints`), so that a copy that loses it gives
+  a different bound
 - `SMS++/MasterProblemBlock/MPBSolvers.txt` no longer compares
   `PERMONMILPSolver`, whose SMALXE ends with a breakdown on 3 of the 8
   primal master problems of the level stabilization, whose Hessian is
   singular; its `MPBCfg-PERMON.txt` stays for the others
+- the makefiles of the testers put the objects of the modules in their
+  shared libraries by `SMSppSOlib` of the core, as the `makefile-c` of a
+  module does, so that the classes that wrap an external library are
+  plugins and the testers link none of those libraries [see
+  `lib/makefile-shared` of SMS++]
+
+- `MMCF_test` and `MMCFBlock_test` link `BundleSolverML` by
+  `smspp_link_modules()` of the core, i.e., only where it is static: with
+  the shared libraries the factory loads it as a plugin when `batchML`
+  asks for it
 
 - `UCBlock/BSCfg-nuc-lim.txt` attaches the Solver of `BSCfg-nuc.txt`, the
   6th one included, its `:MILPSolver` being that of `MILPCfg-NUB.txt` with
