@@ -26,15 +26,17 @@
  * Modification: they fix to 0 and free again the Variable m_t, d_t and
  * delta_t of the operating rules of a nuclear unit (16), change its
  * modulation ramps (32), the availability, the maximum power, the initial
- * power and the initial up/down time of the unit (64), and give a negative cost to its deep decreases and to the
- * starts of its downward modulations through the Objective (256). A change
- * that a copy refuses, as the setters that check the new data do, is undone
- * on the copies that took it, hence made to none. With the deep decreases
- * counted at every instant the rows (31) of the MILP bound delta_t only
- * from below, so that the 1st Solver (the :MILPSolver) is not exact for a
- * negative cost of them: from the first such change on, the 1st Solver is
- * left out and the 2nd one is the reference of the others and of the
- * copies.
+ * power and the initial up/down time of the unit (64), and give a
+ * negative cost to its deep decreases and to the starts of its downward
+ * modulations through the Objective (256). A change that a copy refuses,
+ * as the setters that check the new data do, is undone on the copies that
+ * took it, hence made to none. With the deep decreases counted at every
+ * instant (DeepDecreaseCount 0, or modulations of at most one step, i.e.,
+ * not NuclearUnitBlock::deep_once()) the rows (31) of the MILP bound
+ * delta_t only from below, so that the 1st Solver (the :MILPSolver) is
+ * not exact for a negative cost of them: from the first such change on,
+ * the 1st Solver is left out and the 2nd one is the reference of the
+ * others and of the copies.
  *
  * \author Antonio Frangioni \n
  *         Dipartimento di Informatica \n
