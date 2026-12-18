@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- the battery `batch-k` of `MMCFBlock_test` cross-checks with the
+  `LagrangianDualSolver` of before a first one whose `BundleSolver`
+  evaluates the components in a single thread, in the order of their model
+  errors over their costs (`intIncrOrder` 1), and defers the null steps that
+  the predicted model error says serious (`dblIncrPred` 1); both take their
+  `ComputeConfig` from `LDCfg-K.txt`, and `MMCFBlock_ML_bench` keeps the
+  last one
+
 - the battery `batch-mmf` of `MMCFMaxMin_test` also computes the max-min
   fair rates with the Newton method of `MMCFMaxMinSolver` (`intSearch` 2),
   the slack copy solved by HiGHS and by the Lagrangian decomposition of its
