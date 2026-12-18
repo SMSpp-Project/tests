@@ -76,6 +76,11 @@ each inner Solver and setting,
   `HQPStageCfg-shift.txt`), left out, as the 15th, of the hierarchies with
   no stage structure;
 
+- the 22nd is the 15th with each solve from scratch
+  (`InnerBSCfg-stage-cold.txt`, with `intWarmStart 0` in
+  `HQPStageCfg-cold.txt`), against which `batch-radial` compares the
+  iterations of the 15th and of the 21st, left out as the 15th;
+
 while the `HQPDistBlock`, where each hierarchy built by the tester is split
 among 3 owners of consecutive blocks of columns, is solved once for each
 formulation of `HQPDistForms.txt`, given with `-F`, a pair of a
@@ -227,7 +232,11 @@ The batteries are:
   previous one in the run is also reached by Modification of the
   `HQPBlock` of the previous step, as the Model Predictive Control does,
   and the iterations of that step are printed (not compared, since a step
-  may need no more than one iteration per level even from scratch);
+  may need no more than one iteration per level even from scratch); out
+  of CI, the step `radial8_N010_s086` is also reached by Modification of
+  the `HQPBlock` of the same step, where each level starts from its own
+  working set, and the 15th and the 21st must take fewer iterations than
+  the 22nd (`-I`);
 
 - `batches/batch-trots`, the proton cases of TROTS, the Radiotherapy
   Optimisation Test Set (`Protons_04` unless `TROTS_CASES` lists others),
