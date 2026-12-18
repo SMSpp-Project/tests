@@ -74,6 +74,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   differential overrides of `HQPCfg-stage.txt`; the positions of the
   tolerances of `batch-generated` follow
 
+- `HQPBlock/HQPBSCfg.txt` attaches as the 22nd HQPSolver `HQPStageSolver`
+  with each solve from scratch (`intWarmStart` 0, `HQPStageCfg-cold.txt`),
+  and `batch-radial`, outside CI, solves the step `radial8_N010_s086` also
+  from its own solution (`-P` with the file itself), where the 15th and
+  the 21st must take fewer iterations than the 22nd (`-I`); the positions
+  of the tolerances of `batch-generated` follow
+
 - the battery `batch-nuclear` of `TUDPS_test` also compares, outside CI and
   once per unit with the operating rules, the compact formulations of the rules
   of `NuclearUnitBlock` with the default one (`NUBForm-rules.txt`: F1T, F0, F2
