@@ -81,6 +81,12 @@ each inner Solver and setting,
   `HQPStageCfg-cold.txt`), against which `batch-radial` compares the
   iterations of the 15th and of the 21st, left out as the 15th;
 
+- the 23rd is the 15th with the warm start repaired
+  (`InnerBSCfg-stage-repair.txt`, with `intWarmRepair 1` in
+  `HQPStageCfg-repair.txt`): the rows that the solution of the previous
+  working set violates enter it, rather than the warm start being
+  rejected; left out as the 15th;
+
 while the `HQPDistBlock`, where each hierarchy built by the tester is split
 among 3 owners of consecutive blocks of columns, is solved once for each
 formulation of `HQPDistForms.txt`, given with `-F`, a pair of a
@@ -236,7 +242,8 @@ The batteries are:
   of CI, the step `radial8_N010_s086` is also reached by Modification of
   the `HQPBlock` of the same step, where each level starts from its own
   working set, and the 15th and the 21st must take fewer iterations than
-  the 22nd (`-I`);
+  the 22nd (`-I`), and from `radial8_N010_s085`, where the 23rd must take
+  fewer than the 22nd;
 
 - `batches/batch-trots`, the proton cases of TROTS, the Radiotherapy
   Optimisation Test Set (`Protons_04` unless `TROTS_CASES` lists others),
