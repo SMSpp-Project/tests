@@ -510,6 +510,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- the error of `check_var_solutions()` names the class of the Solver and
+  says that one of a relaxation must be declared so by `-R`: a
+  `LagrangianDualSolver` run without it reports the value of the Lagrangian
+  Dual, above what its reconstructed solution is worth when the Objective is
+  convex and not linear, and the message did not say which Solver it was
 - `InvestmentBlock/test.cpp` reads the flow of a `HydroUnitBlock` with
   `get_flow_rate_value()`, since an arc may not have the flow Variable
 - The checks of `UCBlock/test.cpp` attach their Solvers with the
