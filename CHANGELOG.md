@@ -14,6 +14,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the slack copy solved by HiGHS and by the Lagrangian decomposition of its
   capacities (`MMFLDBSCfg-cap.txt`), with `MCFSolver<MCFSimplex>` for the
   components and `BDMinQuadSolver` for the master problem
+- `batch-nuclear` of `TUDPS_test` attaches seven more dynamic programs
+  (`NUDPCfg-b1.txt`, `-hda`, `-farm`, `-kbfs`, `NUEDPCfg-nobnd.txt`,
+  `-nodom`, `-wctg0`) and runs each unit with the rules also with `-k 112`
+  and `-k 264`: the new bits of `-k` fix and free the variables of the rules
+  (16), change the modulation ramps (32) and the thermal data (64) after the
+  Solvers are attached, and write negative costs of the rules in the
+  `Objective` (256), with the `:MILPSolver` then left out of the comparison.
 
 - `HQPBlock/HQPBSCfg.txt` attaches as the 20th and the 21st HQPSolver
   `HQPStageSolver` with the residuals of the rows updated along the steps
@@ -505,6 +512,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `InvestmentBlock/test.cpp` reads the flow of a `HydroUnitBlock` with
   `get_flow_rate_value()`, since an arc may not have the flow Variable
+- The checks of `UCBlock/test.cpp` attach their Solvers with the
+  `ComputeConfig` of `MILPCfg-quiet.txt` instead of setting `intLogVerb` in
+  the code, and `UCScenarioGenerator` has no `--timeout`: the time limit of a
+  scenario is `dblMaxTime` of its `BlockSolverConfig` (10 seconds in
+  `BSCfg-scenred.txt`, the old default).
+
 - `batch-nuclear` (of `batches-tub` and of `batches`) and `batch-edf` fail
   when an instance they run is missing, by `need_files` of
   `batch_common.sh`, instead of passing with fewer runs or none: every

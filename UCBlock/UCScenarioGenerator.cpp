@@ -66,7 +66,6 @@ struct UCGeneratorConfig {
  int verbose = 1;                  ///< how much the generator prints
  bool enable_demand = true;        ///< the demand is uncertain
  bool enable_renewable = true;     ///< the renewable generation is uncertain
- double validation_timeout = 10.0; ///< seconds a scenario is solved for
  bool validate = false;            ///< each scenario is solved once
  bool validate_only = false;       ///< only that, no scenario is written
  string solver_config = "BSCfg-scenred.txt";  ///< the BlockSolverConfig
@@ -96,13 +95,10 @@ void print_help( const char * program_name ) {
  cout << "  --validate-only          Only validate instance, don't generate "
   "scenarios"
       << endl;
- cout << "  --timeout <seconds>      Validation timeout per scenario "
-  "(default: "
-  "10)"
-      << endl;
- cout << "  --solver-config <path>   Solver configuration file (default: "
-  "BSCfg-scenred.txt)"
-      << endl;
+ cout << "  --solver-config <path>   Solver configuration file, whose "
+  "dblMaxTime is the" << endl
+      << "                           time limit of a scenario (default: "
+  "BSCfg-scenred.txt)" << endl;
  cout << "  -h, --help               Show this help message" << endl;
  cout << "\nExamples:" << endl;
  cout << "  " << program_name << " -i EC_CO_Test.nc4 -n 100 -v 0.3" << endl;
@@ -207,15 +203,6 @@ UCGeneratorConfig parse_arguments( int argc , char * argv[] ) {
   else if( arg == "--validate-only" ) {
    config.validate_only = true;
    config.validate = true;
-  }
-  else if( arg == "--timeout" ) {
-   if( i + 1 < argc ) {
-    config.validation_timeout = stod( argv[ ++i ] );
-   }
-   else{
-    cerr << "Missing value after " << arg << endl;
-    exit( 1 );
-   }
   }
   else if( arg == "--solver-config" ) {
    if( i + 1 < argc ) {
@@ -740,15 +727,11 @@ bool validate_scenario(
  try {
   s_config_Block( uc_block , cfg , config.solver_config );
 
-  // Get and configure the solver
+  // the Solver of the BlockSolverConfig, with its time limit (dblMaxTime)
   if( ! uc_block->get_registered_solvers().empty() ) {
    auto solver = uc_block->get_registered_solvers().front();
 
    if( solver ) {
-    // Set timeout
-    solver->set_par( Solver::dblMaxTime , config.validation_timeout );
-
-    // Solve
     int result = solver->compute( false );
 
     // Check if feasible
@@ -1253,7 +1236,6 @@ int main( int argc , char * argv[] ) {
          << ( config.validate_only ? "validate-only mode" : "enabled" )
          << endl;
     cout << "Solver config: " << config.solver_config << endl;
-    cout << "Timeout: " << config.validation_timeout << " seconds" << endl;
    }
    cout << endl;
   }

@@ -6,50 +6,60 @@
 # runs the single-NuclearUnitBlock instances on the T + Perspective-Cuts
 # formulation (TUBCfg-T-PC.txt), solving each with the MILPSolver (1st /
 # reference), the NuclearUnitExtDPSolver (2nd), the NuclearUnitDPSolver,
-# serial (3rd), on 4 threads (4th) and by the bounds (5th), and the
-# NuclearUnitExtDPSolver with the cost-to-go per label (6th), of
-# BSCfg-nuc.txt and comparing them. A NuclearUnitBlock is-a
-# ThermalUnitBlock, so the same tester drives it; the nuclear DP solvers
-# only differ in the BlockSolverConfig of this directory.
+# serial (3rd), on 4 threads (4th) and by the bounds (5th), the
+# NuclearUnitExtDPSolver with the cost-to-go per label (6th), the
+# NuclearUnitDPSolver by the bounds in topological order (7th) and by the
+# best-first searches hda (8th), farm (9th) and kbfs (10th) on 4 threads, and
+# the NuclearUnitExtDPSolver with no bound (11th), with the domination of the
+# states past the minimum up time only (12th) and with no cost-to-go (13th),
+# of BSCfg-nuc.txt and comparing them. A NuclearUnitBlock is-a
+# ThermalUnitBlock, so the same tester drives it; the nuclear DP solvers only
+# differ in the BlockSolverConfig of this directory.
 #
 # Two sets of instances are run. The first one (singlebus-nuclear) has the
 # modulations of a single instant, i.e., the original model of the class. The
 # second one (nuclear/48, see UCBlock/tools/json2netCDF/gen-nuclear) has the
-# operating rules of nuclear units in ten families: l0 the original model,
-# e1 modulations of several instants at the full ramp, e2 + daily limits on
-# the modulations and the start-ups, e3 + deep decreases, e4 + the costs of
-# the downward steps and of the deep decreases, e5 + the stability that
-# follows a start-up (with the unit off at the beginning of the horizon, so
-# that a start-up is there to follow), e6 + the output split into three
-# bands, e7 the whole set of the rules on a load whose trough lies below the
-# minimum power, so that the unit has to shut down at night and start up
-# again and the rules that a start-up brings into play are exercised too,
-# e8 e4 + a cost of each downward modulation with the deep decreases counted
-# once per modulation, e9 e7 + a limit on the start-ups of each week; to
-# which the units of nuclear/96 with the values of EDF (x1) are added;
-# each unit has spinning
-# reserves and reactive power, and is run in four regimes: energy only, a
-# rewarded spinning reserve (-s), a priced reactive power (-o) and a few
-# rounds of changes of the costs, plus a run with part of the modulation
-# variables fixed (-x); the costs, those of the rules included, are changed
-# half of the times through the abstract representation (-k 143), and the
-# three costs of the rules in turn. Each run compares the formulations of
-# NUBForm.txt with each other (the T formulation with Perspective Cuts and
-# its tight forms of the rules); outside CI, each unit with the rules is
-# also solved once with the compact formulations of the rules of
-# NUBForm-rules.txt, and the first unit of the first seed of each family
-# once with the flows on the label graph of NUBForm-graph.txt. Their MILP
-# grows with the labels: on the unit of e3, whose deep decreases multiply
-# them, F5 has 28000 rows and 13000 columns, closed in about 4 minutes, and
-# F6 106000 rows and 49000 columns, whose continuous relaxation at the root
-# (a QP, by the quadratic cost, which the MILP solver only solves by the
-# dual simplex) is not solved in 15 minutes, which held the battery for
-# hours. The flows are therefore solved by the Solver of BSCfg-nuc-lim.txt,
-# whose :MILPSolver stops at 300 seconds, and a copy that stops there
-# passes if the interval between its bound and its value contains the
-# optimum of the reference and the values of the dynamic programs on it,
-# so that the battery ends in bounded time and checks the flows as far as
-# their MILP goes. In CI only the first unit of the first seed of each
+# operating rules of nuclear units in ten families: l0 the original model, e1
+# modulations of several instants at the full ramp, e2 + daily limits on the
+# modulations and the start-ups, e3 + deep decreases, e4 + the costs of the
+# downward steps and of the deep decreases, e5 + the stability that follows a
+# start-up (with the unit off at the beginning of the horizon, so that a
+# start-up is there to follow), e6 + the output split into three bands, e7 the
+# whole set of the rules on a load whose trough lies below the minimum power,
+# so that the unit has to shut down at night and start up again and the rules
+# that a start-up brings into play are exercised too, e8 e4 + a cost of each
+# downward modulation with the deep decreases counted once per modulation, e9
+# e7 + a limit on the start-ups of each week; to which the units of nuclear/96
+# with the values of EDF (x1) are added; each unit has spinning reserves and
+# reactive power, and is run in four regimes: energy only, a rewarded spinning
+# reserve (-s), a priced reactive power (-o) and a few rounds of changes of
+# the costs, plus a run with part of the modulation variables fixed (-x); the
+# costs, those of the rules included, are changed half of the times through
+# the abstract representation (-k 143), and the three costs of the rules in
+# turn; two more runs change, after the Solver are attached, what they have
+# seen then: the Variable m, d and delta of the rules fixed to 0 and freed
+# again, the modulation ramps and the availability, the initial power and the
+# initial up/down time of the unit (-k 112), and a negative cost of the deep
+# decreases and of the starts of the downward modulations, through the
+# Objective, together with the changes of the costs of the rules (-k 264), the
+# :MILPSolver being left out from the first negative cost on, since it is not
+# exact with them, and the NuclearUnitExtDPSolver being the reference. Each
+# run compares the formulations of NUBForm.txt with each other (the T
+# formulation with Perspective Cuts and its tight forms of the rules); outside
+# CI, each unit with the rules is also solved once with the compact
+# formulations of the rules of NUBForm-rules.txt, and the first unit of the
+# first seed of each family once with the flows on the label graph of
+# NUBForm-graph.txt. Their MILP grows with the labels: on the unit of e3,
+# whose deep decreases multiply them, F5 has 28000 rows and 13000 columns,
+# closed in about 4 minutes, and F6 106000 rows and 49000 columns, whose
+# continuous relaxation at the root (a QP, by the quadratic cost, which the
+# MILP solver only solves by the dual simplex) is not solved in 15 minutes,
+# which held the battery for hours. The flows are therefore solved by the
+# Solver of BSCfg-nuc-lim.txt, whose :MILPSolver stops at 300 seconds, and a
+# copy that stops there passes if the interval between its bound and its value
+# contains the optimum of the reference and the values of the dynamic programs
+# on it, so that the battery ends in bounded time and checks the flows as far
+# as their MILP goes. In CI only the first unit of the first seed of each
 # family is run.
 
 # shared CLI/run helpers - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -112,6 +122,8 @@ for f in $files; do
     esac
   fi
   run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 143 -F "$forms" -n 5
+  run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 112 -F "$forms" -n 5
+  run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 264 -F "$forms" -n 5
 done
 
 # the end - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
