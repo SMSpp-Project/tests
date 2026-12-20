@@ -628,11 +628,17 @@ int main( void )
 					 "BSPar-BDS-Pareto.txt" ,
 					 st_p , & it_p , & ct_p );
 
-   std::cout << "4-scenario MILP master: multi = " << v_m << " ( " << it_m
+   // the three describe the same problem
+   const bool ok_v = ( std::abs( v_s - v_m ) <=
+                       1e-6 * std::max( 1.0 , std::abs( v_m ) ) ) &&
+                     ( std::abs( v_p - v_m ) <=
+                       1e-6 * std::max( 1.0 , std::abs( v_m ) ) );
+   ok_t = ok_t && ok_v;
+   std::cout << "4-scenario master: multi = " << v_m << " ( " << it_m
              << " rounds , " << ct_m << " cuts ) , single = " << v_s << " ( "
              << it_s << " rounds , " << ct_s << " cuts ) , Pareto = " << v_p
              << " ( " << it_p << " rounds , " << ct_p << " cuts )"
-             << std::endl;
+             << ( ok_v ? "   -> OK" : "   -> FAIL" ) << std::endl;
    }
 
  // ----- feasibility cuts: no-slack instance, MILP regime ----------------- #
@@ -902,15 +908,15 @@ int main( void )
   const double ref_sp = solve_from_config( mono_sp , "BDSSCfg.txt" , st_sp );
   delete mono_sp;
 
-  struct { const char * cfg; bool scaled; double v; long it , ct; } sp[] = {
-   { "BSPar-BDS-Phase1.txt" , false , 0 , 0 , 0 } ,
-   { "BSPar-BDS-Phase1.txt" , true , 0 , 0 , 0 } ,
-   { "BSPar-BDS-Phase1Norm.txt" , false , 0 , 0 , 0 } ,
-   { "BSPar-BDS-Phase1Norm.txt" , true , 0 , 0 , 0 } };
+  struct { const char * cfg; bool scaled; double v; long it , ct; int st; }
+   sp[] = {
+   { "BSPar-BDS-Phase1.txt" , false , 0 , 0 , 0 , 0 } ,
+   { "BSPar-BDS-Phase1.txt" , true , 0 , 0 , 0 , 0 } ,
+   { "BSPar-BDS-Phase1Norm.txt" , false , 0 , 0 , 0 , 0 } ,
+   { "BSPar-BDS-Phase1Norm.txt" , true , 0 , 0 , 0 , 0 } };
   for( auto & r : sp ) {
    auto root = build_sparse( 4 , r.scaled );
-   int st;
-   r.v = solve_from_config( root , r.cfg , st , & r.it , & r.ct );
+   r.v = solve_from_config( root , r.cfg , r.st , & r.it , & r.ct );
    delete root;
    }
   const bool ok_w = ( rel( ref_sp , sp[ 0 ].v ) <= tol ) &&
@@ -921,9 +927,12 @@ int main( void )
                     ( sp[ 2 ].ct == sp[ 3 ].ct );
   ok_ns = ok_ns && ok_w;
   std::cout << "sparse, phase one: ref = " << ref_sp << "   unit costs = "
-            << sp[ 0 ].it << " rounds , rows scaled = " << sp[ 1 ].it
-            << " rounds   row-norm costs = " << sp[ 2 ].it
-            << " rounds , rows scaled = " << sp[ 3 ].it << " rounds"
+            << sp[ 0 ].v << " ( " << sp[ 0 ].it << " rounds ) , rows "
+            << "scaled = " << sp[ 1 ].v << " ( " << sp[ 1 ].it
+            << " rounds )   row-norm costs = " << sp[ 2 ].v << " ( "
+            << sp[ 2 ].it << " rounds ) , rows scaled = " << sp[ 3 ].v
+            << " ( " << sp[ 3 ].it << " rounds )   status " << sp[ 0 ].st
+            << " " << sp[ 1 ].st << " " << sp[ 2 ].st << " " << sp[ 3 ].st
             << ( ok_w ? "   -> OK" : "   -> FAIL" ) << std::endl;
   delete mono4;
   }

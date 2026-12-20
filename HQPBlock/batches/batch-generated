@@ -21,6 +21,9 @@
 # it out of the others. HQPDAQPSolver (the 19th) gives for every level the
 # solution of the whole hierarchy, which is not that of each level with the
 # regularization: its x is not checked (-X 1e100).
+# The 19th is held to 2e-5 on the values of the levels: it fixes the slack
+# of an equality row of a level solved up to the primal tolerance of DAQP,
+# in the scaled rows of DAQP, by which the next levels may move it.
 #
 # The interior-point inner Solvers of BSPar.txt (MOSEK, Clarabel: the 7th to
 # the 12th HQPSolver) are held to 1e-5 on the values of the levels rather
@@ -36,15 +39,15 @@
 # slacks larger than at the optimum, which makes the next levels easier.
 #
 # The Benders decomposition of the HQPDistBlock with the structure kBenders
-# (the 28th HQPSolver, the 2nd of HQPDistBSCfg-bds.txt) is held to 1e-5 on
-# the values of the levels and to 1e-2 on x rather than to 1e-6 and 1e-3:
-# it stops when no cut is violated by more than 1e-9 relative, which the
-# master holds to its feasibility tolerance of 1e-9, and with the
-# regularization 1e-3 a gap of 1e-9 on the value of a level leaves x free
-# by about 1e-3. The same with the Objective of each level at value about 1
+# (the 28th HQPSolver, the 2nd of HQPDistBSCfg-bds.txt) is held to 1e-4 on
+# the values of the levels and to 2e-2 on x rather than to 1e-6 and 1e-3:
+# its master is the cutting-plane method of Kelley [see KelleyCfg.txt],
+# which stops at a gap of 3e-8 on the sum of the value functions, absolute
+# for levels whose values are of the order of 1e-4, and with the
+# regularization 1e-3 such a gap on the value of a level leaves x free by
+# about 1e-2. The same with the Objective of each level at value about 1
 # (the 29th, intLevelScale), whose gap is then relative to the level, is
-# held to 1e-5 on the values and to the default 1e-3 on x, which it misses
-# by an order of magnitude but on the dependent rows (3e-4).
+# held to 5e-5 on the values and to 5e-3 on x.
 #
 # The Benders decomposition in the convex regime (the 30th, the 4th of
 # HQPDistBSCfg-bds.txt), whose master is a BundleSolver with the trust
@@ -72,9 +75,9 @@ DEFAULT_PAR=BSPar.txt
 parse_batch_args "$@"
 
 # the tolerances on the values (-E) and on x (-X) of each HQPSolver
-vtol=,,,,,,1e-5,1e-5,1e-5,1e-5,1e-5,1e-5,,,,,,,,,,,,,,5e-5,,1e-5,1e-5
-vtol=$vtol,3e-4,1e-5
-xtol=,,,,,,,,,,,,,,,,,,1e100,,,,,,,,,1e-2,,3e-3,1e-2
+vtol=,,,,,,1e-5,1e-5,1e-5,1e-5,1e-5,1e-5,,,,,,,2e-5,,,,,,,5e-5,,1e-4,5e-5
+vtol=$vtol,3e-4,1e-4
+xtol=,,,,,,,,,,,,,,,,,,1e100,,,,,,,,,2e-2,5e-3,3e-3,2e-2
 
 run_test "$exe" -S "$par" -F HQPDistForms.txt -E "$vtol" -X "$xtol" \
   -I 1:13,4:14

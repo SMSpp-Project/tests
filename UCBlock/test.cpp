@@ -1606,8 +1606,10 @@ static int test( void )
 
  std::cout << "solving with " << pollutant::solver_name << std::endl;
 
+ // a directory of its own, also when the test runs twice at once
  pollutant::dir = std::filesystem::temp_directory_path() /
-                  ( "UCBlock_thermal_test_" + std::to_string( getpid() ) );
+                  ( "UCBlock_thermal_test_" +
+                    std::to_string( std::random_device{}() ) );
  std::filesystem::create_directories( pollutant::dir );
  const auto path = write();
  const auto copy = ( pollutant::dir / "thermal-copy.nc4" ).string();

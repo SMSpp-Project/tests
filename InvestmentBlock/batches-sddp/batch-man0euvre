@@ -78,6 +78,14 @@ EPS="${EPS:-1e-9}"
 # one thread, unless the caller says otherwise
 export OMP_NUM_THREADS="${OMP_NUM_THREADS:-1}"
 
+# the sub-Blocks per stage of the trainings whose stages are solved at
+# their states in parallel, one thread each [see -n of sddp_solver]: the
+# backward pass of the Lagrangian dual solves a stage again at each of the
+# 2 ( k + 1 ) states visited by iteration k, each a Bundle of some 250
+# iterations, which in sequence takes 4 to 7 hours; the others have one
+declare -A BLOCKS
+BLOCKS[SDDPSCfg-sddp-LD.txt]="${SDDP_LD_BLOCKS:-10}"
+
 work="$( mktemp -d )"
 trap 'rm -rf "${work}"; report_skipped' EXIT
 
@@ -220,8 +228,11 @@ for what in "${dir}"/man0euvre_*_sddp1; do
     for train in "${TRAINS[@]}"; do
         out="${case}_sddp12_${train%.txt}"
         mkdir -p "${work}/${out}"
-        run_tool "train_${out}.log" "${cfg[@]}" -p "${twelve}/" \
-                 -S "${train}" -d "${out}" "${twelve}/SDDPBlock.nc4"
+        nb="${BLOCKS[${train}]}"
+        OMP_NUM_THREADS="${nb:-${OMP_NUM_THREADS}}" \
+            run_tool "train_${out}.log" "${cfg[@]}" ${nb:+-n "${nb}"} \
+                     -p "${twelve}/" -S "${train}" -d "${out}" \
+                     "${twelve}/SDDPBlock.nc4"
         solve=$( grep -m1 "^Solve 0" "${work}/train_${out}.log" )
         say "  12 stages, ${train}: ${solve#*: }"
         read -r bw fw <<< "$( awk '{ for( i = 1 ; i < NF ; i++ ) {
