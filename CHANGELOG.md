@@ -518,6 +518,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- outside CI, `GeneralizedAssignmentBlock_test/batches/batch` is given 5
+  hours by ctest, since it takes about 3.5 hours on all the instances
 - `-k 64` of `TUDPS_test` also changes the maximum power of the unit, and
   `-k 256` leaves the `:MILPSolver` out of the comparison only after a
   negative cost of the deep decreases counted at every instant, the

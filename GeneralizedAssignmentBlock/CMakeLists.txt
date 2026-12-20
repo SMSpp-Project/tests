@@ -62,6 +62,12 @@ if (TARGET SMS++::GeneralizedAssignmentBlock)
     add_batch_test(GeneralizedAssignmentBlock_test batches/batch)
     set_tests_properties(GeneralizedAssignmentBlock_test/batches/batch
                          PROPERTIES FIXTURES_REQUIRED gab_txt_extracted)
+    # the whole battery takes about 3.5 hours, more than the default of
+    # ctest; in CI it runs on the small instances [see batches/batch]
+    if (NOT DEFINED ENV{CI})
+        set_tests_properties(GeneralizedAssignmentBlock_test/batches/batch
+                             PROPERTIES TIMEOUT 18000)
+    endif ()
 
 endif ()
 
