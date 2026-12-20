@@ -518,6 +518,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- the configurations of `BinaryKnapsackBlock`, `GeneralizedAssignmentBlock`
+  and `SingleFlowDCRBlock` name the parameters of the parallel schemes of
+  `BranchAndXSolver` by their current names (`strBnXScheme`,
+  `intBnXIncremental`, `intBnXRaceNodes`, `vintBnXRace`), and
+  `SingleFlowDCRBlock/BXCfg-pbefs.txt` is `BXCfg-scheme.txt`; the line
+  `tree #k` of the `-K` checks says `scheme` where it said `PBeFS`
+
 - `-k 64` of `TUDPS_test` also changes the maximum power of the unit, and
   `-k 256` leaves the `:MILPSolver` out of the comparison only after a
   negative cost of the deep decreases counted at every instant, the
