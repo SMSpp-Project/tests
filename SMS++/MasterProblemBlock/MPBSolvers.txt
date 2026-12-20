@@ -7,7 +7,7 @@
 # :MILPSolver that solve a convex QP, by the MPBCfg-<backend>.txt of this
 # directory, and the BDMinQuadSolver of MPBCfg-BDMQ.txt of
 # PolyhedralFunctionBlock; the tester leaves out those that the build does
-# not have. Six :MILPSolver are not here, since they fail on master
+# not have. Seven :MILPSolver are not here, since they fail on master
 # problems that the others solve:
 # - HiGHSMILPSolver: its active set QP solver gives steps d off by 1e-4
 #   with values within 1e-9 (proximal and doubly stabilized masters),
@@ -32,13 +32,16 @@
 #   solve; its MPBCfg-FASTQPA.txt is for a list of the primal master
 #   problems and of the dual ones with few cuts, which it solves with the
 #   others
+# - PERMONMILPSolver: SMALXE ends with a breakdown (KSP_DIVERGED_BREAKDOWN)
+#   on 3 of the 8 primal master problems of the level stabilization, whose
+#   Hessian is singular; its MPBCfg-PERMON.txt solves the others
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 SimpleConfiguration<std::vector<Configuration*>>  # exact type
 
-12  # number of BlockSolverConfig
+11  # number of BlockSolverConfig
 
 # now all the BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - -
 *../PolyhedralFunctionBlock/MPBCfg.txt        # GRBMILPSolver, the reference
@@ -51,7 +54,6 @@ SimpleConfiguration<std::vector<Configuration*>>  # exact type
 *MPBCfg-PIQP.txt                              # PIQPMILPSolver
 *MPBCfg-ProxQP.txt                            # ProxQPMILPSolver
 *MPBCfg-HPIPM.txt                             # HPIPMMILPSolver
-*MPBCfg-PERMON.txt                            # PERMONMILPSolver
 *../PolyhedralFunctionBlock/MPBCfg-BDMQ.txt   # BDMinQuadSolver
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

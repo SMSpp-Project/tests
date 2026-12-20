@@ -43,14 +43,15 @@ REF_OBJ[edf_mod.nc4]=-88442.4
 REF_OBJ[edf_mod2.nc4]=-88868.1
 REF_OBJ[edf_mod3.nc4]=-91306.2
 
+# every instance of the dictionary is there, otherwise the battery fails
+
+for base in "${!REF_OBJ[@]}"; do
+    need_files "${DATADIR}/${base}"
+done
+
 # run all the instances - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 for f in "${DATADIR}"/edf_*.nc4; do
-
-    # skip if pattern did not match any file
-    if [ ! -f "$f" ]; then
-      continue
-    fi
 
     base=$(basename "$f")
 

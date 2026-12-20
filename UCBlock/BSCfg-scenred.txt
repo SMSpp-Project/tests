@@ -2,7 +2,8 @@
 # - - - - - - - - - - - - - - - BSCfg-scenred.txt - - - - - - - - - - - - - -
 #
 # A txt description of a BlockSolverConfig that solves a Block with a
-# :MILPSolver.
+# :MILPSolver, within the time limit dblMaxTime: UCScenarioGenerator solves
+# each scenario with it when it validates them.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -37,7 +38,7 @@ intRelaxIntVars  0 # 0 = solve the integer problem, 1 = its LP relaxation
 1  # number of double parameters
 
 # now all the double parameters
-dblMaxTime    3600 # time limit for the Solver, in seconds
+dblMaxTime      10 # time limit for the Solver of a scenario, in seconds
 
 0  # number of string parameters
 

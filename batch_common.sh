@@ -209,6 +209,20 @@ verbose_opt() {
     esac
 }
 
+# Usage: need_files <file or glob>...
+# exits 1, naming it, if one of the files is missing or a glob matches
+# nothing: a battery whose instances are not there fails rather than
+# passing with no run
+need_files() {
+    local _f
+    for _f in "$@"; do
+        if ! compgen -G "${_f}" > /dev/null; then
+            echo "$(basename "$0"): ${_f} is missing" >&2
+            exit 1
+        fi
+    done
+}
+
 run_test() {
     local _exe=$1
     shift

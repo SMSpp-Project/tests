@@ -14,9 +14,10 @@ source "$(dirname "$0")/cfl_battery.sh" "$@"
 # the original Block, whose BlockSolverConfig solves an R3Block of it
 forms=CFLBForm-cuts.txt
 
-# wchg = 831 = all data changes + abstract representation (+256) + the +512
-# ("set eps & no negative design") bit
-wchg=831
+# wchg = 1855 = all data changes + abstract representation (+256) + the +512
+# ("set eps & no negative design") bit + the maximum number of open
+# facilities (+1024)
+wchg=1855
 maxseed=2
 
 # ORLib - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

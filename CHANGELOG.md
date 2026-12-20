@@ -24,6 +24,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a new metric with the cuts kept as they are; `batch` runs the proximal
   shapes with it, primal and dual, and its changes are 511 by default
 
+- the battery `batch-mmf` of `MMCFMaxMin_test` also computes the max-min
+  fair rates with the Newton method of `MMCFMaxMinSolver` (`intSearch` 2),
+  the slack copy solved by HiGHS and by the Lagrangian decomposition of its
+  capacities (`MMFLDBSCfg-cap.txt`), with `MCFSolver<MCFSimplex>` for the
+  components and `BDMinQuadSolver` for the master problem
+- `batch-nuclear` of `TUDPS_test` attaches seven more dynamic programs
+  (`NUDPCfg-b1.txt`, `-hda`, `-farm`, `-kbfs`, `NUEDPCfg-nobnd.txt`,
+  `-nodom`, `-wctg0`) and runs each unit with the rules also with `-k 112`
+  and `-k 264`: the new bits of `-k` fix and free the variables of the rules
+  (16), change the modulation ramps (32) and the thermal data (64) after the
+  Solvers are attached, and write negative costs of the rules in the
+  `Objective` (256), with the `:MILPSolver` then left out of the comparison.
+
+- `HQPBlock/HQPBSCfg.txt` attaches as the 20th and the 21st HQPSolver
+  `HQPStageSolver` with the residuals of the rows updated along the steps
+  (`intResUpdate` 50, `HQPStageCfg-res.txt`) and with the warm start
+  shifted by one stage (`intWarmStart` 2, `HQPStageCfg-shift.txt`), as
+  differential overrides of `HQPCfg-stage.txt`; the positions of the
+  tolerances of `batch-generated` follow
+
 - the battery `batch-nuclear` of `TUDPS_test` also compares, outside CI and
   once per unit with the operating rules, the compact formulations of the rules
   of `NuclearUnitBlock` with the default one (`NUBForm-rules.txt`: F1T, F0, F2
@@ -70,9 +90,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `batch-mmf`: the max-min fair rates of `MMCFMaxMinSolver` (`BSPar-MMF.txt`,
   linear and binary and linear with HiGHS and Gurobi, linear with the
   barrier of Gurobi and with the Lagrangian decomposition of
-  `MMFLDBSCfg.txt`) on small NCFlow instances (`data-mmf`), a commodity per
-  pair and per origin, against those of the exact algorithm of Danna et al.
-  in the code of Soroush
+  `MMFLDBSCfg.txt`, linear with HiGHS from scratch, `intScratch`) on small
+  NCFlow instances (`data-mmf`), a commodity per pair and per origin,
+  against those of the exact algorithm of Danna et al. in the code of
+  Soroush, with the time of each `compute()`
 
 - the suite `MILPSolver/ConvexMIQP`: `MILPSolver_ConvexMIQP_test` generates
   from a seed the random strictly convex MIQPs of the paper of FAST-QPA, and
@@ -88,6 +109,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   solution too; with `-r`, an instance that the `FASTQPAMILPSolver` must
   refuse with `kError`; the batteries `batch-paper`, `batch-edge` and
   `batch-singular`
+
+- the `BranchAndXSolver` whose relaxation is the `FASTQPARelaxationSolver`
+  in `MILPSolver/ConvexMIQP`, as the 7th `Solver` of `BSPar.txt`
+  (`BXFQCfg.txt`, depth-first with the lazy protocol and the `State` of the
+  father, and `InnerBSCfg-BX-FQ.txt`) and, with 4 threads, as the 8th, so
+  that the batteries compare the tree of `FASTQPAMILPSolver` explored by
+  the driver with the `FASTQPAMILPSolver` and with the references; the
+  tester links `BranchAndXSolver` when it is in the build
 
 - `SMS++/MasterProblemBlock/MPBCfg-FASTQPA.txt`, the `FASTQPAMILPSolver`
   for a list of the primal master problems and of the dual ones with few
@@ -536,6 +565,64 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   value with a residual above `dblNZEps`, and the decomposition returned
   -inf
 
+- `-k 64` of `TUDPS_test` also changes the maximum power of the unit, and
+  `-k 256` leaves the `:MILPSolver` out of the comparison only after a
+  negative cost of the deep decreases counted at every instant, the
+  formulations being exact for the other costs of the rules of any sign
+
+- `InvestmentBlock/test.cpp` reads the flow of a `HydroUnitBlock` with
+  `get_flow_rate_value()`, since an arc may not have the flow Variable
+- The checks of `UCBlock/test.cpp` attach their Solvers with the
+  `ComputeConfig` of `MILPCfg-quiet.txt` instead of setting `intLogVerb` in
+  the code, and `UCScenarioGenerator` has no `--timeout`: the time limit of a
+  scenario is `dblMaxTime` of its `BlockSolverConfig` (10 seconds in
+  `BSCfg-scenred.txt`, the old default).
+
+- `batch-nuclear` (of `batches-tub` and of `batches`) and `batch-edf` fail
+  when an instance they run is missing, by `need_files` of
+  `batch_common.sh`, instead of passing with fewer runs or none: every
+  family of `1UC_Data/nuclear` (l0, e1-e9 and x1), the instances of
+  `singlebus-nuclear`, `pypsa-data/nuclear` and `1UC_Data/edf` have to be
+  there.
+- the last run of each unit of `batch-nuclear` changes the costs half of
+  the times through the abstract representation (`-k 143` instead of
+  `-k 15`), and `TUDPS_test` changes the three costs of the operating rules
+  of a nuclear unit in turn rather than one drawn at random, so that every
+  run changes the cost of the downward modulations too.
+- `HQPBlock/HQPBCfg-trots-lazy.txt` separates the cuts of the nonlinear
+  hard rows of TROTS at the boundary point and those of the sum-exp rows in
+  the logarithmic form (bits 1 and 2 of the method in
+  `dynamic_constraints`): with the cuts at the point in the exponential
+  form level 0 of `Prostate_VMAT_107` and `Prostate_VMAT_305` did not end
+  in 999 passes, while now all their 11 levels do
+
+- the comments of `BinaryKnapsackBlock/FWCfg.txt`, `FatherBSCfg.txt` and
+  `README.md` call `intAlgorithm` 2 the pairwise method, which is what
+  `AlgBPCG` does, and those of `LukFiBlock/LukFiB.txt` give the range of
+  the functions (1 to 26), the function of index 1 (Rosenbrock), those that
+  read the number of variables (23 to 25) and the one of `intNrCmp` and
+  `intseed` (25, MaxQR)
+
+- `CFL_test` changes the maximum number of open facilities as well (+1024
+  in `wchg`), which `batch-cuts`, `batch-ld` and `batch-ben` do, with the
+  row of it in the `BlockConfig` of the original Block and of the copy R3
+  Block (bit 3 of `static_constraints`), so that a copy that loses it gives
+  a different bound
+- `SMS++/MasterProblemBlock/MPBSolvers.txt` no longer compares
+  `PERMONMILPSolver`, whose SMALXE ends with a breakdown on 3 of the 8
+  primal master problems of the level stabilization, whose Hessian is
+  singular; its `MPBCfg-PERMON.txt` stays for the others
+- the makefiles of the testers put the objects of the modules in their
+  shared libraries by `SMSppSOlib` of the core, as the `makefile-c` of a
+  module does, so that the classes that wrap an external library are
+  plugins and the testers link none of those libraries [see
+  `lib/makefile-shared` of SMS++]
+
+- `MMCF_test` and `MMCFBlock_test` link `BundleSolverML` by
+  `smspp_link_modules()` of the core, i.e., only where it is static: with
+  the shared libraries the factory loads it as a plugin when `batchML`
+  asks for it
+
 - `UCBlock/BSCfg-nuc-lim.txt` attaches the Solver of `BSCfg-nuc.txt`, the
   6th one included, its `:MILPSolver` being that of `MILPCfg-NUB.txt` with
   the time limit of 300 seconds
@@ -677,6 +764,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `MMCFMaxMin_test` links `LagrangianDualSolver`, `BundleSolver`,
+  `MCFClassSolver` and `BDMinQuadSolver` when the build has them (with
+  CMake and in `makefile-mmf`), and the testers leave out a `Solver` whose
+  inner `Solver` of `strInnerBSC` (of `MMCFMaxMinSolver` and `HQPSolver`)
+  needs one that is not in the build: `batch-mmf` died with
+  "BDMinQuadSolver not present in Solver factory" on the last `Solver` of
+  `BSPar-MMF.txt` in a build without `BDMinQuadSolver`
+- `HQPBlock/MOSEKCfg-trots.txt` sets to `1e-6` also the tolerances of the
+  interior point of MOSEK on the conic problems
+  (`MSK_DPAR_INTPNT_CO_TOL_*`), which MOSEK reads instead of the quadratic
+  ones (`MSK_DPAR_INTPNT_QO_TOL_*`) when the hard rows are cones: left at
+  `1e-8`, level 1 of `Head-and-Neck_02` of TROTS stopped on
+  `MSK_RES_TRM_STALL`, while with them it ends optimal
 - `InvestmentBlock/BSCfg.txt` gives `HiGHSMILPSolver` one thread: with
   the stages solved in parallel by `SDDPSolver` (`batches-sddp/batch-man0euvre`
   with the Lagrangian), HiGHS left to its default started half the cores in

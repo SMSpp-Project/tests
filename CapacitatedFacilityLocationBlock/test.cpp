@@ -62,6 +62,10 @@
  *    of the R3B, and 2) no negative facility costs are ever generated. Not
  *    using this setting in the right case may cause tests to fail.
  *
+ * 4) the MCF R3Block ignores the maximum number of open facilities, hence
+ *    changing it (+1024 in wchg) is only meant for the copy R3Block, in a
+ *    formulation that has the row of it (bit 3 of static_constraints).
+ *
  * \author Antonio Frangioni \n
  *         Dipartimento di Informatica \n
  *         Universita' di Pisa \n
@@ -669,7 +673,9 @@ int main( int argc , char **argv )
   "                                    facilities, 7 split/unsplit,\n"
   "                                    8 (+256) abstract\n"
   "                                    representation, 9 (+512) set\n"
-  "                                    eps & no negative design\n" );
+  "                                    eps & no negative design, 10\n"
+  "                                    (+1024) maximum number of open\n"
+  "                                    facilities\n" );
  short_opts += "t:s:T:";
  const std::vector< option > my_opts = {
    { "type"   , required_argument , nullptr , 't' } ,
@@ -855,6 +861,8 @@ int main( int argc , char **argv )
  // - up to n_change facilities are fixed-open
  //
  // - in 33% of the case, the problem type (split/unsplit) is randomly set
+ //
+ // - the maximum number of open facilities is changed, or removed
  //
  // then the B1 and B2 are re-solved with their Solver
  //
@@ -1329,6 +1337,47 @@ int main( int argc , char **argv )
    LOG1( "change problem type ~ " );
 
    B1->chg_UnSplittable( dis( rg ) < 0.5  );
+   }
+
+  // change the maximum number of open facilities - - - - - - - - - - - - - -
+  // this is only supported via the physical interface; the new bound is
+  // drawn between the least number of facilities that can be open, i.e.,
+  // the fixed-open ones and as many of the largest of those that are not
+  // closed as it takes to cover the demand, and m, half of the times the
+  // former, or it is removed
+
+  if( ( wchg & 1024 ) && ( dis( rg ) <= p_change ) ) {
+   std::vector< double > cap;
+   Index nfo = 0;
+   double dem = 0;
+   for( Index j = 0 ; j < n ; ++j )
+    dem += B1->get_Demand( j );
+   for( Index i = 0 ; i < m ; ++i )
+    if( B1->is_fixed_open( i ) ) {
+     ++nfo;
+     dem -= B1->get_Capacity( i );
+     }
+    else
+     if( ! B1->is_closed( i ) )
+      cap.push_back( B1->get_Capacity( i ) );
+   std::sort( cap.begin() , cap.end() , std::greater< double >() );
+   Index kmin = nfo;
+   for( auto c : cap ) {
+    if( dem <= 0 )
+     break;
+    dem -= c;
+    ++kmin;
+    }
+   kmin = std::max( kmin , Index( 1 ) );
+   const Index none = CapacitatedFacilityLocationBlock::iInf;
+   Index k = none;
+   if( const auto r = dis( rg ) ; r < 0.5 )  // the tightest, which binds
+    k = kmin;
+   else
+    if( ( kmin < m ) && ( r < 0.75 ) )
+     k = kmin + Index( dis( rg ) * ( m - kmin ) );
+   LOG1( "max facilities " << ( k == none ? m : k ) << " - " );
+   B1->chg_max_facilities( k );
    }
 
   // finally, re-solve the problems- - - - - - - - - - - - - - - - - - - - -
