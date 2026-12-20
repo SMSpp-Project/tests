@@ -717,6 +717,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `MMCFMaxMin_test` links `LagrangianDualSolver`, `BundleSolver`,
+  `MCFClassSolver` and `BDMinQuadSolver` when the build has them (with
+  CMake and in `makefile-mmf`), and the testers leave out a `Solver` whose
+  inner `Solver` of `strInnerBSC` (of `MMCFMaxMinSolver` and `HQPSolver`)
+  needs one that is not in the build: `batch-mmf` died with
+  "BDMinQuadSolver not present in Solver factory" on the last `Solver` of
+  `BSPar-MMF.txt` in a build without `BDMinQuadSolver`
 - `HQPBlock/MOSEKCfg-trots.txt` sets to `1e-6` also the tolerances of the
   interior point of MOSEK on the conic problems
   (`MSK_DPAR_INTPNT_CO_TOL_*`), which MOSEK reads instead of the quadratic

@@ -115,8 +115,11 @@ Programs and more iterations), and the Newton method on the Lagrangian dual
 of the capacities (`intSearch` 2), with the slack copy solved by HiGHS and
 by the Lagrangian decomposition of `MMFLDBSCfg-cap.txt`, whose components
 are the uncapacitated `MCFBlock` of the commodities (`LPBSCfg-F.txt`) and
-whose master problem is solved by `BDMinQuadSolver`; the Solvers of a build without Gurobi are
-skipped, and each line gives the time of `compute()`. The instances in
+whose master problem is solved by `BDMinQuadSolver`. The Solvers whose
+inner `Solver` is not in the build (those of Gurobi in a build without it)
+are skipped, those whose inner `Solver` needs one that is not (the last one
+in a build without `BDMinQuadSolver`) are left out with a warning, and
+each line gives the time of `compute()`. The instances in
 `data-mmf` are NCFlow topologies (`toy-network`,
 `toy-network-2`, `toy-network-3`, `b4-teavar`) with traffic matrices drawn
 by the generators of NCFlow, capacity 1000 on every arc, converted by

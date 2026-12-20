@@ -296,8 +296,9 @@ std::vector< NamedSolver > named_solvers;
 /*--------------------------------------------------------------------------*/
 /* Whether the Solver that a Solver configured by @p cc needs are all in this
  * build: the inner Solver of a LagrangianDualSolver, those of the master of
- * a BundleSolver and those of the R3Block of an R3BSolver, recursively, the
- * name of those missing being appended to @p name. */
+ * a BundleSolver, those of the R3Block of an R3BSolver and the inner Solver
+ * of strInnerBSC (of MMCFMaxMinSolver and HQPSolver), recursively, the name
+ * of those missing being appended to @p name. */
 
 static bool needs_there( const ComputeConfig * cc , std::string & name )
 {
@@ -326,6 +327,23 @@ static bool needs_there( const ComputeConfig * cc , std::string & name )
       ( ! Solver::has_Solver( pair.second ) ) ) {
    name += " with " + pair.second;
    there = false;
+   }
+
+  /* the inner Solver of strInnerBSC is the first of its BlockSolverConfig
+   * that is in the factory, and it needs what it needs; if none is there,
+   * the Solver says so by itself at compute() */
+  if( pair.first == "strInnerBSC" ) {
+   auto ic = Configuration::deserialize( pair.second );
+   if( auto ibsc = dynamic_cast< BlockSolverConfig * >( ic ) ) {
+    Block::Index i = 0;
+    while( ( i < ibsc->num_ComputeConfig() ) &&
+	   ( ! Solver::has_Solver( ibsc->get_SolverName( i ) ) ) )
+     ++i;
+    if( ( i < ibsc->num_ComputeConfig() ) &&
+	( ! needs_there( ibsc->get_SolverConfig( i ) , name ) ) )
+     there = false;
+    }
+   delete ic;
    }
 
   // a BundleSolver needs the Solver of its master
