@@ -1,0 +1,65 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - -  LDCfg-ND-Sep.txt - - - - - - - - - - - - - - -
+#
+# A txt description of the ComputeConfig of the LagrangianDualSolver of a
+# MMCFNetworkDesignBlock in the separable formulation [see BPar-ND-Sep.txt]:
+# that of LDCfg.txt relaxing the flow conservation and the copy constraints,
+# i.e., two groups of relaxed constraints scaled by the structural scaling
+# (intRowScaling 1), with one component per arc and one with the design
+# Variable, each solved by a :MILPSolver [see LPBSCfg-K-CX.txt], evaluated
+# all at each iteration. Its bound is that of the continuous relaxation of
+# the formulation with the forcing constraints.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*LDCfg.txt +
+
+1  # f_diff == 1 ==> only the entries listed below are changed
+
+7  # number of integer parameters
+
+# now all the integer parameters
+int_LDSlv_iBCopy    0  # 1 if sub-Block must be R3B-copied
+intPushCostToOwner  0  # the value of intPushCostToOwner for the LagBF
+intRowScaling       1  # the structural scaling of the relaxed constraints
+intWZNorm           2  # how to compute the norm of z*
+intBPar1           40  # max n. of iterations an item can stay inactive
+intMnNSC            3  # min n. of consecutive NS before t is decreased
+intLogVerb          0  # log verbosity of main Bundle algorithm
+
+5  # number of double parameters
+
+# now all the double parameters
+dbltStar        1e+6  # scaling factor for the stopping test
+dblm1           -0.1  # m1 factor in NS/SS decision
+dbltMaior      1e+10  # maximum value for t
+dbltSPar2       1e-3  # parameter for the long-term t-strategy
+dblMinNrEvls      -1  # all the components evaluated at each iteration
+
+1  # number of string parameters
+
+# now all the string parameters
+str_LagBF_BSCfg  LPBSCfg-K-CX.txt  # the components, by a :MILPSolver
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - -  END LDCfg-ND-Sep.txt - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

@@ -1,0 +1,82 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - -  BSPar-ND-Sep.txt - - - - - - - - - - - - - - -
+#
+# A txt description of a BlockSolverConfig for a MMCFNetworkDesignBlock in
+# the separable formulation [see BPar-ND-Sep.txt]. The 1st Solver solves it
+# as a MILP, and must give the optimum of the monolithic formulation; the
+# others give a lower bound, the same for all: the 2nd solves its continuous
+# relaxation, the 3rd and the 4th the Lagrangian dual of LDCfg-ND-Sep.txt,
+# the 4th with the online group scaling of the two groups of relaxed
+# constraints [see intRowScalingGrp in LagrangianDualSolver.h].
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one
+
+4  # number of (the names of) Solver in this BlockSolverConfig
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+GRBMILPSolver         # name of 1st Solver
+GRBMILPSolver         # name of 2nd Solver
+LagrangianDualSolver  # name of 3rd Solver
+LagrangianDualSolver  # name of 4th Solver
+
+4  # number of ComputeConfig in this BlockSolverConfig
+# now all the ComputeConfig
+# 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*MILPCfg-ND.txt
+
+# 2nd ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*MILPCfg.txt
+
+# 3rd ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*LDCfg-ND-Sep.txt
+
+# 4th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*LDCfg-ND-Sep.txt +
+
+1  # f_diff == 1 ==> only the entries listed below are changed
+
+2  # number of integer parameters
+
+# now all the integer parameters
+intRowScalingGrp      10  # most changes of the factors by the groups
+intRowScalingGrpIter   3  # iterations between two checks of them
+
+1  # number of double parameters
+
+# now all the double parameters
+dblRowScalingGrpThr  1.2  # least change of a factor that changes them
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - -  END BSPar-ND-Sep.txt - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

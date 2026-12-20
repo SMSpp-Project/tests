@@ -13,7 +13,10 @@
  * minus the fixed costs: the cut must never be above it, and it should be
  * close to it. Each further formulation (e.g., the arc one, as a MILP) is
  * solved by the first of its Solver, whose optimal value must be the one of
- * the monolithic formulation.
+ * the monolithic formulation; each other Solver of it gives a lower bound
+ * [see Solver::get_lb()] (e.g., a LagrangianDualSolver of the separable
+ * formulation), which must not be above that and must be the one of the
+ * second Solver.
  *
  * Usage:
  *
@@ -96,6 +99,7 @@ MMCFNetworkDesignBlock * build( const std::string & inst , char frmt ,
                                 "is not" ) );
  bsc->apply( blk );
  delete bsc;
+ apply_solver_verbosity( blk );  // the logs of -v
 
  if( blk->get_registered_solvers().empty() )
   throw( std::logic_error( "no Solver for the MMCFNetworkDesignBlock" ) );
@@ -208,17 +212,34 @@ int main( int argc , char ** argv )
  std::cout << inst << " | Benders = " << v2 << " (" << st2 << ") -> "
            << ( same ? "OK" : "KO" ) << std::endl;
 
- // the further formulations, by the first of their Solver - - - - - - - - -
+ // the further formulations: the first of their Solver gives the optimum,
+ // each other one a lower bound, the same as the second one- - - - - - - -
  for( auto blk : others ) {
-  auto slv = blk->get_registered_solvers().front();
-  const int st = slv->compute();
-  const double v = slv->get_var_value();
+  auto it = blk->get_registered_solvers().begin();
+  const auto end = blk->get_registered_solvers().end();
+  const int st = ( *it )->compute();
+  const double v = ( *it )->get_var_value();
   const bool eq = ( st1 == Solver::kOK ) && ( st == Solver::kOK ) &&
                   close( v , v1 , gap );
   ok &= eq;
   std::cout << inst << " | formulation " << blk->get_formulation() << " = "
             << v << " (" << st << ") -> " << ( eq ? "OK" : "KO" )
             << std::endl;
+
+  double lb0 = 0;
+  for( Index i = 2 ; ++it != end ; ++i ) {
+   const int stb = ( *it )->compute();
+   const double lb = ( *it )->get_lb();
+   if( i == 2 )
+    lb0 = lb;
+   const bool bnd = ( stb == Solver::kOK ) && std::isfinite( lb ) &&
+                    ( lb <= v1 + gap * std::max( 1.0 , std::abs( v1 ) ) ) &&
+                    close( lb , lb0 , gap );
+   ok &= bnd;
+   std::cout << "  Solver " << i << ": bound = " << lb << " ("
+             << stb << ", " << ( *it )->get_elapsed_iterations()
+             << " iterations) -> " << ( bnd ? "OK" : "KO" ) << std::endl;
+   }
   cleanup( blk );
   }
 

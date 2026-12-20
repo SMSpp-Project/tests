@@ -91,6 +91,28 @@ All the tests passing confirms that no regressions have been done for the
 tested modules, in particular for the used `Solver`.
 
 
+## `MMCFND_test` (network design formulations)
+
+A tester for `MMCFNetworkDesignBlock`: it reads a network design instance
+once per formulation of `-F` (a pair of a `BlockConfig` and a
+`BlockSolverConfig` each), solves the monolithic and the Benders ones and
+compares their optimal values, checks the Benders cuts at random designs
+against the cost of the flow there, and solves each further formulation by
+its first `Solver`, whose value must be the optimum, its other `Solver`
+giving a lower bound that must be the same for all of them:
+
+        ./MMCFND_test -F NDForm.txt [-t typ] [-r samples] [-e seed] \
+                      [-g gap] instance
+
+Its batch is `batch-nd`, on two Canad instances with 3 and 5 commodities
+(`data-nd`). `NDForm.txt` has the monolithic, the Benders, the arc and the
+separable formulation; the `BSPar-ND-Sep.txt` of the last has a MILP, its
+continuous relaxation and two `LagrangianDualSolver` (`LDCfg-ND-Sep.txt`),
+relaxing the flow conservation and the copy constraints, the second with
+the online group scaling (`intRowScalingGrp`), whose bound must be that of
+the continuous relaxation.
+
+
 ## `MMCFMaxMin_test` (max-min fair rates)
 
 A tester for `MMCFMaxMinSolver`: it reads an `MMCFBlock` out of a netCDF

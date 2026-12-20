@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- the separable formulation of `MMCFNetworkDesignBlock` in `batch-nd`
+  (`BPar-ND-Sep.txt`, `BSPar-ND-Sep.txt`): a MILP, its continuous
+  relaxation and two `LagrangianDualSolver` (`LDCfg-ND-Sep.txt`), the
+  second with the online group scaling of the flow conservation and copy
+  constraints (`intRowScalingGrp`); `MMCFND_test` takes the `Solver` after
+  the first of a further formulation as lower bounds, which must not be
+  above the optimum and must be equal, and its `-v` gives the logs of the
+  `Solver`
+
 - `-w` of the tester of `MasterProblemBlock`, a diagonal metric of the
   proximal term given to every master problem [see
   `MasterProblemBlock::set_metric()`], and the change 256 of its rounds,
