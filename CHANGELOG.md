@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- the battery `batches-tub/batch-startup` of `TUDPS_test` runs the units of
+  `1UC_Data` (24 and 96 instants, also off before the horizon, and two
+  nuclear units) with the start-up tiers that `gen_startup_tiers.py` of
+  UCBlock gives them, comparing every formulation (`TUBForm-startup.txt`,
+  `TUBForm-startup-3bin-T.txt`, `NUBForm-startup.txt`), the start-up type
+  indicators of `TUBCfg-3bin-STI.txt` and `TUBCfg-T-STI.txt` included,
+  with the dynamic programs; the new bit 512 of `-k` changes the costs of
+  the tiers, by the setter or through the `Objective`.
+
 - the battery `batch-mmf` of `MMCFMaxMin_test` also computes the max-min
   fair rates with the Newton method of `MMCFMaxMinSolver` (`intSearch` 2),
   the slack copy solved by HiGHS and by the Lagrangian decomposition of its

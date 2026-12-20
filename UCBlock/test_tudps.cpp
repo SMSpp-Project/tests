@@ -27,11 +27,13 @@
  * Variable m_t, d_t and delta_t of the operating rules of a nuclear unit
  * (16), change its modulation ramps (32), the availability, the maximum
  * power, the initial power and the initial up/down time of the unit (64),
- * and give a negative cost to its downward steps, to its deep decreases and
- * to the starts of its downward modulations through the Objective (256);
- * with -b the Modification of several rounds reach the Solver together. A
- * change that a copy refuses, as the setters that check the new data do, is
- * undone on the copies that took it, hence made to none.
+ * give a negative cost to its downward steps, to its deep decreases and to
+ * the starts of its downward modulations through the Objective (256), and
+ * change the costs of its start-up tiers, if it has them, by the setter or
+ * through the Objective (512); with -b the Modification of several rounds
+ * reach the Solver together. A change that a copy refuses, as the setters
+ * that check the new data do, is undone on the copies that took it, hence
+ * made to none.
  *
  * \author Antonio Frangioni \n
  *         Dipartimento di Informatica \n
@@ -851,7 +853,8 @@ static std::string formulation_name( int f )
 {
  static const char * const nm[] = { "3bin" , "T" , "pt" , "DP" , "SU" , "SD" ,
 				     "SUSD" , "?" };
- return( std::string( nm[ f & 7 ] ) + ( ( f & 8 ) ? "-PC" : "" ) );
+ return( std::string( nm[ f & 7 ] ) + ( ( f & 8 ) ? "-PC" : "" ) +
+         ( ( f & ThermalUnitBlock::SUTypes ) ? "-STI" : "" ) );
  }
 
 /*--------------------------------------------------------------------------*/
@@ -1644,6 +1647,65 @@ static void change_thermal_data( Index tochange )
 
 /*--------------------------------------------------------------------------*/
 
+// -k 512: draws new costs of the start-up tiers of the unit, if it has any,
+// and gives them to every copy, by set_startup_tier_costs() or, half of the
+// times with -k 128, through the Objective [see
+// ThermalUnitBlock::start_up_tier_objective()], where the cost of the last
+// tier stays as it is, the 3bin and T formulations having it on the
+// start-up variables too; each cost is the mean of the absolute values of
+// the StartUpCost of the unit (1 if they are 0) times a factor uniformly
+// distributed in [ -0.5 , 1.5 ], and the costs are sorted, so that they
+// stay nondecreasing
+
+static void change_tier_costs( void )
+{
+ use_formulation( formulations.front() );
+ const auto old = TUBlock->get_start_up_tier_cost();
+ if( old.empty() )
+  return;
+
+ const auto & suc = TUBlock->get_start_up_cost();
+ double base = 0;
+ for( const auto c : suc )
+  base += std::abs( c );
+ base = ( base > 0 ) ? base / suc.size() : 1;
+ std::vector< double > val( old.size() );
+ for( auto & v : val )
+  v = base * ( 2 * dis( rg ) - 0.5 );
+ std::sort( val.begin() , val.end() );
+
+ const bool abstr = ( wchg & 128 ) && ( dis( rg ) < 0.5 );
+ if( abstr ) {
+  for( auto & v : val )
+   v = std::min( v , old.back() );
+  val.back() = old.back();
+  }
+
+ auto set = [ & ]( const std::vector< double > & k ) {
+  if( abstr ) {
+   auto of = objective_function();
+   Subset idx;
+   std::vector< double > coef;
+   for( const auto & [ var , cf ] : TUBlock->start_up_tier_objective( k ) ) {
+    idx.push_back( of->is_active( var ) );
+    coef.push_back( cf );
+    }
+   if( ! idx.empty() )
+    of->modify_linear_coefficients( std::move( coef ) , std::move( idx ) ,
+                                    false );
+   }
+  else
+   TUBlock->set_startup_tier_costs( Block::MF_dbl_sp( k ) ,
+                                    Range( 0 , k.size() ) );
+  };
+
+ LOG1( "changed the costs of the start-up tiers" <<
+       ( abstr ? " (a)" : "" ) << " - " );
+ to_every_copy( [ & ]() { set( val ); } , [ & ]() { set( old ); } );
+ }
+
+/*--------------------------------------------------------------------------*/
+
 // true if the cost of the rules @p which [see change_rule_costs()], 1 for
 // the deep decreases and 2 for the starts of the downward modulations, is
 // in the Objective of the unit TUBlock with a term for each instant, i.e.,
@@ -1849,7 +1911,8 @@ int main( int argc , char **argv )
   "                                    downward steps, of the deep\n"
   "                                    decreases and of the starts of\n"
   "                                    the downward modulations, via\n"
-  "                                    the Objective\n" );
+  "                                    the Objective, 512 costs of the\n"
+  "                                    start-up tiers\n" );
  short_opts += "d:ua:fs:o:x:r:b:";
  const std::vector< option > my_opts = {
    { "sdcost"   , required_argument , nullptr , 'd' } ,
@@ -2082,6 +2145,10 @@ int main( int argc , char **argv )
    if( Index tochange = std::min( time_horizon ,
                                   Index( dis( rg ) * n_change ) ) )
     change_rule_costs_negative( tochange );
+
+  // change the costs of the start-up tiers - - - - - - - - - - - - - - - - -
+  if( ( wchg & 512 ) && ( dis( rg ) <= p_change ) )
+   change_tier_costs();
 
   // finally, re-solve the problems- - - - - - - - - - - - - - - - - - - - -
   // ... every skip_beat + 1 rounds
