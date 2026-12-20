@@ -530,6 +530,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the code, and `UCScenarioGenerator` has no `--timeout`: the time limit of a
   scenario is `dblMaxTime` of its `BlockSolverConfig` (10 seconds in
   `BSCfg-scenred.txt`, the old default).
+- the `PIQPMILPSolver` and the `ProxQPMILPSolver` of
+  `SMS++/MasterProblemBlock` use their sparse backend
+  (`MPBCfg-PIQP.txt`, `MPBCfg-ProxQP.txt`): the dense one keeps the dual
+  master problem, whose variables include one z per variable of the primal
+  one, in dense matrices, slower already with 1000 variables and beyond
+  32 GB with 10000, where it ended in `std::bad_alloc`
 
 - `batch-nuclear` (of `batches-tub` and of `batches`) and `batch-edf` fail
   when an instance they run is missing, by `need_files` of
@@ -575,6 +581,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `smspp_link_modules()` of the core, i.e., only where it is static: with
   the shared libraries the factory loads it as a plugin when `batchML`
   asks for it
+- the `BendersDecompositionSolver` of every suite solves its master in the
+  convex regime, by the cutting-plane method of Kelley of a `BundleSolver`
+  (`KelleyCfg.txt` and `BDSMCfg-Kelley.txt` of `SMS++/AbstractBlock`,
+  `TwoStageStochasticBlock`, `HQPBlock` and `PlanningBlock`, with their
+  HiGHS and parallel variants), instead of the MILP regime; the
+  configurations whose subproblems are nonnegative say it with `dblSubLB` 0,
+  which the epigraph `Variable` of the MILP regime said implicitly, and the
+  variants of `SMS++/AbstractBlock` are lines of `BSPar-BDS-*.txt` on the
+  master of `BDSMCfg-{Par,Single,TR,Norm,Pareto}.txt`; the master of HQPBlock
+  stops at 3e-8 (its Solver solves it to 1e-9, which leaves a gap that no
+  cut closes), and the Benders decompositions of `batch-generated` are held
+  to 1e-4 on the values of the levels and to 2e-2 on x (5e-5 and 5e-3 with
+  the levels at their scale) instead of 1e-5 and 1e-2
+- `HQPBlock/batches/batch-generated` holds the 19th HQPSolver,
+  `HQPDAQPSolver`, to `2e-5` on the values, since it fixes the slacks of
+  the equality rows of a level up to the primal tolerance of DAQP in its
+  scaled rows
 
 - `UCBlock/BSCfg-nuc-lim.txt` attaches the Solver of `BSCfg-nuc.txt`, the
   6th one included, its `:MILPSolver` being that of `MILPCfg-NUB.txt` with
@@ -724,12 +747,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   needs one that is not in the build: `batch-mmf` died with
   "BDMinQuadSolver not present in Solver factory" on the last `Solver` of
   `BSPar-MMF.txt` in a build without `BDMinQuadSolver`
+
+- the thermal checks of `UCBlock_test` name their directory by a random
+  number rather than by `getpid()`, which the clang++ of MSYS2 does not
+  declare; `cross_check_test`, `compare_formulations` and
+  `import_modules_test` get the DLLs they need copied next to them, as
+  the other testers do, without which `cross_check_unit_test` did not
+  start on Windows
+
 - `HQPBlock/MOSEKCfg-trots.txt` sets to `1e-6` also the tolerances of the
   interior point of MOSEK on the conic problems
   (`MSK_DPAR_INTPNT_CO_TOL_*`), which MOSEK reads instead of the quadratic
   ones (`MSK_DPAR_INTPNT_QO_TOL_*`) when the hard rows are cones: left at
   `1e-8`, level 1 of `Head-and-Neck_02` of TROTS stopped on
   `MSK_RES_TRM_STALL`, while with them it ends optimal
+- `TSSB_reduction_test` and `TSSB_scenred_test` write their reduced
+  instances in the temporary directory of the system with a name that ends
+  with a random number drawn at each run, instead of under fixed names in
+  `/tmp`, which two runs at the same time shared and on which one failed
+  with "Permission denied"
+
 - `InvestmentBlock/BSCfg.txt` gives `HiGHSMILPSolver` one thread: with
   the stages solved in parallel by `SDDPSolver` (`batches-sddp/batch-man0euvre`
   with the Lagrangian), HiGHS left to its default started half the cores in
@@ -740,6 +777,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   as the only stopping test, near the optimum the noise of the oracle kept
   it in null steps, up to the 10000 iterations of a call in
   `batches-sddp/batch-man0euvre`
+
+- `InvestmentBlock/SDDPSCfg-sddp-LDf.txt` gives the UCBlock of a stage the
+  `LagrangianDualSolver` of the new `UCBSCfg-sddp-LDf.txt`, with the
+  negative `dbltStar` of `UCBlock/LDCfg.txt`, instead of that of
+  `UCBSCfg-sddp-LD.txt`: its positive `dbltStar` stopped the Bundle before
+  the convexified solution was feasible, the dual had no upper bound, and
+  the forward value of `batches-sddp/batch-pypsa` was `inf`; the parameters
+  the two share are in `LDCfg-sddp.txt`
+
+- `InvestmentBlock/batches-sddp/batch-man0euvre` trains the cuts with the
+  Lagrangian dual (`SDDPSCfg-sddp-LD.txt`) on 10 sub-Blocks per stage
+  (`SDDP_LD_BLOCKS`), whose states `ParallelSDDPSolver` solves in parallel
+  with one thread each: in sequence the backward pass solves each stage
+  again at every state visited so far, with a Bundle of some 250
+  iterations, the training took 4 to 7 hours, and on `d12_s21` it stopped
+  in the sixth iteration when one of these Bundles reached its 10000
+  iterations; the configuration of the training is unchanged, and the mean
+  cost of the simulations on its cuts is within the spread of the runs in
+  sequence
 
 - `TSSB_test -b` solves again the two-stage Benders form of the instance
   also when it is a `MultiStageStochasticBlock`, as `batch-pypsa-modular`

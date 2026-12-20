@@ -143,9 +143,11 @@ static void check( const std::string & what , double a , double b ,
  * Block whose Constraint is written in the Variable of the father as well as
  * in its own, which is what a copy has to keep. Every Variable is continuous:
  * the Objective is quadratic, and a general-purpose Solver does not take an
- * integer Variable there. */
+ * integer Variable there. With \p linear, the Objective is its linear part,
+ * which is what the inner Block can be summed into [see
+ * AbstractBlock::mirror()]. */
 
-static AbstractBlock * build_toy( void )
+static AbstractBlock * build_toy( bool linear = false )
 {
  auto ab = new AbstractBlock();
  ab->set_name( std::string( "toy" ) );
@@ -182,10 +184,15 @@ static AbstractBlock * build_toy( void )
  it->set_rhs( 1 , eNoMod );
  ab->add_dynamic_constraint( *rows , "rows" );
 
- auto of = new DQuadFunction( { { & (*x)[ 0 ] , 3 , 1 } ,
-                                { & (*x)[ 1 ] , 2 , 0 } ,
-                                { & (*x)[ 2 ] , -1 , 0.5 } ,
-                                { & (*x)[ 3 ] , 1 , 0 } } );
+ Function * of;
+ if( linear )
+  of = new LinearFunction( { { & (*x)[ 0 ] , 3 } , { & (*x)[ 1 ] , 2 } ,
+                             { & (*x)[ 2 ] , -1 } , { & (*x)[ 3 ] , 1 } } );
+ else
+  of = new DQuadFunction( { { & (*x)[ 0 ] , 3 , 1 } ,
+                            { & (*x)[ 1 ] , 2 , 0 } ,
+                            { & (*x)[ 2 ] , -1 , 0.5 } ,
+                            { & (*x)[ 3 ] , 1 , 0 } } );
  auto obj = new FRealObjective( ab , of );
  obj->set_sense( Objective::eMin , eNoMod );
  ab->set_objective( obj , eNoMod );
@@ -266,6 +273,42 @@ int main( int argc , char ** argv )
    diff += std::abs( var.get_value() -
                      copy->mirror_of( & var )->get_value() );
   check( "gap after mapping back" , 0 , diff , 0 );
+
+  delete copy;
+  delete orig;
+  }
+
+ {  // the inner Block copied into the root of the copy - - - - - - - - - - -
+
+  /* What a Solver reading the root of a Block and one component per inner
+   * Block is given when the inner Block is part of the root [see
+   * AbstractBlock::mirror()]: the same problem, the Objective of the inner
+   * Block being summed into that of the root with its weight. */
+
+  auto orig = build_toy( true );
+  orig->get_nested_Block( 0 )->set_objective_weight( 2 , eNoMod );
+  auto copy = new AbstractBlock();
+  copy->mirror( orig , { 0 } );
+
+  for( auto & issue : copy->get_mirror_issues() )
+   std::cerr << "  issue: " << issue << std::endl;
+
+  check( "flat copy: issues" , 0 , copy->get_mirror_issues().size() , 0 );
+  check( "flat copy: inner Block" , 0 , copy->get_number_nested_Blocks() ,
+         0 );
+  check( "flat copy: copy of the inner one" , 1 ,
+         copy->mirror_of_Block( orig->get_nested_Block( 0 ) ) == copy , 0 );
+  check( "flat copy" , solve( orig ) , solve( copy ) , 1e-9 );
+
+  // the solution of the copy written back into the inner Block too
+  copy->mirror_write();
+  double diff = 0;
+  auto yo = orig->get_nested_Block( 0 )->get_static_variable_v<
+                                                           ColVariable >( 0 );
+  for( auto & var : *yo )
+   diff += std::abs( var.get_value() -
+                     copy->mirror_of( & var )->get_value() );
+  check( "flat copy: gap after mapping back" , 0 , diff , 0 );
 
   delete copy;
   delete orig;

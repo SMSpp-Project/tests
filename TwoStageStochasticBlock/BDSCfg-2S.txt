@@ -16,23 +16,24 @@ ComputeConfig # exact type of the ComputeConfig object
 2  # number of integer parameters
 
 # now all the integer parameters
-int_BDSlv_Regime  1  # 0 = convex master, 1 = MILP master
+int_BDSlv_Regime  0  # 0 = convex master, 1 = MILP master
 int_BDSlv_Restore 1  # 0 = the reformulation stays, 1 = the Block is given
                      #     back as it was at the end of each compute(), which
                      #     is what lets the other Solver of this cross-check
                      #     see the problem and not the pieces the
                      #     reformulation leaves it in
 
-0  # number of double parameters
+1  # number of double parameters
 
 # now all the double parameters
-# [none]
+dblSubLB  0  # the value functions are nonnegative, which keeps the first
+             # master bounded when its point has no subproblem feasible
 
 2  # number of string parameters
 
 # now all the string parameters
 str_Bsub_BSCfg  BDSSCfg.txt       # BlockSolverConfig of the subproblems
-str_Mstr_BSCfg  BDSMCfg-MILP.txt  # BlockSolverConfig of the master
+str_Mstr_BSCfg  BDSMCfg-Kelley.txt # BlockSolverConfig of the master
 
 0  # number of vector-of-int parameters
 
