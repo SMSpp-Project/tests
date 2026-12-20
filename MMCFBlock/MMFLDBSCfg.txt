@@ -9,7 +9,7 @@
 # commodity, solved by MCFSolver<MCFSimplex>. The bundle is kept across the
 # Linear Programs (intRstAlg 2): the changes of the bounds that freeze the
 # commodities reset only the components they concern. The rows of the rates
-# are scaled by their demands (intRowScaling 1, the default), and the stop
+# are scaled by their demands (intRowScaling 1 in LDCfg.txt), and the stop
 # of LDCfg.txt is tightened to the levels, which the freezing has to tell
 # apart well within the 1e-4 of dblNZEps there; t may grow up to 1e12, the
 # 1e6 of the rows not scaled times the square of a demand, for the noise

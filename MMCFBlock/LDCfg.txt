@@ -12,16 +12,17 @@ ComputeConfig # exact type of the ComputeConfig object
 1  # f_diff == 0 ==> all non-provided parameters are set to the default value
    # f_diff == 1 ==> all non-provided parameters are not changed
 
-17  # number of integer parameters
+18  # number of integer parameters
 
 # now all the integer parameters
+intRowScaling        1 # the structural scaling of the relaxed rows
 intDoEasy            0 # do easy components for (some) LagBFunction
 intMaxIter       10000 # max number of iterations for each call
 intMaxThread         8 # threads evaluating the components
 intLogVerb           4 # log verbosity of main Bundle algorithm
 # which norm to use in the norm-based stopping condition: the infinity
 # norm, with dblNZEps absolute; with the structural scaling of the rows
-# (intRowScaling 1, the default) the i-th component of z* is the residual of
+# (intRowScaling 1) the i-th component of z* is the residual of
 # row i relative to its side, so that this is the relative feasibility test
 # of the LP solvers and one dblNZEps fits all the instances
 intWZNorm            0
