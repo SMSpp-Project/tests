@@ -1,15 +1,17 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - -  LukFiB.txt - - - - - - - - - - - - - - - -
 #
-# A txt description of the input file for a LukFiBlock, comprised the crucial
-# ComputeConfig of its inner LukFiFunction
+# The input file of a LukFiBlock [see LukFiBlock::load()]: the index of the
+# function, the number of variables and the ComputeConfig of its inner
+# LukFiFunction. What follows the ComputeConfig is not read: the Solver are
+# those of BSCfg.txt.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # LukFiBlock parameters - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-1   # which function (1, ..., 28) -> TR48
-2   # n. of variables for functions 25, 26 and 27
+1   # which function (1, ..., 26) -> 1 = Rosenbrock [see LukFiBlock.h]
+2   # n. of variables for functions 23, 24 and 25, the others fixing it
 
 # ComputeConfig of LukFiBlock::LukFiFunction
 
@@ -19,9 +21,9 @@
 3  # number of integer parameters
 
 # now all the integer parameters
-intGPMaxSz    400 # GPMaxSz
-intNrCmp        1 # n. of components for function 28 (MaxQR)
-intseed         1 # seed for function 28 (MaxQR)
+intGPMaxSz    400 # size of the global pool of linearizations
+intNrCmp        1 # n. of components for function 25 (MaxQR)
+intseed         1 # seed for function 25 (MaxQR)
 
 0 # number of double parameters
 

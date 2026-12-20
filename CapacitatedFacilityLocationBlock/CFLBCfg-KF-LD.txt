@@ -8,7 +8,8 @@
 # than the original integer problem proper) with the Knapsack decomposition,
 # hence
 # - Knapsack structure (one sub-Block per facility) and formulation
-# - only customers demand (static) Constraint
+# - only customers demand and maximum number of open facilities (static)
+#   Constraint
 # - dynamic Constraint inactive
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -26,7 +27,8 @@ SimpleConfiguration<int>
 
 # static_constraints
 SimpleConfiguration<int>
-1  # bit 0 = customers demand, bit 1 = facilities capacity
+9  # bit 0 = customers demand, bit 1 = facilities capacity, bit 3 =
+   # maximum number of open facilities
 
 # dynamic_constraints
 *  # [none]

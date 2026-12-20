@@ -14,7 +14,13 @@
 # epigraphs of the sum-exp and p-norm objectives, whose right-hand side is
 # 0) are separated at 1e-7 relative to the scale of the row, which
 # 1e-4 would leave to a value of a level of 1e-4 (e.g., the LTCP of
-# Head-and-Neck_05) an error of the order of the value itself.
+# Head-and-Neck_05) an error of the order of the value itself. The cuts
+# are taken at the boundary point and those of the sum-exp rows in the
+# logarithmic form (the bits 1 and 2 of the method): at the point itself
+# and in the exponential form, the tangent of an LTCP row far from its
+# right-hand side moves it by little at each pass, and level 0 of
+# Prostate_VMAT_107 and Prostate_VMAT_305 did not end in 999 passes,
+# while with both bits all their 11 levels do.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -25,7 +31,7 @@
 
 static_constraints  SimpleConfiguration<std::pair<int,int>>  6 1000
 dynamic_constraints  SimpleConfiguration<std::vector<double>>
-                     5 1e-7 0 1 0 1e-4
+                     5 1e-7 3 1 0 1e-4
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - END HQPBCfg-trots-lazy.txt  - - - - - - - - - - - -

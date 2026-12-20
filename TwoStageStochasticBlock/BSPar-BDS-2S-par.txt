@@ -46,17 +46,18 @@ BendersDecompositionSolver  # name of 4th Solver
 1  # number of integer parameters
 
 # now all the integer parameters
-intMaxThread  32  # threads evaluating the subproblems of a round
+intMaxThread  32  # threads giving the subproblems their Solver
 
 0  # number of double parameters
 
 # now all the double parameters
 # [none]
 
-0  # number of string parameters
+1  # number of string parameters
 
 # now all the string parameters
-# [none]
+str_Mstr_BSCfg  BDSMCfg-Kelley-par.txt  # the master, which evaluates
+                                        # the subproblems in 32 threads
 
 0  # number of vector-of-int parameters
 

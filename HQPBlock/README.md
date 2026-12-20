@@ -69,6 +69,13 @@ each inner Solver and setting,
   values of its levels and not its `x` (`-X` 1e100); it is left out of a
   build without DAQP and of the hierarchies with nonlinear hard rows;
 
+- the 20th and the 21st are the 15th with the residuals of the rows
+  updated along the steps (`InnerBSCfg-stage-res.txt`, with `intResUpdate`
+  50 in `HQPStageCfg-res.txt`) and with the warm start shifted by one
+  stage (`InnerBSCfg-stage-shift.txt`, with `intWarmStart` 2 in
+  `HQPStageCfg-shift.txt`), left out, as the 15th, of the hierarchies with
+  no stage structure;
+
 while the `HQPDistBlock`, where each hierarchy built by the tester is split
 among 3 owners of consecutive blocks of columns, is solved once for each
 formulation of `HQPDistForms.txt`, given with `-F`, a pair of a
@@ -179,11 +186,14 @@ The batteries are:
   Lagrangian dual to `5e-5` on the values, since it solves the dual of each
   level to `1e-9` relative and the gap leaves the slacks of the level
   larger than at the optimum, which makes the next levels easier, the
-  Benders decomposition to `1e-5` on the values and `1e-2` on `x` rather
-  than `1e-3`, since it stops when no cut is violated by more than `1e-9`
-  relative and with the regularization `1e-3` such a gap leaves `x` free by
-  about `1e-3` (with the scale of the levels, which makes the gap relative
-  to the level, to `1e-5` on the values and the default on `x`), that in
+  19th to `2e-5` on the values, since it fixes the slack of an equality
+  row of a level up to the primal tolerance of DAQP in its scaled rows, by
+  which the next levels may move it, the Benders decomposition to `1e-4`
+  on the values and `2e-2` on `x` rather than `1e-3`, since its master,
+  the cutting-plane method of Kelley, stops at a gap of `3e-8` and with the
+  regularization `1e-3` such a gap leaves `x` free by about `1e-2` (with
+  the scale of the levels, which makes the gap relative to the level, to
+  `5e-5` on the values and `5e-3` on `x`), that in
   the convex regime to `3e-4` on the values and `3e-3` on `x`, since its
   bundle closes each level to `1e-7` relative and a level almost flat
   between the slacks and the regularization leaves the next one an error
@@ -245,13 +255,14 @@ The batteries are:
   hard rows lazy (`HQPBCfg-trots-lazy.txt`, those with a single nonzero
   as bounds, the rows violated by more than `1e-4` entering the model,
   the cuts of the nonlinear ones separated at `1e-7` relative to the
-  scale of the row),
+  scale of the row, at the boundary point and those of the sum-exp rows
+  in the logarithmic form),
   with those of `HQPBSCfg-trots-lazy.txt`, whose inner Solvers (MOSEK, and
   the barrier of Gurobi on the dual of `InnerBSCfg-gurobi-bar-cuts.txt`,
-  and MOSEK with 8 threads and tolerances `1e-6` of
-  `InnerBSCfg-mosek-trots.txt`, the setting that solves the larger cases,
-  e.g., `Head-and-Neck_05`) separate them after each solve, and the
-  latter also with the nonlinear hard rows as cones
+  and MOSEK with 8 threads and tolerances `1e-6`, on the quadratic and on
+  the conic problems, of `InnerBSCfg-mosek-trots.txt`, the setting that
+  solves the larger cases, e.g., `Head-and-Neck_05`) separate them after
+  each solve, and the latter also with the nonlinear hard rows as cones
   (`HQPBCfg-trots-cone.txt`, `HQPBSCfg-trots-cone.txt`), MOSEK there
   working on the primal form of the problem (`MOSEKCfg-trots-cone.txt`),
   on which the exponential cones of the sum-exp rows do not stall it, and

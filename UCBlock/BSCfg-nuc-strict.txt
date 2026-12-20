@@ -1,8 +1,8 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - BSCfg-nuc-strict.txt  - - - - - - - - - - - - - -
 #
-# BlockSolverConfig of the strict battery for a NuclearUnitBlock: the same
-# Solver as BSCfg-nuc.txt, a :MILPSolver as the 1st (reference) Solver,
+# BlockSolverConfig of the strict battery for a NuclearUnitBlock: the first
+# five Solver of BSCfg-nuc.txt, a :MILPSolver as the 1st (reference) Solver,
 # NuclearUnitExtDPSolver as the 2nd and NuclearUnitDPSolver, serial, on 4
 # threads and by the bounds, as the 3rd, the 4th and the 5th, with the
 # tolerances of GUROBI of BSCfg.txt and the relative gap of the MILP set to

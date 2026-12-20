@@ -84,8 +84,8 @@ list.
 
 All this is possibly repeated a number of times in a loop where data of the
 CFLproblem (fixed and transportation costs, demands, capacities, facilities
-being open, closed or fixed-open, and the problem being splittable or not)
-are modified at random. Note that:
+being open, closed or fixed-open, the problem being splittable or not, and
+the maximum number of open facilities) are modified at random. Note that:
 
 * changing the problem type will not go well with the slope scaling heuristic,
   since that only works with the splittable version of the problem;
@@ -94,6 +94,13 @@ are modified at random. Note that:
   that should therefore be avoided if one wants to be sure that the optimal
   values of the continuous relaxation coincide: with the +512 bit of `wchg`
   the random changes never make a facility cost negative;
+
+* the MCF R3Block ignores the maximum number of open facilities, which the
+  +1024 bit of `wchg` changes: the bit is set in `batch-cuts`, `batch-ld`
+  and `batch-ben`, whose copy R3Block has the row of it as the original
+  Block has (bit 3 of `static_constraints` in their `BlockConfig`), with
+  the bounds of `batch-ld` compared up to 1e-4, since the bundle stops up
+  to some 1e-5 away from the continuous relaxation when the row binds;
 
 * Many `MCFSolver` are based on the algorithms of the rather old
   [MCFClass project](https://github.com/frangio68/Min-Cost-Flow-Class), that
@@ -121,6 +128,7 @@ The usage of the executable is the following:
             7 = change problem type (split/unsplit)
             8 (+256) = change abstract representation
             9 (+512) = set eps & no negative design
+            10 (+1024) = maximum number of open facilities
       #rounds: number of changing rounds [40]
       #chng: average number of elements to change [10]
       %chng: probability of any single change [0.5]

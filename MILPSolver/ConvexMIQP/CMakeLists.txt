@@ -6,6 +6,7 @@ if (NOT hasParent)
     find_package(SMS++)
     # Solvers
     find_package(MILPSolver)
+    find_package(BranchAndXSolver)
 endif ()
 
 # Skip the suite if some module its labels declare is not in the build
@@ -17,6 +18,13 @@ target_include_directories(MILPSolver_ConvexMIQP_test PRIVATE ../..)
 target_link_libraries(MILPSolver_ConvexMIQP_test PRIVATE SMS++::SMS++
                       SMS++::MILPSolver)
 
+# the BranchAndXSolver of BSPar.txt, whose relaxation is the
+# FASTQPARelaxationSolver, is left out of the battery when not in the build
+if (TARGET SMS++::BranchAndXSolver)
+    target_link_libraries(MILPSolver_ConvexMIQP_test PRIVATE
+                          SMS++::BranchAndXSolver)
+endif ()
+
 smspp_install(MILPSolver_ConvexMIQP_test)
 
 # Add a test for each batch file
@@ -26,7 +34,8 @@ foreach (BATCH_FILE ${BATCH_FILES})
     string(REPLACE "${CMAKE_CURRENT_SOURCE_DIR}/" "" BATCH_NAME ${BATCH_FILE})
     if (UNIX)
         add_test(NAME MILPSolver_ConvexMIQP_test/${BATCH_NAME}
-                 COMMAND bash ${BATCH_FILE} ${CMAKE_CURRENT_BINARY_DIR}/MILPSolver_ConvexMIQP_test
+                 COMMAND bash ${BATCH_FILE}
+                 ${CMAKE_CURRENT_BINARY_DIR}/MILPSolver_ConvexMIQP_test
                  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
     elseif (WIN32)
         add_test(NAME MILPSolver_ConvexMIQP_test/${BATCH_NAME}

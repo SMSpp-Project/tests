@@ -49,11 +49,14 @@ import smspp.twostagestochasticblock;
 #endif
 
 #include <chrono>
+#include <cstdint>
 #include <cstdio>
+#include <filesystem>
 #include <iomanip>
 #include <iostream>
 #include <memory>
 #include <numeric>
+#include <random>
 #include <string>
 #include <vector>
 
@@ -64,6 +67,23 @@ using namespace std;
 using namespace SMSpp_di_unipi_it;
 
 using Index = unsigned int;
+
+/*--------------------------------------------------------------------------*/
+/// a path in the temporary directory of the system whose name ends with a
+/// random number drawn once per run, so that two runs at the same time do
+/// not write the same file
+
+static std::string tmp_path( const std::string & stem ,
+                             const std::string & ext )
+{
+ static const std::string tag = []() {
+  std::random_device rd;
+  std::mt19937_64 gen( ( std::uint64_t( rd() ) << 32 ) ^ rd() );
+  return( std::to_string( gen() ) );
+  }();
+ return( ( std::filesystem::temp_directory_path() /
+           ( stem + "_" + tag + ext ) ).string() );
+ }
 
 /*--------------------------------------------------------------------------*/
 /*------------------------ nc_copy_group_recursive -------------------------*/
@@ -425,7 +445,8 @@ int main( int argc , char * argv[] )
     v[ d ] = dss->get_scenario_value( idx , d );
    sel_scen.push_back( std::move( v ) );
    }
-  const std::string red_file = "/tmp/TSSB_scenred_test_reduced.nc4";
+  const std::string red_file = tmp_path( "TSSB_scenred_test_reduced" ,
+                                        ".nc4" );
   write_reduced_tssb( instance_file , sel_scen , red.weights , red_file );
   const double reduced_obj = solve_tssb_file( red_file , bsc.get() );
   std::remove( red_file.c_str() );

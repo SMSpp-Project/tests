@@ -21,6 +21,23 @@
  * Given the optimum of the instance (-r), the value of the 1st Solver of
  * each copy at the first solve, before any change, must be that optimum.
  *
+ * Besides the costs, the rounds of changes (-k) may change what the Solver
+ * have already seen when they were attached, each change issuing its
+ * Modification: they fix to 0 and free again the Variable m_t, d_t and
+ * delta_t of the operating rules of a nuclear unit (16), change its
+ * modulation ramps (32), the availability, the maximum power, the initial
+ * power and the initial up/down time of the unit (64), and give a
+ * negative cost to its deep decreases and to the starts of its downward
+ * modulations through the Objective (256). A change that a copy refuses,
+ * as the setters that check the new data do, is undone on the copies that
+ * took it, hence made to none. With the deep decreases counted at every
+ * instant (DeepDecreaseCount 0, or modulations of at most one step, i.e.,
+ * not NuclearUnitBlock::deep_once()) the rows (31) of the MILP bound
+ * delta_t only from below, so that the 1st Solver (the :MILPSolver) is
+ * not exact for a negative cost of them: from the first such change on,
+ * the 1st Solver is left out and the 2nd one is the reference of the
+ * others and of the copies.
+ *
  * \author Antonio Frangioni \n
  *         Dipartimento di Informatica \n
  *         Universita' di Pisa \n
@@ -84,6 +101,8 @@
 /*--------------------------------------------------------------------------*/
 
 #include <algorithm>
+#include <functional>
+#include <numeric>
 #include <sstream>
 
 #include <chrono>
@@ -230,6 +249,11 @@ static void GetU( std::vector< bool > & U )
 #endif
 
 /*--------------------------------------------------------------------------*/
+
+static int rule_kind = 0;  // the cost of the rules that rule_cost() draws
+static unsigned n_rule_chg = 0;  // the changes of the costs of the rules
+
+static double rule_cost( Index i );
 
 static double fixed_cost( Index i )
 {
@@ -398,8 +422,8 @@ static bool CheckGetSolution( Solver * slvr , const char * name )
 
 /*--------------------------------------------------------------------------*/
 
-// what the 1st Solver, the reference, gives on one copy of the unit: the
-// copies are compared on it [see CrossCheck()]
+// what the reference Solver, the 1st or the 2nd [see ref_slvr], gives on
+// one copy of the unit: the copies are compared on it [see CrossCheck()]
 
 struct Reading {
  double time = 0;                 // how long it took
@@ -430,6 +454,12 @@ static std::string token( bool hs , int rtrn , double fo )
 double cmp_tol = 1e-4;   // relative tolerance of the comparison of the optima
 bool chk_feas = false;   // the schedule of each other Solver must satisfy the
                          // rows of the formulation of the copy
+
+// the position of the reference Solver among those of each copy: 0, the
+// 1st, unless -k 256 has given a negative cost to the rules, for which the
+// :MILPSolver is not exact, after which it is 1, the 2nd, and the 1st is
+// neither solved nor compared any more
+std::size_t ref_slvr = 0;
 
 /*--------------------------------------------------------------------------*/
 
@@ -540,8 +570,10 @@ static void print_violations(
 /*--------------------------------------------------------------------------*/
 
 // solves the unit TUBlock with all its Solver and compares each of them with
-// the 1st; @p names are what they are called in the report, the default
-// numbering if empty, and @p rd receives what the 1st one gave
+// the reference, the 1st or, after -k 256, the 2nd [see ref_slvr], those
+// before it being left out; @p names are what all of them are called in the
+// report, the default numbering if empty, and @p rd receives what the
+// reference gave
 
 static bool SolveAll( const std::vector< std::string > & names ,
 		      Reading & rd )
@@ -559,11 +591,15 @@ static bool SolveAll( const std::vector< std::string > & names ,
  #endif
 
  try {
-  // solve with the 1st Solver- - - - - - - - - - - - - - - - - - - - - - - -
-  Solver * Slvr1 = TUBlock->get_registered_solvers().front();
+  // solve with the reference Solver- - - - - - - - - - - - - - - - - - - - -
+  const auto & reg = TUBlock->get_registered_solvers();
+  Solver * Slvr1 = *std::next( reg.begin() , ref_slvr );
+  const std::string rname = "Solver" + std::to_string( ref_slvr + 1 );
   #if DETACH_1ST
-   TUBlock->unregister_Solver( Slvr1 );
-   TUBlock->register_Solver( Slvr1 , true );  // push it to the front
+   if( ! ref_slvr ) {
+    TUBlock->unregister_Solver( Slvr1 );
+    TUBlock->register_Solver( Slvr1 , true );  // push it to the front
+    }
   #endif
   auto start1 = std::chrono::system_clock::now();
   int rtrn1st = Slvr1->compute( false );
@@ -586,7 +622,8 @@ static bool SolveAll( const std::vector< std::string > & names ,
   #if( ( LOG_LEVEL > 1 ) || ( CHECK_SOLUTIONS > 0 ) )
    if( hs1st ) {
     if( ! Slvr1->has_var_solution() ) {
-     std::cerr << "Error: Solver1 has not found any solution" << std::endl;
+     std::cerr << "Error: " << rname << " has not found any solution"
+               << std::endl;
      exit( 1 );
      }
     Slvr1->get_var_solution();
@@ -595,7 +632,8 @@ static bool SolveAll( const std::vector< std::string > & names ,
     #endif
     #if( CHECK_SOLUTIONS & 1 )
      if( ! TUBlock->is_feasible() ) {
-      std::cerr << "Error: Solver1 solution is not feasible" << std::endl;
+      std::cerr << "Error: " << rname << " solution is not feasible"
+                << std::endl;
       exit( 1 );
       }
     #endif
@@ -605,7 +643,7 @@ static bool SolveAll( const std::vector< std::string > & names ,
                                                  double( 1 ) ) ) {
      std::cerr.setf( std::ios::scientific , std::ios::floatfield );
      std::cerr << std::setprecision( 9 );
-     std::cerr << "Error: Solver1 reports value " << fo1st
+     std::cerr << "Error: " << rname << " reports value " << fo1st
 	  << " but solution value is " << solval << std::endl;
      exit( 1 );
      }
@@ -618,14 +656,15 @@ static bool SolveAll( const std::vector< std::string > & names ,
 
   #if CHECK_GET_SOLUTION
    if( hs1st && Slvr1->has_var_solution() )
-    if( ! CheckGetSolution( Slvr1 , "Solver1" ) )
+    if( ! CheckGetSolution( Slvr1 , rname.c_str() ) )
      return( false );
   #endif
 
-  // solve with each other Solver and compare it with the 1st- - - - - - - -
+  // solve with each other Solver and compare it with the reference - - - -
   // (the list is copied, as DETACH_2ND moves the Solver within it)
-  const auto & reg = TUBlock->get_registered_solvers();
-  const std::vector< Solver * > others( std::next( reg.begin() ) , reg.end() );
+  const std::vector< Solver * > others( std::next( reg.begin() ,
+                                                   ref_slvr + 1 ) ,
+                                        reg.end() );
   std::vector< double > times = { t1 };
   std::vector< std::string > tokens = { token( hs1st , rtrn1st , fo1st ) };
   bool all_ok = true;
@@ -633,7 +672,8 @@ static bool SolveAll( const std::vector< std::string > & names ,
 
   for( std::size_t s = 0 ; s < others.size() ; ++s ) {
    Solver * Slvr2 = others[ s ];
-   const std::string sname = "Solver" + std::to_string( s + 2 );
+   const std::string sname = "Solver" +
+                             std::to_string( s + ref_slvr + 2 );
    #if DETACH_2ND
     TUBlock->unregister_Solver( Slvr2 );
     TUBlock->register_Solver( Slvr2 );  // push it to the back
@@ -767,9 +807,21 @@ static bool SolveAll( const std::vector< std::string > & names ,
     all_verdict = verdict;
    }  // end( for( s ) )
 
+  // the Solver left out are not in the report, whose names then say which
+  // Solver each value is of
+  std::vector< std::string > shown;
+  if( ! names.empty() )
+   shown.assign( std::next( names.begin() ,
+                            std::min( ref_slvr , names.size() ) ) ,
+                 names.end() );
+  else
+   if( ref_slvr )
+    for( std::size_t k = ref_slvr ; k < reg.size() ; ++k )
+     shown.push_back( "S" + std::to_string( k ) );
+
   print_instance_line(
     times , tokens , std::numeric_limits< double >::quiet_NaN() , all_verdict ,
-    std::numeric_limits< double >::quiet_NaN() , false , names );
+    std::numeric_limits< double >::quiet_NaN() , false , shown );
   return( all_ok );
   }
  catch( std::exception &e ) {
@@ -1267,13 +1319,448 @@ static void change_linear_costs( CostChange chg )
 
 /*--------------------------------------------------------------------------*/
 
-// compares what the 1st Solver gave on each copy of the unit, i.e., the
-// formulations with each other: they are the same unit, hence they must have
-// the same optimum, up to the tolerance with which the Solver of each copy
-// are compared [see SolveAll()], or be all infeasible or all unbounded; a
-// 1st Solver that stopped before closing its gap (e.g., on a time limit)
-// only gives an interval [ lb , fo ], which must contain the optimum of the
-// others [see agree()]
+// returns the current cost of the rules of the kind rule_kind at the
+// instant i [see change_rule_costs()] multiplied by a factor
+// uniformly distributed in [ 0 , 2 ], 0 if the unit has no such cost
+
+static double rule_cost( Index i )
+{
+ auto NUBlock = dynamic_cast< NuclearUnitBlock * >( TUBlock );
+ const auto & cost = rule_kind == 0 ? NUBlock->get_down_modulation_cost() :
+                     ( rule_kind == 1 ? NUBlock->get_deep_decrease_cost()
+                                 : NUBlock->get_down_modulation_start_cost() );
+ // a cost made negative through the Objective [see -k 256] is taken as 0,
+ // the setters refusing negative costs
+ return( cost.empty() ? 0.0 : std::max( cost[ i ] , 0.0 ) * 2 * dis( rg ) );
+ }
+
+/*--------------------------------------------------------------------------*/
+
+// makes the change @p chg of one of the costs of the operating rules of the
+// nuclear unit TUBlock: those of the downward steps ( @p which 0 ), of the
+// deep decreases ( 1 ) or of the downward modulations ( 2 ), each of which
+// a unit has only if it is loaded with a nonzero cost of that kind; via the
+// abstract representation the coefficients are those of the Variable that
+// carry the cost [see NuclearUnitBlock::generate_objective()]
+
+static void change_rule_costs( CostChange chg , int which )
+{
+ auto NUBlock = dynamic_cast< NuclearUnitBlock * >( TUBlock );
+ const auto & cost = which == 0 ? NUBlock->get_down_modulation_cost() :
+                     ( which == 1 ? NUBlock->get_deep_decrease_cost()
+                                  : NUBlock->get_down_modulation_start_cost() );
+ ColVariable * x = which == 0 ? NUBlock->get_modulation_down() :
+                   ( which == 1 ? NUBlock->get_deep_decrease()
+                                : NUBlock->get_modulation_start_down() );
+ if( cost.empty() || ( ! x ) )
+  return;
+
+ const Index tochange = chg.newcsts.size();
+ Subset nms = chg.ranged ? Subset( tochange ) : chg.nms;
+ if( chg.ranged )
+  for( Index i = 0 ; i < tochange ; ++i )
+   nms[ i ] = chg.strt + i;
+
+ if( chg.abstr ) {
+  LOG1( "(a) - " );
+  auto of = objective_function();
+  for( auto & i : nms )
+   i = of->is_active( x + i );
+  of->modify_linear_coefficients( std::move( chg.newcsts ) ,
+                                  std::move( nms ) , false );
+  return;
+  }
+
+ LOG1( "(p) - " );
+ Block::MF_dbl_sp v( chg.newcsts );
+ if( which == 0 )
+  NUBlock->set_down_modulation_costs( v , std::move( nms ) , false );
+ else
+  if( which == 1 )
+   NUBlock->set_deep_decrease_costs( v , std::move( nms ) , false );
+  else
+   NUBlock->set_down_modulation_start_costs( v , std::move( nms ) , false );
+ }
+
+/*--------------------------------------------------------------------------*/
+
+// makes the change @p make to every copy of the unit, each in turn the unit
+// TUBlock; if a copy refuses it, by an exception, as the setters that check
+// the new data do, it is undone by @p undo on the copies that took it, so
+// that the copies stay the same unit: returns whether it was made
+
+static bool to_every_copy( const std::function< void( void ) > & make ,
+                           const std::function< void( void ) > & undo )
+{
+ for( std::size_t k = 0 ; k < formulations.size() ; ++k ) {
+  use_formulation( formulations[ k ] );
+  try {
+   make();
+   }
+  catch( std::exception & e ) {
+   LOG1( "(refused: " << e.what() << ") - " );
+   for( std::size_t j = 0 ; j < k ; ++j ) {
+    use_formulation( formulations[ j ] );
+    undo();
+    }
+   return( false );
+   }
+  }
+ return( true );
+ }
+
+/*--------------------------------------------------------------------------*/
+
+// the Variable of the operating rules of the nuclear unit TUBlock that
+// -k 16 fixes and frees: m_t ( @p kind 0 ), d_t ( 1 ) and delta_t ( 2 ),
+// nullptr if the unit has no such rule (d_t is taken only if the direction
+// of a modulation matters, as some formulations have it anyway)
+
+static ColVariable * rule_variable( int kind )
+{
+ auto NUBlock = dynamic_cast< NuclearUnitBlock * >( TUBlock );
+ if( ! NUBlock )
+  return( nullptr );
+ if( kind == 0 )
+  return( NUBlock->get_modulation() );
+ if( kind == 1 )
+  return( NUBlock->has_modulation_direction()
+          ? NUBlock->get_modulation_down() : nullptr );
+ return( NUBlock->has_deep_decrease() ? NUBlock->get_deep_decrease()
+                                      : nullptr );
+ }
+
+// the Variable that -k 16 has fixed, by kind and instant: only these are
+// freed again, never those that the initial state or -x fix
+
+std::vector< std::pair< int , Index > > rule_fixed;
+
+/*--------------------------------------------------------------------------*/
+
+// -k 16: in 50% of the cases, if any, frees one of the Variable of the rules
+// that it has fixed, in the others fixes to 0 a random m_t, d_t or delta_t
+// that is free in every copy
+
+static void change_rule_fixing( void )
+{
+ if( ( ! rule_fixed.empty() ) && ( dis( rg ) < 0.5 ) ) {
+  const Index h = std::min( Index( dis( rg ) * rule_fixed.size() ) ,
+                            Index( rule_fixed.size() - 1 ) );
+  const auto [ kind , t ] = rule_fixed[ h ];
+  rule_fixed.erase( rule_fixed.begin() + h );
+  LOG1( "freed variable " << kind << " at " << t << " - " );
+  for( const auto & v : formulations ) {
+   use_formulation( v );
+   rule_variable( kind )[ t ].is_fixed( false , eModBlck );
+   }
+  return;
+  }
+
+ const int kind = std::min( int( 3 * dis( rg ) ) , 2 );
+ const Index t = std::min( Index( dis( rg ) * time_horizon ) ,
+                           time_horizon - 1 );
+ for( const auto & v : formulations ) {
+  use_formulation( v );
+  const auto x = rule_variable( kind );
+  if( ( ! x ) || x[ t ].is_fixed() )
+   return;
+  }
+
+ LOG1( "fixed variable " << kind << " at " << t << " - " );
+ for( const auto & v : formulations ) {
+  use_formulation( v );
+  const auto x = rule_variable( kind );
+  x[ t ].set_value( 0 );
+  x[ t ].is_fixed( true , eModBlck );
+  }
+ rule_fixed.emplace_back( kind , t );
+ }
+
+/*--------------------------------------------------------------------------*/
+
+static int ramp_dir = 0;  // the modulation ramp that modulation_ramp()
+                          // draws: 0 up, 1 down
+
+// returns a modulation ramp of the direction ramp_dir at the instant i,
+// uniformly distributed in [ 0 , the ramp of that direction at i ], the
+// values that the setter accepts
+
+static double modulation_ramp( Index i )
+{
+ return( dis( rg ) * ( ramp_dir ? TUBlock->get_delta_ramp_down( i )
+                                : TUBlock->get_delta_ramp_up( i ) ) );
+ }
+
+/*--------------------------------------------------------------------------*/
+
+// the instants of the change @p chg
+
+static Subset instants( const CostChange & chg )
+{
+ if( ! chg.ranged )
+  return( chg.nms );
+ Subset ts( chg.newcsts.size() );
+ std::iota( ts.begin() , ts.end() , chg.strt );
+ return( ts );
+ }
+
+/*--------------------------------------------------------------------------*/
+
+// -k 32: changes the modulation ramps up or down of the nuclear unit at
+// @p tochange instants, a range or a subset of them, as draw_change() does
+
+static void change_modulation_ramps( Index tochange )
+{
+ const int dir = ( dis( rg ) < 0.5 ) ? 0 : 1;
+ use_formulation( formulations.front() );
+ ramp_dir = dir;
+ const auto chg = draw_change( tochange , modulation_ramp );
+ const auto ts = instants( chg );
+
+ // the ramps before the change, the same in every copy, to undo it
+ const auto & cur = dir
+  ? static_cast< NuclearUnitBlock * >( TUBlock )->get_modulation_ramp_down()
+  : static_cast< NuclearUnitBlock * >( TUBlock )->get_modulation_ramp_up();
+ std::vector< double > old( tochange );
+ for( Index i = 0 ; i < tochange ; ++i )
+  old[ i ] = cur[ ts[ i ] ];
+
+ auto set = [ & ]( const std::vector< double > & val ) {
+  auto NUBlock = static_cast< NuclearUnitBlock * >( TUBlock );
+  if( chg.ranged ) {
+   const Range rng( chg.strt , chg.strt + tochange );
+   if( dir )
+    NUBlock->set_modulation_ramp_down( Block::MF_dbl_sp( val ) , rng );
+   else
+    NUBlock->set_modulation_ramp_up( Block::MF_dbl_sp( val ) , rng );
+   }
+  else {
+   Subset nms( chg.nms );
+   if( dir )
+    NUBlock->set_modulation_ramp_down( Block::MF_dbl_sp( val ) ,
+                                       std::move( nms ) , false );
+   else
+    NUBlock->set_modulation_ramp_up( Block::MF_dbl_sp( val ) ,
+                                     std::move( nms ) , false );
+   }
+  };
+
+ LOG1( "changed " << tochange << " modulation ramps " <<
+       ( dir ? "down" : "up" ) << " - " );
+ to_every_copy( [ & ]() { set( chg.newcsts ); } ,
+                [ & ]() { set( old ); } );
+ }
+
+/*--------------------------------------------------------------------------*/
+
+// returns an availability of the unit at the instant i, uniformly
+// distributed in [ max( 0.5 , MinPower / MaxPower ) , 1 ], so that the
+// operational maximum power is not below the minimum one
+
+static double availability( Index i )
+{
+ double lo = 0.5;
+ if( const double mx = TUBlock->get_max_power( i ) ; mx > 0 )
+  lo = std::max( lo , std::min( TUBlock->get_min_power( i ) / mx , 1.0 ) );
+ return( lo + ( 1 - lo ) * dis( rg ) );
+ }
+
+/*--------------------------------------------------------------------------*/
+
+// returns a maximum power of the unit at the instant i, the current one
+// times a factor uniformly distributed in [ 0.85 , 1.15 ]
+
+static double max_power( Index i )
+{
+ return( TUBlock->get_max_power( i ) * ( 0.85 + 0.3 * dis( rg ) ) );
+ }
+
+/*--------------------------------------------------------------------------*/
+
+// -k 64: changes, in turn at random, the availability or the maximum power
+// of the unit at @p tochange instants, its initial power (only if it is on
+// before the horizon, where it enters the model; uniformly distributed
+// between the operational bounds at 0) or its initial up/down time (by at
+// most 3, in the same state); each of them is refused by the setter where
+// it would change the Variable or break the data, and then made to no copy
+
+static void change_thermal_data( Index tochange )
+{
+ const int what = std::min( int( 4 * dis( rg ) ) , 3 );
+ use_formulation( formulations.front() );
+
+ if( what == 3 ) {
+  const auto chg = draw_change( tochange , max_power );
+  const auto ts = instants( chg );
+  std::vector< double > old( tochange );
+  for( Index i = 0 ; i < tochange ; ++i )
+   old[ i ] = TUBlock->get_max_power( ts[ i ] );
+
+  auto set = [ & ]( const std::vector< double > & val ) {
+   if( chg.ranged )
+    TUBlock->set_maximum_power( Block::MF_dbl_sp( val ) ,
+                                Range( chg.strt , chg.strt + tochange ) );
+   else {
+    Subset nms( chg.nms );
+    TUBlock->set_maximum_power( Block::MF_dbl_sp( val ) , std::move( nms ) ,
+                                false );
+    }
+   };
+
+  LOG1( "changed " << tochange << " maximum powers - " );
+  to_every_copy( [ & ]() { set( chg.newcsts ); } ,
+                 [ & ]() { set( old ); } );
+  return;
+  }
+
+ if( what == 0 ) {
+  const auto chg = draw_change( tochange , availability );
+  const auto ts = instants( chg );
+  std::vector< double > old( tochange );
+  for( Index i = 0 ; i < tochange ; ++i )
+   old[ i ] = TUBlock->get_availability( ts[ i ] );
+
+  auto set = [ & ]( const std::vector< double > & val ) {
+   if( chg.ranged )
+    TUBlock->set_availability( Block::MF_dbl_sp( val ) ,
+                               Range( chg.strt , chg.strt + tochange ) );
+   else {
+    Subset nms( chg.nms );
+    TUBlock->set_availability( Block::MF_dbl_sp( val ) , std::move( nms ) ,
+                               false );
+    }
+   };
+
+  LOG1( "changed " << tochange << " availabilities - " );
+  to_every_copy( [ & ]() { set( chg.newcsts ); } ,
+                 [ & ]() { set( old ); } );
+  return;
+  }
+
+ if( what == 1 ) {
+  const double lo = TUBlock->get_operational_min_power( 0 );
+  const double hi = TUBlock->get_operational_max_power( 0 );
+  const std::vector< double > val( 1 , lo + ( hi - lo ) * dis( rg ) );
+  if( TUBlock->get_init_up_down_time() <= 0 )
+   return;
+  const std::vector< double > old( 1 , TUBlock->get_initial_power() );
+
+  LOG1( "changed the initial power to " << val.front() << " - " );
+  to_every_copy( [ & ]() {
+                  TUBlock->set_initial_power( Block::MF_dbl_sp( val ) ,
+                                              Range( 0 , 1 ) ); } ,
+                 [ & ]() {
+                  TUBlock->set_initial_power( Block::MF_dbl_sp( old ) ,
+                                              Range( 0 , 1 ) ); } );
+  return;
+  }
+
+ const int tau0 = TUBlock->get_init_up_down_time();
+ const int step = std::min( int( 7 * dis( rg ) ) , 6 ) - 3;
+ const std::vector< int > val( 1 , tau0 + step );
+ if( ( ! step ) || ( ( val.front() > 0 ) != ( tau0 > 0 ) ) )
+  return;
+ const std::vector< int > old( 1 , tau0 );
+
+ LOG1( "changed the initial up/down time to " << val.front() << " - " );
+ to_every_copy( [ & ]() {
+                 TUBlock->set_init_updown_time( Block::MF_int_sp( val ) ,
+                                                Range( 0 , 1 ) ); } ,
+                [ & ]() {
+                 TUBlock->set_init_updown_time( Block::MF_int_sp( old ) ,
+                                                Range( 0 , 1 ) ); } );
+ }
+
+/*--------------------------------------------------------------------------*/
+
+// true if the cost of the rules @p which [see change_rule_costs()], 1 for
+// the deep decreases and 2 for the starts of the downward modulations, is
+// in the Objective of the unit TUBlock with a term for each instant, i.e.,
+// if its coefficients can be changed there
+
+static bool has_rule_cost_terms( int which )
+{
+ auto NUBlock = dynamic_cast< NuclearUnitBlock * >( TUBlock );
+ if( ! NUBlock )
+  return( false );
+ const auto & cost = which == 1 ? NUBlock->get_deep_decrease_cost()
+                                : NUBlock->get_down_modulation_start_cost();
+ ColVariable * x = which == 1 ? NUBlock->get_deep_decrease()
+                              : NUBlock->get_modulation_start_down();
+ if( cost.empty() || ( ! x ) )
+  return( false );
+ auto of = objective_function();
+ for( Index t = 0 ; t < time_horizon ; ++t )
+  if( of->is_active( x + t ) >= of->get_num_active_var() )
+   return( false );
+ return( true );
+ }
+
+/*--------------------------------------------------------------------------*/
+
+// returns a negative cost of the rules of the kind rule_kind at the instant
+// i: minus the current one, or the mean of their absolute values if it is
+// 0, multiplied by a factor uniformly distributed in [ 0.5 , 2 ]
+
+static double negative_rule_cost( Index i )
+{
+ auto NUBlock = dynamic_cast< NuclearUnitBlock * >( TUBlock );
+ const auto & cost = rule_kind == 1
+                     ? NUBlock->get_deep_decrease_cost()
+                     : NUBlock->get_down_modulation_start_cost();
+ double base = std::abs( cost[ i ] );
+ if( base == 0 ) {
+  for( const auto c : cost )
+   base += std::abs( c );
+  base /= cost.size();
+  }
+ return( - base * ( 0.5 + 1.5 * dis( rg ) ) );
+ }
+
+/*--------------------------------------------------------------------------*/
+
+// -k 256: gives a negative cost to the deep decreases and to the starts of
+// the downward modulations of the nuclear unit at @p tochange instants,
+// through the Objective, each where every copy has its terms; after the
+// first negative cost of the deep decreases counted at every instant the
+// 1st Solver is left out [see ref_slvr]
+
+static void change_rule_costs_negative( Index tochange )
+{
+ for( const int which : { 1 , 2 } ) {
+  bool all = true;
+  for( const auto & v : formulations ) {
+   use_formulation( v );
+   all = all && has_rule_cost_terms( which );
+   }
+  if( ! all )
+   continue;
+
+  LOG1( "changed " << tochange << " costs of the rules (" << which <<
+        ") to negative - " );
+  use_formulation( formulations.front() );
+  rule_kind = which;
+  auto chg = draw_change( tochange , negative_rule_cost );
+  chg.abstr = true;  // the setters refuse negative costs
+  for( const auto & v : formulations ) {
+   use_formulation( v );
+   change_rule_costs( chg , which );
+   }
+  if( ( which == 1 ) &&
+      ( ! static_cast< NuclearUnitBlock * >( TUBlock )->deep_once() ) )
+   ref_slvr = 1;
+  }
+ }
+
+/*--------------------------------------------------------------------------*/
+
+// compares what the reference Solver [see ref_slvr] gave on each copy of
+// the unit, i.e., the formulations with each other: they are the same unit,
+// hence they must have the same optimum, up to the tolerance with which the
+// Solver of each copy are compared [see SolveAll()], or be all infeasible or
+// all unbounded; a reference that stopped before closing its gap (e.g., on a
+// time limit) only gives an interval [ lb , fo ], which must contain the
+// optimum of the others [see agree()]
 
 static bool CrossCheck( const std::vector< Reading > & rd )
 {
@@ -1381,9 +1868,21 @@ int main( int argc , char **argv )
  add_round_options(
   "                                    1 fixed costs, 2 quadratic\n"
   "                                    coefficients, 4 linear\n"
-  "                                    coefficients,\n"
-  "                                    128 also via abstract\n"
-  "                                    representation\n" );
+  "                                    coefficients, 8 costs of the\n"
+  "                                    operating rules of a nuclear\n"
+  "                                    unit, 16 fix to 0 or free a\n"
+  "                                    Variable m, d or delta of the\n"
+  "                                    rules, 32 modulation ramps, 64\n"
+  "                                    availability, initial power or\n"
+  "                                    initial up/down time, 128 also\n"
+  "                                    via abstract representation,\n"
+  "                                    256 negative costs of the deep\n"
+  "                                    decreases and of the starts of\n"
+  "                                    the downward modulations, via\n"
+  "                                    the Objective, after which the\n"
+  "                                    1st Solver (the MILP, not exact\n"
+  "                                    with them) is left out and the\n"
+  "                                    2nd is the reference\n" );
  short_opts += "d:ua:fs:o:x:r:";
  const std::vector< option > my_opts = {
    { "sdcost"   , required_argument , nullptr , 'd' } ,
@@ -1507,6 +2006,10 @@ int main( int argc , char **argv )
  // - up to n_change constant terms are changed
  // - up to n_change linear terms are changed
  // - up to n_change quadratic terms are changed
+ // - up to n_change costs of the rules are changed
+ // - a Variable of the rules is fixed or freed, up to n_change modulation
+ //   ramps, availabilities, or the initial state are changed, and up to
+ //   n_change costs of the rules are made negative [see -k]
  //
  // then the Solver are called to re-solve each copy of the unit. Each
  // change is drawn once and made to every copy, so that the pseudo-random
@@ -1557,6 +2060,56 @@ int main( int argc , char **argv )
      change_linear_costs( chg );
      }
     }
+
+  // change the costs of the operating rules- - - - - - - - - - - - - - - - -
+  // each nonnegative, the original one scaled by a factor in [ 0 , 2 ]
+  if( ( wchg & 8 ) && dynamic_cast< NuclearUnitBlock * >( TUBlock ) &&
+      ( dis( rg ) <= p_change ) )
+   if( Index tochange = std::min( time_horizon ,
+                                  Index( dis( rg ) * n_change ) ) ) {
+    // the three costs in turn, so that every run with three changes of
+    // them changes each (the draw is kept, so that the next ones are as
+    // they were)
+    dis( rg );
+    const int which = int( n_rule_chg++ % 3 );
+    LOG1( "changed " << tochange << " costs of the rules (" << which <<
+          ")" );
+    use_formulation( formulations.front() );
+    rule_kind = which;
+    const auto chg = draw_change( tochange , rule_cost );
+    for( const auto & v : formulations ) {
+     use_formulation( v );
+     change_rule_costs( chg , which );
+     }
+    }
+
+  // the changes of what the Solver have seen when they were attached, each
+  // of a nuclear unit but those of the thermal data; each is drawn once and
+  // made to every copy, or to none if one refuses it [see to_every_copy()]
+  const bool nuclear =
+   ( dynamic_cast< NuclearUnitBlock * >( TUBlock ) != nullptr );
+
+  // fix to 0, or free again, a Variable of the rules- - - - - - - - - - - - -
+  if( ( wchg & 16 ) && nuclear && ( dis( rg ) <= p_change ) )
+   change_rule_fixing();
+
+  // change the modulation ramps- - - - - - - - - - - - - - - - - - - - - - -
+  if( ( wchg & 32 ) && nuclear && ( dis( rg ) <= p_change ) )
+   if( Index tochange = std::min( time_horizon ,
+                                  Index( dis( rg ) * n_change ) ) )
+    change_modulation_ramps( tochange );
+
+  // change the thermal data- - - - - - - - - - - - - - - - - - - - - - - - -
+  if( ( wchg & 64 ) && ( dis( rg ) <= p_change ) )
+   if( Index tochange = std::min( time_horizon ,
+                                  Index( dis( rg ) * n_change ) ) )
+    change_thermal_data( tochange );
+
+  // negative costs of the rules, the 1st Solver being left out after them -
+  if( ( wchg & 256 ) && nuclear && ( dis( rg ) <= p_change ) )
+   if( Index tochange = std::min( time_horizon ,
+                                  Index( dis( rg ) * n_change ) ) )
+    change_rule_costs_negative( tochange );
 
   // finally, re-solve the problems- - - - - - - - - - - - - - - - - - - - -
   // ... every SKIP_BEAT + 1 rounds
