@@ -18,6 +18,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   with the dynamic programs; the new bit 512 of `-k` changes the costs of
   the tiers, by the setter or through the `Objective`.
 
+- with `-v 2`, `MasterProblemBlock_test` also writes, after the time of the
+  solves of each `Solver`, a line `<Solver> phases:` for each `:MILPSolver`
+  with that time split by `MILPSolver::get_phase_time()` into `compute()`,
+  its model, `guts_of_compute()`, the setup and the solve of the library of
+  the back-end and the reading of the solution, and with the time of the
+  interface between the `Block` and the back-end
+
 - the battery `batch-mmf` of `MMCFMaxMin_test` also computes the max-min
   fair rates with the Newton method of `MMCFMaxMinSolver` (`intSearch` 2),
   the slack copy solved by HiGHS and by the Lagrangian decomposition of its

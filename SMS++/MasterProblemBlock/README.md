@@ -79,7 +79,12 @@ sweep of `batch` on larger master problems (up to 1000 variables or 200
 cuts), over 5 seeds and 50 rounds, and also over the scales of t (from
 1e-4 to 1e6) and the empty level sets of `-I`, to be run by hand. With
 `verbose=2` the batteries show the whole output of the tester, which ends
-each case with the time of the solves of each `Solver`; without it, a case
+each case with the time of the solves of each `Solver`, followed by a line
+`<Solver> phases:` for each `:MILPSolver` with that time split as
+`MILPSolver::get_phase_time()` does (`compute()`, its model,
+`guts_of_compute()`, the setup and the solve of the library of the
+back-end, the reading of the solution) and the time of the interface
+between the `Block` and the back-end; without it, a case
 that fails shows its first rounds that failed, with the distance of each
 `Solver` that differs in the step from the step of the reference.
 
