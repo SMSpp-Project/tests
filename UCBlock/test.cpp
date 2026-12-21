@@ -1175,7 +1175,7 @@ static std::vector< double > snapshot( UCBlock * uc )
 
  for( Index u = 0 ; u < uc->get_number_units() ; ++u ) {
   v.push_back( uc->get_unit_block( u )->get_objective_weight() );
-  v.push_back( uc->get_unit_block( u )->get_variable_weight() );
+  v.push_back( uc->get_unit_block( u )->get_constraints_weight() );
   auto obj = dynamic_cast< FRealObjective * >(
                                    uc->get_unit_block( u )->get_objective() );
   if( ! obj )

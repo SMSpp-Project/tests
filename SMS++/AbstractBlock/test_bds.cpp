@@ -317,7 +317,7 @@ static AbstractBlock * build_nested( int nsub = 1 , double sigma = 1 )
     v.is_positive( true );
    loc->add_static_variable( * x[ i ] , "x" + t + "_" + std::to_string( i ) );
    if( sigma != 1 )
-    loc->set_variable_weight( sigma , eNoMod );
+    loc->set_constraints_weight( sigma , eNoMod );
 
    auto lf = new LinearFunction();
    for( int j = 0 ; j < N ; ++j )
@@ -678,16 +678,16 @@ int main( void )
    delete mono_k;
    }
 
- /* ----- the weight of the Variable in the subproblems ------------------ #
+ /* ----- the constraints weight in the subproblems --------------------- #
   *
   * The four-scenario problem with the scenarios built as trees, each
   * second-stage Variable in a sub-Block of weight 2.5 [see
-  * Block::set_variable_weight()] and its coefficients in the rows of the
+  * Block::set_constraints_weight()] and its coefficients in the rows of the
   * scenario, which are outside that sub-Block, written divided by 2.5
   * [see build_nested()]: the optimum is that of the extensive form only if
   * the weights are applied, by the Solver of the subproblems. */
 
- bool ok_vw = true;
+ bool ok_cw = true;
  { auto mono_w = build_monolithic( true , 4 );
    int st_rw;
    const double ref_w = solve_from_config( mono_w , "BDSSCfg.txt" , st_rw );
@@ -695,9 +695,9 @@ int main( void )
    int st_w;
    const double v_w = solve_from_config( root_w , "BSPar-BDS-MILP.txt" ,
 					 st_w );
-   ok_vw = ( rel( ref_w , v_w ) <= tol );
+   ok_cw = ( rel( ref_w , v_w ) <= tol );
    std::cout << "4-scenario, second stage of weight 2.5: " << v_w
-             << "   ref = " << ref_w << ( ok_vw ? "   -> OK" : "   -> FAIL" )
+             << "   ref = " << ref_w << ( ok_cw ? "   -> OK" : "   -> FAIL" )
              << std::endl;
    delete root_w;
    delete mono_w;
@@ -1183,7 +1183,7 @@ int main( void )
 	       && ( rel( ref2 , ben_s2 ) <= tol );
  std::cout << "2-scenario: " << ( ok2 ? "-> OK" : "-> FAIL" ) << std::endl;
 
- const bool ok = ok1 && ok2 && ok_ns && ok_ng && ok_k && ok_vw && ok_rw &&
+ const bool ok = ok1 && ok2 && ok_ns && ok_ng && ok_k && ok_cw && ok_rw &&
                 ok_u && ok_r && ok_t && ok_lc && ok_xm;
 
  delete root_s2;
