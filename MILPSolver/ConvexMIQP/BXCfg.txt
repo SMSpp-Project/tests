@@ -1,11 +1,14 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - - - - BXFQCfg.txt - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - BXCfg.txt - - - - - - - - - - - - - - - - -
 #
-# ComputeConfig of the BranchAndXSolver whose nodes are solved by the
-# FASTQPARelaxationSolver [see InnerBSCfg-BX-FQ.txt]: depth-first, each
+# ComputeConfig of the BranchAndXSolver of BSPar.txt: depth-first, each
 # node evaluated when it is extracted (the lazy protocol, which follows the
 # search of FASTQPAMILPSolver), each node started from the State of its
 # father, one thread, and the accuracy and the time limit of FQCfg.txt.
+# The nodes are solved by the FASTQPARelaxationSolver [see
+# InnerBSCfg-BX-FQ.txt]; the rows of GRBMILPSolver and CPXMILPSolver
+# override strNameOfBlockSolverConfigurationFile [see InnerBSCfg-BX-GRB.txt
+# and InnerBSCfg-BX-CPX.txt].
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -55,5 +58,5 @@ strNameOfBlockSolverConfigurationFile InnerBSCfg-BX-FQ.txt
 # end of ComputeConfig
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - - -  END BXFQCfg.txt  - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - END BXCfg.txt - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
