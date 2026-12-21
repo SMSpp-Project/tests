@@ -17,6 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   indicators of `TUBCfg-3bin-STI.txt` and `TUBCfg-T-STI.txt` included,
   with the dynamic programs; the new bit 512 of `-k` changes the costs of
   the tiers, by the setter or through the `Objective`.
+- `batches-tub/batch-startup` also runs the two nuclear units with
+  `-k 1016`, the tiers changed in the same rounds as the costs, the
+  fixings and the modulation ramps of the rules and the thermal data.
 
 - with `-v 2`, `MasterProblemBlock_test` also writes, after the time of the
   solves of each `Solver`, a line `<Solver> phases:` for each `:MILPSolver`

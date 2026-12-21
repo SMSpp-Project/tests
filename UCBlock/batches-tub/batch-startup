@@ -16,7 +16,10 @@
 # must agree, and the copies with each other, also after the rounds that
 # change the costs, the data of the unit, its initial up/down time included,
 # and the costs of the tiers, by the setter and through the Objective
-# (-k 711 = 1 + 2 + 4 + 64 + 128 + 512)
+# (-k 711 = 1 + 2 + 4 + 64 + 128 + 512); the nuclear units also with the
+# tiers changed in the same rounds as the costs, the fixings and the
+# modulation ramps of the rules (-k 1016 = 8 + 16 + 32 + 64 + 128 + 256 +
+# 512)
 
 # shared CLI/run helpers - - - - - - - - - - - - - - - - - - - - - - - - - -
 source "$(dirname "$0")/../../batch_common.sh"
@@ -51,6 +54,11 @@ done
 
 for f in "${DATADIR}"/nuclear/*.nc4; do
   run_test "$TUDPS_test" "$f" -S BSCfg-nuc.txt -e "$seed" -k "$wchg" \
+           -F NUBForm-startup.txt -n "$rounds" -m "$nchg" -q "$pchg"
+done
+
+for f in "${DATADIR}"/nuclear/*.nc4; do
+  run_test "$TUDPS_test" "$f" -S BSCfg-nuc.txt -e "$seed" -k 1016 \
            -F NUBForm-startup.txt -n "$rounds" -m "$nchg" -q "$pchg"
 done
 
