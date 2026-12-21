@@ -766,6 +766,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `batch-pypsa` of InvestmentBlock also solves by the Lagrangian dual
+  three small networks with investment in lines or batteries, whose
+  coefficients are dual values of the components
+
 - `MMCFMaxMin_test` links `LagrangianDualSolver`, `BundleSolver`,
   `MCFClassSolver` and `BDMinQuadSolver` when the build has them (with
   CMake and in `makefile-mmf`), and the testers leave out a `Solver` whose
