@@ -533,6 +533,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `UCBlock_test` reads the `BlockSolverConfig` of the Lagrangian dual of
+  A2 with the copies from `BSCfg-LD-tight.txt` instead of building it
+
 - breaking: `MILPSolver_ObjectiveWeight_test`, `AbstractBlock_test_bds`
   and the test of `UCBlock` call the constraints weight by its new name
   [see `Block::set_constraints_weight()`], the old one being gone

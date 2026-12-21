@@ -795,8 +795,8 @@ static int test( void )
   * Lagrangian term of the right LagBFunction. The instance being continuous,
   * the Lagrangian dual is its optimum, 3150 with 0.25 copies of the unit,
   * whether it is replicated before the Solver is attached or after. The
-  * ComputeConfig of the LagrangianDualSolver LDCfg-tight.txt, which is the
-  * LDCfg.txt of the batches, next to which the test is run [see
+  * LagrangianDualSolver is that of BSCfg-LD-tight.txt, whose ComputeConfig
+  * LDCfg-tight.txt is the LDCfg.txt of the batches, next to which the test is run [see
   * CMakeLists.txt], with a tighter threshold on the residual: the one of the
   * batches stops the Bundle some 6% away from the optimum, at a value that
   * does not change with the copies, and the check would not see it. */
@@ -804,16 +804,14 @@ static int test( void )
   // the value of the Lagrangian dual of A2 with 0.25 copies of unit 1,
   // before the LagrangianDualSolver is attached or after
   const auto lagrangian = [ & ]( bool after ) {
-   auto cc = dynamic_cast< ComputeConfig * >(
-			       Configuration::deserialize( "LDCfg-tight.txt" ) );
-   if( ! cc )
+   auto bsc = dynamic_cast< BlockSolverConfig * >(
+			    Configuration::deserialize( "BSCfg-LD-tight.txt" ) );
+   if( ! bsc )
     return( std::numeric_limits< double >::quiet_NaN() );
    auto uc = load( ( dir / "A2.nc4" ).string() );
    if( ! after )
     uc->get_unit_block( 1 )->replicate( 0.25 , eNoMod , eNoMod );
-   BlockSolverConfig bsc( 1 );
-   bsc.add_ComputeConfig( "LagrangianDualSolver" , cc );
-   bsc.apply( uc );
+   bsc->apply( uc );
    if( after )
     uc->get_unit_block( 1 )->replicate( 0.25 , eModBlck , eModBlck );
    auto solver = uc->get_registered_solvers().front();
@@ -822,8 +820,9 @@ static int test( void )
                     ( status == Solver::kLowPrecision ) ) ?
                   solver->get_var_value() :
                   std::numeric_limits< double >::quiet_NaN();
-   bsc.clear();
-   bsc.apply( uc );
+   bsc->clear();
+   bsc->apply( uc );
+   delete bsc;
    delete uc;
    return( v );
    };
