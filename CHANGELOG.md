@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- the battery `batches-tub/batch-startup` of `TUDPS_test` runs the units of
+  `1UC_Data` (24 and 96 instants, also off before the horizon, and two
+  nuclear units) with the start-up tiers that `gen_startup_tiers.py` of
+  UCBlock gives them, comparing every formulation (`TUBForm-startup.txt`,
+  `TUBForm-startup-3bin-T.txt`, `NUBForm-startup.txt`), the start-up type
+  indicators of `TUBCfg-3bin-STI.txt` and `TUBCfg-T-STI.txt` included,
+  with the dynamic programs; the new bit 512 of `-k` changes the costs of
+  the tiers, by the setter or through the `Objective`.
+
 - the battery `batch-mmf` of `MMCFMaxMin_test` also computes the max-min
   fair rates with the Newton method of `MMCFMaxMinSolver` (`intSearch` 2),
   the slack copy solved by HiGHS and by the Lagrangian decomposition of its
@@ -18,9 +27,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`NUDPCfg-b1.txt`, `-hda`, `-farm`, `-kbfs`, `NUEDPCfg-nobnd.txt`,
   `-nodom`, `-wctg0`) and runs each unit with the rules also with `-k 112`
   and `-k 264`: the new bits of `-k` fix and free the variables of the rules
-  (16), change the modulation ramps (32) and the thermal data (64) after the
-  Solvers are attached, and write negative costs of the rules in the
-  `Objective` (256), with the `:MILPSolver` then left out of the comparison.
+  (16, to 0, and m_t and d_t also to 1), change the modulation ramps (32)
+  and the thermal data (64) after the Solvers are attached, and write
+  negative costs of the rules in the `Objective` (256, those of the
+  downward steps, of the deep decreases and of the starts of the downward
+  modulations), with the `:MILPSolver` still the reference, since every
+  formulation of the rules is exact for them; one more run makes all these
+  changes three rounds at a time (`-k 376 -b 2`), the new option `-b` of
+  `TUDPS_test` solving every k + 1 rounds, so that the `Modification`s of
+  several rounds reach the Solvers together.
 
 - `HQPBlock/HQPBSCfg.txt` attaches as the 20th and the 21st HQPSolver
   `HQPStageSolver` with the residuals of the rows updated along the steps
@@ -532,9 +547,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- `MILPSolver_ObjectiveWeight_test`, `AbstractBlock_test_bds` and the test
-  of `UCBlock` call the constraints weight by its new name
-  [see `Block::set_constraints_weight()`]
+- breaking: `MILPSolver_ObjectiveWeight_test`, `AbstractBlock_test_bds`
+  and the test of `UCBlock` call the constraints weight by its new name
+  [see `Block::set_constraints_weight()`], the old one being gone
 
 - outside CI, `GeneralizedAssignmentBlock_test/batches/batch` is given 5
   hours by ctest, since it takes about 3.5 hours on all the instances
@@ -543,6 +558,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `-k 256` leaves the `:MILPSolver` out of the comparison only after a
   negative cost of the deep decreases counted at every instant, the
   formulations being exact for the other costs of the rules of any sign
+
+- `CSPBlock/FlatZincCfg.txt` asks for the CP-SAT of OR-Tools as `cp-sat`,
+  its name in the bundle of MiniZinc from 2.8.6 on, which
+  `FlatZincCSPSolver` passes to an older driver as `com.google.ortools.sat`
 
 - `InvestmentBlock/test.cpp` reads the flow of a `HydroUnitBlock` with
   `get_flow_rate_value()`, since an arc may not have the flow Variable
@@ -764,6 +783,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `cmake/FindCPLEX.cmake`, the one of the core being used
 
 ### Fixed
+
+- `batch-pypsa` of InvestmentBlock also solves by the Lagrangian dual
+  three small networks with investment in lines or batteries, whose
+  coefficients are dual values of the components
 
 - `MMCFMaxMin_test` links `LagrangianDualSolver`, `BundleSolver`,
   `MCFClassSolver` and `BDMinQuadSolver` when the build has them (with

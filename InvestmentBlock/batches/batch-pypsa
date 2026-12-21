@@ -34,9 +34,16 @@ forms=InnerBForm-DCN.txt
 source "$(dirname "$0")/ref-pypsa"
 
 # the modular network also runs with the inner UCBlock solved by the
-# recursive Lagrangian dual over its units (InnerBCfg-LD.txt)
+# recursive Lagrangian dual over its units (InnerBCfg-LD.txt), and so do
+# three small networks with investment in lines or batteries, whose
+# coefficients are dual values of the components: those of the Lagrangian
+# dual are right only if they are of the multipliers it returns and are not
+# written over by its primal solution
 declare -A LD_INNER
 LD_INNER[smspp_mod_t48_s1_b2c_det_investment.nc]=1
+LD_INNER[smspp_2n_2c_1g_1lext.nc]=1
+LD_INNER[smspp_3n_3c_1gext_1h_1bext_2l.nc]=1
+LD_INNER[smspp_3n_3c_2gext_1lext_1mlext.nc]=1
 
 # the BlockConfig of that run; empty where the LagrangianDualSolver is not
 # in the build

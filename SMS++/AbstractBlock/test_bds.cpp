@@ -35,6 +35,8 @@
 #include <cmath>
 #include <iostream>
 #include <random>
+#include <stdexcept>
+#include <vector>
 
 #include <boost/multi_array.hpp>
 
@@ -91,18 +93,22 @@ using array_type = boost::multi_array< ColVariable , 2 >;
 // the master Variable y ) and its cost terms to obj. With nsub scenarios this
 // gives a 2-stage Benders structure with nsub subproblems coupled through y.
 // With x_min > 0 each x has that lower bound, a minimum shipment, which a
-// feasibility cut has to count through the multipliers of the columns
+// feasibility cut has to count through the multipliers of the columns. With
+// x_int the x are integer, which makes the scenario a mixed-integer problem
 
 static void add_second_stage( AbstractBlock * block ,
                               std::vector< ColVariable > * y , int s ,
                               bool with_slack , LinearFunction * obj ,
-                              double x_min = 0 )
+                              double x_min = 0 , bool x_int = false )
 {
  const std::string t = std::to_string( s );
  boost::array< array_type::index , 2 > shape = { M , N };
  auto x = new array_type( shape );
- for( auto p = x->data() ; p < x->data() + x->num_elements() ; ++p )
+ for( auto p = x->data() ; p < x->data() + x->num_elements() ; ++p ) {
   p->is_positive( true );
+  if( x_int )
+   p->is_integer( true );
+  }
  block->add_static_variable( * x , "x" + t );
 
  if( x_min > 0 ) {
@@ -219,7 +225,8 @@ static AbstractBlock * build_monolithic( bool with_slack = true ,
 					 int nsub = 1 ,
 					 bool integer = false ,
 					 bool first_stage = false ,
-					 double x_min = 0 )
+					 double x_min = 0 ,
+					 bool x_int = false )
 {
  auto block = new AbstractBlock();
  auto y = make_y( false , integer );
@@ -231,7 +238,7 @@ static AbstractBlock * build_monolithic( bool with_slack = true ,
  for( int i = 0 ; i < M ; ++i )
   f->add_variable( & ( * y )[ i ] , fixed_cost[ i ] );
  for( int s = 0 ; s < nsub ; ++s )
-  add_second_stage( block , y , s , with_slack , f , x_min );
+  add_second_stage( block , y , s , with_slack , f , x_min , x_int );
 
  auto obj = new FRealObjective( block , f );
  obj->set_sense( Objective::eMin );
@@ -250,7 +257,8 @@ static AbstractBlock * build_structured( bool with_slack = true ,
 					 int nsub = 1 ,
 					 bool integer = false ,
 					 bool first_stage = false ,
-					 double x_min = 0 )
+					 double x_min = 0 ,
+					 bool x_int = false )
 {
  auto root = new AbstractBlock();
  auto y = make_y( true , integer );
@@ -268,7 +276,7 @@ static AbstractBlock * build_structured( bool with_slack = true ,
  for( int s = 0 ; s < nsub ; ++s ) {
   auto sub = new AbstractBlock( root );
   auto sf = new LinearFunction();
-  add_second_stage( sub , y , s , with_slack , sf , x_min );
+  add_second_stage( sub , y , s , with_slack , sf , x_min , x_int );
   auto sobj = new FRealObjective( sub , sf );
   sobj->set_sense( Objective::eMin );
   sub->set_objective( sobj );
@@ -518,6 +526,42 @@ static double solve_from_config( AbstractBlock * block ,
 
  give_back();
  return( lb );
+ }
+
+/*--------------------------------------------------------------------------*/
+
+// as solve_from_config(), for a BlockSolverConfig that attaches more than
+// one Solver to the Block, i.e., a battery: each of them is computed in
+// turn, in the order of the BlockSolverConfig, and its lower bound, its
+// status and its number of cuts are pushed back in lb, status and cuts
+
+static void solve_all_from_config( AbstractBlock * block ,
+				   const std::string & fn ,
+				   std::vector< double > & lb ,
+				   std::vector< int > & status ,
+				   std::vector< long > & cuts )
+{
+ auto cfg = Configuration::deserialize( fn );
+ auto bsc = dynamic_cast< BlockSolverConfig * >( cfg );
+ if( ! bsc ) {
+  std::cerr << "Error: " << fn << " is not a BlockSolverConfig" << std::endl;
+  std::exit( 1 );
+  }
+
+ auto give_back = [ & ]() { bsc->clear(); bsc->apply( block ); delete bsc; };
+
+ try {
+  bsc->apply( block );
+  for( auto solver : block->get_registered_solvers() ) {
+   status.push_back( solver->compute( false ) );
+   lb.push_back( solver->get_lb() );
+   auto bds = dynamic_cast< BendersDecompositionSolver * >( solver );
+   cuts.push_back( bds ? bds->get_num_cuts() : 0 );
+   }
+  }
+ catch( ... ) { give_back(); throw; }
+
+ give_back();
  }
 
 /*--------------------------------------------------------------------------*/
@@ -945,9 +989,10 @@ int main( void )
   *
   * With the complicating Variable binary an infeasible subproblem can be cut
   * away by simply forbidding the assignment, which asks nothing of the
-  * subproblem Solver: the two runs describe the same problem, hence they have
-  * to end at the same value, and what the no-good cut costs is visible in how
-  * many cuts it takes to get there. */
+  * subproblem Solver: in the MILP regime, and in the convex one with a master
+  * Solver that keeps the Variable integer, the runs describe the same
+  * problem, hence they have to end at the same value, and what the no-good
+  * cut costs is visible in how many cuts it takes to get there. */
 
  bool ok_ng = true;
  { auto mono_b = build_monolithic( false , 1 , true );
@@ -960,21 +1005,81 @@ int main( void )
 					   st_ref_b );
    auto root_f = build_structured( false , 1 , true );
    auto root_g = build_structured( false , 1 , true );
-   int st_f , st_g;
-   long ct_f = 0 , ct_g = 0;
+   int st_f;
+   long ct_f = 0;
    const double v_f = solve_from_config( root_f , "BSPar-BDS-MILP.txt" ,
 					 st_f , nullptr , & ct_f );
-   const double v_g = solve_from_config( root_g ,
-					 "BSPar-BDS-NoGood.txt" ,
-					 st_g , nullptr , & ct_g );
-   ok_ng = ( rel( ref_b , v_f ) <= tol ) && ( rel( ref_b , v_g ) <= tol );
+   std::vector< double > v_g;
+   std::vector< int > st_g;
+   std::vector< long > ct_g;
+   solve_all_from_config( root_g , "BSPar-BDS-NoGood.txt" , v_g , st_g ,
+			  ct_g );
+   ok_ng = ( rel( ref_b , v_f ) <= tol ) && ( v_g.size() == 2 );
+   for( auto v : v_g )
+    ok_ng = ok_ng && ( rel( ref_b , v ) <= tol );
    std::cout << "binary master, no slack: ref = " << ref_b << "   Farkas = "
-             << v_f << " ( " << ct_f << " cuts )   no-good = " << v_g
-             << " ( " << ct_g << " cuts )"
-             << ( ok_ng ? "   -> OK" : "   -> FAIL" ) << std::endl;
+             << v_f << " ( " << ct_f << " cuts )";
+   if( v_g.size() == 2 )
+    std::cout << "   no-good MILP = " << v_g[ 0 ] << " ( " << ct_g[ 0 ]
+	      << " cuts )   no-good convex = " << v_g[ 1 ];
+   std::cout << ( ok_ng ? "   -> OK" : "   -> FAIL" ) << std::endl;
+
+   /* The no-good cut is valid at the binary points only: a master Solver
+    * that treats the y as continuous is refused at the first point it asks
+    * for that is not binary, rather than led to a wrong value. */
+
+   auto root_c = build_structured( false , 1 , true );
+   bool refused = false;
+   try {
+    int st_c;
+    const double v_c = solve_from_config( root_c ,
+					  "BSPar-BDS-NoGood-Cont.txt" ,
+					  st_c );
+    std::cout << "no-good, continuous master: status = " << st_c
+	      << "   lb = " << v_c << ", not refused   -> FAIL" << std::endl;
+    }
+   catch( const std::logic_error & e ) {
+    refused = true;
+    std::cout << "no-good, continuous master: refused - " << e.what()
+	      << "   -> OK" << std::endl;
+    }
+   ok_ng = ok_ng && refused;
+
+   delete root_c;
    delete root_f;
    delete root_g;
    delete mono_b;
+   }
+
+ /* ----- mixed-integer subproblems --------------------------------------- #
+  *
+  * With the x integer each subproblem is a mixed-integer problem, which its
+  * Solver solves as such, and of which it gives no dual solution: with the
+  * y binary the optimality cut is that of the integer L-shaped method and
+  * the feasibility cut the no-good one, in both regimes, and both have to
+  * end at the optimum of the monolithic problem. */
+
+ bool ok_is = true;
+ { auto mono_i = build_monolithic( false , 2 , true , false , 0 , true );
+   int st_ref_i;
+   const double ref_i = solve_from_config( mono_i , "BDSMCfg-MILP.txt" ,
+					   st_ref_i );
+   auto root_i = build_structured( false , 2 , true , false , 0 , true );
+   std::vector< double > v_i;
+   std::vector< int > st_i;
+   std::vector< long > ct_i;
+   solve_all_from_config( root_i , "BSPar-BDS-IntSub.txt" , v_i , st_i ,
+			  ct_i );
+   ok_is = ( v_i.size() == 2 );
+   for( auto v : v_i )
+    ok_is = ok_is && ( rel( ref_i , v ) <= tol );
+   std::cout << "mixed-integer subproblems: ref = " << ref_i;
+   if( v_i.size() == 2 )
+    std::cout << "   convex = " << v_i[ 0 ] << "   MILP = " << v_i[ 1 ]
+	      << " ( " << ct_i[ 1 ] << " cuts )";
+   std::cout << ( ok_is ? "   -> OK" : "   -> FAIL" ) << std::endl;
+   delete root_i;
+   delete mono_i;
    }
 
  /* ----- the unified cut ------------------------------------------------- #
@@ -1183,8 +1288,8 @@ int main( void )
 	       && ( rel( ref2 , ben_s2 ) <= tol );
  std::cout << "2-scenario: " << ( ok2 ? "-> OK" : "-> FAIL" ) << std::endl;
 
- const bool ok = ok1 && ok2 && ok_ns && ok_ng && ok_k && ok_cw && ok_rw &&
-                ok_u && ok_r && ok_t && ok_lc && ok_xm;
+ const bool ok = ok1 && ok2 && ok_ns && ok_ng && ok_is && ok_k && ok_cw &&
+                ok_rw && ok_u && ok_r && ok_t && ok_lc && ok_xm;
 
  delete root_s2;
  delete root_m2;
