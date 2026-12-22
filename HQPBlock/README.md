@@ -186,11 +186,14 @@ The batteries are:
   Lagrangian dual to `5e-5` on the values, since it solves the dual of each
   level to `1e-9` relative and the gap leaves the slacks of the level
   larger than at the optimum, which makes the next levels easier, the
-  Benders decomposition to `1e-5` on the values and `1e-2` on `x` rather
-  than `1e-3`, since it stops when no cut is violated by more than `1e-9`
-  relative and with the regularization `1e-3` such a gap leaves `x` free by
-  about `1e-3` (with the scale of the levels, which makes the gap relative
-  to the level, to `1e-5` on the values and the default on `x`), that in
+  19th to `2e-5` on the values, since it fixes the slack of an equality
+  row of a level up to the primal tolerance of DAQP in its scaled rows, by
+  which the next levels may move it, the Benders decomposition to `1e-4`
+  on the values and `2e-2` on `x` rather than `1e-3`, since its master,
+  the cutting-plane method of Kelley, stops at a gap of `3e-8` and with the
+  regularization `1e-3` such a gap leaves `x` free by about `1e-2` (with
+  the scale of the levels, which makes the gap relative to the level, to
+  `5e-5` on the values and `5e-3` on `x`), that in
   the convex regime to `3e-4` on the values and `3e-3` on `x`, since its
   bundle closes each level to `1e-7` relative and a level almost flat
   between the slacks and the regularization leaves the next one an error

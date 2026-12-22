@@ -30,21 +30,51 @@ include ../makefile_common
 SMS++SDR = ../../SMS++
 include $(SMS++SDR)/lib/makefile-inc
 
-# MILPSolver, whose :MILPSolver solve the Linear Programs
-MILPSSDR = ../../MILPSolver
-include $(MILPSSDR)/makefile-s
-
 # MMCFBlock
 MMCFSDR = ../../MMCFBlock
 include $(MMCFSDR)/makefile-s
 
+# BundleSolver, which includes MILPSolver, whose :MILPSolver solve the
+# Linear Programs
+BNDSLVSDR = ../../BundleSolver
+include $(BNDSLVSDR)/makefile-s
+
+# LagrangianDualSolver, the inner Solver of MMFLDBSCfg.txt and
+# MMFLDBSCfg-cap.txt
+LgDSLVSDR = ../../LagrangianDualSolver
+include $(LgDSLVSDR)/makefile
+
+# MCFClass, needed by MCFClassSolver
+MCFC_NO_PATHS = 0
+libMCFClDIR = ../../MCFClassSolver/MCFClass
+include $(libMCFClDIR)/lib/makefile-inc
+
+# MCFClassSolver, the MCFSolver< MCFSimplex > of the components of the
+# Lagrangian decompositions
+MCFCSSDR = ../../MCFClassSolver
+include $(MCFCSSDR)/makefile
+
+# BDMinQuadSolver, the Solver of the master problem of MMFLDBSCfg-cap.txt,
+# if the module is there: without it the tester leaves that Solver out
+BDMQSkSDR = ../../BDMinQuadSolver
+ifneq ($(wildcard $(BDMQSkSDR)/makefile-s),)
+include $(BDMQSkSDR)/makefile-s
+endif
+
 # main module (linking phase) - - - - - - - - - - - - - - - - - - - - - - - -
 
 # object files
-MOBJ =  $(MMCFOBJ) $(MILPSOBJ) $(SMS++OBJ) $(CMMNUOBJ)
+MOBJ =  $(BDMQSkOBJ) $(BNDSLVOBJ) $(LgDSLVOBJ) $(MCFCSOBJ) $(libMCFClOBJ) \
+	$(MMCFOBJ) $(SMS++OBJ) $(CMMNUOBJ)
 
 # libraries
-MLIB =  $(SMS++LIB) $(MILPSLIB) $(MMCFLIB)
+MLIB =  $(BDMQSkLIB) $(BNDSLVLIB) $(LgDSLVLIB) $(libMCFClLIB) $(MMCFLIB) \
+	$(SMS++LIB)
+
+# the objects of the modules as their shared libraries, with the classes
+# that wrap an external library in their plugins, as the makefile-c of a
+# module has them [see SMSppSOlib in lib/makefile-shared of SMS++]
+$(eval $(call SMSppSOlib,M))
 
 $(DIR)/$(NAME): $(MOBJ) $(DIR)/mmf_test.o
 	$(CC) -o $(DIR)/$(NAME) $^ $(MLIB) $(SW)
@@ -52,10 +82,12 @@ $(DIR)/$(NAME): $(MOBJ) $(DIR)/mmf_test.o
 # dependencies: every .o from its .cpp + every recursively included .h- - - -
 
 # include directives
-MINC =  $(SMS++INC) $(MILPSINC) $(MMCFINC) $(CMMNUINC)
+MINC =  $(SMS++INC) $(BNDSLVINC) $(LgDSLVINC) $(MCFCSINC) $(BDMQSkINC) \
+	$(MMCFINC) $(CMMNUINC)
 
 # includes
-MH =    $(SMS++H) $(MILPSH) $(MMCFH) $(CMMNUH)
+MH =    $(SMS++H) $(BNDSLVH) $(LgDSLVH) $(MCFCSH) $(BDMQSkH) $(MMCFH) \
+	$(CMMNUH)
 
 # compile command
 

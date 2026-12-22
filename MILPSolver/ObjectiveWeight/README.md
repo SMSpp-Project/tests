@@ -4,19 +4,19 @@ The weights of a Block in the `:MILPSolver`: that of the `Objective` [see
 `Block::set_objective_weight()`], the factor by which a `Solver` attached to
 an ancestor of the Block multiplies its `Objective`, the product of the
 weights along the path from the Block up to the ancestor, the latter
-excluded, and that of the Variable [see `Block::set_variable_weight()`], the
-factor by which it multiplies the coefficients of the `ColVariable` of the
-Block in the rows of an ancestor.
+excluded, and the constraints weight [see `Block::set_constraints_weight()`],
+the factor by which it multiplies the coefficients of the `ColVariable` of
+the Block in the rows of an ancestor.
 
-`MILPSolver_ObjectiveWeight_test` builds a random tree of `AbstractBlock`
-three levels deep twice out of the same data: once with a random weight on
-the `Objective` and one on the Variable of each Block, the root comprised,
-and once, the twin, with no weight, with the coefficients and the constant
-of each `Objective` already multiplied by the weights along the path up to
-the root, and with the coefficient of a `ColVariable` of a son in a row of
-its father already multiplied by the weight of the Variable of the son. The `Solver`
-of the `BlockSolverConfig` given with `-S` are attached to both roots and to
-the first Block of the middle level of both trees, and each weighted Block is
+`MILPSolver_ObjectiveWeight_test` builds a random tree of `AbstractBlock` three
+levels deep twice out of the same data: once with a random weight on the
+`Objective` and a random constraints weight of each Block, the root comprised,
+and once, the twin, with no weight, with the coefficients and the constant of
+each `Objective` already multiplied by the weights along the path up to the
+root, and with the coefficient of a `ColVariable` of a son in a row of its
+father already multiplied by the constraints weight of the son. The `Solver` of
+the `BlockSolverConfig` given with `-S` are attached to both roots and to the
+first Block of the middle level of both trees, and each weighted Block is
 checked against its twin: at the root the two have the same optimal value, at
 the middle level that of the twin is that of the weighted Block times its own
 weight, which a `Solver` attached to it does not see. Then, for a number of

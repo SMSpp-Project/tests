@@ -92,7 +92,13 @@
  * either -g 1 or the box on all the variables, -x 2), and the first Solver
  * is then expected to give kInfeasible (kUnbounded on the dual master).
  *
- * With -v 2, the time of the solves of each Solver is printed at the end.
+ * With -v 2, the time of the solves of each Solver is printed at the end,
+ * that of each :MILPSolver also split as MILPSolver::get_phase_time() does
+ * (the time in compute(), in its model, in guts_of_compute(), in the calls
+ * of the library of the back-end that set it up and that solve, and in
+ * reading the solution), with the time of the interface between the Block
+ * and the back-end, that of compute() and of the solution less that of the
+ * library.
  *
  * \author Donato Meoli \n
  *         Dipartimento di Informatica \n
@@ -105,6 +111,7 @@
 /*--------------------------------------------------------------------------*/
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cmath>
 #include <iomanip>
@@ -119,9 +126,11 @@
 // headers
 #ifdef SMSPP_TESTS_IMPORT
 import smspp;
+import smspp.milpsolver;
 #else
 #include "BlockSolverConfig.h"
 #include "MasterProblemBlock.h"
+#include "MILPSolver.h"
 #endif
 
 /*--------------------------------------------------------------------------*/
@@ -204,6 +213,8 @@ struct Master
  double viol = 0;   ///< the violation of the rows and of the box by d
  double lb = 0 , ub = 0;  ///< get_lb() and get_ub() of its Solver
  std::vector< double > d;
+ /// the time of each phase of its solves, if its Solver is a :MILPSolver
+ std::array< double , MILPSolver::e_last_phase > phase{};
  };
 
 static std::vector< Master > masters;
@@ -723,10 +734,18 @@ static bool solve( const std::string & what )
    slv->set_par( Solver::dblUpCutOff , ( masters[ 0 ].status == Solver::kOK )
 		 ? C - upcut + off : Inf< double >() );
   try {
+   // the phases of a :MILPSolver before the solve
+   auto milp = dynamic_cast< MILPSolver * >( slv );
+   std::array< double , MILPSolver::e_last_phase > ph{};
+   for( int k = 0 ; milp && ( k < MILPSolver::e_last_phase ) ; ++k )
+    ph[ k ] = milp->get_phase_time( MILPSolver::phase_type( k ) );
    const auto start = std::chrono::steady_clock::now();
    m.status = m.mpb->solve_master();
    m.secs += std::chrono::duration< double >(
 			    std::chrono::steady_clock::now() - start ).count();
+   for( int k = 0 ; milp && ( k < MILPSolver::e_last_phase ) ; ++k )
+    m.phase[ k ] += milp->get_phase_time( MILPSolver::phase_type( k ) ) -
+		    ph[ k ];
    }
   catch( const std::invalid_argument & e ) {
    m.na = true;
@@ -1103,6 +1122,25 @@ int main( int argc , char ** argv )
  if( verbosity_level > 1 )
   for( const auto & m : masters )
    cout << m.name << ": " << m.secs << " s" << endl;
+
+ // the split of the time of each :MILPSolver, and the interface, i.e.,
+ // compute() and the solution less the library of the back-end
+ if( verbosity_level > 1 )
+  for( const auto & m : masters ) {
+   auto slv = m.mpb->get_registered_solvers().front();
+   if( ! dynamic_cast< MILPSolver * >( slv ) )
+    continue;
+   const auto & p = m.phase;
+   cout << m.name << " phases: compute " << p[ MILPSolver::ePhaseCompute ]
+	<< " model " << p[ MILPSolver::ePhaseModel ]
+	<< " guts " << p[ MILPSolver::ePhaseGuts ]
+	<< " setup " << p[ MILPSolver::ePhaseSetup ]
+	<< " solve " << p[ MILPSolver::ePhaseSolve ]
+	<< " solution " << p[ MILPSolver::ePhaseSolution ]
+	<< " interface " << p[ MILPSolver::ePhaseCompute ] +
+	   p[ MILPSolver::ePhaseSolution ] - p[ MILPSolver::ePhaseSetup ] -
+	   p[ MILPSolver::ePhaseSolve ] << " s" << endl;
+   }
 
  // clang-format off
  if( AllPassed )

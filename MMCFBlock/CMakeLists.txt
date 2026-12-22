@@ -10,6 +10,7 @@ if (NOT hasParent)
     find_package(LagrangianDualSolver)
     find_package(MCFLemonSolver)
     find_package(MCFClassSolver)
+    find_package(BDMinQuadSolver)
 endif ()
 
 # the find module of the core [see SMSppModule.cmake of SMS++]
@@ -292,8 +293,9 @@ endif ()
 
 # The fourth executable computes the max-min fair rates of small traffic
 # engineering instances (data-mmf) with the MMCFMaxMinSolver of BSPar-MMF.txt,
-# whose Linear Programs are solved by a :MILPSolver, and compares them with
-# the rates computed by another code (the .rates of each instance).
+# whose Linear Programs are solved by a :MILPSolver or by the Lagrangian
+# decompositions of MMFLDBSCfg.txt and MMFLDBSCfg-cap.txt, and compares them
+# with the rates computed by another code (the .rates of each instance).
 if (TARGET SMS++::MMCFBlock AND
     TARGET SMS++::MILPSolver)
 
@@ -302,6 +304,17 @@ if (TARGET SMS++::MMCFBlock AND
     target_link_libraries(MMCFMaxMin_test PRIVATE
                           SMS++::MMCFBlock
                           SMS++::MILPSolver)
+
+    # the Solver of the Lagrangian decompositions, which the tester leaves
+    # out when the build does not have them: the LagrangianDualSolver with
+    # its BundleSolver, the MCFSolver< MCFSimplex > of the components and the
+    # BDMinQuadSolver of the master problem of MMFLDBSCfg-cap.txt
+    foreach (_mod LagrangianDualSolver BundleSolver MCFClassSolver
+                  BDMinQuadSolver)
+        if (TARGET SMS++::${_mod})
+            target_link_libraries(MMCFMaxMin_test PRIVATE SMS++::${_mod})
+        endif ()
+    endforeach ()
 
     smspp_install(MMCFMaxMin_test)
 
@@ -358,6 +371,20 @@ set(_batch MMCFBlock_test/batches/batch-c)
 if (TEST ${_batch})
     set_tests_properties(${_batch} PROPERTIES LABELS
         "${SMSPP_TEST_LABELS_MMCFBlock};MCFLemonSolver")
+endif ()
+
+# batch-mmf runs MCFClassSolver and BDMinQuadSolver too when the build has
+# them, which the map of the directory does not declare since the suite does
+# not need them
+set(_batch MMCFMaxMin_test/batches/batch-mmf)
+if (TEST ${_batch})
+    set(_labels "${SMSPP_TEST_LABELS_MMCFBlock}")
+    foreach (_mod MCFClassSolver BDMinQuadSolver)
+        if (TARGET SMS++::${_mod})
+            list(APPEND _labels ${_mod})
+        endif ()
+    endforeach ()
+    set_tests_properties(${_batch} PROPERTIES LABELS "${_labels}")
 endif ()
 
 # --------------------------------------------------------------------------- #
