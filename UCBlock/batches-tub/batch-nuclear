@@ -9,8 +9,8 @@
 # serial (3rd), on 4 threads (4th) and by the bounds (5th), the
 # NuclearUnitExtDPSolver with the cost-to-go per label (6th), the
 # NuclearUnitDPSolver by the bounds in topological order (7th) and by the
-# best-first searches hda (8th), farm (9th) and kbfs (10th) on 4 threads, and
-# the NuclearUnitExtDPSolver with no bound (11th), with the domination of the
+# best-first searches hda (8th), farm (9th) and kbfs (10th) on 4 threads, the
+# NuclearUnitExtDPSolver with no bound (11th), with the domination of the
 # states past the minimum up time only (12th) and with no cost-to-go (13th),
 # of BSCfg-nuc.txt and comparing them. A NuclearUnitBlock is-a
 # ThermalUnitBlock, so the same tester drives it; the nuclear DP solvers only
@@ -45,24 +45,32 @@
 # together with the changes of the costs of the rules (-k 264), the
 # :MILPSolver staying the reference; a last run makes all these changes
 # three rounds at a time before each solve (-k 376 -b 2), so that their
-# Modification reach the Solver together. Each run compares the
-# formulations of NUBForm.txt with each other (the T formulation with
-# Perspective Cuts and its tight forms of the rules); outside
-# CI, each unit with the rules is also solved once with the compact
+# Modification reach the Solver together; on the first unit of the first
+# seed of each family the rounds of -k 143 (and outside CI of -k 112) are
+# also run with BSCfg-nuc-copy.txt, which compares the :MILPSolver that
+# follows them with a copy of the unit solved from scratch at each solve.
+# Each run compares the formulations of NUBForm.txt with each other (the T
+# formulation with Perspective Cuts and its tight forms of the rules);
+# outside CI, each unit with the rules is also solved once with the compact
 # formulations of the rules of NUBForm-rules.txt, and the first unit of the
 # first seed of each family once with the flows on the label graph of
-# NUBForm-graph.txt. Their MILP grows with the labels: on the unit of e3,
-# whose deep decreases multiply them, F5 has 28000 rows and 13000 columns,
-# closed in about 4 minutes, and F6 106000 rows and 49000 columns, whose
-# continuous relaxation at the root (a QP, by the quadratic cost, which the
-# MILP solver only solves by the dual simplex) is not solved in 15 minutes,
+# NUBForm-graph.txt, with the compact formulations through the rounds of
+# -k 376 -b 2 and, as read and through those rounds, with the options of
+# the formulations of the rules of NUBForm-rules-opt.txt. Their MILP grows
+# with the labels: on the unit of e3, whose deep decreases multiply them, F5
+# has 28000 rows and 13000 columns, closed in about 4 minutes, and F6
+# 106000 rows and 49000 columns, whose continuous relaxation at the root
+# (a QP, by the quadratic cost, which the MILP solver only solves by the
+# dual simplex) is not solved in 15 minutes,
 # which held the battery for hours. The flows are therefore solved by the
 # Solver of BSCfg-nuc-lim.txt, whose :MILPSolver stops at 300 seconds, and a
 # copy that stops there passes if the interval between its bound and its value
 # contains the optimum of the reference and the values of the dynamic programs
 # on it, so that the battery ends in bounded time and checks the flows as far
 # as their MILP goes. In CI only the first unit of the first seed of each
-# family is run.
+# family is run, and the changes after the Solver are attached (-k 112 and
+# -k 376), whose solves take most of the time, only on the units of e9 and
+# of EDF, with fewer rounds.
 
 # shared CLI/run helpers - - - - - - - - - - - - - - - - - - - - - - - - - -
 source "$(dirname "$0")/../../batch_common.sh"
@@ -83,6 +91,7 @@ wchg=0      # just solve and compare the optimum (no cost perturbation here)
 forms=NUBForm.txt
 [ -n "$CI" ] && forms=NUBForm-CI.txt
 rules=NUBForm-rules.txt
+opts=NUBForm-rules-opt.txt
 graph=NUBForm-graph.txt
 
 # every family of the instances is there, otherwise the battery fails: the
@@ -120,14 +129,38 @@ for f in $files; do
     case "$f" in
       *_seed1_NUB0_*)
         run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 0 -F "$graph" \
-                 -n 0 ;;
+                 -n 0
+        run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 376 \
+                 -F "$rules" -n 5 -b 2
+        run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 0 -F "$opts" \
+                 -n 0
+        run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 376 \
+                 -F "$opts" -n 5 -b 2 ;;
     esac
   fi
   run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 143 -F "$forms" -n 5
-  run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 112 -F "$forms" -n 5
   run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 264 -F "$forms" -n 5
-  run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 376 -F "$forms" -n 5 \
-   -b 2
+  case "$f" in
+    *_seed1_NUB0_*)
+      run_test "$TUDPS_test" "$f" -S BSCfg-nuc-copy.txt -e "$seed" -k 143 \
+               -F "$forms" -n 5
+      [ -z "$CI" ] &&
+       run_test "$TUDPS_test" "$f" -S BSCfg-nuc-copy.txt -e "$seed" -k 112 \
+                -F "$forms" -n 5 ;;
+  esac
+  if [ -z "$CI" ]; then
+    run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 112 -F "$forms" -n 5
+    run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 376 -F "$forms" -n 5 \
+     -b 2
+  else
+    case "$f" in
+      *_e9.nc4|*_x1.nc4)
+        run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 112 -F "$forms" \
+                 -n 2
+        run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 376 -F "$forms" \
+                 -n 3 -b 2 ;;
+    esac
+  fi
 done
 
 # the end - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

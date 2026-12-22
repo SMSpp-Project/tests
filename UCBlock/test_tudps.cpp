@@ -33,7 +33,8 @@
  * through the Objective (512); with -b the Modification of several rounds
  * reach the Solver together. A change that a copy refuses, as the setters
  * that check the new data do, is undone on the copies that took it, hence
- * made to none.
+ * made to none, and counted; the run fails if a copy refuses a change of
+ * the costs of the tiers, which are valid by construction.
  *
  * \author Antonio Frangioni \n
  *         Dipartimento di Informatica \n
@@ -94,6 +95,8 @@
 #include <random>
 
 #include <iomanip>
+
+#include <map>
 
 // the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined
 // [see SMSpp_TESTS_IMPORT in CMakeLists.txt of the tests], else from the
@@ -1310,8 +1313,8 @@ static void change_rule_costs( CostChange chg , int which )
 {
  auto NUBlock = dynamic_cast< NuclearUnitBlock * >( TUBlock );
  const auto & cost = which == 0 ? NUBlock->get_down_modulation_cost() :
-                     ( which == 1 ? NUBlock->get_deep_decrease_cost()
-                                  : NUBlock->get_down_modulation_start_cost() );
+                     ( which == 1 ? NUBlock->get_deep_decrease_cost() :
+                       NUBlock->get_down_modulation_start_cost() );
  ColVariable * x = which == 0 ? NUBlock->get_modulation_down() :
                    ( which == 1 ? NUBlock->get_deep_decrease()
                                 : NUBlock->get_modulation_start_down() );
@@ -1347,13 +1350,24 @@ static void change_rule_costs( CostChange chg , int which )
 
 /*--------------------------------------------------------------------------*/
 
-// makes the change @p make to every copy of the unit, each in turn the unit
-// TUBlock; if a copy refuses it, by an exception, as the setters that check
-// the new data do, it is undone by @p undo on the copies that took it, so
-// that the copies stay the same unit: returns whether it was made
+// the changes of each kind that every copy took and that one refused [see
+// to_every_copy()], and whether a change that no copy may refuse was refused
 
-static bool to_every_copy( const std::function< void( void ) > & make ,
-                           const std::function< void( void ) > & undo )
+static std::map< std::string , std::pair< int , int > > copy_count;
+static bool copy_error = false;
+
+// makes the change @p make, of the kind @p kind, to every copy of the unit,
+// each in turn the unit TUBlock; if a copy refuses it, by an exception, as
+// the setters that check the new data do, it is undone by @p undo on the
+// copies that took it, so that the copies stay the same unit: returns
+// whether it was made. A change that is valid by construction (@p must) is
+// not to be refused, and the run fails if it is; the refusals of the others
+// are counted, and printed at the end
+
+static bool to_every_copy( const std::string & kind ,
+                           const std::function< void( void ) > & make ,
+                           const std::function< void( void ) > & undo ,
+                           bool must = false )
 {
  for( std::size_t k = 0 ; k < formulations.size() ; ++k ) {
   use_formulation( formulations[ k ] );
@@ -1362,13 +1376,20 @@ static bool to_every_copy( const std::function< void( void ) > & make ,
    }
   catch( std::exception & e ) {
    LOG1( "(refused: " << e.what() << ") - " );
+   if( must ) {
+    std::cout << std::endl << kind << " refused by " <<
+              formulations[ k ].name << ": " << e.what() << std::endl;
+    copy_error = true;
+    }
    for( std::size_t j = 0 ; j < k ; ++j ) {
     use_formulation( formulations[ j ] );
     undo();
     }
+   ++copy_count[ kind ].second;
    return( false );
    }
   }
+ ++copy_count[ kind ].first;
  return( true );
  }
 
@@ -1521,7 +1542,7 @@ static void change_modulation_ramps( Index tochange )
 
  LOG1( "changed " << tochange << " modulation ramps " <<
        ( dir ? "down" : "up" ) << " - " );
- to_every_copy( [ & ]() { set( chg.newcsts ); } ,
+ to_every_copy( "the modulation ramps" , [ & ]() { set( chg.newcsts ); } ,
                 [ & ]() { set( old ); } );
  }
 
@@ -1582,7 +1603,7 @@ static void change_thermal_data( Index tochange )
    };
 
   LOG1( "changed " << tochange << " maximum powers - " );
-  to_every_copy( [ & ]() { set( chg.newcsts ); } ,
+  to_every_copy( "the maximum power" , [ & ]() { set( chg.newcsts ); } ,
                  [ & ]() { set( old ); } );
   return;
   }
@@ -1606,7 +1627,7 @@ static void change_thermal_data( Index tochange )
    };
 
   LOG1( "changed " << tochange << " availabilities - " );
-  to_every_copy( [ & ]() { set( chg.newcsts ); } ,
+  to_every_copy( "the availability" , [ & ]() { set( chg.newcsts ); } ,
                  [ & ]() { set( old ); } );
   return;
   }
@@ -1620,7 +1641,7 @@ static void change_thermal_data( Index tochange )
   const std::vector< double > old( 1 , TUBlock->get_initial_power() );
 
   LOG1( "changed the initial power to " << val.front() << " - " );
-  to_every_copy( [ & ]() {
+  to_every_copy( "the initial power" , [ & ]() {
                   TUBlock->set_initial_power( Block::MF_dbl_sp( val ) ,
                                               Range( 0 , 1 ) ); } ,
                  [ & ]() {
@@ -1637,7 +1658,7 @@ static void change_thermal_data( Index tochange )
  const std::vector< int > old( 1 , tau0 );
 
  LOG1( "changed the initial up/down time to " << val.front() << " - " );
- to_every_copy( [ & ]() {
+ to_every_copy( "the initial up/down time" , [ & ]() {
                  TUBlock->set_init_updown_time( Block::MF_int_sp( val ) ,
                                                 Range( 0 , 1 ) ); } ,
                 [ & ]() {
@@ -1701,7 +1722,8 @@ static void change_tier_costs( void )
 
  LOG1( "changed the costs of the start-up tiers" <<
        ( abstr ? " (a)" : "" ) << " - " );
- to_every_copy( [ & ]() { set( val ); } , [ & ]() { set( old ); } );
+ to_every_copy( "the costs of the start-up tiers" ,
+                [ & ]() { set( val ); } , [ & ]() { set( old ); } , true );
  }
 
 /*--------------------------------------------------------------------------*/
@@ -2165,6 +2187,15 @@ int main( int argc , char **argv )
 
   }  // end( main loop )- - - - - - - - - - - - - - - - - - - - - - - - - - -
      // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+ // a change valid by construction refused; the others, which the setters
+ // may refuse, are counted
+ if( copy_error )
+  AllPassed = false;
+ for( const auto & [ kind , n ] : copy_count )
+  if( n.second )
+   std::cout << "the changes of " << kind << ": " << n.first << " made, " <<
+             n.second << " refused" << std::endl;
 
  // with several copies, which formulations have been compared, and how many
  // times

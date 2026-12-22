@@ -98,6 +98,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   place of the recursive dual, which on these instances does not reach the
   accuracy in 30 minutes (since SMS++ 0.9.0).
 
+- on the first unit of the first seed of each family `batch-nuclear` also
+  runs the rounds of `-k 143` and, outside CI, of `-k 112` with
+  `BSCfg-nuc-copy.txt`, whose `:MILPSolver` follows the
+  changes and whose `BlockCopySolver` writes the unit as it is at each
+  solve and solves the copy from scratch by the `:MILPSolver` of
+  `BSCfg-nuc-milp.txt` (`BCSCfg-nuc.txt`), so that the reoptimization is
+  compared with a unit that has seen no change; not with the negative
+  costs of the rules of `-k 256`, which the data of a unit cannot have.
+- outside CI, on the first unit of the first seed of each family,
+  `batch-nuclear` runs the compact formulations of the rules
+  (`NUBForm-rules.txt`) through the rounds of `-k 376 -b 2`, and so, also
+  as read, the options of `NUBForm-rules-opt.txt`: F2 with its rows
+  separated (F2-WC), F2 with the perspective cuts on the bands (F2-BP), F0,
+  F3a and F2A with the coupled rows of the stability, F2 on the DP
+  formulation on every run and the pt formulation with the caps of the
+  runs.
+
 - the battery `batches-tub/batch-startup` of `TUDPS_test` runs the units of
   `1UC_Data` (24 and 96 instants, also off before the horizon, and two
   nuclear units) with the start-up tiers that `gen_startup_tiers.py` of
@@ -729,6 +746,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `SingleFlowDCRBlock/BXCfg-pbefs.txt` is `BXCfg-scheme.txt`; the line
   `tree #k` of the `-K` checks says `scheme` where it said `PBeFS`
 
+- In CI `batch-nuclear` runs the changes after the `Solver` are attached
+  (`-k 112`, `-k 376 -b 2`), whose solves took most of its time, only on
+  the units of e9 and of EDF and with fewer rounds, the others outside CI
+  only, so that it ends within the time that ctest gives it.
+- `TUDPS_test` fails if a copy refuses a change of the costs of the
+  start-up tiers, which are valid by construction, where before it only
+  logged it, and prints how many changes of each kind the copies refused.
+
 - `UCBlock_test` reads the `BlockSolverConfig` of the Lagrangian dual of
   A2 with the copies from `BSCfg-LD-tight.txt` instead of building it
 
@@ -995,6 +1020,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the nested dual of `TSSB_EC_CO_Test_TUB.nc4` ended with low precision 2e-5
   below the optimum, with a `BundleSolver` and with a `ParallelBundleSolver`
   as the outer bundle (since SMS++ 0.9.0).
+
+- the box of the header of `BSCfg-LD-tight.txt` of UCBlock has its width
 
 - `batch-pypsa` of InvestmentBlock also solves by the Lagrangian dual
   three small networks with investment in lines or batteries, whose
