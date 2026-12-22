@@ -720,6 +720,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `LagrangianDualSolver` run without it reports the value of the Lagrangian
   Dual, above what its reconstructed solution is worth when the Objective is
   convex and not linear, and the message did not say which Solver it was
+- The formulations of `NUBForm.txt` (`TUBCfg-T-PC.txt` and the
+  `NUBCfg-T-PC-*.txt`) ask the `Objective` of a `NuclearUnitBlock` for the
+  terms of the costs of its rules that the unit does not pay (bits 2, 3 and
+  4 of its `Configuration`), and `-k 256` of `TUDPS_test` gives the cost
+  of the starts of the downward modulations a negative value through the
+  `Objective` also where the unit does not pay it, 1 times a factor in
+  `[ 0.5 , 2 ]`, so that `batch-nuclear` gives a cost of the starts of the downward
+  modulations to units whose dynamic programs had loaded none.
 
 - `CSPBlock/BSPar.txt` and `CSPBlock/BSPar-LD.txt` read the ComputeConfig
   of the backend from the `config/FlatZincCfg.txt` of CSPBlock, with their

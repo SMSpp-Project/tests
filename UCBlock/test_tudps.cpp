@@ -1305,9 +1305,10 @@ static double rule_cost( Index i )
 // makes the change @p chg of one of the costs of the operating rules of the
 // nuclear unit TUBlock: those of the downward steps ( @p which 0 ), of the
 // deep decreases ( 1 ) or of the downward modulations ( 2 ), each of which
-// a unit has only if it is loaded with a nonzero cost of that kind; via the
-// abstract representation the coefficients are those of the Variable that
-// carry the cost [see NuclearUnitBlock::generate_objective()]
+// a unit has only if it is loaded with a nonzero cost of that kind, or if
+// its BlockConfig asks the Objective for the term, through which it is then
+// given; via the abstract representation the coefficients are those of the
+// Variable that carry the cost [see NuclearUnitBlock::generate_objective()]
 
 static void change_rule_costs( CostChange chg , int which )
 {
@@ -1318,7 +1319,7 @@ static void change_rule_costs( CostChange chg , int which )
  ColVariable * x = which == 0 ? NUBlock->get_modulation_down() :
                    ( which == 1 ? NUBlock->get_deep_decrease()
                                 : NUBlock->get_modulation_start_down() );
- if( cost.empty() || ( ! x ) )
+ if( ( cost.empty() && ( ! chg.abstr ) ) || ( ! x ) )
   return;
 
  const Index tochange = chg.newcsts.size();
@@ -1328,8 +1329,10 @@ static void change_rule_costs( CostChange chg , int which )
    nms[ i ] = chg.strt + i;
 
  if( chg.abstr ) {
-  LOG1( "(a) - " );
   auto of = objective_function();
+  if( of->is_active( x ) >= of->get_num_active_var() )
+   return;          // a cost the unit does not pay, with no term
+  LOG1( "(a) - " );
   for( auto & i : nms )
    i = of->is_active( x + i );
   of->modify_linear_coefficients( std::move( chg.newcsts ) ,
@@ -1731,7 +1734,9 @@ static void change_tier_costs( void )
 // true if the cost of the rules @p which [see change_rule_costs()], 1 for
 // the deep decreases and 2 for the starts of the downward modulations, is
 // in the Objective of the unit TUBlock with a term for each instant, i.e.,
-// if its coefficients can be changed there
+// if its coefficients can be changed there; the cost of the starts of the
+// downward modulations also if the unit does not pay it and its
+// BlockConfig asks for the term [see NuclearUnitBlock::generate_objective()]
 
 static bool has_rule_cost_terms( int which )
 {
@@ -1744,7 +1749,7 @@ static bool has_rule_cost_terms( int which )
  ColVariable * x = which == 0 ? NUBlock->get_modulation_down() :
                    ( which == 1 ? NUBlock->get_deep_decrease()
                                 : NUBlock->get_modulation_start_down() );
- if( cost.empty() || ( ! x ) )
+ if( ( cost.empty() && ( which != 2 ) ) || ( ! x ) )
   return( false );
  auto of = objective_function();
  for( Index t = 0 ; t < time_horizon ; ++t )
@@ -1757,7 +1762,8 @@ static bool has_rule_cost_terms( int which )
 
 // returns a negative cost of the rules of the kind rule_kind at the instant
 // i: minus the current one, or the mean of their absolute values if it is
-// 0, multiplied by a factor uniformly distributed in [ 0.5 , 2 ]
+// 0, or 1 if they are all 0 or the unit does not pay them, multiplied by a
+// factor uniformly distributed in [ 0.5 , 2 ]
 
 static double negative_rule_cost( Index i )
 {
@@ -1765,11 +1771,11 @@ static double negative_rule_cost( Index i )
  const auto & cost = rule_kind == 0 ? NUBlock->get_down_modulation_cost() :
                      ( rule_kind == 1 ? NUBlock->get_deep_decrease_cost()
                                  : NUBlock->get_down_modulation_start_cost() );
- double base = std::abs( cost[ i ] );
+ double base = cost.empty() ? 0 : std::abs( cost[ i ] );
  if( base == 0 ) {
   for( const auto c : cost )
    base += std::abs( c );
-  base /= cost.size();
+  base = ( base > 0 ) ? base / cost.size() : 1;
   }
  return( - base * ( 0.5 + 1.5 * dis( rg ) ) );
  }

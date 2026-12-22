@@ -41,8 +41,10 @@
 # also to 1) and freed again, the modulation ramps and the availability, the
 # maximum power, the initial power and the initial up/down time of the unit
 # (-k 112), and a negative cost of the downward steps, of the deep decreases
-# and of the starts of the downward modulations, through the Objective,
-# together with the changes of the costs of the rules (-k 264), the
+# and of the starts of the downward modulations, through the Objective, whose
+# formulations have their terms also where the unit does not pay them (the
+# last one is given also there), together with the changes of the costs of
+# the rules (-k 264), the
 # :MILPSolver staying the reference; a last run makes all these changes
 # three rounds at a time before each solve (-k 376 -b 2), so that their
 # Modification reach the Solver together; on the first unit of the first
