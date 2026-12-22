@@ -2,7 +2,7 @@
 # - - - - - - - - - - - - -  InnerBSCfg-BX-FQ.txt - - - - - - - - - - - - - -
 #
 # The BlockSolverConfig of the relaxation of the BranchAndXSolver of
-# BXFQCfg.txt: the FASTQPARelaxationSolver, with the parameters of the
+# BXCfg.txt: the FASTQPARelaxationSolver, with the parameters of the
 # FASTQPAMILPSolver [see FQCfg.txt], which gives the bounds of the nodes and
 # the branching Changes.
 #

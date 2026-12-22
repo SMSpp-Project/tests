@@ -48,6 +48,14 @@ if (TARGET SMS++::LagrangianDualSolver)
     smspp_install(LagrangianDualSolver_Box_test)
 
     add_batch_test(LagrangianDualSolver_Box_test batches/batch-box)
+
+    # the regime SHIFT of the same battery, whose BundleSolver keeps the
+    # global lower bound through a change of the costs of a sub-Block
+    add_test(NAME LagrangianDualSolver_Box_test/batches/batch-box-SHIFT
+             COMMAND ${SMSpp_BASH}
+                     "${CMAKE_CURRENT_SOURCE_DIR}/batches/batch-box"
+                     "$<TARGET_FILE:LagrangianDualSolver_Box_test>" SHIFT
+             WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 endif ()
 
 # AbstractBlock::mirror(), i.e., the copy of the abstract representation that
@@ -114,6 +122,7 @@ smspp_label_tests()
 # declares only what they all need, so the rest is set here
 if (TEST LagrangianDualSolver_Box_test/batches/batch-box)
     set_tests_properties(LagrangianDualSolver_Box_test/batches/batch-box
+                         LagrangianDualSolver_Box_test/batches/batch-box-SHIFT
         PROPERTIES LABELS
         "${SMSPP_TEST_LABELS_AbstractBlock};BundleSolver;LagrangianDualSolver")
 endif ()

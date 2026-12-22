@@ -296,9 +296,10 @@ std::vector< NamedSolver > named_solvers;
 /*--------------------------------------------------------------------------*/
 /* Whether the Solver that a Solver configured by @p cc needs are all in this
  * build: the inner Solver of a LagrangianDualSolver, those of the master of
- * a BundleSolver, those of the R3Block of an R3BSolver and the inner Solver
- * of strInnerBSC (of MMCFMaxMinSolver and HQPSolver), recursively, the name
- * of those missing being appended to @p name. */
+ * a BundleSolver, those of a BranchAndXSolver, those of the R3Block of an
+ * R3BSolver and the inner Solver of strInnerBSC (of MMCFMaxMinSolver and
+ * HQPSolver), recursively, the name of those missing being appended to
+ * @p name. */
 
 static bool needs_there( const ComputeConfig * cc , std::string & name )
 {
@@ -346,8 +347,10 @@ static bool needs_there( const ComputeConfig * cc , std::string & name )
    delete ic;
    }
 
-  // a BundleSolver needs the Solver of its master
-  if( pair.first == "strMPBSolverCfg" ) {
+  // a BundleSolver needs the Solver of its master, a BranchAndXSolver
+  // those of its nodes
+  if( ( pair.first == "strMPBSolverCfg" ) ||
+      ( pair.first == "strNameOfBlockSolverConfigurationFile" ) ) {
    auto mc = Configuration::deserialize( pair.second );
    if( auto mbsc = dynamic_cast< BlockSolverConfig * >( mc ) )
     bsc_there( mbsc );
@@ -1564,12 +1567,12 @@ void print_tree_stats( [[maybe_unused]] Block * block ,
   if( ! bx )
    continue;
   const auto & r = bx->get_kept_tree_repair();
-  const bool pbefs = bx->get_int_par( BranchAndXSolver::intTreeExplorer );
-  const bool kept = bx->get_int_par( pbefs
-                                     ? BranchAndXSolver::intPBeFSIncremental
+  const bool scheme = bx->get_int_par( BranchAndXSolver::intTreeExplorer );
+  const bool kept = bx->get_int_par( scheme
+                                     ? BranchAndXSolver::intBnXIncremental
                                      : BranchAndXSolver::intReoptimize );
   std::cout << "  tree #" << k << ( kept ? " kept" : " scratch" )
-            << ( pbefs ? " PBeFS" : " own" )
+            << ( scheme ? " scheme" : " own" )
             << ": nodes " << bx->get_evaluated_nodes()
             << " leaves " << r.leaves << " seeds " << r.seeds
             << " excluded " << r.excluded

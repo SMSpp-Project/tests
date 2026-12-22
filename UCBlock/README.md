@@ -188,6 +188,18 @@ test `Block`s of the nuclear unit of EDF (`1UC_Data/edf` in the data of
 `LinearTerm`, and gives with `-r` the optimum of each, the value of the
 output EDF expects; the 1st `:Solver` has to give it at the first solve.
 
+## The start-up tiers
+
+[`batches-tub/batch-startup`](batches-tub/batch-startup) runs `TUDPS_test` on
+single units whose start-up costs more the longer they have been off, which
+`data/gen_startup_tiers.py` of `UCBlock` writes at each run, in a temporary
+directory, out of the units of `1UC_Data`. The formulations of
+`TUBForm-startup.txt` (all of them, 3bin and T also with the start-up type
+indicators of `TUBCfg-3bin-STI.txt` and `TUBCfg-T-STI.txt`), of
+`TUBForm-startup-3bin-T.txt` on 96 instants and of `NUBForm-startup.txt` for
+the nuclear units are compared with each other and with the dynamic
+programs, also after the bit 512 of `-k` has changed the costs of the tiers.
+
 ## The scenarios of a unit commitment, and their reduction
 
 `UCScenarioGenerator` reads a unit commitment instance and writes a set of

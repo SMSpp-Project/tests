@@ -17,13 +17,12 @@
 # now all the integer parameters
 int_LDSlv_iBCopy  0 # 1 if sub-Block must be R3B-copied
 intLogVerb        0 # log verbosity of main Bundle algorithm
-intTrgtMng       31 # bit-wise targets and accuracies management:
-                    # bit 0: lower/upper target to each convex/concave
-                    #        component
-                    # bit 1: upper/lower target to each convex/concave
-                    #        component
-                    # bit 2-3: accuracy (2 = upper - lower, 3 = EpsU)
-                    # bit 4: Lipschitz constant in the upper model
+intTrgtMng        0 # no targets and no accuracy to the scenarios: with
+                    # them (31) the dual of TSSB_EC_CO_Test_TUB.nc4 ends
+                    # with low precision 2e-5 below the optimum, with the
+                    # BundleSolver and with the ParallelBundleSolver as
+                    # the outer bundle, while without them it is optimal
+                    # in 33 iterations
 
 6  # number of double parameters
 

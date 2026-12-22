@@ -3,12 +3,18 @@
 #
 # A txt description of a BlockSolverConfig for a TwoStageStochasticBlock to
 # be solved by three different Solver: a :MILPSolver on the deterministic
-# equivalent and two LagrangianDualSolver using a BundleSolver as the inner
-# Solver, the nested one, each scenario of which is solved by an inner
-# LagrangianDualSolver, and the recursive one, which relaxes at once the
-# linking constraints of the scenarios and those of the units within them,
-# its components being the units of all the scenarios; the two give the
-# same bound
+# equivalent and two nested LagrangianDualSolver, each scenario of which is
+# solved by an inner LagrangianDualSolver over its units, the first with a
+# BundleSolver as the outer bundle and the second with a
+# ParallelBundleSolver, which evaluates the scenarios on 4 threads. The
+# recursive dual, which relaxes at once the linking constraints of the
+# scenarios and those of the units within them (LDrecCfg.txt), gives the
+# same bound, but it is not here: its components are the units of all the
+# scenarios, each weighted by the probability of its scenario, so that none
+# of them may be easy in the master problem of the bundle, and on the
+# energy communities of batch-ec, whose units are linear programs over 96
+# steps, the bundle does not reach the accuracy in 30 minutes [see
+# BSPar-2S-LD-IP.txt for the recursive dual]
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -41,9 +47,45 @@ LagrangianDualSolver  # name of 3rd Solver
 *LDLDCfg.txt
 
 # 3rd ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# ComputeConfig of the recursive LagrangianDualSolver
+# ComputeConfig of the nested LagrangianDualSolver with a
+# ParallelBundleSolver as the outer bundle
 
-*LDrecCfg.txt
+*LDLDCfg.txt +
+
+1  # f_diff == 1 ==> only the entries listed below are changed
+
+1  # number of integer parameters
+
+# now all the integer parameters
+intMaxThread             4 # threads evaluating the scenarios
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+str_LDSlv_ISName ParallelBundleSolver # the outer bundle
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
 
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
