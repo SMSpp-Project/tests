@@ -1,5 +1,5 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - -  BSCfg-LD-tight.txt  - - - - - - - - - - - - -
+# - - - - - - - - - - - - - BSCfg-LD-tight.txt  - - - - - - - - - - - - - - -
 #
 # BlockSolverConfig that attaches to a UCBlock the LagrangianDualSolver of
 # LDCfg-tight.txt, for UCBlock_test --pollutant

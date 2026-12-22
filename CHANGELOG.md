@@ -22,6 +22,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `ComputeConfig` from `LDCfg-K.txt`, and `MMCFBlock_ML_bench` keeps the
   last one
 
+- `batch-ec` of `TSSB_test` also solves every energy community with the
+  nested Lagrangian duals of `BSPar-2S-LD.txt`, whose third Solver is now
+  the nested dual with a `ParallelBundleSolver` as the outer bundle in
+  place of the recursive dual, which on these instances does not reach the
+  accuracy in 30 minutes (since SMS++ 0.9.0).
+
 - the battery `batches-tub/batch-startup` of `TUDPS_test` runs the units of
   `1UC_Data` (24 and 96 instants, also off before the horizon, and two
   nuclear units) with the start-up tiers that `gen_startup_tiers.py` of
@@ -568,6 +574,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the eager and with the lazy protocol, as the 35th and 36th Solver of the
   former
 
+- `LagrangianDualSolver_Box_test`: the regime `SHIFT` of `batch-box`, with
+  `BSPar-Shift.txt`, whose `BundleSolver` keeps the global lower bound
+  through a change of the costs of a sub-Block (bit 3 of `intRstAlg`); the
+  ComputeConfig of the `LagrangianDualSolver` is `LDSCfg.txt` for both; the
+  extended output gives the iterations of each call, and `-v` the log of the
+  Solver; ctest runs it as `batch-box-SHIFT`
+
 ### Changed
 
 - the error of `check_var_solutions()` names the class of the Solver and
@@ -815,6 +828,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `cmake/FindCPLEX.cmake`, the one of the core being used
 
 ### Fixed
+
+- `LDLDCfg.txt` sets no target to the scenarios (`intTrgtMng` 0): with them
+  the nested dual of `TSSB_EC_CO_Test_TUB.nc4` ended with low precision 2e-5
+  below the optimum, with a `BundleSolver` and with a `ParallelBundleSolver`
+  as the outer bundle (since SMS++ 0.9.0).
 
 - `batch-pypsa` of InvestmentBlock also solves by the Lagrangian dual
   three small networks with investment in lines or batteries, whose

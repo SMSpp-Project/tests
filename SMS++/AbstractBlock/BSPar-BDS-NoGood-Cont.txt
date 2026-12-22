@@ -1,5 +1,5 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - -  BSPar-BDS-NoGood-Cont.txt - - - - - - - - - - - - -
+# - - - - - - - - - - - - BSPar-BDS-NoGood-Cont.txt - - - - - - - - - - - - -
 #
 # A txt description of a BlockSolverConfig for a Block having a single
 # BendersDecompositionSolver attached, in the convex regime, with an
@@ -70,5 +70,5 @@ str_Mstr_BSCfg  BDSMCfg.txt        # BlockSolverConfig of the master
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - -  END BSPar-BDS-NoGood-Cont.txt - - - - - - - - - - - -
+# - - - - - - - - - - - END BSPar-BDS-NoGood-Cont.txt - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
