@@ -20,6 +20,11 @@
 # ThermalUnitBlock have a commitment in the second stage, which the
 # subproblems relax, the cuts being read off the duals of a linear program,
 # so that the Benders Solver only gives a bound there: both are skipped
+#
+# with the default BlockSolverConfig, each instance is also solved by the
+# nested Lagrangian duals of BSPar-2S-LD.txt, with a BundleSolver and with a
+# ParallelBundleSolver as the outer bundle, on the formulation of
+# InnerBCfg.txt alone; their bound is that of the continuous relaxation here
 
 # shared CLI/run helpers - - - - - - - - - - - - - - - - - - - - - - - - - -
 source "$(dirname "$0")/../../batch_common.sh"
@@ -97,6 +102,8 @@ for what in ../../UCBlock/data/nc4/EC_Data/tssb/TSSB_EC_CO_*.nc4 \
     fi
 
     run_test "$exe" "$what" -S "$par" -F "$forms" -w "$slv" -r "$ref"
+    [ "$par" = "$DEFAULT_PAR" ] &&
+        run_test "$exe" "$what" -S BSPar-2S-LD.txt -B InnerBCfg.txt -r "$ref"
 done
 
 # the end - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
