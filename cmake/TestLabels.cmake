@@ -24,6 +24,9 @@
 # --------------------------------------------------------------------------- #
 
 set(SMSPP_TEST_LABELS_BoxSolver                 "SMS++;MILPSolver")
+set(SMSPP_TEST_LABELS_ThinComputeInterface
+    "SMS++;BendersDecompositionSolver;BundleSolver;LagrangianDualSolver"
+    "MILPSolver")
 set(SMSPP_TEST_LABELS_LagBFunction
     "SMS++;BundleSolver;MILPSolver")
 set(SMSPP_TEST_LABELS_PolyhedralFunction

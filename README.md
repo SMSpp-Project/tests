@@ -57,6 +57,10 @@ the `test` directory of the module itself.
   classes `CPXMILPSolver` and `SCIPMILPSolver`), and for some of the
   mechanics of the SMS++ core library.
 
+- [`ThinComputeInterface`](SMS++/ThinComputeInterface), a tester of the
+  `set_par()` and `get_*_par()` that the `:Solver` of the modules have to
+  keep, by index and by name, when they are the static type of the call.
+
 - [`LagBFunction`](SMS++/LagBFunction), a tester which provides very
   comprehensive tests for `LagBFunction`, `PolyhedralFunctionBlock`,
   `PolyhedralFunction`, any `CDASolver` able to handle `C05Function` in the

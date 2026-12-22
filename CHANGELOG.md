@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `SMS++/ThinComputeInterface`, a tester that checks at compile time that
+  `BundleSolver`, `MILPSolver`, `MILPRelaxationSolver`,
+  `LagrangianDualSolver`, `PrimalProximalHeur`,
+  `LagrangianDualRelaxationSolver` and `BendersDecompositionSolver` have all
+  the `set_par()` and `get_*_par()` of `ThinComputeInterface`, by index and
+  by name, when they are the static type of the call, and on objects that
+  an int parameter set by name and a double one set by index are read back
+
 - `batch-ec` of `TSSB_test` also solves every energy community with the
   nested Lagrangian duals of `BSPar-2S-LD.txt`, whose third Solver is now
   the nested dual with a `ParallelBundleSolver` as the outer bundle in
@@ -809,6 +817,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `cmake/FindCPLEX.cmake`, the one of the core being used
 
 ### Fixed
+
+- `BlockCopySolver` keeps in view all the `set_par()` and `get_str_par()` of
+  `Solver`, by index and by name
 
 - `LukFi_test` of `tests/LukFiBlock` solved Rosenbrock, which is nonconvex,
   and since `is_convex()` of `LukFiFunction` says so (LukFiBlock `aaf564e`)
