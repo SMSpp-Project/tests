@@ -57,6 +57,10 @@ the `test` directory of the module itself.
   classes `CPXMILPSolver` and `SCIPMILPSolver`), and for some of the
   mechanics of the SMS++ core library.
 
+- [`ThinComputeInterface`](SMS++/ThinComputeInterface), a tester of the
+  `set_par()` and `get_*_par()` that the `:Solver` of the modules have to
+  keep, by index and by name, when they are the static type of the call.
+
 - [`LagBFunction`](SMS++/LagBFunction), a tester which provides very
   comprehensive tests for `LagBFunction`, `PolyhedralFunctionBlock`,
   `PolyhedralFunction`, any `CDASolver` able to handle `C05Function` in the
@@ -274,9 +278,10 @@ the `test` directory of the module itself.
   `planning_stochastic_gen` writes, as the continuous relaxation and as the
   integer problem.
 
-- [`LukFiBlock`](LukFiBlock): a very simple main for running tests with
-  [LukFiBlock](https://gitlab.com/smspp/lukfiblock). It just creates one
-  and loads it from a stream; little more than a compilation check.
+- [`LukFiBlock`](LukFiBlock): a small main that loads a
+  [LukFiBlock](https://gitlab.com/smspp/lukfiblock) from a stream and
+  solves it with a `BundleSolver`; its battery `batches/batch` runs it on
+  the 18 convex functions of known optimal value and checks the value.
 
 - [`SVMBlock`](SVMBlock), a tester that cross-checks every `:Solver` that can
   train a Support Vector Machine on the same `SVMBlock`: the ad hoc

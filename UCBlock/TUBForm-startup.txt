@@ -1,0 +1,37 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - TUBForm-startup.txt - - - - - - - - - - - - - - -
+#
+# The formulations of the BlockConfig of a ThermalUnitBlock that
+# batch-startup compares on a unit with start-up tiers: every formulation,
+# i.e., 3bin and T with the matching variables and with the start-up type
+# indicators (SUTypes), pt, DP, SU, SD and SUSD, whose arcs pay the tiers,
+# and 3bin and T with Perspective Cuts. The unit is read once per
+# formulation, each copy is solved by the same BlockSolverConfig and the
+# copies are compared with each other, being the same unit [see -F of
+# TUDPS_test].
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+SimpleConfiguration<std::vector<Configuration*>>  # exact type
+
+11  # number of formulations
+
+# now all the formulations - - - - - - - - - - - - - - - - - - - - - - - - -
+*TUBCfg-3bin.txt        # 1st formulation: 3bin
+*TUBCfg-T.txt           # 2nd formulation: T
+*TUBCfg-3bin-STI.txt    # 3rd formulation: 3bin-STI
+*TUBCfg-T-STI.txt       # 4th formulation: T-STI
+*TUBCfg-pt.txt          # 5th formulation: pt
+*TUBCfg-DP.txt          # 6th formulation: DP
+*TUBCfg-SU.txt          # 7th formulation: SU
+*TUBCfg-SD.txt          # 8th formulation: SD
+*TUBCfg-SUSD.txt        # 9th formulation: SUSD
+*TUBCfg-3bin-PC.txt     # 10th formulation: 3bin-PC
+*TUBCfg-T-PC.txt        # 11th formulation: T-PC
+
+# end of the formulations - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - END TUBForm-startup.txt - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

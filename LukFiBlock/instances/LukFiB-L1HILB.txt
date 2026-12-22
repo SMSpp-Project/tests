@@ -1,0 +1,18 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - LukFiB-L1HILB.txt - - - - - - - - - - - - - - -
+#
+# The LukFiBlock of the function L1HILB of the collection of Luksan and Vlcek
+# (number 22 of the LukFiBlock, n = 50), from its standard starting point,
+# for batches/batch: the number of the function and the number of variables,
+# which a function of fixed dimension does not read. The ComputeConfig of the
+# LukFiFunction is not given, its parameters being left at their default (the
+# BundleSolver makes the global pool as large as its bundle, intBPar2).
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+22  # which function: L1HILB
+50  # n. of variables, only for functions 23, 24 and 25
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END LukFiB-L1HILB.txt - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
