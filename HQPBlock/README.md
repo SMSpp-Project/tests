@@ -252,7 +252,8 @@ The batteries are:
   the `HQPBlock` of the same step, where each level starts from its own
   working set, and the 15th and the 21st must take fewer iterations than
   the 22nd (`-I`), and from `radial8_N010_s085`, where the 23rd must take
-  fewer than the 22nd;
+  fewer than the 22nd, as it must on `radial8_N010_s041` reached from
+  `radial8_N010_s040`;
 
 - `batches/batch-trots`, the cases of TROTS, the Radiotherapy
   Optimisation Test Set (`Protons_04` unless `TROTS_CASES` lists others;

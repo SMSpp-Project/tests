@@ -25,6 +25,9 @@
 # point, with the working set make a subproblem that is inconsistent); and from
 # radial8_N010_s085, whose working set some rows of the new step violate: the
 # 23rd, which adds them to it, must take fewer iterations than the 22nd.
+# So must it on radial8_N010_s041 reached from s040 (-I), where on some
+# levels the starting point is already the solution and the working set of
+# the previous step would move the warm start away from it, which is left.
 # The other instances with the stage structure, where the dense inner
 # Solvers take minutes per level, are left to the unit test of HQPBlock,
 # which solves them with HQPStageSolver alone.
@@ -56,11 +59,13 @@ fi
 for run in $runs; do
   prev=""
   prev_step=-2
+  iters=""
+  [ "${run}" = radial8_N010_s04 ] && iters="-I 23:22"
   for f in "${data}"/${run}*.nc4; do
     [ -e "${f}" ] || { echo "no instance ${run}* in ${data}"; exit 1; }
     step=$(( 10#$(basename "${f}" .nc4 | sed 's/.*_s//') ))
     if [ $(( prev_step + 1 )) -eq "${step}" ]; then
-      run_test "$exe" -S "$par" -P "${prev}" "${f}"
+      run_test "$exe" -S "$par" -P "${prev}" "${f}" ${iters}
     else
       run_test "$exe" -S "$par" "${f}"
     fi

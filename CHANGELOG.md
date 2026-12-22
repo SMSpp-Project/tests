@@ -631,6 +631,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `HQPBlock`: `batch-radial`, outside CI, also requires the 23rd HQPSolver
+  of `HQPBSCfg.txt` (`HQPStageSolver` with the warm start repaired) to take
+  fewer iterations than the 22nd (each solve from scratch) on the step
+  `radial8_N010_s041` reached from `radial8_N010_s040` (`-I 23:22`)
+
 - `HQPBlock/InnerBSCfg-daqp-cuts.txt` gives DAQP the primal tolerance
   `1e-7`, below the `1e-6` at which the cuts are separated: at its default
   of `1e-6`, DAQP kept the point that a cut violates by `1e-6`, and the
