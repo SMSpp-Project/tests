@@ -810,6 +810,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `LukFi_test` of `tests/LukFiBlock` solved Rosenbrock, which is nonconvex,
+  and since `is_convex()` of `LukFiFunction` says so (LukFiBlock `aaf564e`)
+  the `BundleSolver` refused it ("only convex or concave objectives
+  allowed"); the test was in no `ctest`, so nobody saw it. `LukFiB.txt` now
+  gives Maxquad, and the `BlockSolverConfig` copied after its
+  `ComputeConfig`, which nothing read, is gone. The new battery
+  `batches/batch`, in `ctest`, solves the 18 convex functions of known
+  optimal value of `instances/`, and `LukFi_test` takes that value as a
+  third argument and fails unless the `BundleSolver` ends with `kOK` at
+  it, up to `1e-6` relative.
+
 - `LDLDCfg.txt` sets no target to the scenarios (`intTrgtMng` 0): with them
   the nested dual of `TSSB_EC_CO_Test_TUB.nc4` ended with low precision 2e-5
   below the optimum, with a `BundleSolver` and with a `ParallelBundleSolver`
