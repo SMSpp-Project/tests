@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- the fourth Solver of `BSPar-2S-LD.txt` is again the recursive dual
+  (`LDrecCfg.txt`), whose units that are linear programs are now easy
+  (`intDoEasy` 1), and `batch-ec` also solves the Benders form of the
+  energy communities with `BSPar-BDS-2S-LD.txt`, whose subproblems are
+  solved by that dual (since SMS++ 0.9.0).
+
 - `SMS++/ThinComputeInterface`, a tester that checks at compile time that
   `BundleSolver`, `MILPSolver`, `MILPRelaxationSolver`,
   `LagrangianDualSolver`, `PrimalProximalHeur`,

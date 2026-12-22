@@ -231,18 +231,19 @@ inner-Block module needed by the instances in `batches/` (currently
   (`dblMinNrEvls=-1`), and which sets no target to the scenarios
   (`intTrgtMng=0`: with the targets the dual of `TSSB_EC_CO_Test_TUB.nc4`
   ends 2e-5 below the optimum). The third Solver is the same dual with a
-  `ParallelBundleSolver` as the outer bundle, on 4 threads; `batch-ec`
-  runs the three on every instance. The bound of the nested dual may be
-  stronger than that of the continuous relaxation the `:MILPSolver` solves
-  (`MILPCfg.txt`), in which case the latter is to be declared a relaxation
-  (`-R r,,`); on the energy communities they are equal. The recursive form
-  (`intRecursive=1`, `LDrecCfg.txt`), which relaxes the linking
-  constraints of the scenarios and those of the units within them at
-  once, its components being the units of all the scenarios, gives the
-  same bound, but it is not here: each component is weighted by the
-  probability of its scenario, so that none may be easy in the master
-  problem, and on the energy communities the bundle does not reach the
-  accuracy in 30 minutes. The duals are the fragment `LDLDCfg.txt`.
+  `ParallelBundleSolver` as the outer bundle, on 4 threads. The fourth is
+  the recursive form (`intRecursive=1`, `LDrecCfg.txt`), which relaxes the
+  linking constraints of the scenarios and those of the units within them
+  at once, its components being the units of all the scenarios, weighted
+  by the probability of their scenario, and those that are linear
+  programs easy (`intDoEasy=1`: with them hard, on the energy communities
+  the bundle does not reach the accuracy in 30 minutes). The three duals
+  give the same bound, which may be stronger than that of the continuous
+  relaxation the `:MILPSolver` solves (`MILPCfg.txt`), in which case the
+  latter is to be declared a relaxation (`-R r,,,`); on the energy
+  communities they are equal, and `batch-ec` runs the four Solver on
+  every instance. The duals are the fragments `LDLDCfg.txt` and
+  `LDrecCfg.txt`.
 - `BSPar-2S-LD-IP.txt` — a `:MILPSolver` on the integer problem
   (`MILPCfg-IP.txt`), the `PrimalProximalHeur` (`PPHCfg.txt`) and the
   recursive `LagrangianDualSolver` (`LDrecCfg.txt`), for a TSSB whose
