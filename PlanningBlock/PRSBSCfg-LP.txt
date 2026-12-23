@@ -17,7 +17,7 @@ BlockSolverConfig     # exact type of the Configuration object
 1  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
-PlanningRelaxationSolver# 1st: h of HeurBSCfg-LP.txt
+PlanningRelaxationSolver  # 1st: h of HeurBSCfg-LP.txt
 
 1  # number of ComputeConfig in this BlockSolverConfig
 
