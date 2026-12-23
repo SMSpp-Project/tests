@@ -81,6 +81,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 
 
+
 - `TUBForm-startup.txt` has 3bin and T with Perspective Cuts and the
   start-up type indicators (`TUBCfg-3bin-PC-STI.txt`,
   `TUBCfg-T-PC-STI.txt`, differential ones of `TUBCfg-3bin-PC.txt` and
@@ -91,16 +92,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   with the caps of the runs by the rules (`NUBCfg-pt-RC.txt`) as its 5th
   and 6th, so that
   `batch-startup` compares these options with the tiers too.
+
 - `BSCfg-nuc.txt` attaches `NuclearUnitExtDPSolver` within the larger of
   the relative and of the absolute accuracy asked (`NUEDPCfg-acc-rel.txt`,
   `dblRelAcc` 1e-4 and `dblAbsAcc` 1) as its 19th `Solver`, and
   `NUBForm-rules-opt.txt` has F1 with the bit `F1Strong`
   (`NUBCfg-T-F1S.txt`) as its 9th formulation.
+
 - `BSCfg-nuc.txt` attaches `NuclearUnitExtDPSolver` and
   `NuclearUnitDPSolver` by the bounds with `dblDomEps` 100
   (`NUEDPCfg-eps.txt`, `NUDPCfg-eps.txt`) as its 14th and 15th `Solver`,
   and `TUDPS_test` takes a `Solver` whose lower bound is below its value
   when that interval contains the optimum of the 1st one.
+
 - `BSCfg-nuc.txt` attaches `NuclearUnitExtDPSolver` within the same
   error that also cuts the pieces of the value functions
   (`NUEDPCfg-pieces.txt`, `intDomPieces` 1), within the error of the
@@ -108,6 +112,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `dblAbsAcc` 100) and with the bound of the completion from more than 3
   on-states (`NUEDPCfg-cb.txt`, `intCBMinStates` 3) as its 16th, 17th
   and 18th `Solver`, so that the batteries solve these options too.
+
 - `batch-startup` also runs the units of 96 instants with a first delay
   of the tiers below the minimum down time and no start-up cost
   (`96below` of `gen_startup_tiers.py`), as in the fleets with tiers, in
@@ -764,14 +769,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `LagrangianDualSolver` run without it reports the value of the Lagrangian
   Dual, above what its reconstructed solution is worth when the Objective is
   convex and not linear, and the message did not say which Solver it was
+
 - The formulations of `NUBForm.txt` (`TUBCfg-T-PC.txt` and the
   `NUBCfg-T-PC-*.txt`) ask the `Objective` of a `NuclearUnitBlock` for the
   terms of the costs of its rules that the unit does not pay (bits 2, 3 and
   4 of its `Configuration`), and `-k 256` of `TUDPS_test` gives the cost
   of the starts of the downward modulations a negative value through the
   `Objective` also where the unit does not pay it, 1 times a factor in
-  `[ 0.5 , 2 ]`, so that `batch-nuclear` gives a cost of the starts of the downward
-  modulations to units whose dynamic programs had loaded none.
+  `[ 0.5 , 2 ]`, so that `batch-nuclear` gives a cost of the starts of
+  the downward modulations to units whose dynamic programs had loaded none.
 
 - `CSPBlock/BSPar.txt` and `CSPBlock/BSPar-LD.txt` read the ComputeConfig
   of the backend from the `config/FlatZincCfg.txt` of CSPBlock, with their
