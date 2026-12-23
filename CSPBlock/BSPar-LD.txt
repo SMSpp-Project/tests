@@ -10,7 +10,8 @@
 #   - LagrangianDualSolver  the Lagrangian decomposition, a lower bound,
 #                           which the battery declares with -R: the
 #                           ComputeConfig of SATBlock, whose sub-Block
-#                           here get SubBSCfg.txt
+#                           here get SubBSCfg.txt, with the primal master
+#                           problem solved by BDMinQuadSolver
 #
 # The LagrangianDualSolver needs a structure: a CSPBlock without one has no
 # sub-Block to relax.
@@ -37,20 +38,24 @@ LagrangianDualSolver  # 2nd: the Lagrangian decomposition
 
 1  # f_diff == 1 ==> only the entries below are changed
 
-0  # number of integer parameters
+2  # number of integer parameters
 
 # now all the integer parameters
-# [none]
+intMPPrimal    1  # the primal master problem, the only one that
+                  # BDMinQuadSolver takes
+intMPHScaling  0  # nor does it take the scaling of the components
 
 0  # number of double parameters
 
 # now all the double parameters
 # [none]
 
-1  # number of string parameters
+2  # number of string parameters
 
 # now all the string parameters
 str_LagBF_BSCfg  SubBSCfg.txt  # BlockSolverConfig of the sub-CSPBlock
+# BlockSolverConfig of the Solver of the MasterProblemBlock
+strMPBSolverCfg  ../SMS++/PolyhedralFunctionBlock/MPBCfg-BDMQ.txt
 
 0  # number of vector-of-int parameters
 

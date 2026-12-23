@@ -8,6 +8,10 @@
 if (NOT hasParent)
     # Blocks
     find_package(CSPBlock)
+    # Solvers
+    find_package(LagrangianDualSolver)
+    find_package(BundleSolver)
+    find_package(BDMinQuadSolver)
 endif ()
 
 # Skip the suite if some module its labels declare is not in the build
@@ -19,11 +23,15 @@ if (TARGET SMS++::CSPBlock)
     add_executable(CSPBlock_test test.cpp ../common_utils.cpp)
     target_include_directories(CSPBlock_test PRIVATE ..)
     target_link_libraries(CSPBlock_test PRIVATE SMS++::CSPBlock)
-    # the Lagrangian decomposition of a CSPBlock with a structure [see
-    # batch-structure]
-    if (TARGET SMS++::LagrangianDualSolver AND TARGET SMS++::BundleSolver)
+    # the Lagrangian decomposition of a CSPBlock with a structure, whose
+    # master problem BDMinQuadSolver solves [see batch-structure]
+    set(_ld FALSE)
+    if (TARGET SMS++::LagrangianDualSolver AND TARGET SMS++::BundleSolver
+        AND TARGET SMS++::BDMinQuadSolver)
+        set(_ld TRUE)
         target_link_libraries(CSPBlock_test PRIVATE
-                              SMS++::LagrangianDualSolver SMS++::BundleSolver)
+                              SMS++::LagrangianDualSolver SMS++::BundleSolver
+                              SMS++::BDMinQuadSolver)
     endif ()
 
     smspp_install(CSPBlock_test)
@@ -61,7 +69,7 @@ if (TARGET SMS++::CSPBlock)
         # the crosswords of the generator of CSPBlock, when it is a target of
         # this build, otherwise the one installed, with the Lagrangian
         # decomposition over their crossings
-        if (TARGET SMS++::LagrangianDualSolver AND TARGET SMS++::BundleSolver)
+        if (_ld)
             set(_cwgen smspp_cwgen)
             if (TARGET cwgen)
                 set(_cwgen "$<TARGET_FILE:cwgen>")
@@ -100,7 +108,7 @@ smspp_label_tests()
 set(_batch CSPBlock_test/batches/batch-structure)
 if (TEST ${_batch})
     set(_labels ${SMSPP_TEST_LABELS_CSPBlock} LagrangianDualSolver
-                BundleSolver MILPSolver)
+                BundleSolver BDMinQuadSolver)
     set_tests_properties(${_batch} PROPERTIES LABELS "${_labels}")
 endif ()
 

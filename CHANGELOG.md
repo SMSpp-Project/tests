@@ -617,6 +617,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Dual, above what its reconstructed solution is worth when the Objective is
   convex and not linear, and the message did not say which Solver it was
 
+- the `LagrangianDualSolver` of `CSPBlock/BSPar-LD.txt` has its primal
+  master problem solved by `BDMinQuadSolver`, by `strMPBSolverCfg`,
+  `intMPPrimal` 1 and `intMPHScaling` 0 in its override of the `LDCfg.txt`
+  of `SATBlock`, in place of the Gurobi of `CSPBlock/MPBCfg.txt`, which is
+  removed, so that `batch-structure` no longer needs Gurobi at run time
+  without saying so; CMake runs it where `BDMinQuadSolver` is built
+
 - the configurations of `BinaryKnapsackBlock`, `GeneralizedAssignmentBlock`
   and `SingleFlowDCRBlock` name the parameters of the parallel schemes of
   `BranchAndXSolver` by their current names (`strBnXScheme`,
