@@ -22,9 +22,11 @@
 # so that the Benders Solver only gives a bound there: both are skipped
 #
 # with the default BlockSolverConfig, each instance is also solved by the
-# nested Lagrangian duals of BSPar-2S-LD.txt, with a BundleSolver and with a
-# ParallelBundleSolver as the outer bundle, on the formulation of
-# InnerBCfg.txt alone; their bound is that of the continuous relaxation here
+# Lagrangian duals of BSPar-2S-LD.txt, the nested ones with a BundleSolver
+# and with a ParallelBundleSolver as the outer bundle and the recursive one,
+# on the formulation of InnerBCfg.txt alone, whose bound is that of the
+# continuous relaxation here, and the instances that have a Benders form by
+# BSPar-BDS-2S-LD.txt, whose subproblems are solved by the recursive dual
 
 # shared CLI/run helpers - - - - - - - - - - - - - - - - - - - - - - - - - -
 source "$(dirname "$0")/../../batch_common.sh"
@@ -102,8 +104,13 @@ for what in ../../UCBlock/data/nc4/EC_Data/tssb/TSSB_EC_CO_*.nc4 \
     fi
 
     run_test "$exe" "$what" -S "$par" -F "$forms" -w "$slv" -r "$ref"
-    [ "$par" = "$DEFAULT_PAR" ] &&
+    if [ "$par" = "$DEFAULT_PAR" ]; then
         run_test "$exe" "$what" -S BSPar-2S-LD.txt -B InnerBCfg.txt -r "$ref"
+        case "$base" in TSSB_EC_NA_*|*_TUB*) ;; *)
+            run_test "$exe" "$what" -b -S BSPar-BDS-2S-LD.txt \
+                     -B InnerBCfg.txt ;;
+        esac
+    fi
 done
 
 # the end - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

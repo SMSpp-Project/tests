@@ -13,11 +13,16 @@
 
 1  # f_diff == 1 ==> only the entries listed below are changed
 
-4  # number of integer parameters
+5  # number of integer parameters
 
 # now all the integer parameters
 int_LDSlv_iBCopy  0 # 1 if sub-Block must be R3B-copied
 intRecursive      1 # decompose the descendants too, not the children alone
+intDoEasy         1 # the units that are linear programs are easy in the
+                    # master problem, weighted by the probability of their
+                    # scenario: with them hard the dual of
+                    # TSSB_EC_CO_Test_TUB.nc4 does not reach the accuracy in
+                    # 30 minutes, with them easy it ends in 74 iterations
 intLogVerb        0 # log verbosity of main Bundle algorithm
 intTrgtMng       31 # bit-wise targets and accuracies management:
                     # bit 0: lower/upper target to each convex/concave

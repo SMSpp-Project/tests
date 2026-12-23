@@ -17,6 +17,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`HQPBSCfg-trots-cone.txt`, `InnerBSCfg-mosek-trots-cone.txt`,
   `MOSEKCfg-trots-cone.txt`) and each level scaled by `intLevelScale 2`
 
+- the fourth Solver of `BSPar-2S-LD.txt` is again the recursive dual
+  (`LDrecCfg.txt`), whose units that are linear programs are now easy
+  (`intDoEasy` 1), and `batch-ec` also solves the Benders form of the
+  energy communities with `BSPar-BDS-2S-LD.txt`, whose subproblems are
+  solved by that dual (since SMS++ 0.9.0).
+
 - `SMS++/ThinComputeInterface`, a tester that checks at compile time that
   `BundleSolver`, `MILPSolver`, `MILPRelaxationSolver`,
   `LagrangianDualSolver`, `PrimalProximalHeur`,
@@ -74,6 +80,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`intResUpdate` 50, `HQPStageCfg-res.txt`) and with the warm start
   shifted by one stage (`intWarmStart` 2, `HQPStageCfg-shift.txt`), as
   differential overrides of `HQPCfg-stage.txt`; the positions of the
+  tolerances of `batch-generated` follow
+
+- `HQPBlock/HQPBSCfg.txt` attaches as the 22nd HQPSolver `HQPStageSolver`
+  with each solve from scratch (`intWarmStart` 0, `HQPStageCfg-cold.txt`),
+  and `batch-radial`, outside CI, solves the step `radial8_N010_s086` also
+  from its own solution (`-P` with the file itself), where the 15th and
+  the 21st must take fewer iterations than the 22nd (`-I`); the positions
+  of the tolerances of `batch-generated` follow
+
+- `HQPBlock/HQPBSCfg.txt` attaches as the 23rd HQPSolver `HQPStageSolver`
+  with the warm start repaired (`intWarmRepair` 1,
+  `HQPStageCfg-repair.txt`), which in `batch-radial`, outside CI, must
+  take fewer iterations than the 22nd on the step `radial8_N010_s086`
+  reached from `radial8_N010_s085` (`-I 23:22`); the positions of the
   tolerances of `batch-generated` follow
 
 - the battery `batch-nuclear` of `TUDPS_test` also compares, outside CI and
