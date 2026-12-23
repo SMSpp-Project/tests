@@ -85,8 +85,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   start-up type indicators (`TUBCfg-3bin-PC-STI.txt`,
   `TUBCfg-T-PC-STI.txt`, differential ones of `TUBCfg-3bin-PC.txt` and
   `TUBCfg-T-PC.txt`) and pt, DP, SU, SD and SUSD with Perspective Cuts as
-  its 12th to 18th formulations, `TUBForm-startup-3bin-T.txt` T with both
-  as its 6th, and `NUBForm-startup.txt` 3bin with the default rows and pt
+  its 12th to 18th formulations, `TUBForm-startup-3bin-T.txt` 3bin with
+  Perspective Cuts and 3bin and T with both as its 5th, 7th and 8th, and
+  `NUBForm-startup.txt` 3bin with the default rows and pt
   with the caps of the runs by the rules (`NUBCfg-pt-RC.txt`) as its 5th
   and 6th, so that
   `batch-startup` compares these options with the tiers too.

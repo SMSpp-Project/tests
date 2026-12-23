@@ -19,9 +19,10 @@
 # the costs of the tiers and the start-up costs, by the setter and through
 # the Objective (-k 1735 = 1 + 2 + 4 + 64 + 128 + 512 + 1024); the nuclear
 # units also with the tiers and the start-up and shut-down costs, given a
-# shut-down cost (-d 100), changed in the same rounds as the costs, the
-# fixings and the modulation ramps of the rules (-k 2040 = 8 + 16 + 32 +
-# 64 + 128 + 256 + 512 + 1024)
+# shut-down cost (-d 100), changed in the same rounds as the costs of the
+# rules, also made negative through the Objective, their fixings, the
+# modulation ramps and the data of the unit, its initial state included
+# (-k 2040 = 8 + 16 + 32 + 64 + 128 + 256 + 512 + 1024)
 
 # shared CLI/run helpers - - - - - - - - - - - - - - - - - - - - - - - - - -
 source "$(dirname "$0")/../../batch_common.sh"
