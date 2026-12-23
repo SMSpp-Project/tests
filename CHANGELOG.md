@@ -147,6 +147,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `-d 100`, of `-k 2040` (before 711 and 1016), so that the labelled
   dynamic programs hear `eSetSUC` and `eSetSDC`.
 
+- `-K k[,seed[,kind]]` of `MMCFBlock_test`, whose steps change the demand of
+  a commodity (kind `d`), after each of which every `Solver` is solved
+  again and compared with the first; at the end the entries of the global
+  pools of the `LagBFunction` of each `LagrangianDualSolver` that followed
+  the new deficits and those deleted are printed
+
+- `batch-s` of `MMCFBlock_test`, which runs the four smallest Canad
+  instances with `-K 5,1,d` and `BSPar-2S-sides.txt`, a `HiGHSMILPSolver`
+  and two `LagrangianDualSolver` with `LDCfg-BDMQ.txt` (the master problem
+  solved by `BDMinQuadSolver`), the second with `str_LagBF_CCfg LBFCfg.txt`
+  (`intPoolSides 1`, the tolerance of `LBFChkCfg.txt`) and bit 2 of
+  `intFrcLstSS`; a test only with `MCFClassSolver` and `BDMinQuadSolver`
+
 - `BundleSolver`, the testers of `BundleSolver` whose master problem is
   solved by `BDMinQuadSolver` (label `SMS++;BundleSolver;BDMinQuadSolver`):
   `center_reeval_test` and `center_reeval_shf_test`, for bit 2 of
@@ -1131,6 +1144,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   units, which the `BundleSolver` now writes and which were not written
   before, `LagrangianDualSolver` now throwing in that case (since SMS++
   0.9.0)
+
+- `makefile-xcheck` of `MMCFBlock_test` builds `MCFClassSolver` and
+  `BDMinQuadSolver` too, which the components of `BSPar-2S.txt` and the
+  master problem of `LDCfg-BDMQ.txt` ask for; before, the tester it built
+  stopped with "MCFSolver<MCFSimplex> not present in Solver factory"
 
 - `BlockCopySolver` keeps in view all the `set_par()` and `get_str_par()` of
   `Solver`, by index and by name

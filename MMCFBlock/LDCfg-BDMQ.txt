@@ -1,0 +1,54 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - LDCfg-BDMQ.txt  - - - - - - - - - - - - - - -
+#
+# The ComputeConfig of the LagrangianDualSolver of the 2nd and 3rd Solver of
+# BSPar-2S-sides.txt: that of LDCfg.txt with the primal master problem, no
+# scaling of the hard components and the master solved by BDMinQuadSolver, as
+# in MMFLDBSCfg-cap.txt, instead of the GRBMILPSolver of MPBCfg.txt
+# (LDCfg.txt has intDoEasy 0 already).
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*LDCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+2  # number of integer parameters
+
+# now all the integer parameters
+intMPPrimal            1  # the primal master problem
+intMPHScaling          0  # no scaling of the hard components
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+# the BlockSolverConfig of the master, a BDMinQuadSolver
+strMPBSolverCfg ../SMS++/PolyhedralFunctionBlock/MPBCfg-BDMQ-prox.txt
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - END LDCfg-BDMQ.txt  - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

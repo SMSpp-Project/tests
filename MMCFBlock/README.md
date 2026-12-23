@@ -65,13 +65,22 @@ printing the running time).
 
         ./MMCFBlock_test file_name -B blockcfg -S solvercfg [-t typ]
                          [-w wprnt] [-e epochs] [-E eps] [-v N]
+                         [-K k[,seed[,kind]]]
         typ = s*, c, p, o, d, u, m (lower or uppercase)
         wprnt: what to print to file, bit-wise: 1 duals, 2 primal,
                4 time & objective value [0]
         epochs: times the instance is re-solved, overriding the
                 intNTrainRounds of the inner Solver [1]
+        -K: after the first solve, k steps each changing the demand of a
+            commodity (kind d), by a factor in [0.8, 1], every Solver
+            being solved again and compared with the first after each
 
-Its batches are `batch`, `batch-c`, `batch-k`, `batch-m` and `batchML`, over
+With `-K`, at the end the entries of the global pools of the `LagBFunction` of
+each `LagrangianDualSolver` that followed the new deficits, and those that
+were deleted, are printed, with no check on them.
+
+Its batches are `batch`, `batch-c`, `batch-k`, `batch-m`, `batch-s` and
+`batchML`, over
 the same `data/` set. Its makefile is `makefile-xcheck`. All of them but
 `batch-k` use `BPar.txt`, i.e. the flow formulation with one `MCFBlock` per
 commodity. The subproblems of the `LagrangianDualSolver`, i.e., the `MCFBlock`
@@ -86,6 +95,22 @@ with one `BinaryKnapsackBlock` per arc, which it asks for in the structure
 tree of sub-`Block` of a `MMCFBlock` is entirely a modelling choice. It only
 runs a handful of named instances, the knapsack formulation being much harder
 to solve than the flow one.
+
+`batch-s` runs the four smallest Canad instances with `BSPar-2S-sides.txt`
+and `-K 5,1,d` (it is a test only when `MCFClassSolver` and
+`BDMinQuadSolver` are in the build). Its three `Solver` are a
+`HiGHSMILPSolver`, the reference, and two `LagrangianDualSolver` with
+`LDCfg-BDMQ.txt`, i.e., `LDCfg.txt` with the master problem solved by
+`BDMinQuadSolver` instead of the `GRBMILPSolver` of `MPBCfg.txt`, so that no
+Gurobi is needed; the third one also has the global pools of its
+`LagBFunction` follow the new deficits (`str_LagBF_CCfg LBFCfg.txt`, i.e.,
+`intPoolSides 1` and the tolerance of `LBFChkCfg.txt`) and the stability
+centre computed at the beginning of each `compute()` (bit 2 of
+`intFrcLstSS`). The log is that of the third one, the last registered, and
+the two `LagrangianDualSolver` have `int_LDSlv_iBCopy` 0, hence they work on
+the same `MCFBlock` of the commodities in turn. Without HiGHS the first row is
+dropped [see `drop_missing_Solvers()`], and the other two are only compared
+with each other.
 
 All the tests passing confirms that no regressions have been done for the
 tested modules, in particular for the used `Solver`.
