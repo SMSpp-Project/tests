@@ -1,0 +1,20 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - TUBCfg-T-PC-STI.txt - - - - - - - - - - - - - -
+#
+# The BlockConfig of a ThermalUnitBlock that selects the T formulation with
+# Perspective Cuts and the start-up tiers by the start-up type indicators
+# instead of the matching variables (static_variables = 8388617 = 9 +
+# SUTypes): TUBCfg-T-PC.txt with the formulation changed.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*TUBCfg-T-PC.txt +
+
+1  # the number of slots that change
+
+static_variables        SimpleConfiguration<int> 8388617
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END TUBCfg-T-PC-STI.txt - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

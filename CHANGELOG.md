@@ -80,6 +80,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 
 
+
+- `TUBForm-startup.txt` has 3bin and T with Perspective Cuts and the
+  start-up type indicators (`TUBCfg-3bin-PC-STI.txt`,
+  `TUBCfg-T-PC-STI.txt`, differential ones of `TUBCfg-3bin-PC.txt` and
+  `TUBCfg-T-PC.txt`) and pt, DP, SU, SD and SUSD with Perspective Cuts as
+  its 12th to 18th formulations, `TUBForm-startup-3bin-T.txt` T with both
+  as its 6th, and `NUBForm-startup.txt` 3bin with the default rows and pt
+  with the caps of the runs by the rules (`NUBCfg-pt-RC.txt`) as its 5th
+  and 6th, so that
+  `batch-startup` compares these options with the tiers too.
 - `BSCfg-nuc.txt` attaches `NuclearUnitExtDPSolver` within the larger of
   the relative and of the absolute accuracy asked (`NUEDPCfg-acc-rel.txt`,
   `dblRelAcc` 1e-4 and `dblAbsAcc` 1) as its 19th `Solver`, and
