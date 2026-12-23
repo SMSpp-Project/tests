@@ -57,6 +57,12 @@ The usage of the executable is the following:
        -T, --tmax <t>      [ tmin ]
        -I, --infeas <p>    probability that a new level is below a lower
                            bound of the model, i.e., an empty level set [0]
+       -p, --pform <0|1>   the first master also in the other form, and
+                           the identities of the step scale t~ of
+                           MasterProblemBlock::get_step_scale(): d* =
+                           - t~ z*, - v* = Sigma* + 2 D*_{t~}( z* ) and
+                           0 <= Delta* <= - v*, and the same v*, Sigma*,
+                           || z* ||^2, mass and t~ in the two forms [0]
 
 besides the options -e, -k, -n, -m and -q of the rounds of changes.
 
@@ -71,7 +77,10 @@ sweep take hours. It then runs the primal master problems, proximal, doubly
 stabilized and with the trust region, with each eps of `cutoffs` (by
 default 0, 1e-3, 1 and 100) given as `-i`, as `-u` and as both, by the
 `Solver` of `MPBSolvers-cut.txt`, whose `GRBMILPSolver` stops at the upper
-cutoff of a linear master problem with no point (1728 cases more).
+cutoff of a linear master problem with no point (1728 cases more), and the
+primal master problems with `-p 1` and a linear part, with each
+stabilization, with and without the lower bounds of the components, the
+global one and the box (128 cases more).
 `batch-qp`, also in the CI, compares
 all the backends of `MPBSolvers.txt` on a smaller sweep: the four
 stabilizations on the primal and on the dual master problems of one

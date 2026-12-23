@@ -62,6 +62,28 @@
  * same problem up to the roundings, and is compared with it as any other
  * Solver is.
  *
+ * With -p 1, a copy of the master problem of the first Solver is in the
+ * other form, primal if -d 1 and dual else, and is compared with it as any
+ * other Solver is (a Solver that does not handle that form is n.a.), save
+ * that an empty level set is kInfeasible in one form and kUnbounded in the
+ * other.
+ * Then, for each master problem solved to optimality, of every Solver, the
+ * quantities it gives to a bundle method are checked against those of the
+ * proximal master with its step scale \f$ \tilde{t} \f$ [see
+ * MasterProblemBlock::get_step_scale()]: with \f$ \hat{g} \f$ the
+ * normalized aggregate z*, \f$ \hat{e} \f$ the aggregated error Sigma*
+ * and \f$ D^* \f$ of MasterProblemBlock::get_conjugate_stabilization(),
+ * \f[
+ *   d^* = - \tilde{t} \hat{g} \; , \quad
+ *   - v^* = \hat{e} + 2 D^*_{\tilde{t}}( \hat{g} ) \; , \quad
+ *   0 \leq \Delta^* = \hat{e} + D^*_{\tilde{t}}( \hat{g} ) \leq - v^*
+ * \f]
+ * under the quadratic stabilizations, and - v* = Delta* = Sigma* +
+ * D*_t( z* ) under the trust region, whose d* is not a multiple of z*; and
+ * between the two forms of the first Solver v*, Sigma*, || z* ||^2, the
+ * mass of the rows and the step scale must be the same (under the trust
+ * region, whose d* need not be unique, v* and Delta* alone).
+ *
  * With -i eps, every Solver but the first is given the improvement cutoff
  * eps [see MasterProblemBlock::set_improvement_cutoff()], i.e.,
  * dblLwCutOff = C - eps, C the value of the master at the centre with the
@@ -164,6 +186,8 @@ static bool cutoffs = false;  ///< true with -i or -u: the raw form
 static double tmin = 0;    ///< the smallest t, 0 for [ 0.1 , 10.1 ] (-t)
 static double tmax = 0;    ///< the largest t, 0 for [ 0.1 , 10.1 ] (-T)
 static double pinf = 0;    ///< probability of an empty level set (-I)
+static int pform = 0;      ///< 1: the first master also in the other form
+                           ///< (-p)
 
 static const double vtol = 1e-6;  ///< relative tolerance on the value
 static const double dtol = 1e-5;  ///< relative tolerance on d
@@ -218,6 +242,8 @@ struct Master
  };
 
 static std::vector< Master > masters;
+
+static int other_form = -1;  ///< the master of the other form of -p, if any
 
 /*--------------------------------------------------------------------------*/
 
@@ -424,15 +450,17 @@ static void set_lev( MasterProblemBlock * m )
 
 /*--------------------------------------------------------------------------*/
 // the MasterProblemBlock of a BlockSolverConfig, with the data above, the
-// lazy reference of tolerance tol and the exact constants every r moves
+// lazy reference of tolerance tol, the exact constants every r moves and
+// the form of -d, or the other one with other
 
 static MasterProblemBlock * build( Configuration * bsc , double tol = 0 ,
-				   int r = 0 )
+				   int r = 0 , bool other = false )
 {
  auto mpb = new MasterProblemBlock();
  if( cutoffs )
   mpb->set_v2_form( 1 );
- mpb->configure( ! dualmode , ncmp * bsize , nvar , ncmp , {} , {} ,
+ mpb->configure( other ? bool( dualmode ) : ( ! dualmode ) , ncmp * bsize ,
+		 nvar , ncmp , {} , {} ,
 		 MasterProblemBlock::stabilization_type( stab ) );
  mpb->set_xref_tol( tol );
  mpb->set_alpha_refresh( r );
@@ -713,6 +741,107 @@ static bool check_cutoff( const Master & m , double C , double off )
  }
 
 /*--------------------------------------------------------------------------*/
+// what a master problem solved to optimality gives to a bundle method: v*,
+// Sigma*, || z* ||^2, the mass of the rows, the step scale t~ and Delta* =
+// Sigma* + D*( z* ), at t~ under the quadratic stabilizations and at t
+// under the trust region [see MasterProblemBlock::get_step_scale()]; false
+// if the master gives no aggregate (a pure level one with no mass on the
+// level row, a component with no diagonal row)
+
+struct Quantities
+{
+ double v , sigma , nz2 , mass , ts , D;
+ };
+
+static bool quantities( MasterProblemBlock * mpb , Quantities & q )
+{
+ const bool tr = ( stab == MasterProblemBlock::kTrustRegion );
+ try {
+  if( mpb->uses_pure_level_aggregation() && ( ! mpb->aggregate_is_valid() ) )
+   return( false );
+  q.v = mpb->get_FiBLambda();
+  if( ! std::isfinite( q.v ) )
+   return( false );
+  q.sigma = mpb->get_aggregated_alpha();
+  q.nz2 = mpb->get_dual_norm_squared();
+  q.mass = mpb->aggregate_mass();
+  q.ts = mpb->get_step_scale();
+  q.D = mpb->get_conjugate_stabilization( tr ? t : q.ts );
+  }
+ catch( const std::exception & ) {
+  return( false );
+  }
+ return( std::isfinite( q.sigma ) && std::isfinite( q.D ) &&
+	 ( tr || ( ( q.ts > 0 ) && std::isfinite( q.ts ) ) ) );
+ }
+
+/*--------------------------------------------------------------------------*/
+// the identities of the proximal master with the step scale t~ of -p: d* =
+// - t~ z* and - v* = Sigma* + 2 D*_{t~}( z* ) under the quadratic
+// stabilizations, - v* = Sigma* + D*_t( z* ) under the trust region, and
+// 0 <= Delta* <= - v*; what does not hold, empty if all of them do
+
+static std::string check_step( const Master & m )
+{
+ Quantities q;
+ if( ! quantities( m.mpb , q ) )
+  return( "" );
+ const bool tr = ( stab == MasterProblemBlock::kTrustRegion );
+ std::string why;
+ if( ! tr ) {
+  const auto z = m.mpb->get_z_vector();
+  double dz = 0 , dn = 0;
+  for( int j = 0 ; j < std::min( int( z.size() ) , int( m.d.size() ) ) ;
+       ++j ) {
+   dz = std::max( dz , std::abs( m.d[ j ] + q.ts * z[ j ] ) );
+   dn = std::max( dn , std::abs( m.d[ j ] ) );
+   }
+  if( dz > dtol * std::max( { 1.0 , dn , t } ) )
+   why += " |d + t~ z| = " + std::to_string( dz );
+  }
+ const double vt = vtol * std::max( { 1.0 , std::abs( q.v ) ,
+				      std::abs( q.sigma ) , q.D } );
+ const double gap = - q.v - q.sigma - ( tr ? 1 : 2 ) * q.D;
+ if( std::abs( gap ) > vt )
+  why += " - v* - Sigma* - " + std::string( tr ? "" : "2 " ) + "D* = " +
+	 std::to_string( gap );
+ const double delta = q.sigma + q.D;
+ if( ( delta < - vt ) || ( delta > - q.v + vt ) )
+  why += " Delta* = " + std::to_string( delta ) + " not in [ 0 , " +
+	 std::to_string( - q.v ) + " ]";
+ return( why );
+ }
+
+/*--------------------------------------------------------------------------*/
+// the quantities of the two forms of the first Solver of -p, v* and Delta*
+// alone under the trust region, whose d* need not be unique; what differs,
+// empty if nothing does
+
+static std::string compare_forms( const Master & a , const Master & b )
+{
+ Quantities qa , qb;
+ if( ( ! quantities( a.mpb , qa ) ) || ( ! quantities( b.mpb , qb ) ) )
+  return( "" );
+ const bool tr = ( stab == MasterProblemBlock::kTrustRegion );
+ std::string why;
+ auto cmp = [ & ]( const char * what , double x , double y ) {
+  if( std::abs( x - y ) > vtol * std::max( { 1.0 , std::abs( qa.v ) ,
+					     std::abs( x ) , std::abs( y ) } ) )
+   why += std::string( " " ) + what + " " + std::to_string( x ) + " != " +
+	  std::to_string( y );
+  };
+ cmp( "v*" , qa.v , qb.v );
+ cmp( "Delta*" , qa.sigma + qa.D , qb.sigma + qb.D );
+ if( ! tr ) {
+  cmp( "Sigma*" , qa.sigma , qb.sigma );
+  cmp( "||z*||^2" , qa.nz2 , qb.nz2 );
+  cmp( "mass" , qa.mass , qb.mass );
+  cmp( "t~" , qa.ts , qb.ts );
+  }
+ return( why );
+ }
+
+/*--------------------------------------------------------------------------*/
 // solves all the master problems and compares them with the first one
 
 static bool solve( const std::string & what )
@@ -795,6 +924,13 @@ static bool solve( const std::string & what )
    continue;
    }
   if( &m == &ref ) {
+   if( pform && ok ) {
+    const auto why = check_step( m );
+    if( ! why.empty() ) {
+     cout << " (" << why.substr( 1 ) << ")";
+     same = false;
+     }
+    }
    if( ! same )
     verdict += " KO";
    AllPassed &= same;
@@ -807,8 +943,16 @@ static bool solve( const std::string & what )
 			( m.status >= Solver::kError ) );
   if( untold )
    cout << " (infeasibility not told)";
+  // an empty level set is an infeasible primal master and an unbounded
+  // dual one
+  const bool swapped = ( other_form >= 0 ) &&
+		       ( &m == &masters[ other_form ] ) &&
+		       ( ( ( m.status == Solver::kInfeasible ) &&
+			   ( ref.status == Solver::kUnbounded ) ) ||
+			 ( ( m.status == Solver::kUnbounded ) &&
+			   ( ref.status == Solver::kInfeasible ) ) );
   same = same && ( ok == rok ) &&
-	 ( ok || ( m.status == ref.status ) || untold );
+	 ( ok || ( m.status == ref.status ) || untold || swapped );
   if( same && ok ) {
    // the value of the level master is || d ||^2 / 2, a function of d
    // alone, which is compared below to its own tolerance
@@ -834,6 +978,15 @@ static bool solve( const std::string & what )
     same = same && ( dd <= dtol * std::max( { 1.0 , dn , t } ) );
    if( ! same )
     cout << " (|d - d_ref| = " << dd << ")";
+   }
+  if( pform && ok ) {
+   auto why = check_step( m );
+   if( ( other_form >= 0 ) && ( &m == &masters[ other_form ] ) && rok )
+    why += compare_forms( ref , m );
+   if( ! why.empty() ) {
+    cout << " (" << why.substr( 1 ) << ")";
+    same = false;
+    }
    }
   verdict += same ? " OK" : " KO";
   AllPassed &= same;
@@ -933,6 +1086,9 @@ static bool process_specific_arg( int opt )
   case( 'I' ):
    Str2Sthg( optarg , pinf );
    return( true );
+  case( 'p' ):
+   Str2Sthg( optarg , pform );
+   return( true );
   default:
    return( false );
   }
@@ -954,6 +1110,8 @@ int main( int argc , char ** argv )
  override_short_opt( 'F' );
  override_short_opt( 'E' );
  override_short_opt( 'R' );
+ // nor Block files, whose prefix -p would be: -p is the other form
+ override_short_opt( 'p' );
  round_opts = { 0 , 255 , 20 , 3 , 0.5 };
  add_round_options( "                                    1 cuts added, "
 		    "2 cuts removed,\n"
@@ -962,7 +1120,7 @@ int main( int argc , char ** argv )
 		    "                                    32 lower bounds, "
 		    "64 level,\n"
 		    "                                    128 linear part\n" );
- short_opts += "N:K:M:V:L:s:l:x:b:d:g:r:a:i:u:t:T:I:";
+ short_opts += "N:K:M:V:L:s:l:x:b:d:g:r:a:i:u:t:T:I:p:";
  const std::vector< option > my_opts = {
   { "nvar" , required_argument , nullptr , 'N' } ,
   { "ncmp" , required_argument , nullptr , 'K' } ,
@@ -981,7 +1139,8 @@ int main( int argc , char ** argv )
   { "upcut" , required_argument , nullptr , 'u' } ,
   { "tmin" , required_argument , nullptr , 't' } ,
   { "tmax" , required_argument , nullptr , 'T' } ,
-  { "infeas" , required_argument , nullptr , 'I' }
+  { "infeas" , required_argument , nullptr , 'I' } ,
+  { "pform" , required_argument , nullptr , 'p' }
   };
  long_opts.insert( std::prev( long_opts.end() ) , my_opts.begin() ,
 		   my_opts.end() );
@@ -1020,7 +1179,12 @@ int main( int argc , char ** argv )
 	 "                                  [ uniform in [ 0.1 , 10.1 ] ]\n"
 	 "  -T, --tmax <t>                  [ tmin ]\n"
 	 "  -I, --infeas <p>                probability of an empty level "
-	 "set [0]\n";
+	 "set [0]\n"
+	 "  -p, --pform <0|1>               the first master also in the "
+	 "other\n"
+	 "                                  form, and the identities of the "
+	 "step\n"
+	 "                                  scale [0]\n";
  process_args( argc , argv , process_specific_arg );
  require_solver_config();
 
@@ -1103,6 +1267,13 @@ int main( int argc , char ** argv )
   if( first && ( aref > 0 ) ) {
    auto exact = build( bsc , 0 , aref );
    masters.push_back( { exact , bsc , masters[ 0 ].name + "(aref)" } );
+   }
+  // and in the other form
+  if( first && pform ) {
+   auto other = build( bsc , 0 , 0 , true );
+   other_form = int( masters.size() );
+   masters.push_back( { other , bsc , masters[ 0 ].name +
+			( dualmode ? "(primal)" : "(dual)" ) } );
    }
   }
  if( masters.size() < 2 ) {

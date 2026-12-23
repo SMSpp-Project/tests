@@ -32,7 +32,11 @@
 # of the shapes, proximal, doubly stabilized and with the trust region, with
 # the box and the linear parts, given each eps of cutoffs as the improvement
 # cutoff, as the upper one and as both [see -i and -u of the tester], with
-# the Solver of cutpar; then, if asked for, over the scales of t (tscales,
+# the Solver of cutpar; then over the primal master problems of the shapes
+# with the first Solver also in the dual form, with each stabilization,
+# with and without lower bounds on the components, the global one and the
+# box, checking the identities of the step scale [see -p of the tester];
+# then, if asked for, over the scales of t (tscales,
 # with each stabilization, with and without box and lower bounds) and over
 # the master problems with an empty level set (infeas, level and doubly
 # stabilized, primal and dual, with the lower bounds on the components or
@@ -57,6 +61,8 @@
 #   - cutpar: the list of BlockSolverConfig of the cutoffs (default:
 #     MPBSolvers-cut.txt, whose GRBMILPSolver stops at the upper cutoff of
 #     a linear master problem with no point)
+#   - pform: the -p of the tester in its sweep (default: 1; set and empty,
+#     no sweep)
 #   - tscales: list of "tmin:tmax" (default: none)
 #   - infeas: list of probabilities of an empty level set (default: none)
 #   - verbose: the -v of the tester [see verbose_opt of batch_common.sh],
@@ -88,6 +94,7 @@ xref=${xref:-1}
 aref=${aref:-1}
 cutoffs=${cutoffs-"0 1e-3 1 100"}
 cutpar=${cutpar:-MPBSolvers-cut.txt}
+pform=${pform-1}
 tscales=${tscales-}
 infeas=${infeas-}
 
@@ -197,8 +204,27 @@ for cut in $cutoffs; do
   done
 done
 
-# the scales of t, on the primal master problems
+# the two forms of the first Solver and the identities of the step scale
 par=$par0
+for p in $pform; do
+  for shape in $shapes; do
+    IFS=: read -r N K M <<< "$shape"
+    for lb in $lbs; do
+      for stab in $stabs; do
+        for glb in 0 1; do
+          for box in 0 2; do
+            for (( seed = 0 ; seed < seeds ; seed++ )); do
+              run_case -N $N -K $K -M $M -L $lb -s $stab -g $glb -x $box \
+                -b 1 -V 0 -p $p
+            done
+          done
+        done
+      done
+    done
+  done
+done
+
+# the scales of t, on the primal master problems
 for ts in $tscales; do
   IFS=: read -r tlo thi <<< "$ts"
   for shape in $shapes; do

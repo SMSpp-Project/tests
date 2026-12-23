@@ -24,6 +24,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   of the repair heuristic, in `InnerBSCfg-LD-rec.txt` and
   `RepairBSCfg-imp.txt`), as the 12th Solver of `BSPar.txt`
 
+- `MasterProblemBlock_test` takes `-p 1`, a copy of the first master
+  problem in the other form, and checks for each master problem solved the
+  identities of its step scale t~ (`get_step_scale()`): d* = - t~ z*,
+  - v* = Sigma* + 2 D*_{t~}( z* ) and 0 <= Delta* <= - v* (- v* = Delta*
+  under the trust region), and that the two forms of the first Solver give
+  the same v*, Sigma*, || z* ||^2, mass and t~; `batch` runs it on the
+  primal master problems of each stabilization, with and without the lower
+  bounds and the box (`pform`, default 1)
+
 - `MasterProblemBlock_test` takes `-a <r>`, a copy of the first master
   problem that recomputes the constants of the cuts exactly every `r`
   moves of the reference (`set_alpha_refresh()`), and `batch` gives it
