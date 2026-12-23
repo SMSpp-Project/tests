@@ -83,6 +83,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`NUEDPCfg-eps.txt`, `NUDPCfg-eps.txt`) as its 14th and 15th `Solver`,
   and `TUDPS_test` takes a `Solver` whose lower bound is below its value
   when that interval contains the optimum of the 1st one.
+- `BSCfg-nuc.txt` attaches `NuclearUnitExtDPSolver` within the same
+  error that also cuts the pieces of the value functions
+  (`NUEDPCfg-pieces.txt`, `intDomPieces` 1), within the error of the
+  absolute accuracy asked (`NUEDPCfg-acc.txt`, `dblDomAcc` 1 and
+  `dblAbsAcc` 100) and with the bound of the completion from more than 3
+  on-states (`NUEDPCfg-cb.txt`, `intCBMinStates` 3) as its 16th, 17th
+  and 18th `Solver`, so that the batteries solve these options too.
+- `batch-startup` also runs the units of 96 instants with a first delay
+  of the tiers below the minimum down time and no start-up cost
+  (`96below` of `gen_startup_tiers.py`), as in the fleets with tiers, in
+  the formulations of `TUBForm-startup-3bin-T.txt`, `SUTypes` included.
 
 - `-k 1024` of `TUDPS_test` changes, in turn, the start-up costs and the
   shut-down costs of the unit after the `Solver`s are attached, by the
