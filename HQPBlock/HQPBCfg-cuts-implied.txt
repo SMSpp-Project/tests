@@ -1,0 +1,20 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - HQPBCfg-cuts-implied.txt  - - - - - - - - - - - - -
+#
+# The BlockConfig of the HQPBlock of the formulation F10 of
+# HQPForms-conic.txt: that of HQPBCfg-cuts.txt with the implied rows of the
+# terms of the sum-exp and p-norm hard rows, lazy (bit 64 of
+# static_constraints) [see HQPBlock::generate_abstract_constraints()].
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*HQPBCfg-cuts.txt +
+
+1  # the number of slots that change
+
+static_constraints  SimpleConfiguration<int>  65
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - END HQPBCfg-cuts-implied.txt  - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

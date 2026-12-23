@@ -11,34 +11,63 @@
 #     them;
 #   - F2, F1 with the nonlinear hard rows as cones
 #     (HQPBCfg-trots-cone.txt), with the HQPSolver of
-#     HQPBSCfg-trots-cone.txt, whose inner Solver takes them.
+#     HQPBSCfg-trots-cone.txt, whose inner Solver takes them;
+#   - F3, F1 with the sum-exp and p-norm hard rows lifted and the cuts of
+#     their terms covering 90% of their excess (HQPBCfg-trots-lift.txt),
+#     F4 and F5 the same with only the sum-exp or the p-norm rows lifted
+#     (HQPBCfg-trots-lift-se.txt, HQPBCfg-trots-lift-pn.txt), and F6, F1
+#     with the implied rows of the terms (HQPBCfg-trots-impl.txt), all with
+#     the HQPSolver of F1.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-
 SimpleConfiguration<std::vector<Configuration*>>  # exact type
 
-3  # number of formulations
+7  # number of formulations
 
 # now all the formulations - - - - - - - - - - - - - - - - - - - - - - - - -
 # F0: all the hard rows in the model
 SimpleConfiguration<std::pair<Configuration*,Configuration*>>
 
-*HQPBCfg-trots.txt        # its BlockConfig
-*HQPBSCfg-trots.txt       # its BlockSolverConfig
+*HQPBCfg-trots.txt          # its BlockConfig
+*HQPBSCfg-trots.txt         # its BlockSolverConfig
 
 # F1: the linear hard inequality rows lazy
 SimpleConfiguration<std::pair<Configuration*,Configuration*>>
 
-*HQPBCfg-trots-lazy.txt   # its BlockConfig
-*HQPBSCfg-trots-lazy.txt  # its BlockSolverConfig
+*HQPBCfg-trots-lazy.txt     # its BlockConfig
+*HQPBSCfg-trots-lazy.txt    # its BlockSolverConfig
 
 # F2: F1 with the nonlinear hard rows as cones
 SimpleConfiguration<std::pair<Configuration*,Configuration*>>
 
-*HQPBCfg-trots-cone.txt   # its BlockConfig
-*HQPBSCfg-trots-cone.txt  # its BlockSolverConfig
+*HQPBCfg-trots-cone.txt     # its BlockConfig
+*HQPBSCfg-trots-cone.txt    # its BlockSolverConfig
+
+# F3: the sum-exp and p-norm rows lifted, the excess covered
+SimpleConfiguration<std::pair<Configuration*,Configuration*>>
+
+*HQPBCfg-trots-lift.txt     # its BlockConfig
+*HQPBSCfg-trots-lazy.txt    # its BlockSolverConfig
+
+# F4: only the sum-exp rows lifted
+SimpleConfiguration<std::pair<Configuration*,Configuration*>>
+
+*HQPBCfg-trots-lift-se.txt  # its BlockConfig
+*HQPBSCfg-trots-lazy.txt    # its BlockSolverConfig
+
+# F5: only the p-norm rows lifted
+SimpleConfiguration<std::pair<Configuration*,Configuration*>>
+
+*HQPBCfg-trots-lift-pn.txt  # its BlockConfig
+*HQPBSCfg-trots-lazy.txt    # its BlockSolverConfig
+
+# F6: the implied rows of the terms
+SimpleConfiguration<std::pair<Configuration*,Configuration*>>
+
+*HQPBCfg-trots-impl.txt     # its BlockConfig
+*HQPBSCfg-trots-lazy.txt    # its BlockSolverConfig
 
 # end of the formulations - - - - - - - - - - - - - - - - - - - - - - - - - -
 

@@ -258,7 +258,9 @@ The batteries are:
   interior point stalls on the last level of the conic hierarchy,
   `InnerBSCfg-mosek-cone.txt`) and Clarabel as inner
   Solvers, one for each level or one for all of them
-  (`HQPBSCfg-cone.txt`);
+  (`HQPBSCfg-cone.txt`), and the conic ones also with the cuts of the
+  terms covering 90% of the excess of a row (`HQPBCfg-cuts-cover.txt`)
+  and with the implied rows of the terms (`HQPBCfg-cuts-implied.txt`);
 
 - `batches/batch-radial`, the instances that HQPBlock distributes in
   `data/nc4` (some steps of a centralized Model Predictive Control of 8
@@ -306,13 +308,20 @@ The batteries are:
   (`HQPBCfg-trots-cone.txt`, `HQPBSCfg-trots-cone.txt`), MOSEK there
   working on the primal form of the problem (`MOSEKCfg-trots-cone.txt`),
   on which the exponential cones of the sum-exp rows do not stall it, and
-  each level scaled by `intLevelScale 2`; all are compared with each
+  each level scaled by `intLevelScale 2`, and the lazy ones also with
+  the sum-exp and p-norm rows lifted, the cuts of their terms covering
+  90% of the excess (`HQPBCfg-trots-lift.txt`, `-lift-se.txt`,
+  `-lift-pn.txt` lifting only one kind), and with the implied rows of the
+  terms (`HQPBCfg-trots-impl.txt`); all are compared with each
   other, and
   the hard rows of the data are checked at the solution of each to `1e-3`
   (`HQPBCfg-trots.txt`); the weighted sum of the objectives of the
   case, of which the solution of TROTS is the optimum, is also converted
   (`trots2nc4.py --weighted`, which refuses it if it has nonlinear
   objectives) and solved by MOSEK and Gurobi
-  (`AbstractBSCfg-trots.txt`). A case takes hours and some 25 GB of
+  (`AbstractBSCfg-trots.txt`), and a case with LTCP rows is converted
+  with these in the logarithmic form too (`trots2nc4.py --ltcp-log`,
+  `<case>-log.nc4`, a case without them being skipped), solved by the
+  formulations of `HQPForms-trots.txt`. A case takes hours and some 25 GB of
   memory, hence the battery is run by hand and is not among the tests of
   the suite.

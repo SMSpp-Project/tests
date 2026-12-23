@@ -16,7 +16,10 @@
 # The weighted sum of the objectives of each case, of which that solution
 # is the optimum, is also solved, as a Linear Program, by the Solver of
 # the AbstractBlock (tools/trots2nc4.py --weighted), compared with each
-# other and with the value of the solution of TROTS. The
+# other and with the value of the solution of TROTS, and so is a case with
+# LTCP cost-functions with these in the logarithmic form (trots2nc4.py
+# --ltcp-log, the instance <case>-log.nc4), by the formulations of
+# HQPForms-trots.txt. The
 # cases are those of the variable TROTS_CASES (default Protons_04, the
 # smallest one; TROTS_CASES=cover gives those of the variable cover, of
 # different sizes and protocols), each converted by tools/trots2nc4.py of
@@ -62,7 +65,11 @@ for c in ${cases}; do
   url="https://zenodo.org/records/2708302/files/${c%_*}.zip?download=1"
   nc4="${dir}/${c}.nc4"
   ws="${dir}/${c}-weighted.nc4"
-  if [ ! -e "${dir}/${c}.mat" ] && { [ ! -e "${nc4}" ] || [ ! -e "${ws}" ]; }
+  lg="${dir}/${c}-log.nc4"
+  # an instance is there, or refused (<instance>.none)
+  have() { [ -e "$1" ] || [ -e "$1.none" ]; }
+  if [ ! -e "${dir}/${c}.mat" ] &&
+     ! { have "${nc4}" && have "${ws}" && have "${lg}"; }
   then
     if [ ! -e "${zip}" ]; then
       curl -fL -C - -o "${zip}.part" "${url}" &&
@@ -73,20 +80,32 @@ for c in ${cases}; do
 zipfile.ZipFile(sys.argv[1]).extract(sys.argv[2], sys.argv[3])' \
       "${zip}" "${c}.mat" "${dir}" || { echo "no ${c} in ${zip}"; exit 1; }
   fi
-  for opt in "" --weighted; do
-    out="${nc4}"
-    [ -n "${opt}" ] && out="${ws}"
-    if [ ! -e "${out}" ]; then
+  for opt in "" --weighted --ltcp-log; do
+    case "${opt}" in
+      --weighted) out="${ws}" ;;
+      --ltcp-log) out="${lg}" ;;
+      *) out="${nc4}" ;;
+    esac
+    if [ ! -e "${out}" ] && [ ! -e "${out}.none" ]; then
       if ! "${py}" "${conv}" ${opt} "${dir}/${c}.mat" "${out}.part"; then
         rm -f "${out}.part"
-        # the weighted sum is refused if it has nonlinear objectives
-        [ -n "${opt}" ] && { echo "no weighted sum of ${c}"; continue; }
-        echo "cannot convert ${c}"
-        exit 1
+        # the weighted sum is refused if it has nonlinear objectives, the
+        # logarithmic form if the case has no LTCP
+        if [ -n "${opt}" ]; then
+          touch "${out}.none"
+        else
+          echo "cannot convert ${c}"
+          exit 1
+        fi
+      else
+        mv "${out}.part" "${out}"
       fi
-      mv "${out}.part" "${out}"
     fi
-    if [ -n "${opt}" ]; then
+    if [ -e "${out}.none" ]; then
+      echo "no ${opt#--} form of ${c}"
+      continue
+    fi
+    if [ "${opt}" = --weighted ]; then
       run_test "$exe" -S "$par" "${out}"
     else
       run_test "$exe" -S "$par" -F HQPForms-trots.txt "${out}"

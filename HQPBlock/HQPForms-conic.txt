@@ -22,15 +22,18 @@
 # all with the HQPSolver of HQPBSCfg-cuts.txt, so that the tester checks
 # that the ways of separating the cuts give the same levels; F8 has the
 # rows as exponential, power and second-order cones (HQPBCfg-cone.txt),
-# with the HQPSolver of HQPBSCfg-cone.txt, whose inner Solvers take cones.
+# with the HQPSolver of HQPBSCfg-cone.txt, whose inner Solvers take cones;
+# F9, F2 with the cuts of the terms of a row covering 90% of its excess
+# (HQPBCfg-cuts-cover.txt), and F10, F1 with the implied rows of the terms
+# (HQPBCfg-cuts-implied.txt), again with the HQPSolver of
+# HQPBSCfg-cuts.txt.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-
 SimpleConfiguration<std::vector<Configuration*>>  # exact type
 
-9  # number of formulations
+11  # number of formulations
 
 # now all the formulations - - - - - - - - - - - - - - - - - - - - - - - - -
 # F0: the cuts of Kelley at the default tolerance
@@ -86,6 +89,18 @@ SimpleConfiguration<std::pair<Configuration*,Configuration*>>
 
 *HQPBCfg-cone.txt             # its BlockConfig
 *HQPBSCfg-cone.txt            # its BlockSolverConfig
+
+# F9: F2 with the cuts covering 90% of the excess of the terms
+SimpleConfiguration<std::pair<Configuration*,Configuration*>>
+
+*HQPBCfg-cuts-cover.txt       # its BlockConfig
+*HQPBSCfg-cuts.txt            # its BlockSolverConfig
+
+# F10: F1 with the implied rows of the terms
+SimpleConfiguration<std::pair<Configuration*,Configuration*>>
+
+*HQPBCfg-cuts-implied.txt     # its BlockConfig
+*HQPBSCfg-cuts.txt            # its BlockSolverConfig
 
 # end of the formulations - - - - - - - - - - - - - - - - - - - - - - - - - -
 
