@@ -8,9 +8,11 @@ The instance is loaded into a `CSPBlock` and solved by every `Solver` that
 the `BlockSolverConfig` registers to it, and what they answer is
 cross-checked, against one another and against the optimum of the instance.
 `BSPar.txt` registers three `FlatZincCSPSolver`, which hand the problem to
-CP-SAT, Gecode and Chuffed through MiniZinc, each within the time limit of
-`FlatZincCfg.txt`; a `Solver` stopped by it is held to the bound of the
-solution it has found, if any.
+CP-SAT, Gecode and Chuffed through MiniZinc, each within 30 seconds; their
+ComputeConfig is the `config/FlatZincCfg.txt` of CSPBlock, which they read
+as `../../CSPBlock/config/FlatZincCfg.txt` with that time limit as an
+override. A `Solver` stopped by it is held to the bound of the solution it
+has found, if any.
 
 The usage of the executable is the following:
 
