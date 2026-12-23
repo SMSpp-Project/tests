@@ -11,8 +11,8 @@
 #                                                                            #
 ##############################################################################
 
-# module name: the tester of bit 2 of intFrcLstSS; the other two are built
-# with "make cutoff_frc" and "make reeval_shf"
+# module name: the tester of bit 2 of intFrcLstSS; the other three are built
+# with "make cutoff_frc", "make cutoff_gap" and "make reeval_shf"
 NAME = center_reeval_test
 
 # basic directory
@@ -72,10 +72,13 @@ MH =    $(SMS++H) $(BNDSLVH) $(BDMQSkH)
 $(DIR)/test_center_reeval.o: $(DIR)/test_center_reeval.cpp $(MH)
 	$(CC) -c $(DIR)/test_center_reeval.cpp -o $@ $(MINC) $(SW)
 
-# the other two testers - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# the other three testers - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 cutoff_frc: SW = $(SW_RELEASE)
 cutoff_frc: $(DIR)/cutoff_frc_test
+
+cutoff_gap: SW = $(SW_RELEASE)
+cutoff_gap: $(DIR)/cutoff_gap_test
 
 reeval_shf: SW = $(SW_RELEASE)
 reeval_shf: $(DIR)/center_reeval_shf_test
@@ -83,18 +86,25 @@ reeval_shf: $(DIR)/center_reeval_shf_test
 $(DIR)/cutoff_frc_test: $(MOBJ) $(DIR)/test_cutoff_frc.o
 	$(CC) -o $@ $(DIR)/test_cutoff_frc.o $(MOBJ) $(MLIB) $(SW)
 
+$(DIR)/cutoff_gap_test: $(MOBJ) $(DIR)/test_cutoff_gap.o
+	$(CC) -o $@ $(DIR)/test_cutoff_gap.o $(MOBJ) $(MLIB) $(SW)
+
 $(DIR)/center_reeval_shf_test: $(MOBJ) $(DIR)/test_center_reeval_shf.o
 	$(CC) -o $@ $(DIR)/test_center_reeval_shf.o $(MOBJ) $(MLIB) $(SW)
 
 $(DIR)/test_cutoff_frc.o: $(DIR)/test_cutoff_frc.cpp $(MH)
 	$(CC) -c $(DIR)/test_cutoff_frc.cpp -o $@ $(MINC) $(SW)
 
+$(DIR)/test_cutoff_gap.o: $(DIR)/test_cutoff_gap.cpp $(MH)
+	$(CC) -c $(DIR)/test_cutoff_gap.cpp -o $@ $(MINC) $(SW)
+
 $(DIR)/test_center_reeval_shf.o: $(DIR)/test_center_reeval_shf.cpp $(MH)
 	$(CC) -c $(DIR)/test_center_reeval_shf.cpp -o $@ $(MINC) $(SW)
 
-.PHONY: cutoff_frc reeval_shf
+.PHONY: cutoff_frc cutoff_gap reeval_shf
 
 clean::
-	rm -f $(DIR)/cutoff_frc_test $(DIR)/center_reeval_shf_test
+	rm -f $(DIR)/cutoff_frc_test $(DIR)/cutoff_gap_test \
+	      $(DIR)/center_reeval_shf_test
 
 ############################ End of makefile #################################

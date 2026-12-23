@@ -4,7 +4,7 @@
 # A txt description of a BlockSolverConfig for the BDMinQuadSolver of the
 # MasterProblemBlock of the proximal bundles of MMCFBlock, CSPBlock and
 # BundleSolver: that of MPBCfg-BDMQ.txt with dblRelAcc 1e-6, since the 1e-10
-# the level method needs keeps the proximal one of MMFLDBSCfg-cap.txt out of
+# the level method needs keeps the proximal one of MMFLDCfg-cap.txt out of
 # time on b4-b1
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

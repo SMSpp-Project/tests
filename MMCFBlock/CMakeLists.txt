@@ -323,6 +323,12 @@ if (TARGET SMS++::MMCFBlock AND
                   BDMinQuadSolver)
         if (TARGET SMS++::${_mod})
             target_link_libraries(MMCFMaxMin_test PRIVATE SMS++::${_mod})
+            # -k reads the global pools of the LagBFunction of a
+            # LagrangianDualSolver
+            if (_mod STREQUAL "LagrangianDualSolver")
+                target_compile_definitions(MMCFMaxMin_test
+                                           PRIVATE HAVE_LagrangianDualSolver)
+            endif ()
         endif ()
     endforeach ()
 
@@ -332,6 +338,18 @@ if (TARGET SMS++::MMCFBlock AND
              COMMAND ${SMSpp_BASH}
                      ${CMAKE_CURRENT_SOURCE_DIR}/batches/batch-mmf
                      $<TARGET_FILE:MMCFMaxMin_test>
+             WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+endif ()
+
+# The fifth executable checks how MMCFMaxMinSolver keeps its parameters, by
+# index and by name, their defaults and the values set_par() rejects, with
+# no instance and no configuration file.
+if (TARGET SMS++::MMCFBlock)
+    add_executable(MMCFMaxMin_unit_test mmf_unit_test.cpp)
+    target_link_libraries(MMCFMaxMin_unit_test PRIVATE SMS++::MMCFBlock)
+    smspp_install(MMCFMaxMin_unit_test)
+    add_test(NAME MMCFMaxMin_unit_test
+             COMMAND MMCFMaxMin_unit_test
              WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 endif ()
 

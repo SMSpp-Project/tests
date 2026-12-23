@@ -20,3 +20,6 @@ differential overrides of `BSCfg-bdmq.txt`, and reads the log of the
   build has no HiGHS.
 - `cutoff_frc_test`: bit 0 of `intFrcLstSS` after a `kCutOff` at the centre
   that a Modification has changed (`BSPar-cutoff-frc.txt`).
+- `cutoff_gap_test`: `dblCutOffGap`, the margin of a cutoff reached by the
+  stability centre, with and without it (`BSPar-cutoff-gap.txt`), and its
+  index, default and rejected values.

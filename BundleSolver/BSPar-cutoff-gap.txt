@@ -1,0 +1,73 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - -  BSPar-cutoff-gap.txt - - - - - - - - - - - - - -
+#
+# The BlockSolverConfig of test_cutoff_gap.cpp: two BundleSolver with the
+# cutoff 0.5, the 1st with the margin dblCutOffGap 1, whose ComputeConfig is
+# BSCfg-cut-gap.txt, and the 2nd with dblCutOffGap at its default, Inf, which
+# stops at the first point beyond the cutoff; the tester applies it to two
+# copies of the Block and calls compute() of the k-th Solver on the k-th copy
+# only.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one
+
+2  # number of (the names of) Solver in this BlockSolverConfig
+
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+BundleSolver          # 1st: the cutoff with a margin
+BundleSolver          # 2nd: the cutoff alone
+
+2  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig
+# 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# the cutoff with a margin
+*BSCfg-cut-gap.txt
+
+# 2nd ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# the cutoff alone
+*BSCfg-bdmq.txt +
+1  # f_diff == 1 ==> only the entries below are changed
+
+1  # number of integer parameters
+
+# now all the integer parameters
+intLogVerb             2  # the log lines that the tester reads
+
+1  # number of double parameters
+
+# now all the double parameters
+dblUpCutOff          0.5  # the cutoff, below the maximum 1
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# end of BlockSolverConfig  - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - -  END BSPar-cutoff-gap.txt - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

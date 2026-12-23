@@ -147,6 +147,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `-d 100`, of `-k 2040` (before 711 and 1016), so that the labelled
   dynamic programs hear `eSetSUC` and `eSetSDC`.
 
+- `cutoff_gap_test` of `BundleSolver`, for `dblCutOffGap`: the run that
+  stops at a trial point beyond the cutoff without it, the one that stops
+  only at a stability centre within the margin with it, and a second call
+  after the global pool is emptied, whose master has no model; the
+  configurations are differential overrides of `BSCfg-bdmq.txt`
+
+- `-k checkcfg` and `-q levels` of `MMCFMaxMin_test`: each run is checked
+  level by level by the Linear Programs of the linear algorithm
+  (`MMCFMaxMinSolver::max_level()` of the `MMCFMaxMinSolver` of checkcfg),
+  binding for the inexact Newton method, with the levels of `-q` expected
+  to fail; a Solver with the archive and a cutoff must reject no
+  certificate and, with a `LagrangianDualSolver` that has solved twice,
+  must have moved some entries of its global pools
+
+- the 10th Solver of `BSPar-MMF.txt` (`MMFCfg-N10.txt`), the inexact
+  Newton method on the Lagrangian decomposition of
+  `MMFLDBSCfg-cap-sides.txt`, whose global pools follow the deficits, with
+  the levels left open closed by HiGHS; `batch-mmf` runs all the cases
+  with `-k MMFCfg.txt`; `BSPar-MMF-close1.txt` has the same with few
+  iterations of the bundle and the variant that closes a level at its
+  lower bound, run on `toy-u1`; the `ComputeConfig` of the
+  `LagrangianDualSolver` of `MMFLDBSCfg-cap.txt` is the fragment
+  `MMFLDCfg-cap.txt`, which `MMFLDBSCfg-cap-sides.txt` includes with its
+  changes
+
+- `MMCFMaxMin_unit_test` (`makefile-mmfu`), for the parameters of the
+  Newton method of `MMCFMaxMinSolver`
+
 - `-K k[,seed[,kind]]` of `MMCFBlock_test`, whose steps change the demand of
   a commodity (kind `d`), after each of which every `Solver` is solved
   again and compared with the first; at the end the entries of the global

@@ -32,6 +32,15 @@ add_test(NAME cutoff_frc_test
          COMMAND cutoff_frc_test
          WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 
+# dblCutOffGap, the margin of a cutoff reached by the stability centre
+add_executable(cutoff_gap_test test_cutoff_gap.cpp)
+target_link_libraries(cutoff_gap_test PRIVATE SMS++::SMS++
+                      SMS++::BundleSolver SMS++::BDMinQuadSolver)
+smspp_install(cutoff_gap_test)
+add_test(NAME cutoff_gap_test
+         COMMAND cutoff_gap_test
+         WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+
 # bit 2 of intFrcLstSS with bit 3 of intRstAlg, on a LagBFunction whose
 # inner Block is solved by HiGHSMILPSolver: the tester returns 77 when the
 # build has no HiGHS
