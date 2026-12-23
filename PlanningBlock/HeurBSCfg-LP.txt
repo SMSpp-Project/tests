@@ -2,18 +2,20 @@
 # - - - - - - - - - - - - - - HeurBSCfg-LP.txt  - - - - - - - - - - - - - - -
 #
 # BlockSolverConfig of the heuristic of the PlanningSearchSolver
-# (PSSCfg.txt),
-# applied to its copy of the PlanningBlock: a :MILPSolver with the
-# ComputeConfig of the one that solves the whole tree (MILPCfg.txt), the
-# structure being a continuous relaxation, whose dual solution gives the
-# potentials of the nodes of the states.
+# (PSSCfg.txt), applied to its copy of the PlanningBlock, and of the bound
+# of the PlanningRelaxationSolver (PRSBSCfg-LP.txt), applied to the
+# PlanningBlock itself: a :MILPSolver with the ComputeConfig of the one that
+# solves the whole tree (MILPCfg.txt), the structure being a continuous
+# relaxation, whose dual solution gives the potentials of the nodes of the
+# states. It is in additive mode, so that the Solver registered to the
+# PlanningBlock stay there, which on the copy, with none, is the same.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 BlockSolverConfig     # exact type of the Configuration object
 
-0  # the BlockSolverConfig is not a "differential" one
+2  # the BlockSolverConfig is an "additive" one: Solver are added
 
 1  # number of (the names of) Solver in this BlockSolverConfig
 

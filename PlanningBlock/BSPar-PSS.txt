@@ -6,8 +6,13 @@
 # structure of the BlockConfig in every state, lazy A* with the potentials
 # of its dual solutions until a state is selected, the potentials alone,
 # lazy HDA* on two workers, and the Lagrangian dual in place of the
-# :MILPSolver. All find an optimal plan, whose cost the battery gives
-# with -r, whatever the relaxation.
+# :MILPSolver; and BranchAndXSolver, from BXCfg.txt, enumerating the
+# prefixes of the plans by the PlanningRelaxationSolver of PRSBSCfg.txt:
+# best-first with the bound of the cost of the prefix alone (h = 0) and
+# with that of the relaxation of HeurBSCfg-LP.txt from the state it
+# reaches (PRSBSCfg-LP.txt), depth-first, and depth-first on two workers.
+# All find an optimal plan, whose cost the battery gives with -r, whatever
+# the relaxation.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -16,7 +21,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one
 
-6  # number of (the names of) Solver in this BlockSolverConfig
+10  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 PlanningSearchSolver  # 1st: the relaxation in every state
@@ -25,8 +30,12 @@ PlanningSearchSolver  # 3rd: the potentials alone
 PlanningSearchSolver  # 4th: lazy HDA* on two workers
 PlanningSearchSolver  # 5th: the Lagrangian dual in every state
 PlanningSearchSolver  # 6th: lazy A*, the potentials of the Lagrangian dual
+BranchAndXSolver      # 7th: best-first, h = 0
+BranchAndXSolver      # 8th: best-first, h of HeurBSCfg-LP.txt
+BranchAndXSolver      # 9th: depth-first, h = 0
+BranchAndXSolver      # 10th: depth-first on two workers, h = 0
 
-6  # number of ComputeConfig in this BlockSolverConfig
+10  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
@@ -205,6 +214,124 @@ intPSSHeur    1  # lazy A*, the potentials until selection
 
 # now all the string parameters
 str_PSS_BSCfg  HeurBSCfg-LD.txt  # the Lagrangian dual
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 7: BranchAndXSolver, best-first, h = 0
+*BXCfg.txt
+
+# 8: BranchAndXSolver, best-first, h of HeurBSCfg-LP.txt
+*BXCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+0  # number of integer parameters
+
+# now all the integer parameters
+# [none]
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strNameOfBlockSolverConfigurationFile  PRSBSCfg-LP.txt
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 9: BranchAndXSolver, depth-first, h = 0
+*BXCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+1  # number of integer parameters
+
+# now all the integer parameters
+intSolveMethod  0   # depth-first
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 10: BranchAndXSolver, depth-first on two workers, h = 0
+*BXCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+2  # number of integer parameters
+
+# now all the integer parameters
+intSolveMethod  0   # depth-first
+intMaxThread    2   # two workers
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
 
 0  # number of vector-of-int parameters
 

@@ -46,3 +46,15 @@ selected, and the potentials alone. The battery runs it with each
 continuous relaxation above as the heuristic, against the cost of the
 optimal plan; the solver stops with an error if a dual solution does not
 bound the value of the relaxation in the states of the others.
+
+The same file cross-checks them with `BranchAndXSolver` (`BXCfg.txt`),
+whose inner Solver is the `PlanningRelaxationSolver` of the module: the
+nodes are the prefixes of the plans, the children of a prefix the
+operators that apply to the state it reaches, and its bound is its cost
+alone (`PRSBSCfg.txt`) or plus the bound of the `:MILPSolver` of
+`HeurBSCfg-LP.txt` from that state (`PRSBSCfg-LP.txt`), the states reached
+by a costlier prefix being pruned (`PRSCfg.txt`); the enumeration is
+best-first, depth-first, and depth-first on two workers. `HeurBSCfg-LP.txt`
+is in additive mode, since the `PlanningRelaxationSolver` registers its
+`:MILPSolver` to the `PlanningBlock` that the other Solver are registered
+to.

@@ -21,6 +21,7 @@ if (NOT hasParent)
     find_package(BendersDecompositionSolver)
     find_package(BundleSolver)
     find_package(MCFClassSolver)
+    find_package(BranchAndXSolver)
 endif ()
 
 smspp_require_labelled_modules()
@@ -36,6 +37,13 @@ if (TARGET SMS++::PlanningBlock)
                                   SMS++::BendersDecompositionSolver
                                   SMS++::BundleSolver
                                   SMS++::MCFClassSolver)
+
+    # the BranchAndXSolver of BSPar-PSS.txt, which the tester leaves out of
+    # the cross-check when the build does not have it
+    if (TARGET SMS++::BranchAndXSolver)
+        target_link_libraries(PlanningBlock_test
+                              PRIVATE SMS++::BranchAndXSolver)
+    endif ()
 
     smspp_install(PlanningBlock_test)
 

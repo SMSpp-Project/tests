@@ -47,6 +47,10 @@ include $(LgDSLVSDR)/makefile
 BnDSLVSDR = ../../BendersDecompositionSolver
 include $(BnDSLVSDR)/makefile
 
+# BranchAndXSolver
+BAXSLVSDR = ../../BranchAndXSolver
+include $(BAXSLVSDR)/makefile
+
 # MCFClass, needed by MCFClassSolver
 MCFC_NO_PATHS = 0
 libMCFClDIR = ../../MCFClassSolver/MCFClass
@@ -62,10 +66,11 @@ include $(MCFCSSDR)/makefile
 # object files, each module before those it depends on, to which its
 # library is linked [see SMSppSOlib in lib/makefile-shared of SMS++]
 MOBJ =  $(MCFCSOBJ) $(libMCFClOBJ) $(BNDSLVOBJ) $(LgDSLVOBJ) \
-	$(BnDSLVOBJ) $(PBkOBJ) $(SMS++OBJ) $(CMMNUOBJ)
+	$(BnDSLVOBJ) $(BAXSLVOBJ) $(PBkOBJ) $(SMS++OBJ) $(CMMNUOBJ)
 
 # libraries
-MLIB =  $(BNDSLVLIB) $(LgDSLVLIB) $(PBkLIB) $(SMS++LIB) $(libMCFClLIB)
+MLIB =  $(BNDSLVLIB) $(LgDSLVLIB) $(BAXSLVLIB) $(PBkLIB) $(SMS++LIB) \
+	$(libMCFClLIB)
 
 # the objects of the modules as their shared libraries, with the classes
 # that wrap an external library in their plugins, as the makefile-c of a
@@ -78,12 +83,12 @@ $(DIR)/$(NAME): $(MOBJ) $(DIR)/test.o
 # dependencies: every .o from its .cpp + every recursively included .h- - - -
 
 # include directives
-MINC =  $(SMS++INC) $(BNDSLVINC) $(LgDSLVINC) $(BnDSLVINC) $(PBkINC) \
-	$(MCFCSINC) $(libMCFClINC) $(CMMNUINC)
+MINC =  $(SMS++INC) $(BNDSLVINC) $(LgDSLVINC) $(BnDSLVINC) $(BAXSLVINC) \
+	$(PBkINC) $(MCFCSINC) $(libMCFClINC) $(CMMNUINC)
 
 # includes
-MH =    $(SMS++H) $(BNDSLVH) $(LgDSLVH) $(BnDSLVH) $(PBkH) $(MCFCSH) \
-	$(CMMNUH)
+MH =    $(SMS++H) $(BNDSLVH) $(LgDSLVH) $(BnDSLVH) $(BAXSLVH) $(PBkH) \
+	$(MCFCSH) $(CMMNUH)
 
 $(DIR)/test.o: $(DIR)/test.cpp $(MH)
 	$(CC) -c $(DIR)/test.cpp -o $@ $(MINC) $(SW)
