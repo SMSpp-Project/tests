@@ -1,0 +1,57 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - -  BSCfg-reeval.txt - - - - - - - - - - - - - - -
+#
+# The ComputeConfig of the 1st BundleSolver of BSPar-reeval.txt: that of
+# BSCfg-bdmq.txt with bit 2 of intFrcLstSS, which computes at the stability
+# centre at the beginning of compute() the components whose value there is
+# not known, one iteration for each call and a large initial t, kept by a
+# later call whose centre has an unknown value (dbltEmpty -1), so that the
+# trial point of the first iteration falls far from the centre, and the log
+# that test_center_reeval.cpp reads.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*BSCfg-bdmq.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+3  # number of integer parameters
+
+# now all the integer parameters
+intFrcLstSS            4  # bit 2: the centre computed first
+intLogVerb             2  # the log lines that the tester reads
+intMaxIter             1  # one iteration for each call
+
+2  # number of double parameters
+
+# now all the double parameters
+dbltInit            1e+4  # a large initial t
+dbltEmpty             -1  # and kept for a centre with an unknown value
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - -  END BSCfg-reeval.txt - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

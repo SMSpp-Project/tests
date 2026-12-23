@@ -2,9 +2,10 @@
 # - - - - - - - - - - - - - MPBCfg-BDMQ-prox.txt  - - - - - - - - - - - - - -
 #
 # A txt description of a BlockSolverConfig for the BDMinQuadSolver of the
-# MasterProblemBlock of the proximal bundles of MMCFBlock and CSPBlock: that
-# of MPBCfg-BDMQ.txt with dblRelAcc 1e-6, since the 1e-10 the level method
-# needs keeps the proximal one of MMFLDBSCfg-cap.txt out of time on b4-b1
+# MasterProblemBlock of the proximal bundles of MMCFBlock, CSPBlock and
+# BundleSolver: that of MPBCfg-BDMQ.txt with dblRelAcc 1e-6, since the 1e-10
+# the level method needs keeps the proximal one of MMFLDBSCfg-cap.txt out of
+# time on b4-b1
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -23,7 +24,7 @@ BDMinQuadSolver       # name of Solver
 # now all the ComputeConfig
 # 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # that of BDMQCfg.txt, the path being from the directory of the tests of
-# MMCFBlock and of CSPBlock, with only dblRelAcc changed
+# MMCFBlock, CSPBlock and BundleSolver, with only dblRelAcc changed
 
 *../SMS++/PolyhedralFunctionBlock/BDMQCfg.txt +
 

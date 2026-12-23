@@ -147,6 +147,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `-d 100`, of `-k 2040` (before 711 and 1016), so that the labelled
   dynamic programs hear `eSetSUC` and `eSetSDC`.
 
+- `BundleSolver`, the testers of `BundleSolver` whose master problem is
+  solved by `BDMinQuadSolver` (label `SMS++;BundleSolver;BDMinQuadSolver`):
+  `center_reeval_test` and `center_reeval_shf_test`, for bit 2 of
+  `intFrcLstSS`, which computes at the stability centre at the beginning of
+  `compute()` the components whose value there is not known, the second
+  with bit 3 of `intRstAlg` on a `LagBFunction` solved by HiGHS, and
+  `cutoff_frc_test`, for bit 0 after a `kCutOff` at a centre changed by a
+  Modification; the configurations are differential overrides of
+  `BSCfg-bdmq.txt`, whose master is that of `MPBCfg-BDMQ-prox.txt` of
+  `PolyhedralFunctionBlock`
+
 - the fourth Solver of `BSPar-2S-LD.txt` is again the recursive dual
   (`LDrecCfg.txt`), whose units that are linear programs are now easy
   (`intDoEasy` 1), and `batch-ec` also solves the Benders form of the
