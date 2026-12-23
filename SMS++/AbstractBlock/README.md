@@ -79,17 +79,17 @@ of the random generator, in either of two regimes: `LDS`, the default, where
 the Lagrangian dual is computed and cross-checked against the Linear Program,
 and `PPH`, where what is exercised is the primal proximal heuristic. All of
 them passing is a good sign that no regressions have been done for the tested
-modules. A third regime, `SHIFT`, is the `LDS` one with
-[BSPar-Shift.txt](BSPar-Shift.txt), whose `BundleSolver` keeps the global
-lower bound through a change of the costs of a sub-Block, moved by the least
-that the `LagBFunction` can have changed over the box of the `Variable`, rather
-than dropping it (bit 3 of `intRstAlg`); in the extended output (`-v`, or
-`verbose=1`) the value of the `LagrangianDualSolver` is followed by `#` and the
-iterations of its call, which say what the re-optimization is worth. The two
-`LagrangianDualSolver` are not in the same BlockSolverConfig since they cannot
-share the sub-Block, each writing its Lagrangian costs in their
-`Objective`. ctest runs the `LDS` regime and, as `batch-box-SHIFT`, the
-`SHIFT` one.
+modules. In the `LDS` regime the `BundleSolver` keeps the global lower bound
+through a change of the costs of a sub-Block, moved by the least that the
+`LagBFunction` can have changed over the box of the `Variable` (bit 3 of
+`intRstAlg`, on by default); a third regime, `NOSHIFT`, is the `LDS` one with
+[BSPar-NoShift.txt](BSPar-NoShift.txt), whose `BundleSolver` drops it instead.
+In the extended output (`-v`, or `verbose=1`) the value of the
+`LagrangianDualSolver` is followed by `#` and the iterations of its call,
+which say what the re-optimization is worth. The two `LagrangianDualSolver`
+are not in the same BlockSolverConfig since they cannot share the sub-Block,
+each writing its Lagrangian costs in their `Objective`. ctest runs the `LDS`
+regime and, as `batch-box-NOSHIFT`, the `NOSHIFT` one.
 
 
 ## The copy of the abstract representation

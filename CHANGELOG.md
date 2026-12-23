@@ -602,12 +602,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the eager and with the lazy protocol, as the 35th and 36th Solver of the
   former
 
-- `LagrangianDualSolver_Box_test`: the regime `SHIFT` of `batch-box`, with
-  `BSPar-Shift.txt`, whose `BundleSolver` keeps the global lower bound
-  through a change of the costs of a sub-Block (bit 3 of `intRstAlg`); the
-  ComputeConfig of the `LagrangianDualSolver` is `LDSCfg.txt` for both; the
-  extended output gives the iterations of each call, and `-v` the log of the
-  Solver; ctest runs it as `batch-box-SHIFT`
+- `LagrangianDualSolver_Box_test`: the regime `NOSHIFT` of `batch-box`, with
+  `BSPar-NoShift.txt`, whose `BundleSolver` drops the global lower bound at
+  a change of the costs of a sub-Block (bit 3 of `intRstAlg` off), which
+  that of `LDS` keeps by default; the ComputeConfig of the
+  `LagrangianDualSolver` is `LDSCfg.txt` for both; the extended output gives
+  the iterations of each call, and `-v` the log of the Solver; ctest runs it
+  as `batch-box-NOSHIFT`
 
 ### Changed
 
@@ -628,6 +629,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   of `SATBlock`, in place of the Gurobi of `CSPBlock/MPBCfg.txt`, which is
   removed, so that `batch-structure` no longer needs Gurobi at run time
   without saying so; CMake runs it where `BDMinQuadSolver` is built
+
+- the `BundleSolver` of `MMCFBlock` (`MMFLDBSCfg.txt`,
+  `MMFLDBSCfg-cap.txt`), `TwoStageStochasticBlock` (`BSPar-Inv.txt`) and
+  `InvestmentBlock` (`BSPar-par.txt`) have `intRstAlg` 10, the new default,
+  instead of the old one 2 that they wrote, so that they keep their lower
+  bounds through a change known in an interval as all others do
 
 - the configurations of `BinaryKnapsackBlock`, `GeneralizedAssignmentBlock`
   and `SingleFlowDCRBlock` name the parameters of the parallel schemes of

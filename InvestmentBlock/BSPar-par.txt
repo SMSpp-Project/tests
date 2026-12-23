@@ -34,7 +34,7 @@ intMaxThread       32 # the components evaluated at once, up to this
 intWZNorm          10 # the 2-norm, dblNZEps being relative to that of the
                       # first full subgradient
 inttSPar1           3 # long-term t-strategy
-intRstAlg           2 # parameter to handle the reset of the algorithm
+intRstAlg          10 # parameter to handle the reset of the algorithm
 
 2  # number of double parameters
 
