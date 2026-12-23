@@ -30,11 +30,13 @@
  * give a negative cost to its downward steps, to its deep decreases and to
  * the starts of its downward modulations through the Objective (256), and
  * change the costs of its start-up tiers, if it has them, by the setter or
- * through the Objective (512); with -b the Modification of several rounds
- * reach the Solver together. A change that a copy refuses, as the setters
- * that check the new data do, is undone on the copies that took it, hence
- * made to none, and counted; the run fails if a copy refuses a change of
- * the costs of the tiers, which are valid by construction.
+ * through the Objective (512), and its start-up and shut-down costs, by the
+ * setter or through the Objective (1024); with -b the Modification of
+ * several rounds reach the Solver together. A change that a copy refuses,
+ * as the setters that check the new data do, is undone on the copies that
+ * took it, hence made to none, and counted; the run fails if a copy
+ * refuses a change of the costs of the tiers or of the start-up and
+ * shut-down costs, which are valid by construction.
  *
  * \author Antonio Frangioni \n
  *         Dipartimento di Informatica \n
@@ -239,6 +241,10 @@ static void GetU( std::vector< bool > & U )
 
 static int rule_kind = 0;  // the cost of the rules that rule_cost() draws
 static unsigned n_rule_chg = 0;  // the changes of the costs of the rules
+static unsigned n_susd_chg = 0;  // the changes of the start-up and
+                                 // shut-down costs [see -k 1024]
+static Index free_from = 0;  // the first instant whose commitment the
+                             // initial state does not fix
 
 static double rule_cost( Index i );
 
@@ -765,6 +771,17 @@ static bool SolveAll( const std::vector< std::string > & names ,
 
     }
 
+   // a Solver whose lower bound is below its value [see dblDomEps of
+   // ThermalUnitDPSolverBase] gives an interval, which must contain the
+   // optimum, its value being that of a schedule
+   if( ( ! decided ) && hs1st && hs2nd && std::isfinite( fo2nd ) ) {
+    const double lb2 = Slvr2->get_lb();
+    if( ( lb2 < fo2nd ) && ( lb2 <= fo1st + sc ) &&
+        ( fo2nd >= lo1st - sc ) ) {
+     ok = true; verdict = "OK(b)"; decided = true;
+     }
+    }
+
    if( ( ! decided ) && ( rtrn1st == Solver::kInfeasible ) &&
        ( rtrn2nd == Solver::kInfeasible ) ) {
     ok = true; verdict = "OK(e)"; decided = true;
@@ -939,21 +956,22 @@ static ThermalUnitBlock * read_unit( Configuration * bconf ,
   tub->set_min_up_down_time( tub->get_time_horizon() + 1 , 1 );
   }
 
+ // the first instants in which the commitment is fixed, and therefore have
+ // no start-up and shut-down variables, are those the initial state imposes
+ const int tau0 = tub->get_init_up_down_time();
+ free_from = tau0 > 0 ? ( Index( tau0 ) >= tub->get_min_up_time()
+                          ? 0 : tub->get_min_up_time() - Index( tau0 ) )
+                      : ( Index( - tau0 ) >= tub->get_min_down_time()
+                          ? 0 : tub->get_min_down_time() - Index( - tau0 ) );
+
  // the shut-down cost, if any, is given to the unit before the Objective is
  // generated: the shut-down variables enter it only if the unit pays
  // anything to shut down
  if( sd_cost != 0 ) {
-  // the first instants in which the commitment is fixed, and therefore have
-  // no shut-down variable, are those the initial state imposes
-  const int tau0 = tub->get_init_up_down_time();
-  const Index init_t =
-   tau0 > 0 ? ( Index( tau0 ) >= tub->get_min_up_time()
-                ? 0 : tub->get_min_up_time() - Index( tau0 ) )
-            : ( Index( - tau0 ) >= tub->get_min_down_time()
-                ? 0 : tub->get_min_down_time() - Index( - tau0 ) );
-  std::vector< double > sdc( tub->get_time_horizon() - init_t , sd_cost );
+  std::vector< double > sdc( tub->get_time_horizon() - free_from ,
+                             sd_cost );
   tub->set_shutdown_costs( Block::MF_dbl_sp( sdc ) ,
-                           Range( init_t , tub->get_time_horizon() ) );
+                           Range( free_from , tub->get_time_horizon() ) );
   }
 
  // with -s, price the spinning reserves with a constant (negative) cost, so
@@ -1731,6 +1749,87 @@ static void change_tier_costs( void )
 
 /*--------------------------------------------------------------------------*/
 
+// -k 1024: changes, in turn, the start-up costs and the shut-down costs, the
+// latter if the Objective has the shut-down variables, at @p tochange
+// instants whose commitment the initial state does not fix, a range or a
+// subset of them, by the setter or, half of the times with -k 128, through
+// the Objective, where the coefficient changes by as much as the cost (in
+// 3bin and T the start-up variables also pay the last tier); each new cost
+// is the current one (or, if it is 0, the mean of their absolute values, 1
+// if they are all 0) times a factor uniformly distributed in [ 0 , 2 ]
+
+static void change_susd_costs( Index tochange )
+{
+ use_formulation( formulations.front() );
+ const bool sd = n_susd_chg++ % 2;
+ auto vars = [ sd ]( void ) {
+  return( sd ? TUBlock->get_shut_down() : TUBlock->get_start_up() );
+  };
+ auto costs = [ sd ]( void ) -> const std::vector< double > & {
+  return( sd ? TUBlock->get_shut_down_cost() :
+               TUBlock->get_start_up_cost() );
+  };
+ if( ( ! vars() ) || ( free_from >= time_horizon ) ||
+     ( objective_function()->is_active( vars() ) >=
+       objective_function()->get_num_active_var() ) )
+  return;
+
+ tochange = std::min( tochange , time_horizon - free_from );
+ Subset nms;
+ if( dis( rg ) <= 0.5 ) {
+  nms.resize( tochange );
+  std::iota( nms.begin() , nms.end() , free_from + Index(
+              dis( rg ) * ( time_horizon - free_from - tochange ) ) );
+  }
+ else {
+  nms = GenerateRand( time_horizon - free_from , tochange , rg );
+  for( auto & t : nms )
+   t += free_from;
+  }
+
+ const auto & cost = costs();
+ double mean = 0;
+ for( const auto c : cost )
+  mean += std::abs( c );
+ mean = ( mean > 0 ) ? mean / cost.size() : 1;
+ std::vector< double > val( tochange ) , old( tochange );
+ for( Index i = 0 ; i < tochange ; ++i ) {
+  old[ i ] = cost.empty() ? 0 : cost[ nms[ i ] ];
+  val[ i ] = ( old[ i ] != 0 ? std::abs( old[ i ] ) : mean ) * 2 * dis( rg );
+  }
+
+ const bool abstr = ( wchg & 128 ) && ( dis( rg ) < 0.5 );
+ auto set = [ & ]( const std::vector< double > & k ) {
+  if( abstr ) {
+   auto of = objective_function();
+   const auto & c = costs();
+   Subset idx( tochange );
+   std::vector< double > coef( tochange );
+   for( Index i = 0 ; i < tochange ; ++i ) {
+    idx[ i ] = of->is_active( vars() + ( nms[ i ] - free_from ) );
+    coef[ i ] = of->get_linear_coefficient( idx[ i ] ) + k[ i ] -
+                ( c.empty() ? 0 : c[ nms[ i ] ] );
+    }
+   of->modify_linear_coefficients( std::move( coef ) , std::move( idx ) ,
+                                   false );
+   }
+  else
+   if( sd )
+    TUBlock->set_shutdown_costs( Block::MF_dbl_sp( k ) , Subset( nms ) ,
+                                 true );
+   else
+    TUBlock->set_startup_costs( Block::MF_dbl_sp( k ) , Subset( nms ) ,
+                                true );
+  };
+
+ LOG1( "changed " << tochange << ( sd ? " shut-down" : " start-up" ) <<
+       " costs" << ( abstr ? " (a)" : "" ) << " - " );
+ to_every_copy( sd ? "the shut-down costs" : "the start-up costs" ,
+                [ & ]() { set( val ); } , [ & ]() { set( old ); } , true );
+ }
+
+/*--------------------------------------------------------------------------*/
+
 // true if the cost of the rules @p which [see change_rule_costs()], 1 for
 // the deep decreases and 2 for the starts of the downward modulations, is
 // in the Objective of the unit TUBlock with a term for each instant, i.e.,
@@ -1940,7 +2039,8 @@ int main( int argc , char **argv )
   "                                    decreases and of the starts of\n"
   "                                    the downward modulations, via\n"
   "                                    the Objective, 512 costs of the\n"
-  "                                    start-up tiers\n" );
+  "                                    start-up tiers, 1024 start-up and\n"
+  "                                    shut-down costs\n" );
  short_opts += "d:ua:fs:o:x:r:b:";
  const std::vector< option > my_opts = {
    { "sdcost"   , required_argument , nullptr , 'd' } ,
@@ -2177,6 +2277,12 @@ int main( int argc , char **argv )
   // change the costs of the start-up tiers - - - - - - - - - - - - - - - - -
   if( ( wchg & 512 ) && ( dis( rg ) <= p_change ) )
    change_tier_costs();
+
+  // change the start-up and shut-down costs- - - - - - - - - - - - - - - - -
+  if( ( wchg & 1024 ) && ( dis( rg ) <= p_change ) )
+   if( Index tochange = std::min( time_horizon ,
+                                  Index( dis( rg ) * n_change ) ) )
+    change_susd_costs( tochange );
 
   // finally, re-solve the problems- - - - - - - - - - - - - - - - - - - - -
   // ... every skip_beat + 1 rounds

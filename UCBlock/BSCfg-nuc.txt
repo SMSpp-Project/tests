@@ -13,7 +13,10 @@
 # domination of the states past the minimum up time only (12th) and with no
 # cost-to-go (13th), so that TUDPS_test compares the dynamic programs with
 # the MILP in the formulation of the BlockConfig of the unit (e.g., T with
-# Perspective Cuts)
+# Perspective Cuts); last, NuclearUnitExtDPSolver (14th) and
+# NuclearUnitDPSolver by the bounds (15th) with the domination within the
+# error dblDomEps, whose interval between get_lb() and the value must
+# contain the optimum
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -22,7 +25,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one
 
-13  # number of (the names of) Solver in this BlockSolverConfig
+15  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 #CPXMILPSolver         # name of 1st Solver
@@ -41,8 +44,10 @@ NuclearUnitDPSolver    # name of 10th Solver
 NuclearUnitExtDPSolver # name of 11th Solver
 NuclearUnitExtDPSolver # name of 12th Solver
 NuclearUnitExtDPSolver # name of 13th Solver
+NuclearUnitExtDPSolver # name of 14th Solver
+NuclearUnitDPSolver    # name of 15th Solver
 
-13  # number of ComputeConfig in this BlockSolverConfig
+15  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig
 # 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -114,7 +119,19 @@ NuclearUnitExtDPSolver # name of 13th Solver
 
 *NUEDPCfg-wctg0.txt
 
-# end of 13th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - -
+# 14th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of NuclearUnitExtDPSolver, with the domination
+# within dblDomEps
+
+*NUEDPCfg-eps.txt
+
+# 15th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of NuclearUnitDPSolver, by the bounds, with the
+# domination within dblDomEps
+
+*NUDPCfg-eps.txt
+
+# end of 15th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - -
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

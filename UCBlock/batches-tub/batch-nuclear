@@ -12,6 +12,9 @@
 # best-first searches hda (8th), farm (9th) and kbfs (10th) on 4 threads, the
 # NuclearUnitExtDPSolver with no bound (11th), with the domination of the
 # states past the minimum up time only (12th) and with no cost-to-go (13th),
+# and the NuclearUnitExtDPSolver (14th) and the NuclearUnitDPSolver by the
+# bounds (15th) with the domination within the error dblDomEps, whose
+# interval between the lower bound and the value must contain the optimum,
 # of BSCfg-nuc.txt and comparing them. A NuclearUnitBlock is-a
 # ThermalUnitBlock, so the same tester drives it; the nuclear DP solvers only
 # differ in the BlockSolverConfig of this directory.
@@ -44,20 +47,21 @@
 # and of the starts of the downward modulations, through the Objective, whose
 # formulations have their terms also where the unit does not pay them (the
 # last one is given also there), together with the changes of the costs of
-# the rules (-k 264), the
-# :MILPSolver staying the reference; a last run makes all these changes
-# three rounds at a time before each solve (-k 376 -b 2), so that their
-# Modification reach the Solver together; on the first unit of the first
-# seed of each family the rounds of -k 143 (and outside CI of -k 112) are
-# also run with BSCfg-nuc-copy.txt, which compares the :MILPSolver that
-# follows them with a copy of the unit solved from scratch at each solve.
+# the rules (-k 264), the :MILPSolver staying the reference; a last run
+# makes all these changes, with those of the start-up and shut-down costs
+# of a unit given a shut-down cost (-d 100), three rounds at a time before
+# each solve (-k 1400 -b 2), so that their Modification reach the Solver
+# together; on the first unit of the first seed of each family the rounds
+# of -k 143 (and outside CI of -k 112) are also run with
+# BSCfg-nuc-copy.txt, which compares the :MILPSolver that follows them
+# with a copy of the unit solved from scratch at each solve.
 # Each run compares the formulations of NUBForm.txt with each other (the T
 # formulation with Perspective Cuts and its tight forms of the rules);
 # outside CI, each unit with the rules is also solved once with the compact
 # formulations of the rules of NUBForm-rules.txt, and the first unit of the
 # first seed of each family once with the flows on the label graph of
 # NUBForm-graph.txt, with the compact formulations through the rounds of
-# -k 376 -b 2 and, as read and through those rounds, with the options of
+# -k 1400 -b 2 and, as read and through those rounds, with the options of
 # the formulations of the rules of NUBForm-rules-opt.txt. Their MILP grows
 # with the labels: on the unit of e3, whose deep decreases multiply them, F5
 # has 28000 rows and 13000 columns, closed in about 4 minutes, and F6
@@ -71,7 +75,7 @@
 # on it, so that the battery ends in bounded time and checks the flows as far
 # as their MILP goes. In CI only the first unit of the first seed of each
 # family is run, and the changes after the Solver are attached (-k 112 and
-# -k 376), whose solves take most of the time, only on the units of e9 and
+# -k 1400), whose solves take most of the time, only on the units of e9 and
 # of EDF, with fewer rounds.
 
 # shared CLI/run helpers - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -132,12 +136,12 @@ for f in $files; do
       *_seed1_NUB0_*)
         run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 0 -F "$graph" \
                  -n 0
-        run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 376 \
-                 -F "$rules" -n 5 -b 2
+        run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 1400 \
+                 -F "$rules" -n 5 -b 2 -d 100
         run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 0 -F "$opts" \
                  -n 0
-        run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 376 \
-                 -F "$opts" -n 5 -b 2 ;;
+        run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 1400 \
+                 -F "$opts" -n 5 -b 2 -d 100 ;;
     esac
   fi
   run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 143 -F "$forms" -n 5
@@ -152,15 +156,15 @@ for f in $files; do
   esac
   if [ -z "$CI" ]; then
     run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 112 -F "$forms" -n 5
-    run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 376 -F "$forms" -n 5 \
-     -b 2
+    run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 1400 -F "$forms" \
+     -n 5 -b 2 -d 100
   else
     case "$f" in
       *_e9.nc4|*_x1.nc4)
         run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 112 -F "$forms" \
                  -n 2
-        run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 376 -F "$forms" \
-                 -n 3 -b 2 ;;
+        run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 1400 -F "$forms" \
+                 -n 3 -b 2 -d 100 ;;
     esac
   fi
 done

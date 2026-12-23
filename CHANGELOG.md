@@ -78,6 +78,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   every state and by lazy A* with the memo of the values of the relaxation
   (`intPSSLPMemo`), on one and two workers, and with the Lagrangian dual
 
+- `BSCfg-nuc.txt` attaches `NuclearUnitExtDPSolver` and
+  `NuclearUnitDPSolver` by the bounds with `dblDomEps` 100
+  (`NUEDPCfg-eps.txt`, `NUDPCfg-eps.txt`) as its 14th and 15th `Solver`,
+  and `TUDPS_test` takes a `Solver` whose lower bound is below its value
+  when that interval contains the optimum of the 1st one.
+
+- `-k 1024` of `TUDPS_test` changes, in turn, the start-up costs and the
+  shut-down costs of the unit after the `Solver`s are attached, by the
+  setter or, half of the times with `-k 128`, through the `Objective`;
+  `batch-nuclear` runs it in the rounds of `-k 1400 -b 2` (before
+  `-k 376`) on units given a shut-down cost (`-d 100`), and
+  `batch-startup` in those of `-k 1735` and, on the nuclear units with
+  `-d 100`, of `-k 2040` (before 711 and 1016), so that the labelled
+  dynamic programs hear `eSetSUC` and `eSetSDC`.
+
 - the fourth Solver of `BSPar-2S-LD.txt` is again the recursive dual
   (`LDrecCfg.txt`), whose units that are linear programs are now easy
   (`intDoEasy` 1), and `batch-ec` also solves the Benders form of the
