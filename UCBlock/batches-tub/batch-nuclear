@@ -18,9 +18,11 @@
 # and within the absolute accuracy asked (17th), whose interval between the
 # lower bound and the value must contain the optimum, and the
 # NuclearUnitExtDPSolver with the bound of the completion from more than 3
-# on-states (18th), of BSCfg-nuc.txt and comparing them. A NuclearUnitBlock is-a
-# ThermalUnitBlock, so the same tester drives it; the nuclear DP solvers only
-# differ in the BlockSolverConfig of this directory.
+# on-states (18th) and within the larger of the relative and of the
+# absolute accuracy asked (19th), of BSCfg-nuc.txt and comparing them. A
+# NuclearUnitBlock is-a ThermalUnitBlock, so the same tester drives it;
+# the nuclear DP solvers only differ in the BlockSolverConfig of this
+# directory.
 #
 # Two sets of instances are run. The first one (singlebus-nuclear) has the
 # modulations of a single instant, i.e., the original model of the class. The

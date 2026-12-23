@@ -20,7 +20,8 @@
 # within the error of the absolute accuracy asked (17th), whose interval
 # between get_lb() and the value must contain the optimum, and
 # NuclearUnitExtDPSolver with the bound of the completion from more than 3
-# on-states (18th)
+# on-states (18th), and within the larger of the relative and of the
+# absolute accuracy asked (19th), whose interval must contain the optimum
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -29,7 +30,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one
 
-18  # number of (the names of) Solver in this BlockSolverConfig
+19  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 #CPXMILPSolver         # name of 1st Solver
@@ -53,8 +54,9 @@ NuclearUnitDPSolver    # name of 15th Solver
 NuclearUnitExtDPSolver # name of 16th Solver
 NuclearUnitExtDPSolver # name of 17th Solver
 NuclearUnitExtDPSolver # name of 18th Solver
+NuclearUnitExtDPSolver # name of 19th Solver
 
-18  # number of ComputeConfig in this BlockSolverConfig
+19  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig
 # 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -156,7 +158,13 @@ NuclearUnitExtDPSolver # name of 18th Solver
 
 *NUEDPCfg-cb.txt
 
-# end of 18th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - -
+# 19th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of NuclearUnitExtDPSolver, with the domination
+# within the larger of the relative and of the absolute accuracy asked
+
+*NUEDPCfg-acc-rel.txt
+
+# end of 19th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - -
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

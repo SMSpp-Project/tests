@@ -78,6 +78,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   every state and by lazy A* with the memo of the values of the relaxation
   (`intPSSLPMemo`), on one and two workers, and with the Lagrangian dual
 
+
+
+- `BSCfg-nuc.txt` attaches `NuclearUnitExtDPSolver` within the larger of
+  the relative and of the absolute accuracy asked (`NUEDPCfg-acc-rel.txt`,
+  `dblRelAcc` 1e-4 and `dblAbsAcc` 1) as its 19th `Solver`, and
+  `NUBForm-rules-opt.txt` has F1 with the bit `F1Strong`
+  (`NUBCfg-T-F1S.txt`) as its 9th formulation.
 - `BSCfg-nuc.txt` attaches `NuclearUnitExtDPSolver` and
   `NuclearUnitDPSolver` by the bounds with `dblDomEps` 100
   (`NUEDPCfg-eps.txt`, `NUDPCfg-eps.txt`) as its 14th and 15th `Solver`,

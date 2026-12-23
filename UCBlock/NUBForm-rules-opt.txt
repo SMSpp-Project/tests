@@ -11,15 +11,16 @@
 # Perspective Cuts and the perspective cuts on the bands (F2-BP), the
 # coupled rows of the stability with F0, F3a and F2A (F0-CS, F3a-CS,
 # F2A-CS), F2 on the DP formulation written on the output of every run
-# (F2-DP-RU) and the pt formulation with the caps of the runs (pt-RC). They
-# all describe the same set of schedules [see -F of TUDPS_test].
+# (F2-DP-RU), the pt formulation with the caps of the runs (pt-RC) and F1
+# with the turn-on rows and the starts bounded from above (F1S). They all
+# describe the same set of schedules [see -F of TUDPS_test].
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 SimpleConfiguration<std::vector<Configuration*>>  # exact type
 
-8  # number of formulations
+9  # number of formulations
 
 # now all the formulations - - - - - - - - - - - - - - - - - - - - - - - - -
 *TUBCfg-T-PC.txt        # 1st formulation: T-PC
@@ -30,6 +31,7 @@ SimpleConfiguration<std::vector<Configuration*>>  # exact type
 *NUBCfg-T-F2A-CS.txt    # 6th formulation: F2A, coupled stability
 *NUBCfg-DP-F2-RU.txt    # 7th formulation: F2 on DP, on every run
 *NUBCfg-pt-RC.txt       # 8th formulation: pt, caps of the runs
+*NUBCfg-T-F1S.txt       # 9th formulation: F1, turn-on rows
 
 # end of the formulations - - - - - - - - - - - - - - - - - - - - - - - - - -
 
