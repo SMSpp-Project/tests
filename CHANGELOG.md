@@ -610,6 +610,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `HQPBlock/InnerBSCfg-daqp-cuts.txt` gives DAQP the primal tolerance
+  `1e-7`, below the `1e-6` at which the cuts are separated: at its default
+  of `1e-6`, DAQP kept the point that a cut violates by `1e-6`, and the
+  next level of the lifted formulation of the conic hierarchy of
+  `batch-qcqp` turned out infeasible
+
 - the configurations of `BinaryKnapsackBlock`, `GeneralizedAssignmentBlock`
   and `SingleFlowDCRBlock` name the parameters of the parallel schemes of
   `BranchAndXSolver` by their current names (`strBnXScheme`,
