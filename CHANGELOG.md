@@ -17,6 +17,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`HQPBSCfg-trots-cone.txt`, `InnerBSCfg-mosek-trots-cone.txt`,
   `MOSEKCfg-trots-cone.txt`) and each level scaled by `intLevelScale 2`
 
+- `MasterProblemBlock_test` takes `-a <r>`, a copy of the first master
+  problem that recomputes the constants of the cuts exactly every `r`
+  moves of the reference (`set_alpha_refresh()`), and `batch` gives it
+  (`aref`, default 1) to the primal and to the dual sweeps
+
+- the battery `batch-k` of `MMCFBlock_test` cross-checks with the
+  `LagrangianDualSolver` of before a first one whose `BundleSolver`
+  evaluates the components in a single thread, in the order of their model
+  errors over their costs (`intIncrOrder` 1), and defers the null steps that
+  the predicted model error says serious (`dblIncrPred` 1); both take their
+  `ComputeConfig` from `LDCfg-K.txt`, and `MMCFBlock_ML_bench` keeps the
+  last one
+
 - the fourth Solver of `BSPar-2S-LD.txt` is again the recursive dual
   (`LDrecCfg.txt`), whose units that are linear programs are now easy
   (`intDoEasy` 1), and `batch-ec` also solves the Benders form of the
@@ -615,6 +628,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   of `1e-6`, DAQP kept the point that a cut violates by `1e-6`, and the
   next level of the lifted formulation of the conic hierarchy of
   `batch-qcqp` turned out infeasible
+
+- the error of `check_var_solutions()` names the class of the Solver and
+  says that one of a relaxation must be declared so by `-R`: a
+  `LagrangianDualSolver` run without it reports the value of the Lagrangian
+  Dual, above what its reconstructed solution is worth when the Objective is
+  convex and not linear, and the message did not say which Solver it was
 
 - the configurations of `BinaryKnapsackBlock`, `GeneralizedAssignmentBlock`
   and `SingleFlowDCRBlock` name the parameters of the parallel schemes of

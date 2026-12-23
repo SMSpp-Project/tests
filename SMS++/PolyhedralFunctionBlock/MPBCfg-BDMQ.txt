@@ -3,8 +3,9 @@
 #
 # A txt description of a BlockSolverConfig for the BDMinQuadSolver of the
 # MasterProblemBlock used by the 2nd BundleSolver of NDOPar.txt, which
-# solves the primal master problem with BDMinQuad; it answers "n.a." on a
-# master it does not handle, e.g., one with a linear part
+# solves the primal master problem with BDMinQuad, and by the tests of
+# MasterProblemBlock, which report as "n.a." a master it does not handle,
+# e.g., one with easy components or with integer variables
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -34,10 +35,11 @@ ComputeConfig # exact type of the ComputeConfig object
 # now all the integer parameters
 # [none]
 
-0  # number of double parameters
+1  # number of double parameters
 
 # now all the double parameters
-# [none]
+dblRelAcc   1e-10     # relative accuracy; the level method needs it, as its
+                      # value, || d ||^2 / 2, is small near the optimum
 
 0  # number of string parameters
 

@@ -171,7 +171,7 @@ for JLF) instead of netCDF.
 
 The two configurations that measure what the network is worth are
 `BSPar-ML-K.txt`, the bundle with the machine-learning component, and
-`BSPar-K.txt`, the same setup without it.
+`BSPar-K.txt`, whose last Solver is the same setup without it.
 
 
 ## Authors
