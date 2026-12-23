@@ -612,6 +612,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- the `ComputeConfig` of the `InvestmentFunction` of `InvestmentBlock`
+  (`IFCfg.txt`, `IFCfg-GRB.txt`, `IFCfg-LD.txt`) gives the UCBlock of its
+  inner `Block` the `BlockConfig` of `UnitBCfg.txt` (`-GRB`, `-LD`), whose
+  extra Configuration is the `BlockSolverConfig` of the copy of a unit with
+  no copies, the same as that of the inner `Block`, which the
+  `InvestmentFunction` no longer gives it by itself
+
 - the error of `check_var_solutions()` names the class of the Solver and
   says that one of a relaxation must be declared so by `-R`: a
   `LagrangianDualSolver` run without it reports the value of the Lagrangian
