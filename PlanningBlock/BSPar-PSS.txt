@@ -5,9 +5,11 @@
 # with the heuristics of intPSSHeur, from PSSCfg.txt: the relaxation of the
 # structure of the BlockConfig in every state, lazy A* with the potentials
 # of its dual solutions until a state is selected, the potentials alone,
-# lazy HDA* on two workers, and the Lagrangian dual in place of the
-# :MILPSolver. All find an optimal plan, whose cost the battery gives
-# with -r, whatever the relaxation.
+# lazy HDA* on two workers, the Lagrangian dual in place of the
+# :MILPSolver, and these maxed with the saturated cost partitionings over
+# the abstractions of the task (intPSSMaxSCP), with the memo of the values
+# of the relaxation (intPSSLPMemo). All find an optimal plan, whose cost
+# the battery gives with -r, whatever the relaxation.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -16,7 +18,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one
 
-6  # number of (the names of) Solver in this BlockSolverConfig
+10  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 PlanningSearchSolver  # 1st: the relaxation in every state
@@ -25,8 +27,12 @@ PlanningSearchSolver  # 3rd: the potentials alone
 PlanningSearchSolver  # 4th: lazy HDA* on two workers
 PlanningSearchSolver  # 5th: the Lagrangian dual in every state
 PlanningSearchSolver  # 6th: lazy A*, the potentials of the Lagrangian dual
+PlanningSearchSolver  # 7th: the 1st maxed with the cost partitionings
+PlanningSearchSolver  # 8th: the 2nd maxed with them, the memo of the LP
+PlanningSearchSolver  # 9th: the 8th on two workers
+PlanningSearchSolver  # 10th: the 6th maxed with the projections
 
-6  # number of ComputeConfig in this BlockSolverConfig
+10  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
@@ -195,6 +201,165 @@ str_PSS_BSCfg  HeurBSCfg-LD.txt  # the Lagrangian dual
 
 # now all the integer parameters
 intPSSHeur    1  # lazy A*, the potentials until selection
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+str_PSS_BSCfg  HeurBSCfg-LD.txt  # the Lagrangian dual
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 7: the relaxation in every state, maxed with the cost partitionings
+*PSSCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+1  # number of integer parameters
+
+# now all the integer parameters
+intPSSMaxSCP  5       # projections and Cartesian ones
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 8: lazy A*, maxed with the cost partitionings, the memo of the LP
+*PSSCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+3  # number of integer parameters
+
+# now all the integer parameters
+intPSSHeur    1       # lazy A*, the potentials until selection
+intPSSMaxSCP  5       # projections and Cartesian ones
+intPSSLPMemo  100000  # values of the relaxation kept
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 9: the same as 8 on two workers
+*PSSCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+4  # number of integer parameters
+
+# now all the integer parameters
+intPSSHeur    1       # lazy A*, the potentials until selection
+intPSSMaxSCP  5       # projections and Cartesian ones
+intPSSLPMemo  100000  # values of the relaxation kept
+intMaxThread  2       # HDA*, two workers
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 10: lazy A* with the Lagrangian dual, maxed with the projections
+*PSSCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+3  # number of integer parameters
+
+# now all the integer parameters
+intPSSHeur    1       # lazy A*, the potentials until selection
+intPSSMaxSCP  3       # the projections
+intPSSLPMemo  100000  # values of the relaxation kept
 
 0  # number of double parameters
 

@@ -42,7 +42,10 @@ heuristics of `intPSSHeur`: the relaxation of the structure of the
 `BlockConfig` in every state, by the `:MILPSolver` of `HeurBSCfg-LP.txt` or
 by the Lagrangian dual of `HeurBSCfg-LD.txt`, lazy A* (and HDA* on two
 workers) with the potentials of their dual solutions until a state is
-selected, and the potentials alone. The battery runs it with each
+selected, and the potentials alone, and these maxed with the saturated
+cost partitionings over the abstractions of the task (`intPSSMaxSCP`),
+the lazy ones with the memo of the values of the relaxation
+(`intPSSLPMemo`). The battery runs it with each
 continuous relaxation above as the heuristic, against the cost of the
 optimal plan; the solver stops with an error if a dual solution does not
 bound the value of the relaxation in the states of the others.
