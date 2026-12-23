@@ -41,7 +41,7 @@ PlanningRelaxationSolver  # 1st: h of HeurBSCfg-LP.txt
 1  # number of string parameters
 
 # now all the string parameters
-str_PRS_BSCfg  HeurBSCfg-LP.txt# the bound of the state
+str_PRS_BSCfg  HeurBSCfg-LP.txt  # the bound of the state
 
 0  # number of vector-of-int parameters
 
