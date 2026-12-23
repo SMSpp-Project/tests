@@ -21,7 +21,8 @@
 # units also with the tiers and the start-up and shut-down costs, given a
 # shut-down cost (-d 100), changed in the same rounds as the costs of the
 # rules, also made negative through the Objective, their fixings, the
-# modulation ramps and the data of the unit, its initial state included
+# modulation ramps and the data of the unit, its initial state included,
+# also through the abstract representation
 # (-k 2040 = 8 + 16 + 32 + 64 + 128 + 256 + 512 + 1024)
 
 # shared CLI/run helpers - - - - - - - - - - - - - - - - - - - - - - - - - -
