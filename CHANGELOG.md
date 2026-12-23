@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `BSPar-PSS.txt` of the suite `PlanningBlock` has three more
+  `PlanningSearchSolver`, whose potentials are reweighted into the tables of
+  `intPSSDualTables`: the tables alone (`intPSSHeur` 2), lazy A* with the
+  tables of the dual solutions kept and of the last one, and lazy A* with
+  those of the Lagrangian dual of `HeurBSCfg-LD.txt`; the structures over a
+  horizon keep the potentials
+
 - `MasterProblemBlock_test` takes `-a <r>`, a copy of the first master
   problem that recomputes the constants of the cuts exactly every `r`
   moves of the reference (`set_alpha_refresh()`), and `batch` gives it
