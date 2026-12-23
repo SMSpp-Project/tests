@@ -1,1 +1,5 @@
 VERSION.txt export-subst
+
+# the instances in LP format of the tests are data, left out of the language
+# statistics
+*.lp linguist-vendored

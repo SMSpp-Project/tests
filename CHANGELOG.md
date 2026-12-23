@@ -22,6 +22,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `ComputeConfig` from `LDCfg-K.txt`, and `MMCFBlock_ML_bench` keeps the
   last one
 
+- the fourth Solver of `BSPar-2S-LD.txt` is again the recursive dual
+  (`LDrecCfg.txt`), whose units that are linear programs are now easy
+  (`intDoEasy` 1), and `batch-ec` also solves the Benders form of the
+  energy communities with `BSPar-BDS-2S-LD.txt`, whose subproblems are
+  solved by that dual (since SMS++ 0.9.0).
+
+- `SMS++/ThinComputeInterface`, a tester that checks at compile time that
+  `BundleSolver`, `MILPSolver`, `MILPRelaxationSolver`,
+  `LagrangianDualSolver`, `PrimalProximalHeur`,
+  `LagrangianDualRelaxationSolver` and `BendersDecompositionSolver` have all
+  the `set_par()` and `get_*_par()` of `ThinComputeInterface`, by index and
+  by name, when they are the static type of the call, and on objects that
+  an int parameter set by name and a double one set by index are read back
+
 - `batch-ec` of `TSSB_test` also solves every energy community with the
   nested Lagrangian duals of `BSPar-2S-LD.txt`, whose third Solver is now
   the nested dual with a `ParallelBundleSolver` as the outer bundle in
@@ -71,6 +85,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`intResUpdate` 50, `HQPStageCfg-res.txt`) and with the warm start
   shifted by one stage (`intWarmStart` 2, `HQPStageCfg-shift.txt`), as
   differential overrides of `HQPCfg-stage.txt`; the positions of the
+  tolerances of `batch-generated` follow
+
+- `HQPBlock/HQPBSCfg.txt` attaches as the 22nd HQPSolver `HQPStageSolver`
+  with each solve from scratch (`intWarmStart` 0, `HQPStageCfg-cold.txt`),
+  and `batch-radial`, outside CI, solves the step `radial8_N010_s086` also
+  from its own solution (`-P` with the file itself), where the 15th and
+  the 21st must take fewer iterations than the 22nd (`-I`); the positions
+  of the tolerances of `batch-generated` follow
+
+- `HQPBlock/HQPBSCfg.txt` attaches as the 23rd HQPSolver `HQPStageSolver`
+  with the warm start repaired (`intWarmRepair` 1,
+  `HQPStageCfg-repair.txt`), which in `batch-radial`, outside CI, must
+  take fewer iterations than the 22nd on the step `radial8_N010_s086`
+  reached from `radial8_N010_s085` (`-I 23:22`); the positions of the
   tolerances of `batch-generated` follow
 
 - the battery `batch-nuclear` of `TUDPS_test` also compares, outside CI and
@@ -589,6 +617,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Dual, above what its reconstructed solution is worth when the Objective is
   convex and not linear, and the message did not say which Solver it was
 
+- the configurations of `BinaryKnapsackBlock`, `GeneralizedAssignmentBlock`
+  and `SingleFlowDCRBlock` name the parameters of the parallel schemes of
+  `BranchAndXSolver` by their current names (`strBnXScheme`,
+  `intBnXIncremental`, `intBnXRaceNodes`, `vintBnXRace`), and
+  `SingleFlowDCRBlock/BXCfg-pbefs.txt` is `BXCfg-scheme.txt`; the line
+  `tree #k` of the `-K` checks says `scheme` where it said `PBeFS`
+
 - `UCBlock_test` reads the `BlockSolverConfig` of the Lagrangian dual of
   A2 with the copies from `BSCfg-LD-tight.txt` instead of building it
 
@@ -828,6 +863,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `cmake/FindCPLEX.cmake`, the one of the core being used
 
 ### Fixed
+
+- `BlockCopySolver` keeps in view all the `set_par()` and `get_str_par()` of
+  `Solver`, by index and by name
+
+- `LukFi_test` of `tests/LukFiBlock` solved Rosenbrock, which is nonconvex,
+  and since `is_convex()` of `LukFiFunction` says so (LukFiBlock `aaf564e`)
+  the `BundleSolver` refused it ("only convex or concave objectives
+  allowed"); the test was in no `ctest`, so nobody saw it. `LukFiB.txt` now
+  gives Maxquad, and the `BlockSolverConfig` copied after its
+  `ComputeConfig`, which nothing read, is gone. The new battery
+  `batches/batch`, in `ctest`, solves the 18 convex functions of known
+  optimal value of `instances/`, and `LukFi_test` takes that value as a
+  third argument and fails unless the `BundleSolver` ends with `kOK` at
+  it, up to `1e-6` relative.
 
 - `LDLDCfg.txt` sets no target to the scenarios (`intTrgtMng` 0): with them
   the nested dual of `TSSB_EC_CO_Test_TUB.nc4` ended with low precision 2e-5
