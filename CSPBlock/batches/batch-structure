@@ -14,7 +14,8 @@
 # two LagrangianDualSolver, declared to solve a relaxation by -R, a lower
 # bound on it, the bound of the Lagrangian decomposition over the
 # crossings, each slot being solved by the TableCSPSolver of SubBSCfg.txt,
-# the second one on copies of the slots.
+# the second one on copies of the slots; the two BranchAndXSolver, with one
+# and with 4 threads, give the optimum.
 
 # run from the test directory so CSPBlock_test reads its config files
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -39,7 +40,7 @@ for n in 4 5; do
     for seed in 1 2; do
       inst="${dir}/n${n}_a${a}_s${seed}.fzn"
       "${cwgen}" -n "$n" -d 0.2 -a "$a" -w 8 -s "$seed" "${inst}" || exit 1
-      run_test "$exe" -B BPar-D.txt -S "$par" -R ",r,r" "${inst}" < /dev/null
+      run_test "$exe" -B BPar-D.txt -S "$par" -R ",r,r,," "${inst}" < /dev/null
     done
   done
 done

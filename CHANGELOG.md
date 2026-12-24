@@ -12,7 +12,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `CSPBlock/BSPar-LD.txt` has a third row, the `LagrangianDualSolver` of
   `LDCfg.txt` on copies of the sub-`CSPBlock` (`LDCfg-copy.txt`,
   `int_LDSlv_iBCopy` 1), which `batch-structure` declares a relaxation as
-  the second; the ComputeConfig of the second is the fragment `LDCfg.txt`
+  the second; the ComputeConfig of the second is the fragment `LDCfg.txt`;
+  and two rows of `BranchAndXSolver` (`BXCfg.txt`, one thread, and
+  `BXCfg-par.txt`, 4 threads), whose nodes are solved by the
+  `LagrangianDualRelaxationSolver` of `LDRSCfg.txt` branching on the
+  indicators in the sub-`CSPBlock`, which must give the optimum
 
 - `LagBFunction_test -P 1` (`--precise`) asks the Solver of NDOBlock for
   an exact answer: `kLowPrecision` is a KO, and so is an optimal answer

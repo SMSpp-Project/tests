@@ -41,8 +41,14 @@ optimum, and a `LagrangianDualSolver` with a `BundleSolver` (the
 `BDMinQuadSolver`, `LDCfg.txt`), whose sub-`CSPBlock` are solved by a
 `TableCSPSolver` (`SubBSCfg.txt`), declared by `-R` to give a lower bound
 on it, and the same `LagrangianDualSolver` on copies of the sub-`CSPBlock`
-(`int_LDSlv_iBCopy` 1, `LDCfg-copy.txt`), with the same bound. CTest runs
+(`int_LDSlv_iBCopy` 1, `LDCfg-copy.txt`), with the same bound; and a
+`BranchAndXSolver` (`BXCfg.txt`), whose nodes are solved by the
+`LagrangianDualRelaxationSolver` of the same decomposition branching on
+the indicators of the sub-`CSPBlock` (`LDRSCfg.txt`), with one thread and
+with 4 (`BXCfg-par.txt`, whose workers explore copies of the `CSPBlock`),
+both giving the optimum. CTest runs
 it where `LagrangianDualSolver`, `BundleSolver` and `BDMinQuadSolver` are
-built; a master problem solved by Gurobi, for a comparison, is one more row
-of `BSPar-LD.txt`, an override of `LDCfg.txt` with
-`../SATBlock/MPBCfg.txt` as its `strMPBSolverCfg`.
+built, the rows of `BranchAndXSolver` being left out if it is not; a
+master problem solved by Gurobi, for a comparison, is one more row of
+`BSPar-LD.txt`, an override of `LDCfg.txt` with `../SATBlock/MPBCfg.txt`
+as its `strMPBSolverCfg`.

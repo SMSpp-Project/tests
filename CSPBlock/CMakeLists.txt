@@ -12,6 +12,7 @@ if (NOT hasParent)
     find_package(LagrangianDualSolver)
     find_package(BundleSolver)
     find_package(BDMinQuadSolver)
+    find_package(BranchAndXSolver)
 endif ()
 
 # Skip the suite if some module its labels declare is not in the build
@@ -32,6 +33,12 @@ if (TARGET SMS++::CSPBlock)
         target_link_libraries(CSPBlock_test PRIVATE
                               SMS++::LagrangianDualSolver SMS++::BundleSolver
                               SMS++::BDMinQuadSolver)
+        # the branch-and-bound on the decomposition, whose rows the tester
+        # leaves out if it is not built
+        if (TARGET SMS++::BranchAndXSolver)
+            target_link_libraries(CSPBlock_test PRIVATE
+                                  SMS++::BranchAndXSolver)
+        endif ()
     endif ()
 
     smspp_install(CSPBlock_test)
@@ -109,6 +116,9 @@ set(_batch CSPBlock_test/batches/batch-structure)
 if (TEST ${_batch})
     set(_labels ${SMSPP_TEST_LABELS_CSPBlock} LagrangianDualSolver
                 BundleSolver BDMinQuadSolver)
+    if (TARGET SMS++::BranchAndXSolver)
+        list(APPEND _labels BranchAndXSolver)
+    endif ()
     set_tests_properties(${_batch} PROPERTIES LABELS "${_labels}")
 endif ()
 

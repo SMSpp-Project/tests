@@ -13,6 +13,11 @@
 #                           LDCfg.txt]
 #   - LagrangianDualSolver  the same on copies of the sub-Block, the same
 #                           bound [see LDCfg-copy.txt]
+#   - BranchAndXSolver      the Lagrangian decomposition at the nodes of a
+#                           branch-and-bound that fixes the indicators in
+#                           the sub-Block, the optimum [see BXCfg.txt]
+#   - BranchAndXSolver      the same with 4 threads, on copies of the
+#                           CSPBlock [see BXCfg-par.txt]
 #
 # The LagrangianDualSolver needs a structure: a CSPBlock without one has no
 # sub-Block to relax.
@@ -24,14 +29,16 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one: values are being set
 
-3  # number of (the names of) Solver in this BlockSolverConfig
+5  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 FlatZincCSPSolver     # 1st: CP-SAT through MiniZinc
 LagrangianDualSolver  # 2nd: the Lagrangian decomposition
 LagrangianDualSolver  # 3rd: the same on copies of the sub-Block
+BranchAndXSolver      # 4th: the branch-and-bound on the decomposition
+BranchAndXSolver      # 5th: the same with 4 threads
 
-3  # number of ComputeConfig in this BlockSolverConfig
+5  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 *../../CSPBlock/config/FlatZincCfg.txt +
@@ -73,6 +80,8 @@ dblMaxTime 30  # seconds
 
 *LDCfg.txt
 *LDCfg-copy.txt
+*BXCfg.txt
+*BXCfg-par.txt
 
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
