@@ -37,6 +37,14 @@ is integer. The battery (`batches/batch`) runs the structures on the two
 tasks of the unit test of the module, a gripper and a line, the star
 topology on the gripper alone, since the line has a single variable.
 
+`BCfg-G2-B.txt` shrinks the graph of each group of `BCfg-G2.txt` to its
+coarsest bisimulation, with the same values, and `BCfg-S-P.txt` adds to
+the state equation the pair rows of the default groups of kGroups (7 on
+the gripper, 3 on the line), separated by the `:MILPSolver` of
+`OpBSCfg.txt`, which the `:MILPSolver` of `BSPar-P.txt` adds until none
+is violated (`intRelaxIntVars` 2 in `MILPCfg-sep.txt`); the Lagrangian
+dual has no such loop, hence it is not there.
+
 `BSPar-PSS.txt` compares the `PlanningSearchSolver` (`PSSCfg.txt`) with the
 heuristics of `intPSSHeur`: the relaxation of the structure of the
 `BlockConfig` in every state, by the `:MILPSolver` of `HeurBSCfg-LP.txt` or
