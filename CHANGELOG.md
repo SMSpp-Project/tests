@@ -1076,6 +1076,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `UCBlock/batches/batch-acad-s` is given 2 hours by ctest out of CI,
+  where it runs the `BranchAndXSolver` on all its 15 instances and on a
+  loaded machine took more than the hour it had
+
 - `TwoStageStochasticBlock/test_scenred` and `test_reduction` remove and
   delete the Solver of each solve, by applying the `clear()`-ed
   BlockSolverConfig again; they were never deleted

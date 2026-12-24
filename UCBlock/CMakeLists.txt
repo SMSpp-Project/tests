@@ -119,6 +119,15 @@ if (TARGET SMS++::UCBlock)
         set_tests_properties(UCBlock_test/${BATCH_NAME}
                              PROPERTIES FIXTURES_REQUIRED uc_nc4_extracted)
     endforeach ()
+    # out of CI batch-acad-s runs the BranchAndXSolver on all its 15
+    # instances, each one stopped by its own time limits after some minutes,
+    # and on a loaded machine the battery takes more than an hour, longer
+    # than the default of ctest; in CI it runs on fewer of them, in the hour
+    # a test is given there [see the battery]
+    if (NOT DEFINED ENV{CI})
+        set_tests_properties(UCBlock_test/batches/batch-acad-s
+                             PROPERTIES TIMEOUT 7200)
+    endif ()
 
     # The Frank-Wolfe decomposition of a father Block whose leaves are the
     # ThermalUnitBlock of this suite, each with its ThermalUnitDPSolver as the
