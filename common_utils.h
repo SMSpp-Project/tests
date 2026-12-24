@@ -165,8 +165,10 @@ extern std::vector< bool > solver_relaxation;
 /// the Solver whose bound a relaxation has to give, by -R r=k
 /** Positional as @ref solver_relaxation, and filled by -R: the entry of a
  *  Solver declared by the role r=k is k - 1, i.e., the position of the
- *  k-th Solver (1-based, in the order of the fields of -R, those of the
- *  BlockSolverConfig), and std::string::npos for every other one. When
+ *  k-th Solver (1-based, in the order in which the Solver are registered to
+ *  the Block, as every position of -R), and std::string::npos for every
+ *  other one; a k beyond the Solver there are is said, and compares
+ *  nothing. When
  *  both return kOK, the bound of the Solver on the side it bounds this
  *  problem on has to equal that of its twin, within the larger of their
  *  tolerances and of the one of the cross-check [see cross_check()]; e.g.,

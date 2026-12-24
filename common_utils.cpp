@@ -1199,7 +1199,13 @@ bool cross_check( const std::vector< SolverReading > & rd ,
  // kOK, within the larger of their tolerances
  for( std::size_t k = 0 ; ( k < M ) && ( k < solver_twin.size() ) ; ++k ) {
   const auto t = solver_twin[ k ];
-  if( ( t == std::string::npos ) || ( t >= M ) || ( ! has_solution[ k ] ) ||
+  if( ( t != std::string::npos ) && ( t >= M ) ) {
+   std::cerr << ANSI_YELLOW << "[WARNING] -R gives Solver " << k + 1
+	     << " the bound of Solver " << t + 1 << ", and there are " << M
+	     << ": the two are not compared" << ANSI_RESET << std::endl;
+   continue;
+   }
+  if( ( t == std::string::npos ) || ( ! has_solution[ k ] ) ||
       ( ! has_solution[ t ] ) || ( status[ k ] != Solver::kOK ) ||
       ( status[ t ] != Solver::kOK ) )
    continue;
@@ -2209,7 +2215,8 @@ std::string help =
  "                                  problem exactly, and only the bound on\n"
  "                                  its side is one on this problem; r=k is\n"
  "                                  a relaxation that has to give the bound\n"
- "                                  of the k-th Solver (1-based)\n"
+ "                                  of the k-th Solver (1-based, in the same\n"
+ "                                  positional order)\n"
  "  -D, --dryrun                    skip the compute() call\n"
  "  -v, --verbose[=N]               verbose output (0 = silent, 1 = basic,\n"
  "                                  2 = debug, with the parameters of the\n"
@@ -2312,7 +2319,8 @@ static void parse_eps_list( const std::string & arg )
 /*--------------------------------------------------------------------------*/
 // read the roles of -R, a comma-separated list whose fields are either empty
 // or, case-insensitively, "r", or "r=k", a relaxation that has to give the
-// same bound as the k-th Solver (1-based, in the order of the fields)
+// same bound as the k-th Solver (1-based, in the order in which the Solver
+// are registered to the Block, as every position of -R)
 
 static void parse_relaxation_list( const std::string & arg )
 {
@@ -2349,7 +2357,13 @@ static void parse_relaxation_list( const std::string & arg )
   // a relaxation that has to give the bound of the k-th Solver, another one
   if( ( lc.size() > 2 ) && ( lc.compare( 0 , 2 , "r=" ) == 0 ) &&
       ( lc.find_first_not_of( "0123456789" , 2 ) == std::string::npos ) ) {
-   const auto k = std::stoul( lc.substr( 2 ) );
+   std::size_t k = 0;
+   try {
+    k = std::stoul( lc.substr( 2 ) );
+    }
+   catch( const std::exception & ) {  // out of range: an invalid role
+    k = 0;
+    }
    if( ( k >= 1 ) && ( k != solver_relaxation.size() + 1 ) ) {
     solver_relaxation.push_back( true );
     solver_twin.push_back( k - 1 );
