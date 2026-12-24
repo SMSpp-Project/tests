@@ -2,10 +2,14 @@
 # - - - - - - - - - - - - - - - BSPar-K.txt - - - - - - - - - - - - - - - - -
 #
 # A txt description of a BlockSolverConfig for a MMCFBlock in the knapsack
-# formulation to be solved by four LagrangianDualSolver using a
-# BundleSolver as the inner Solver, which scale the relaxed constraints in
-# four ways [see intRowScaling]: none, the curvature, the range and the
-# structure
+# formulation to be solved by five LagrangianDualSolver using a
+# BundleSolver as the inner Solver, all with the ComputeConfig
+# LDCfg-DP.txt: the first evaluates the components in a single thread, in
+# the order of their model errors over their costs, and defers the null
+# steps that the predicted model error says serious [see intIncrOrder and
+# dblIncrPred of BundleSolver]; the others scale the relaxed constraints
+# in four ways [see intRowScaling]: none, the curvature, the range and the
+# structure, the last one as MMCFBlock_ML_bench requires
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -14,18 +18,62 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one
 
-4  # number of (the names of) Solver in this BlockSolverConfig
+5  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 LagrangianDualSolver  # name of 1st Solver
 LagrangianDualSolver  # name of 2nd Solver
 LagrangianDualSolver  # name of 3rd Solver
 LagrangianDualSolver  # name of 4th Solver
+LagrangianDualSolver  # name of 5th Solver
 
-4  # number of ComputeConfig in this BlockSolverConfig
+5  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig
 # 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# the LagrangianDualSolver whose BundleSolver evaluates the components in
+# a single thread, in the order of their model errors over their costs,
+# and defers the null steps that the predicted model error says serious
+
+*LDCfg-DP.txt +
+
+1  # f_diff == 1 ==> only the entries listed below are changed
+
+2  # number of integer parameters
+
+# now all the integer parameters
+intMaxThread        1 # a single thread, which intIncrOrder needs
+intIncrOrder        1 # model error over cost first
+
+1  # number of double parameters
+
+# now all the double parameters
+dblIncrPred         1 # defer the null steps predicted serious
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 2nd ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # ComputeConfig of the LagrangianDualSolver without scaling; it mostly is
 # the ComputeConfig of the inner Solver, which is a [Parallel]BundleSolver
 
@@ -66,7 +114,7 @@ intRowScaling 0 # no scaling of the relaxed constraints
 # pointer to the "extra" Configuration
 *  # [none]
 
-# 2nd ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# 3rd ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # the same LagrangianDualSolver with the relaxed constraints scaled by
 # the curvature of the dual function
 
@@ -107,7 +155,7 @@ intRowScaling 2 # sqrt( t_i / R_i )
 # pointer to the "extra" Configuration
 *  # [none]
 
-# 3rd ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# 4th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # the same LagrangianDualSolver with the relaxed constraints scaled by
 # the range of the subgradient
 
@@ -148,7 +196,7 @@ intRowScaling 3 # 1 / R_i
 # pointer to the "extra" Configuration
 *  # [none]
 
-# 4th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# 5th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # the same LagrangianDualSolver with the structural scaling of LDCfg.txt,
 # last because it is the one that MMCFBlock_ML_bench runs
 

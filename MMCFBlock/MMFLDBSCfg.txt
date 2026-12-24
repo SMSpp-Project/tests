@@ -7,7 +7,7 @@
 # (intRecursive) the mutual capacity constraints, so that its components
 # are the Block of t, easy (in the master problem), and the MCFBlock of each
 # commodity, solved by MCFSolver<MCFSimplex>. The bundle is kept across the
-# Linear Programs (intRstAlg 2): the changes of the bounds that freeze the
+# Linear Programs (intRstAlg 10): the changes of the bounds that freeze the
 # commodities reset only the components they concern. The rows of the rates
 # are scaled by their demands (intRowScaling 1 in LDCfg.txt), and the stop
 # of LDCfg.txt is tightened to the levels, which the freezing has to tell
@@ -46,7 +46,7 @@ int_LDSlv_iBCopy    0  # 1 if sub-Block must be R3B-copied
 intPushCostToOwner  0  # the value of intPushCostToOwner for the LagBF
 intRecursive        1  # the components are the leaves
 intDoEasy           7  # easy components, with their duals
-intRstAlg           2  # the bundle kept across compute()
+intRstAlg          10  # the bundle kept across compute()
 intLogVerb          0  # log verbosity of main Bundle algorithm
 
 3  # number of double parameters

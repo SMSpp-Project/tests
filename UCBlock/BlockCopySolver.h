@@ -126,6 +126,9 @@ class BlockCopySolver : public Solver
  [[nodiscard]] const std::string & str_par_idx2str( idx_type idx )
   const override;
 
+ using Solver::set_par;  // restore the hidden overloaded methods
+ using Solver::get_str_par;
+
  [[nodiscard]] const std::string & get_str_par( idx_type par )
   const override;
 

@@ -296,9 +296,10 @@ std::vector< NamedSolver > named_solvers;
 /*--------------------------------------------------------------------------*/
 /* Whether the Solver that a Solver configured by @p cc needs are all in this
  * build: the inner Solver of a LagrangianDualSolver, those of the master of
- * a BundleSolver, those of the R3Block of an R3BSolver and the inner Solver
- * of strInnerBSC (of MMCFMaxMinSolver and HQPSolver), recursively, the name
- * of those missing being appended to @p name. */
+ * a BundleSolver, those of a BranchAndXSolver, those of the R3Block of an
+ * R3BSolver and the inner Solver of strInnerBSC (of MMCFMaxMinSolver and
+ * HQPSolver), recursively, the name of those missing being appended to
+ * @p name. */
 
 static bool needs_there( const ComputeConfig * cc , std::string & name )
 {
@@ -346,8 +347,10 @@ static bool needs_there( const ComputeConfig * cc , std::string & name )
    delete ic;
    }
 
-  // a BundleSolver needs the Solver of its master
-  if( pair.first == "strMPBSolverCfg" ) {
+  // a BundleSolver needs the Solver of its master, a BranchAndXSolver
+  // those of its nodes
+  if( ( pair.first == "strMPBSolverCfg" ) ||
+      ( pair.first == "strNameOfBlockSolverConfigurationFile" ) ) {
    auto mc = Configuration::deserialize( pair.second );
    if( auto mbsc = dynamic_cast< BlockSolverConfig * >( mc ) )
     bsc_there( mbsc );
@@ -1564,12 +1567,12 @@ void print_tree_stats( [[maybe_unused]] Block * block ,
   if( ! bx )
    continue;
   const auto & r = bx->get_kept_tree_repair();
-  const bool pbefs = bx->get_int_par( BranchAndXSolver::intTreeExplorer );
-  const bool kept = bx->get_int_par( pbefs
-                                     ? BranchAndXSolver::intPBeFSIncremental
+  const bool scheme = bx->get_int_par( BranchAndXSolver::intTreeExplorer );
+  const bool kept = bx->get_int_par( scheme
+                                     ? BranchAndXSolver::intBnXIncremental
                                      : BranchAndXSolver::intReoptimize );
   std::cout << "  tree #" << k << ( kept ? " kept" : " scratch" )
-            << ( pbefs ? " PBeFS" : " own" )
+            << ( scheme ? " scheme" : " own" )
             << ": nodes " << bx->get_evaluated_nodes()
             << " leaves " << r.leaves << " seeds " << r.seeds
             << " excluded " << r.excluded
@@ -1949,9 +1952,12 @@ bool check_var_solutions( Block * block , double tol )
 
   if( std::abs( value - reported ) >
       tol * std::max( { 1.0 , std::abs( value ) , std::abs( reported ) } ) ) {
-   std::cerr << "Error: the solution of Solver " << h << " is worth "
-             << fmt_obj( value ) << ", but it reports "
-             << fmt_obj( reported ) << std::endl;
+   // a Solver of a relaxation not declared so by -R fails here, its value
+   // not being that of what it writes: hence the hint
+   std::cerr << "Error: the solution of Solver " << h << " ("
+             << slvr->classname() << ") is worth " << fmt_obj( value )
+             << ", but it reports " << fmt_obj( reported )
+             << " (if it solves a relaxation, -R must say so)" << std::endl;
    allok = false;
    }
   }

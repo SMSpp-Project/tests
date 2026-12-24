@@ -58,8 +58,15 @@ they answer is cross-checked:
   `BranchAndXSolver` leaves it out of the cross-check;
 
 - the same `BranchAndXSolver` keeping its tree across the calls of
-  `compute()` (`intReoptimize`), and by the work stealing of PBeFS on 4
-  workers, keeping its tree (`intPBeFSIncremental`) and from scratch.
+  `compute()` (`intReoptimize`), and by the work stealing scheme on 4
+  workers, keeping its tree (`intBnXIncremental`) and from scratch;
+
+- the same `BranchAndXSolver` whose heuristic starts the primal recovery
+  from the best assignment found so far (`intRecoveryStart` of
+  `PrimalProximalHeur`, `intStart` of the repair heuristic) and prices it
+  by the current multipliers, written as the duals of the assignment
+  constraints (`intRecoveryPrices`, `intPrices`), in
+  `InnerBSCfg-LD-rec.txt` and `RepairBSCfg-imp.txt`.
 
 The usage of the executable is the following:
 

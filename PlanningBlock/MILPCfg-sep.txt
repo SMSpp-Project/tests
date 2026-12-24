@@ -1,24 +1,22 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - -  BXCfg-pbefs.txt  - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - MILPCfg-sep.txt - - - - - - - - - - - - - - -
 #
-# The ComputeConfig of the BranchAndXSolver of BXCfg.txt whose tree is
-# explored depth-first by the branch-and-bound of PBeFS on 4 workers, by the
-# scheme that strPBeFSScheme names (stealing by default), each worker having
-# its own SFDCRBRelaxationSolver, which keeps the arcs closed by the
-# branchings to itself; BSPar-BX.txt names the scheme of each of its rows.
+# ComputeConfig of the :MILPSolver of BSPar-P.txt: as MILPCfg.txt, with the
+# loop that calls generate_dynamic_constraints() of the Block after each
+# solve and solves again until no row is added (the pair rows of
+# BCfg-S-P.txt).
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-*BXCfg.txt +
+*MILPCfg.txt +
 
 1  # f_diff == 1 ==> only the entries below are changed
 
-2  # number of integer parameters
+1  # number of integer parameters
 
 # now all the integer parameters
-intTreeExplorer 1  # the branch-and-bound of PBeFS [see TreeExplorer]
-intMaxThread    4  # on 4 workers
+intRelaxIntVars  2  # the linear program, with the separation loop
 
 0  # number of double parameters
 
@@ -46,8 +44,8 @@ intMaxThread    4  # on 4 workers
 # [none]
 
 # pointer to the "extra" Configuration
-* # [none]
+*  # [none]
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - - END BXCfg-pbefs.txt - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - END MILPCfg-sep.txt - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

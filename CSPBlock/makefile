@@ -45,13 +45,18 @@ include $(BNDSLVSDR)/makefile-s
 LgDSLVSDR = ../../LagrangianDualSolver
 include $(LgDSLVSDR)/makefile
 
+# BDMinQuadSolver, the Solver of the master problem of BSPar-LD.txt
+BDMQSkSDR = ../../BDMinQuadSolver
+include $(BDMQSkSDR)/makefile-s
+
 # main module (linking phase) - - - - - - - - - - - - - - - - - - - - - - - -
 
 # object files
-MOBJ =  $(CSPBkOBJ) $(BNDSLVOBJ) $(LgDSLVOBJ) $(SMS++OBJ) $(CMMNUOBJ)
+MOBJ =  $(CSPBkOBJ) $(BDMQSkOBJ) $(BNDSLVOBJ) $(LgDSLVOBJ) $(SMS++OBJ) \
+	$(CMMNUOBJ)
 
 # libraries
-MLIB =  $(CSPBkLIB) $(BNDSLVLIB) $(LgDSLVLIB) $(SMS++LIB)
+MLIB =  $(CSPBkLIB) $(BDMQSkLIB) $(BNDSLVLIB) $(LgDSLVLIB) $(SMS++LIB)
 
 # the objects of the modules as their shared libraries, with the classes
 # that wrap an external library in their plugins, as the makefile-c of a
@@ -64,10 +69,11 @@ $(DIR)/$(NAME): $(MOBJ) $(DIR)/test.o
 # dependencies: every .o from its .cpp + every recursively included .h- - - -
 
 # include directives
-MINC =  $(SMS++INC) $(CSPBkINC) $(BNDSLVINC) $(LgDSLVINC) $(CMMNUINC)
+MINC =  $(SMS++INC) $(CSPBkINC) $(BDMQSkINC) $(BNDSLVINC) $(LgDSLVINC) \
+	$(CMMNUINC)
 
 # includes
-MH =    $(SMS++H) $(CSPBkH) $(BNDSLVH) $(LgDSLVH) $(CMMNUH)
+MH =    $(SMS++H) $(CSPBkH) $(BDMQSkH) $(BNDSLVH) $(LgDSLVH) $(CMMNUH)
 
 # compile command
 

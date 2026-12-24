@@ -3,7 +3,7 @@
 #
 # The formulations of the HQPBlock of the hierarchy with conic hard rows
 # that batch-qcqp builds with -Q conic, as in HQPForms-quad.txt, the conic
-# rows being cuts in all of them:
+# rows being cuts in all of them but the last one:
 #
 #   - F0, the cuts of Kelley at the default tolerance (HQPBCfg.txt);
 #   - F1, the cuts at the boundary point, the sum-exp ones in the
@@ -20,7 +20,9 @@
 #     (HQPBCfg-cuts-lift-init.txt),
 #
 # all with the HQPSolver of HQPBSCfg-cuts.txt, so that the tester checks
-# that the ways of separating the cuts give the same levels.
+# that the ways of separating the cuts give the same levels; F8 has the
+# rows as exponential, power and second-order cones (HQPBCfg-cone.txt),
+# with the HQPSolver of HQPBSCfg-cone.txt, whose inner Solvers take cones.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -28,7 +30,7 @@
 
 SimpleConfiguration<std::vector<Configuration*>>  # exact type
 
-8  # number of formulations
+9  # number of formulations
 
 # now all the formulations - - - - - - - - - - - - - - - - - - - - - - - - -
 # F0: the cuts of Kelley at the default tolerance
@@ -78,6 +80,12 @@ SimpleConfiguration<std::pair<Configuration*,Configuration*>>
 
 *HQPBCfg-cuts-lift-init.txt   # its BlockConfig
 *HQPBSCfg-cuts.txt            # its BlockSolverConfig
+
+# F8: the rows as cones
+SimpleConfiguration<std::pair<Configuration*,Configuration*>>
+
+*HQPBCfg-cone.txt             # its BlockConfig
+*HQPBSCfg-cone.txt            # its BlockSolverConfig
 
 # end of the formulations - - - - - - - - - - - - - - - - - - - - - - - - - -
 

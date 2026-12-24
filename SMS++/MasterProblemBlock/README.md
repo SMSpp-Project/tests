@@ -47,6 +47,8 @@ The usage of the executable is the following:
        -g, --global <0|1>  a global lower bound [0]
        -r, --xref <tol>    the first dual master also with the lazy
                            reference of tolerance tol [0]
+       -a, --aref <r>      the first master also with the constants
+                           recomputed exactly every r moves [0]
        -i, --impr <eps>    the improvement cutoff eps to all the Solver
                            but the first, in the raw form [none]
        -u, --upcut <eps>   dblUpCutOff C - eps to all the Solver but the
@@ -58,6 +60,13 @@ The usage of the executable is the following:
                            bound of the model, i.e., an empty level set [0]
        -w, --metric <0|1>  a diagonal metric of the proximal term, only
                            with -s 0 [0]
+       -p, --pform <0|1>   the first master also in the other form, and
+                           the identities of the step scale t~ of
+                           MasterProblemBlock::get_step_scale(): d* =
+                           - t~ W z* (W the metric of -w), - v* =
+                           Sigma* + 2 D*_{t~}( z* ) and
+                           0 <= Delta* <= - v*, and the same v*, Sigma*,
+                           || z* ||^2, mass and t~ in the two forms [0]
 
 besides the options -e, -k, -n, -m and -q of the rounds of changes.
 
@@ -73,7 +82,10 @@ sweep take hours. It then runs the primal master problems, proximal, doubly
 stabilized and with the trust region, with each eps of `cutoffs` (by
 default 0, 1e-3, 1 and 100) given as `-i`, as `-u` and as both, by the
 `Solver` of `MPBSolvers-cut.txt`, whose `GRBMILPSolver` stops at the upper
-cutoff of a linear master problem with no point (1728 cases more).
+cutoff of a linear master problem with no point (1728 cases more), and the
+primal master problems with `-p 1` and a linear part, with each
+stabilization, with and without the lower bounds of the components, the
+global one and the box (128 cases more).
 `batch-qp`, also in the CI, compares
 all the backends of `MPBSolvers.txt` on a smaller sweep: the four
 stabilizations on the primal and on the dual master problems of one
@@ -83,7 +95,12 @@ sweep of `batch` on larger master problems (up to 1000 variables or 200
 cuts), over 5 seeds and 50 rounds, and also over the scales of t (from
 1e-4 to 1e6) and the empty level sets of `-I`, to be run by hand. With
 `verbose=2` the batteries show the whole output of the tester, which ends
-each case with the time of the solves of each `Solver`; without it, a case
+each case with the time of the solves of each `Solver`, followed by a line
+`<Solver> phases:` for each `:MILPSolver` with that time split as
+`MILPSolver::get_phase_time()` does (`compute()`, its model,
+`guts_of_compute()`, the setup and the solve of the library of the
+back-end, the reading of the solution) and the time of the interface
+between the `Block` and the back-end; without it, a case
 that fails shows its first rounds that failed, with the distance of each
 `Solver` that differs in the step from the step of the reference.
 

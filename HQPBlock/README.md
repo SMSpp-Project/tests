@@ -76,6 +76,17 @@ each inner Solver and setting,
   `HQPStageCfg-shift.txt`), left out, as the 15th, of the hierarchies with
   no stage structure;
 
+- the 22nd is the 15th with each solve from scratch
+  (`InnerBSCfg-stage-cold.txt`, with `intWarmStart 0` in
+  `HQPStageCfg-cold.txt`), against which `batch-radial` compares the
+  iterations of the 15th and of the 21st, left out as the 15th;
+
+- the 23rd is the 15th with the warm start repaired
+  (`InnerBSCfg-stage-repair.txt`, with `intWarmRepair 1` in
+  `HQPStageCfg-repair.txt`): the rows that the solution of the previous
+  working set violates enter it, rather than the warm start being
+  rejected; left out as the 15th;
+
 while the `HQPDistBlock`, where each hierarchy built by the tester is split
 among 3 owners of consecutive blocks of columns, is solved once for each
 formulation of `HQPDistForms.txt`, given with `-F`, a pair of a
@@ -117,10 +128,11 @@ those of the previous formulation, in the positions of `-E`, `-X` and
 
 An `HQPSolver` whose inner Solver is not in the build is reported and left
 out, and so is a Solver that the build does not have (keeping the positions
-of the others), and if none of them has one the tester has nothing to do and says so
-with the status 77; one whose inner Solver does not apply to a hierarchy
-(it throws `std::invalid_argument`, as `HQPStageSolver` does on a hierarchy
-with no stage structure) is reported and left out for that hierarchy.
+of the others), and if none of them has one the tester has nothing to do and
+says so with the status 77; one whose inner Solver does not apply to a
+hierarchy (it throws `std::invalid_argument`, as `HQPStageSolver` does on a
+hierarchy with no stage structure) is reported and left out for that
+hierarchy.
 
 The usage of the executable is the following:
 
@@ -219,7 +231,12 @@ The batteries are:
   with the ageing of the cuts (`HQPBCfg-cuts-*.txt`), with inner Solvers
   that solve and separate in a loop (`intRelaxIntVars 2`), MOSEK (again at
   `1e-8`), DAQP and qpOASES, the active-set ones also with a single inner
-  Solver for all the levels (`HQPBSCfg-cuts.txt`);
+  Solver for all the levels (`HQPBSCfg-cuts.txt`), and both kinds as
+  cones (`HQPBCfg-cone.txt`), with MOSEK (with no presolve, without which its
+  interior point stalls on the last level of the conic hierarchy,
+  `InnerBSCfg-mosek-cone.txt`) and Clarabel as inner
+  Solvers, one for each level or one for all of them
+  (`HQPBSCfg-cone.txt`);
 
 - `batches/batch-radial`, the instances that HQPBlock distributes in
   `data/nc4` (some steps of a centralized Model Predictive Control of 8
@@ -230,11 +247,20 @@ The batteries are:
   previous one in the run is also reached by Modification of the
   `HQPBlock` of the previous step, as the Model Predictive Control does,
   and the iterations of that step are printed (not compared, since a step
-  may need no more than one iteration per level even from scratch);
+  may need no more than one iteration per level even from scratch); out
+  of CI, the step `radial8_N010_s086` is also reached by Modification of
+  the `HQPBlock` of the same step, where each level starts from its own
+  working set, and the 15th and the 21st must take fewer iterations than
+  the 22nd (`-I`), and from `radial8_N010_s085`, where the 23rd must take
+  fewer than the 22nd, as it must on `radial8_N010_s041` reached from
+  `radial8_N010_s040`;
 
-- `batches/batch-trots`, the proton cases of TROTS, the Radiotherapy
-  Optimisation Test Set (`Protons_04` unless `TROTS_CASES` lists others),
-  taken out of `Protons.zip`, downloaded from Zenodo the first time, and
+- `batches/batch-trots`, the cases of TROTS, the Radiotherapy
+  Optimisation Test Set (`Protons_04` unless `TROTS_CASES` lists others;
+  `TROTS_CASES=cover` gives 7 proton, head-and-neck and prostate cases of
+  different sizes, those that `trots2nc4.py` converts), taken out of the
+  zip of their protocol (e.g., `Protons.zip`), downloaded from Zenodo the
+  first time, and
   converted by `tools/trots2nc4.py` of HQPBlock, with the constraints of
   the case as hard rows, in the directory `TROTS_DIR` (default `trots`);
   the `HQPBlock` is loaded once for each formulation of
@@ -254,12 +280,17 @@ The batteries are:
   and MOSEK with 8 threads and tolerances `1e-6`, on the quadratic and on
   the conic problems, of `InnerBSCfg-mosek-trots.txt`, the setting that
   solves the larger cases, e.g., `Head-and-Neck_05`) separate them after
-  each solve; all are
-  compared with each other, and
+  each solve, and the latter also with the nonlinear hard rows as cones
+  (`HQPBCfg-trots-cone.txt`, `HQPBSCfg-trots-cone.txt`), MOSEK there
+  working on the primal form of the problem (`MOSEKCfg-trots-cone.txt`),
+  on which the exponential cones of the sum-exp rows do not stall it, and
+  each level scaled by `intLevelScale 2`; all are compared with each
+  other, and
   the hard rows of the data are checked at the solution of each to `1e-3`
   (`HQPBCfg-trots.txt`); the weighted sum of the objectives of the
   case, of which the solution of TROTS is the optimum, is also converted
-  (`trots2nc4.py --weighted`) and solved by MOSEK and Gurobi
+  (`trots2nc4.py --weighted`, which refuses it if it has nonlinear
+  objectives) and solved by MOSEK and Gurobi
   (`AbstractBSCfg-trots.txt`). A case takes hours and some 25 GB of
   memory, hence the battery is run by hand and is not among the tests of
   the suite.
