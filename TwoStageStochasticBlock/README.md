@@ -236,8 +236,10 @@ inner-Block module needed by the instances in `batches/` (currently
   linking constraints of the scenarios and those of the units within them
   at once, its components being the units of all the scenarios, weighted
   by the probability of their scenario, and those that are linear
-  programs easy (`intDoEasy=1`: with them hard, on the energy communities
-  the bundle does not reach the accuracy in 30 minutes). The three duals
+  programs easy (`intDoEasy=7`: with them hard, on the energy communities
+  the bundle does not reach the accuracy in 30 minutes; their duals, which
+  a `BendersBFunction` reads, are written by the `BundleSolver` as
+  `GetInnerVarSolConfig.txt` asks, by `int_InnerS_WVarSCfg`). The three duals
   give the same bound, which may be stronger than that of the continuous
   relaxation the `:MILPSolver` solves (`MILPCfg.txt`), in which case the
   latter is to be declared a relaxation (`-R r,,,`); on the energy

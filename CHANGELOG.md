@@ -961,6 +961,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- the recursive `LagrangianDualSolver` of `TwoStageStochasticBlock`
+  (`LDrecCfg.txt`) has `intDoEasy` 7, `int_InnerS_WVarSCfg` 0 and
+  `vstr_LDSl_Cfg` with `GetInnerVarSolConfig.txt`, so that the
+  `BendersBFunction` of `BDSSCfg-LDrec.txt` reads the duals of its easy
+  units, which the `BundleSolver` now writes and which were not written
+  before, `LagrangianDualSolver` now throwing in that case (since SMS++
+  0.9.0)
+
 - `BlockCopySolver` keeps in view all the `set_par()` and `get_str_par()` of
   `Solver`, by index and by name
 
