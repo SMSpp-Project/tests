@@ -43,7 +43,10 @@ conditional effects of the unit test, lights and rotate, whose values are
 2 and 2, 5 and 3, and the searches of `BSPar-PSS.txt` over these
 structures, which find their optimal costs, 7 and 3, the cost
 partitionings of `intPSSMaxSCP` over the projections alone; the
-structures over a horizon refuse them.
+structures over a horizon refuse them. On the task with axioms of the unit
+test, derived, the same structures are over the primary variables, the
+derived facts of the preconditions and of the goal dropped, and give 2,
+and the searches of `BSPar-PSS.txt` find its optimal cost, 3.
 
 `BCfg-G2-B.txt` shrinks the graph of each group of `BCfg-G2.txt` to its
 coarsest bisimulation, with the same values, and `BCfg-S-P.txt` adds to

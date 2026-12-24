@@ -87,6 +87,18 @@ for i in "lights 2 5" "rotate 2 3"; do
   done
 done
 
+# the task with axioms of the unit test: a robot from p0 to p2 through p1,
+# by the door if it opens (a derived variable, true if the robot holds the
+# key) or sneaking if it is closed (a derived variable of the next layer,
+# true if the door does not open), the goal asking the door open (optimal
+# cost 3); the structures are over the position and the key, the derived
+# facts of the preconditions and of the goal dropped, and all give 2, the
+# moves from p0 to p2; the structures over a horizon refuse the task
+for c in S S-L G2 G2-L; do
+  run_test "$exe" -S "$par" -B "BCfg-$c.txt" -r 2 "${data}/derived.sas" \
+           < /dev/null
+done
+
 # PlanningSearchSolver, whose heuristic is the relaxation of each structure
 # above (by the :MILPSolver, by the Lagrangian dual, or by the potentials of
 # their dual solutions), must find the cost of the optimal plan with all of
@@ -110,6 +122,12 @@ for i in "lights 7" "rotate 3"; do
     run_test "$exe" -S BSPar-PSS.txt -B "BCfg-$c.txt" -r "$2" \
              "${data}/$1.sas" < /dev/null
   done
+done
+
+# the same searches on the task with axioms
+for c in S S-L G2 G2-L; do
+  run_test "$exe" -S BSPar-PSS.txt -B "BCfg-$c.txt" -r 3 \
+           "${data}/derived.sas" < /dev/null
 done
 
 # the end - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
