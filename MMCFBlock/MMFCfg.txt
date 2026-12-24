@@ -1,0 +1,54 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - -  MMFCfg.txt - - - - - - - - - - - - - - - -
+#
+# A txt description of a ComputeConfig for the MMCFMaxMinSolver of a
+# MMCFBlock: the linear algorithm, each Linear Program solved by the Solver
+# of MMFLPBSCfg.txt
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+ComputeConfig # exact type of the ComputeConfig object
+
+1  # f_diff == 0 ==> all non-provided parameters are set to the default value
+   # f_diff == 1 ==> all non-provided parameters are not changed
+
+2  # number of integer parameters
+
+# now all the integer parameters
+intLogVerb   0 # log verbosity: one line per Linear Program if positive
+intSearch    0 # 0 = linear, 1 = binary and linear, 2 = Newton
+
+1  # number of double parameters
+
+# now all the double parameters
+dblFreezeTol 1e-6 # a commodity is frozen if |dual| of its row is larger
+
+1  # number of string parameters
+
+# now all the string parameters
+strInnerBSC  MMFLPBSCfg.txt # BlockSolverConfig of the Linear Programs
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# end of ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - -  END MMFCfg.txt - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

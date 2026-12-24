@@ -34,7 +34,7 @@ intMPStbl        0 # stabilization: 0 = proximal, 1 = level,
                    # 2 = doubly stabilized
 intDoEasy        0 # do easy components for (some) LagBFunction
 intMaxIter   10000 # max number of iterations for each call
-intMaxThread     6 # MaxThread, max number of new tasks to spawn
+intMaxThread     6 # threads evaluating the components
 intLogVerb      16 # log verbosity of main Bundle algorithm
 intWZNorm        2 # which norm to use in the norm-based stopping condition
 intBPar1        20 # discard items when they have been useless for <this>
@@ -53,7 +53,7 @@ inttSPar1        0 # long-term t-strategy (0 = none, 4 = soft, 8 = hard,
                    # 12 = balancing)
 intMaxNrEvls     2 # maximum number of function evaluations at each iteration
                    # + 8 = check for duplicate linearizations
-intRstAlg        2 # parameter to handle the reset of the algorithm
+intRstAlg       10 # parameter to handle the reset of the algorithm
 
 15  # number of double parameters
 

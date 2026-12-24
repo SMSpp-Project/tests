@@ -53,12 +53,15 @@ import smspp.ucblock;
 
 #include <chrono>
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <filesystem>
 #include <iomanip>
 #include <iostream>
 #include <memory>
 #include <numeric>
+#include <random>
 #include <set>
 #include <sstream>
 #include <string>
@@ -71,6 +74,23 @@ using namespace std;
 using namespace SMSpp_di_unipi_it;
 
 using Index = unsigned int;
+
+/*--------------------------------------------------------------------------*/
+/// a path in the temporary directory of the system whose name ends with a
+/// random number drawn once per run, so that two runs at the same time do
+/// not write the same file
+
+static std::string tmp_path( const std::string & stem ,
+                             const std::string & ext )
+{
+ static const std::string tag = []() {
+  std::random_device rd;
+  std::mt19937_64 gen( ( std::uint64_t( rd() ) << 32 ) ^ rd() );
+  return( std::to_string( gen() ) );
+  }();
+ return( ( std::filesystem::temp_directory_path() /
+           ( stem + "_" + tag + ext ) ).string() );
+ }
 
 /*--------------------------------------------------------------------------*/
 /*------------------------ nc_copy_group_recursive -------------------------*/
@@ -261,6 +281,7 @@ static SolveResult solve_tssb_file( const std::string & file ,
  }
 
  cfg->clear();
+ cfg->apply( tssb );
  return res;
  }
 /*--------------------------------------------------------------------------*/
@@ -540,11 +561,10 @@ int main( int argc , char * argv[] )
   }
 
   // ---- build the N single-scenario reduced TSSB files -------------------
-  const std::string tmpl =
-   "/tmp/uc_inv_reduced_";   // + index + ".nc4"
   std::vector< std::string > files( N );
   for( Index i = 0 ; i < N ; ++i ) {
-   files[ i ] = tmpl + std::to_string( i ) + ".nc4";
+   files[ i ] = tmp_path( "uc_inv_reduced_" + std::to_string( i ) ,
+                          ".nc4" );
    write_reduced_tssb( instance_file , { dss->get_scenario( i ) } ,
                        { 1.0 } , files[ i ] );
   }
@@ -638,7 +658,7 @@ int main( int argc , char * argv[] )
    std::vector< std::vector< double > > red_scen = {
                                                 dss->get_scenario( m.pick ) };
    std::vector< double > red_weights = { 1.0 };
-   std::string red_file = "/tmp/redtime_" + m.name + ".nc";
+   std::string red_file = tmp_path( "redtime_" + m.name , ".nc" );
    write_reduced_tssb( instance_file , red_scen , red_weights , red_file );
 
    auto t_red = Clock::now();

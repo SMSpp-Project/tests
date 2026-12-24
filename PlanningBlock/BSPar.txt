@@ -1,0 +1,42 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - BSPar.txt - - - - - - - - - - - - - - - - -
+#
+# BlockSolverConfig for a PlanningBlock, registering the two Solver to be
+# cross-checked:
+#
+#   - :MILPSolver            the abstract representation of the whole tree
+#                            (MILPCfg.txt)
+#   - LagrangianDualSolver   the rows linking the MCFBlock of the state
+#                            variables and the AbstractBlock of the
+#                            operators relaxed, the Lagrangian dual solved
+#                            by a BundleSolver (LDCfg.txt)
+#
+# On the continuous relaxation of a structure the two solve the same problem,
+# since the sub-Block have the integrality property; on the integer problem
+# the Lagrangian dual is a relaxation, which the battery declares (-R ,r).
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one
+
+2  # number of (the names of) Solver in this BlockSolverConfig
+
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+GRBMILPSolver         # name of 1st Solver
+#CPXMILPSolver        #   (uncomment the available backend)
+#SCIPMILPSolver
+#HiGHSMILPSolver
+LagrangianDualSolver  # name of 2nd Solver
+
+2  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+*MILPCfg.txt          # ComputeConfig of the :MILPSolver
+*LDCfg.txt            # ComputeConfig of the LagrangianDualSolver
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - END BSPar.txt - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

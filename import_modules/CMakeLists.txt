@@ -33,6 +33,8 @@ foreach (module
     endif ()
 endforeach ()
 
+smspp_copy_runtime(import_modules_test)
+
 add_test(NAME import_modules_test
          COMMAND import_modules_test)
 

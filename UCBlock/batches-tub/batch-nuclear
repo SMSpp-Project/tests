@@ -5,46 +5,114 @@
 #
 # runs the single-NuclearUnitBlock instances on the T + Perspective-Cuts
 # formulation (TUBCfg-T-PC.txt), solving each with the MILPSolver (1st /
-# reference) and the NuclearUnitExtDPSolver (2nd) of BSCfg-nuc.txt and
-# comparing the two. A NuclearUnitBlock is-a ThermalUnitBlock, so the same
-# tester drives it; the nuclear DP solver only differs in the
-# BlockSolverConfig of this directory.
+# reference), the NuclearUnitExtDPSolver (2nd), the NuclearUnitDPSolver,
+# serial (3rd), on 4 threads (4th) and by the bounds (5th), the
+# NuclearUnitExtDPSolver with the cost-to-go per label (6th), the
+# NuclearUnitDPSolver by the bounds in topological order (7th) and by the
+# best-first searches hda (8th), farm (9th) and kbfs (10th) on 4 threads, the
+# NuclearUnitExtDPSolver with no bound (11th), with the domination of the
+# states past the minimum up time only (12th) and with no cost-to-go (13th),
+# the NuclearUnitExtDPSolver (14th) and the NuclearUnitDPSolver by the
+# bounds (15th) with the domination within the error dblDomEps, the
+# NuclearUnitExtDPSolver within the same error that also cuts pieces (16th)
+# and within the absolute accuracy asked (17th), whose interval between the
+# lower bound and the value must contain the optimum, and the
+# NuclearUnitExtDPSolver with the bound of the completion from more than 3
+# on-states (18th) and within the larger of the relative and of the
+# absolute accuracy asked (19th), of BSCfg-nuc.txt and comparing them. A
+# NuclearUnitBlock is-a ThermalUnitBlock, so the same tester drives it;
+# the nuclear DP solvers only differ in the BlockSolverConfig of this
+# directory.
 #
 # Two sets of instances are run. The first one (singlebus-nuclear) has the
 # modulations of a single instant, i.e., the original model of the class. The
 # second one (nuclear/48, see UCBlock/tools/json2netCDF/gen-nuclear) has the
-# operating rules of nuclear units in eight families: l0 the original model,
-# e1 modulations of several instants at the full ramp, e2 + daily limits on
-# the modulations and the start-ups, e3 + deep decreases, e4 + the costs of
-# the downward steps and of the deep decreases, e5 + the stability that
-# follows a start-up (with the unit off at the beginning of the horizon, so
-# that a start-up is there to follow), e6 + the output split into three
-# bands, e7 the whole set of the rules on a load whose trough lies below the
-# minimum power, so that the unit has to shut down at night and start up
-# again and the rules that a start-up brings into play are exercised too;
-# each unit has spinning
-# reserves and reactive power, and is run in four regimes: energy only, a
-# rewarded spinning reserve (-s), a priced reactive power (-o) and a few
-# rounds of changes of the costs, plus a run with part of the modulation
-# variables fixed (-x). In CI only the first unit of the first seed of each
-# family is run.
+# operating rules of nuclear units in ten families: l0 the original model, e1
+# modulations of several instants at the full ramp, e2 + daily limits on the
+# modulations and the start-ups, e3 + deep decreases, e4 + the costs of the
+# downward steps and of the deep decreases, e5 + the stability that follows a
+# start-up (with the unit off at the beginning of the horizon, so that a
+# start-up is there to follow), e6 + the output split into three bands, e7 the
+# whole set of the rules on a load whose trough lies below the minimum power,
+# so that the unit has to shut down at night and start up again and the rules
+# that a start-up brings into play are exercised too, e8 e4 + a cost of each
+# downward modulation with the deep decreases counted once per modulation, e9
+# e7 + a limit on the start-ups of each week; to which the units of nuclear/96
+# with the values of EDF (x1) are added; each unit has spinning reserves and
+# reactive power, and is run in four regimes: energy only, a rewarded spinning
+# reserve (-s), a priced reactive power (-o) and a few rounds of changes of
+# the costs, plus a run with part of the modulation variables fixed (-x); the
+# costs, those of the rules included, are changed half of the times through
+# the abstract representation (-k 143), and the three costs of the rules in
+# turn; two more runs change, after the Solver are attached, what they have
+# seen then: the Variable m, d and delta of the rules fixed (to 0, m and d
+# also to 1) and freed again, the modulation ramps and the availability, the
+# maximum power, the initial power and the initial up/down time of the unit
+# (-k 112), and a negative cost of the downward steps, of the deep decreases
+# and of the starts of the downward modulations, through the Objective, whose
+# formulations have their terms also where the unit does not pay them (the
+# last one is given also there), together with the changes of the costs of
+# the rules (-k 264), the :MILPSolver staying the reference; a last run
+# makes all these changes, with those of the start-up and shut-down costs
+# of a unit given a shut-down cost (-d 100), three rounds at a time before
+# each solve (-k 1400 -b 2), so that their Modification reach the Solver
+# together; on the first unit of the first seed of each family the rounds
+# of -k 143 (and outside CI of -k 112) are also run with
+# BSCfg-nuc-copy.txt, which compares the :MILPSolver that follows them
+# with a copy of the unit solved from scratch at each solve.
+# Each run compares the formulations of NUBForm.txt with each other (the T
+# formulation with Perspective Cuts and its tight forms of the rules);
+# outside CI, each unit with the rules is also solved once with the compact
+# formulations of the rules of NUBForm-rules.txt, and the first unit of the
+# first seed of each family once with the flows on the label graph of
+# NUBForm-graph.txt, with the compact formulations through the rounds of
+# -k 1400 -b 2 and, as read and through those rounds, with the options of
+# the formulations of the rules of NUBForm-rules-opt.txt. Their MILP grows
+# with the labels: on the unit of e3, whose deep decreases multiply them, F5
+# has 28000 rows and 13000 columns, closed in about 4 minutes, and F6
+# 106000 rows and 49000 columns, whose continuous relaxation at the root
+# (a QP, by the quadratic cost, which the MILP solver only solves by the
+# dual simplex) is not solved in 15 minutes,
+# which held the battery for hours. The flows are therefore solved by the
+# Solver of BSCfg-nuc-lim.txt, whose :MILPSolver stops at 300 seconds, and a
+# copy that stops there passes if the interval between its bound and its value
+# contains the optimum of the reference and the values of the dynamic programs
+# on it, so that the battery ends in bounded time and checks the flows as far
+# as their MILP goes. In CI only the first unit of the first seed of each
+# family is run, and the changes after the Solver are attached (-k 112 and
+# -k 1400), whose solves take most of the time, only on the units of e9 and
+# of EDF, with fewer rounds.
 
 # shared CLI/run helpers - - - - - - - - - - - - - - - - - - - - - - - - - -
 source "$(dirname "$0")/../../batch_common.sh"
 
 DATADIR=../../UCBlock/data/nc4/1UC_Data/singlebus-nuclear
 RULESDIR=../../UCBlock/data/nc4/1UC_Data/nuclear/48
+EDFDIR=../../UCBlock/data/nc4/1UC_Data/nuclear/96
 
 TUDPS_test=${1:-./TUDPS_test}
 par=BSCfg-nuc.txt
 
 seed=0
 wchg=0      # just solve and compare the optimum (no cost perturbation here)
-# the formulations of the unit compared with each other: the T formulation
-# with Perspective Cuts and its tight forms of the operating rules, all of
-# them the same set of schedules [see NUBForm.txt]; in CI only the two ends
+# the formulations of the unit compared with each other, all of them the
+# same set of schedules [see NUBForm.txt]; in CI only the two ends; the
+# compact formulations of the rules apart, once per unit, and the flows on
+# their label graph once per family, being slower
 forms=NUBForm.txt
 [ -n "$CI" ] && forms=NUBForm-CI.txt
+rules=NUBForm-rules.txt
+opts=NUBForm-rules-opt.txt
+graph=NUBForm-graph.txt
+
+# every family of the instances is there, otherwise the battery fails: the
+# original model, the ten families of the rules (in CI the first unit of the
+# first seed of each) and the units of EDF
+need_files "${DATADIR}"/*/*.nc4
+for fam in l0 e1 e2 e3 e4 e5 e6 e7 e8 e9; do
+  need_files "${RULESDIR}/*_seed1_NUB0_${fam}.nc4"
+done
+need_files "${EDFDIR}/*_seed1_NUB0_x1.nc4"
 
 # the original model - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 for f in "${DATADIR}"/*/*.nc4; do
@@ -53,15 +121,10 @@ done
 
 # the operating rules - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 if [ -n "$CI" ]; then
-  files=$( ls "${RULESDIR}"/*_seed1_NUB0_*.nc4 2>/dev/null )
+  files=$( ls "${RULESDIR}"/*_seed1_NUB0_*.nc4 \
+              "${EDFDIR}"/*_seed1_NUB0_x1.nc4 )
 else
-  files=$( ls "${RULESDIR}"/*.nc4 2>/dev/null )
-fi
-
-if [ -z "$files" ]; then
-  echo "batch-nuclear: no instance in ${RULESDIR}, only the original model" \
-       "run" >&2
-  exit 0
+  files=$( ls "${RULESDIR}"/*.nc4 "${EDFDIR}"/*_x1.nc4 )
 fi
 
 for f in $files; do
@@ -72,7 +135,43 @@ for f in $files; do
    -o -0.01
   run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 0 -F "$forms" -n 0 \
    -x 7
-  run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 7 -F "$forms" -n 5
+  if [ -z "$CI" ]; then
+    run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 0 -F "$rules" -n 0
+    case "$f" in
+      *_seed1_NUB0_*)
+        run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 0 -F "$graph" \
+                 -n 0
+        run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 1400 \
+                 -F "$rules" -n 5 -b 2 -d 100
+        run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 0 -F "$opts" \
+                 -n 0
+        run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 1400 \
+                 -F "$opts" -n 5 -b 2 -d 100 ;;
+    esac
+  fi
+  run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 143 -F "$forms" -n 5
+  run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 264 -F "$forms" -n 5
+  case "$f" in
+    *_seed1_NUB0_*)
+      run_test "$TUDPS_test" "$f" -S BSCfg-nuc-copy.txt -e "$seed" -k 143 \
+               -F "$forms" -n 5
+      [ -z "$CI" ] &&
+       run_test "$TUDPS_test" "$f" -S BSCfg-nuc-copy.txt -e "$seed" -k 112 \
+                -F "$forms" -n 5 ;;
+  esac
+  if [ -z "$CI" ]; then
+    run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 112 -F "$forms" -n 5
+    run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 1400 -F "$forms" \
+     -n 5 -b 2 -d 100
+  else
+    case "$f" in
+      *_e9.nc4|*_x1.nc4)
+        run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 112 -F "$forms" \
+                 -n 2
+        run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k 1400 -F "$forms" \
+                 -n 3 -b 2 -d 100 ;;
+    esac
+  fi
 done
 
 # the end - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

@@ -1,0 +1,32 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - NUBForm-startup.txt - - - - - - - - - - - - - - -
+#
+# The formulations of the BlockConfig of a NuclearUnitBlock with start-up
+# tiers that batch-startup compares: the T formulation of the thermal
+# part with the matching variables and Perspective Cuts and with the
+# start-up type indicators (SUTypes), the default rows of the operating
+# rules, F2 of the rules on the T and on the SUSD formulation, whose
+# arcs pay the tiers, the 3bin formulation with the matching variables and
+# the default rows, and the pt formulation with the default rows and the
+# caps of the runs by the reach of the rules (RunReach).
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+SimpleConfiguration<std::vector<Configuration*>>  # exact type
+
+6  # number of formulations
+
+# now all the formulations - - - - - - - - - - - - - - - - - - - - - - - - -
+*TUBCfg-T-PC.txt        # 1st formulation: T-PC
+*TUBCfg-T-STI.txt       # 2nd formulation: T-STI
+*NUBCfg-T-F2.txt        # 3rd formulation: T, F2
+*NUBCfg-SUSD-F2-RC.txt  # 4th formulation: SUSD, F2, RC
+*TUBCfg-3bin.txt        # 5th formulation: 3bin
+*NUBCfg-pt-RC.txt       # 6th formulation: pt, RC
+
+# end of the formulations - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - END NUBForm-startup.txt - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

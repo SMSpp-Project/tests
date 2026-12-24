@@ -2,12 +2,12 @@
 # - - - - - - - - - - - - - - - NUBForm.txt - - - - - - - - - - - - - - - - -
 #
 # The formulations of the BlockConfig of a NuclearUnitBlock that
-# batch-nuclear compares: the T formulation of the thermal unit with
-# Perspective Cuts, and the same with the tight forms of the operating rules
-# [see NUBCfg-T-PC-*.txt]. They all describe the same set of schedules, hence
-# the unit is read once per formulation, each copy is solved by the same
-# BlockSolverConfig and the copies are compared with each other [see -F of
-# TUDPS_test].
+# batch-nuclear and batch-edf compare: the T formulation of the thermal unit
+# with Perspective Cuts, and the same with the tight forms of the operating
+# rules [see NUBCfg-T-PC-*.txt]. They all describe the same set of schedules,
+# hence the unit is read once per formulation, each copy is solved by the
+# same BlockSolverConfig and the copies are compared with each other [see -F
+# of TUDPS_test].
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

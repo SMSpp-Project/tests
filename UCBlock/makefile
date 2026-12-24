@@ -67,6 +67,11 @@ MOBJ =  $(BNDSLVOBJ) $(LgDSLVOBJ) $(BAXSLVOBJ) $(UCBckOBJ) $(SMS++OBJ) \
 # libraries
 MLIB =  $(SMS++LIB) $(BNDSLVLIB) $(LgDSLVLIB) $(BAXSLVLIB) $(UCBckLIB)
 
+# the objects of the modules as their shared libraries, with the classes
+# that wrap an external library in their plugins, as the makefile-c of a
+# module has them [see SMSppSOlib in lib/makefile-shared of SMS++]
+$(eval $(call SMSppSOlib,M))
+
 $(DIR)/$(NAME): $(MOBJ) $(DIR)/test.o
 	$(CC) -o $(DIR)/$(NAME) $^ $(MLIB) $(SW)
 
@@ -90,11 +95,16 @@ $(DIR)/test.o: $(DIR)/test.cpp $(MH)
 tudps: SW = $(SW_RELEASE)
 tudps: $(DIR)/TUDPS_test
 
-$(DIR)/TUDPS_test: $(MOBJ) $(DIR)/test_tudps.o
-	$(CC) -o $@ $(DIR)/test_tudps.o $(MOBJ) $(MLIB) $(SW)
+$(DIR)/TUDPS_test: $(MOBJ) $(DIR)/test_tudps.o $(DIR)/BlockCopySolver.o
+	$(CC) -o $@ $(DIR)/test_tudps.o $(DIR)/BlockCopySolver.o $(MOBJ) \
+	$(MLIB) $(SW)
 
 $(DIR)/test_tudps.o: $(DIR)/test_tudps.cpp $(MH)
 	$(CC) -c $(DIR)/test_tudps.cpp -o $@ $(MINC) $(SW)
+
+$(DIR)/BlockCopySolver.o: $(DIR)/BlockCopySolver.cpp \
+	$(DIR)/BlockCopySolver.h $(MH)
+	$(CC) -c $(DIR)/BlockCopySolver.cpp -o $@ $(MINC) $(SW)
 
 # the generator of the scenarios of this Block- - - - - - - - - - - - - - - -
 # it reads a unit commitment instance and writes both the scenario set and the
@@ -137,6 +147,6 @@ $(DIR)/fw_test.o: ../fw_test.cpp $(MH) $(FWSlvH)
 .PHONY: tudps fw
 
 clean::
-	rm -f $(DIR)/TUDPS_test $(DIR)/UCBlock_FW_test
+	rm -f $(DIR)/TUDPS_test $(DIR)/UCBlock_FW_test $(DIR)/BlockCopySolver.o
 
 ############################ End of makefile #################################

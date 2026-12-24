@@ -187,7 +187,12 @@ bool CrossCheckSolvers( void )
   [ &feasible , &bracket , pmax ]( Solver * s , std::size_t k )
   -> SolverReading {
    feasible[ k ] = 1;
-   bracket[ k ] = bool( dynamic_cast< RelaxationSolver * >( s ) );
+   // a :MILPSolver is a RelaxationSolver too, which with intRelaxIntVars 0
+   // solves the problem itself, hence it is an exact one
+   const auto relax = s->int_par_str2idx( "intRelaxIntVars" );
+   bracket[ k ] = dynamic_cast< RelaxationSolver * >( s ) &&
+                  ( ( relax == Inf< Solver::idx_type >() ) ||
+                    s->get_int_par( relax ) );
    auto r = read_bounds( s , k );
    if( bracket[ k ] && std::isfinite( r.eps ) )
     r.eps = std::max( r.eps , pmax / std::max( 1.0 ,
@@ -475,6 +480,9 @@ int main( int argc , char **argv )
 
  docopt_desc = "SMS++ BinaryKnapsackBlock test.\n";
  filename_optional = true;
+ // no BlockConfig is read here, so neither -B nor -F
+ override_short_opt( 'B' );
+ override_short_opt( 'F' );
  short_opts += "e:k:N:n:d:W:P:i:M:C:";
  const std::vector< option > my_opts = {
    { "seed"   , required_argument , nullptr , 'e' } ,

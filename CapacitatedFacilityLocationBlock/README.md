@@ -84,8 +84,8 @@ list.
 
 All this is possibly repeated a number of times in a loop where data of the
 CFLproblem (fixed and transportation costs, demands, capacities, facilities
-being open, closed or fixed-open, and the problem being splittable or not)
-are modified at random. Note that:
+being open, closed or fixed-open, the problem being splittable or not, and
+the maximum number of open facilities) are modified at random. Note that:
 
 * changing the problem type will not go well with the slope scaling heuristic,
   since that only works with the splittable version of the problem;
@@ -94,6 +94,13 @@ are modified at random. Note that:
   that should therefore be avoided if one wants to be sure that the optimal
   values of the continuous relaxation coincide: with the +512 bit of `wchg`
   the random changes never make a facility cost negative;
+
+* the MCF R3Block ignores the maximum number of open facilities, which the
+  +1024 bit of `wchg` changes: the bit is set in `batch-cuts`, `batch-ld`
+  and `batch-ben`, whose copy R3Block has the row of it as the original
+  Block has (bit 3 of `static_constraints` in their `BlockConfig`), with
+  the bounds of `batch-ld` compared up to 1e-4, since the bundle stops up
+  to some 1e-5 away from the continuous relaxation when the row binds;
 
 * Many `MCFSolver` are based on the algorithms of the rather old
   [MCFClass project](https://github.com/frangio68/Min-Cost-Flow-Class), that
@@ -108,8 +115,9 @@ are modified at random. Note that:
 
 The usage of the executable is the following:
 
-      ./CFL_test name -F formulations [-t typ] [-s niter] [-e seed] [-k wchg]
-                 [-n #rounds] [-m #chng] [-q %chng] [-T cmptol]
+      ./CFL_test name {-F formulations | -B blockcfg -S solvercfg} [-t typ]
+                 [-s niter] [-e seed] [-k wchg] [-n #rounds] [-m #chng]
+                 [-q %chng] [-T cmptol] [-v N]
       typ = [C], F, L, ignored if name ends in .nc4
       niter: how many Slope Scaling iterations [0]
       seed: seed of the random generator [1]
@@ -120,10 +128,13 @@ The usage of the executable is the following:
             7 = change problem type (split/unsplit)
             8 (+256) = change abstract representation
             9 (+512) = set eps & no negative design
+            10 (+1024) = maximum number of open facilities
       #rounds: number of changing rounds [40]
       #chng: average number of elements to change [10]
       %chng: probability of any single change [0.5]
       cmptol: relative tolerance of the comparison of the bounds [1e-5]
+      N: verbosity, also the intLogVerb of the Solver, which then log on
+         the standard output [0]
 
 The [batches](batches) folder collects all the batch scripts; each runs the
 test on a set of CFL instances taken from the `data/` folder of the
@@ -147,8 +158,7 @@ R3Block is the MCF flow relaxation (the default and `batch-mcf`) the `wchg`
 bitmask must include the +512 bit ("set eps & no negative design"), otherwise
 the natural-LP and MCF bounds diverge after a few modification rounds. Only
 the scenarios that currently pass are registered with `ctest` (see the
-`CMakeLists.txt` for the per-batch status); `batch-ldvscuts` is kept off,
-since the two bounds it compares are both valid but differ in general.
+`CMakeLists.txt` for the per-batch status).
 
 A makefile is also provided that builds the executable including the
 `LagrangianDualSolver` module, the `BundleSolver` module, the `MILPSolver`

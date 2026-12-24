@@ -42,7 +42,7 @@ ComputeConfig # exact type of the ComputeConfig object
 
 1  # f_diff == 1 ==> all non-provided parameters are not changed
 
-4  # number of integer parameters
+5  # number of integer parameters
 
 # now all the integer parameters
 intLogVerb      0 # log verbosity of the :MILPSolver
@@ -50,13 +50,20 @@ intRelaxIntVars 1 # the master is continuous
 intMaxThread    1 # one thread: the master is small and re-solved
                   # often, and a deterministic one makes the runs
                   # comparable
+# After intIPMFallback simplex iterations the barrier solves the master
+# instead: with large data the simplex of a QP may stall for millions of
+# iterations that the barrier does in a few dozen, and only with BarConvTol
+# well below its default 1e-8 are its multipliers precise enough for the
+# stopping test of the method.
+intIPMFallback  100000
 Method          1 # the dual simplex, not the barrier [see above]
 
-1  # number of double parameters
+2  # number of double parameters
 
 # now all the double parameters
 dblRelAcc       1e-10 # tighter than the accuracy the
                       # decomposition is held to
+BarConvTol      1e-12 # [see intIPMFallback]
 
 0  # number of string parameters
 

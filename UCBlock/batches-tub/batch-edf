@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+#
+# usage: batch-edf < exe file >
+#        < exe file > = path of the executable file, default ./TUDPS_test
+#
+# runs the test Blocks of the nuclear unit of EDF, each a NuclearUnitBlock of
+# 24 instants, on the formulations of NUBForm.txt, solving each with the
+# Solver of BSCfg-nuc.txt (the MILPSolver as the 1st / reference, then the
+# nuclear DP solvers), comparing them and checking the 1st against the
+# optimum of the instance (-r).
+#
+# The units come from the UCBlock files that EDF wrote to debug its nuclear
+# unit, a unit and a SlackUnitBlock each, solved by EDF on a price signal
+# lambda_t, with the expected output of the unit at each instant. Each
+# instance is the unit alone, with lambda_t added to its LinearTerm, so that
+# its optimum is the one of the call of EDF: ramp, ramp2 (the unit of ramp,
+# a NuclearUnitBlock in its file where ramp has a ThermalUnitBlock, hence the
+# same instance here) and mindown on lambda_t = 10, mindown2 and mindown_p2
+# (the unit of mindown) on 10 for the first 7 instants and -10 then, mod,
+# mod2 and mod3 on -10 for the first 16 instants and 10 then. The schedules
+# of the reference values are the expected outputs of EDF.
+
+# shared CLI/run helpers - - - - - - - - - - - - - - - - - - - - - - - - - -
+source "$(dirname "$0")/../../batch_common.sh"
+
+DATADIR=../../UCBlock/data/nc4/1UC_Data/edf
+
+TUDPS_test=${1:-./TUDPS_test}
+par=BSCfg-nuc.txt
+forms=NUBForm.txt
+
+# reference objective values dictionary - - - - - - - - - - - - - - - - - - -
+# each entry: [ filename ] = the optimum of the instance
+
+declare -A REF_OBJ
+
+REF_OBJ[edf_ramp.nc4]=184551
+REF_OBJ[edf_ramp2.nc4]=184551
+REF_OBJ[edf_mindown.nc4]=44579.5
+REF_OBJ[edf_mindown2.nc4]=-48784.25
+REF_OBJ[edf_mindown_p2.nc4]=-23243
+REF_OBJ[edf_mod.nc4]=-88442.4
+REF_OBJ[edf_mod2.nc4]=-88868.1
+REF_OBJ[edf_mod3.nc4]=-91306.2
+
+# every instance of the dictionary is there, otherwise the battery fails
+
+for base in "${!REF_OBJ[@]}"; do
+    need_files "${DATADIR}/${base}"
+done
+
+# run all the instances - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+for f in "${DATADIR}"/edf_*.nc4; do
+
+    base=$(basename "$f")
+
+    ref=${REF_OBJ[$base]}
+
+    if [ -z "$ref" ]; then
+      echo "No reference objective defined for file: $base"
+      exit 1
+    fi
+
+    run_test "$TUDPS_test" "$f" -S "$par" -F "$forms" -e 0 -k 0 -n 0 \
+             -r "$ref"
+
+done
+
+# the end - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

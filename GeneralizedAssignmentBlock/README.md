@@ -58,21 +58,24 @@ they answer is cross-checked:
   `BranchAndXSolver` leaves it out of the cross-check;
 
 - the same `BranchAndXSolver` keeping its tree across the calls of
-  `compute()` (`intReoptimize`), and by the work stealing of PBeFS on 4
-  workers, keeping its tree (`intPBeFSIncremental`) and from scratch;
+  `compute()` (`intReoptimize`), and by the work stealing scheme on 4
+  workers, keeping its tree (`intBnXIncremental`) and from scratch;
+
+- the same `BranchAndXSolver` whose heuristic starts the primal recovery
+  from the best assignment found so far (`intRecoveryStart` of
+  `PrimalProximalHeur`, `intStart` of the repair heuristic) and prices it
+  by the current multipliers, written as the duals of the assignment
+  constraints (`intRecoveryPrices`, `intPrices`), and solves the
+  restricted problem of the fixing penalties at the root only
+  (`intPenaltyRecoveryOnce`), in `InnerBSCfg-LD-rec.txt` and
+  `RepairBSCfg-imp.txt`;
 
 - the same `PrimalProximalHeur`, which after the Lagrangian dual also
   solves the restricted problem of the fixing penalties, the 40% of the
   binaries of smallest penalty at 1 kept free and the others fixed, by the
-  `:MILPSolver` of `PenRecBSCfg.txt` (`PPHCfg-pen.txt`);
-
-- the same `BranchAndXSolver`, whose heuristic at the nodes starts the
-  `RepairGeneralizedAssignmentSolver` of `RepairBSCfg-imp.txt` from the
-  best assignment found so far (`intRecoveryStart`, `intStart`), prices its
-  candidates by the multipliers written as the duals of the assignment
-  constraints (`intRecoveryPrices`, `intPrices`) and solves the restricted
-  problem of the penalties at the root only (`intPenaltyRecoveryOnce`)
-  (`BXCfg-rec.txt`, `InnerBSCfg-LD-rec.txt`).
+  `:MILPSolver` of `PenRecBSCfg.txt` (`PPHCfg-pen.txt`), and the same
+  keeping free the 20% of largest value in the convexified solution, ties
+  by penalty (`intPenaltyRecoveryOrder` 1), in `BSPar.txt`.
 
 The usage of the executable is the following:
 

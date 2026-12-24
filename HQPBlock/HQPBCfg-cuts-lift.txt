@@ -1,0 +1,25 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - HQPBCfg-cuts-lift.txt - - - - - - - - - - - - - -
+#
+# The BlockConfig of the HQPBlock of the formulation F2 of
+# HQPForms-conic.txt: that of HQPBCfg-cuts.txt with all the nonlinear hard
+# rows that can be lifted in the lifted formulation, one auxiliary column
+# for each term, the cuts of all the violated terms of a row at each
+# separation, the room of the linear row bounding the point of the cut
+# [see HQPBlock::generate_abstract_variables() and
+# HQPBlock::generate_dynamic_constraints()].
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+
+*HQPBCfg-cuts.txt +
+
+2  # the number of slots that change
+
+static_variables     SimpleConfiguration<int>  7
+dynamic_constraints  SimpleConfiguration<std::vector<double>>  3 1e-6 1 0
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - END HQPBCfg-cuts-lift.txt - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

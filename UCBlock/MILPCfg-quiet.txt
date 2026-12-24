@@ -1,24 +1,22 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - -  BXCfg-pbefs.txt  - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - MILPCfg-quiet.txt - - - - - - - - - - - - - - -
 #
-# The ComputeConfig of the BranchAndXSolver of BXCfg.txt whose tree is
-# explored depth-first by the branch-and-bound of PBeFS on 4 workers, by the
-# scheme that strPBeFSScheme names (stealing by default), each worker having
-# its own SFDCRBRelaxationSolver, which keeps the arcs closed by the
-# branchings to itself; BSPar-BX.txt names the scheme of each of its rows.
+# ComputeConfig of the :MILPSolver that the checks of test.cpp attach to a
+# UCBlock, or to one of its units, to solve it with its defaults: no output,
+# which is all it changes, so that it fits any Solver of the factory
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-*BXCfg.txt +
+ComputeConfig # exact type of the ComputeConfig object
 
-1  # f_diff == 1 ==> only the entries below are changed
+1  # f_diff == 0 ==> all non-provided parameters are set to the default value
+   # f_diff == 1 ==> all non-provided parameters are not changed
 
-2  # number of integer parameters
+1  # number of integer parameters
 
 # now all the integer parameters
-intTreeExplorer 1  # the branch-and-bound of PBeFS [see TreeExplorer]
-intMaxThread    4  # on 4 workers
+intLogVerb       0    # log verbosity of the MILPSolver
 
 0  # number of double parameters
 
@@ -46,8 +44,8 @@ intMaxThread    4  # on 4 workers
 # [none]
 
 # pointer to the "extra" Configuration
-* # [none]
+*  # [none]
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - - END BXCfg-pbefs.txt - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END MILPCfg-quiet.txt - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

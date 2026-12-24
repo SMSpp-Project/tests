@@ -1,0 +1,54 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - -  SDDPCfg.txt  - - - - - - - - - - - - - - - -
+#
+# The ComputeConfig of the ParallelSDDPSolver of SDDPSCfg.txt: one
+# simulation per pass, on one thread, and the stages solved by the Solver
+# of StageBSCfg.txt.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+ComputeConfig # exact type of the ComputeConfig object
+
+1  # f_diff == 1 ==> all non-provided parameters are not changed
+
+9  # number of integer parameters
+
+# now all the integer parameters
+intMaxIter             50 # maximum number of iterations
+intMaxThread            1 # one thread
+intLogVerb              1 # log verbosity
+intNStepConv            1 # frequency at which convergence is checked
+intPrintTime            0 # whether computational time is displayed
+intNbSimulCheckForConv  1 # simulations when checking convergence
+intNbSimulForward       1 # simulations in the forward pass
+intNbSimulBackward      1 # simulations in the backward pass
+intOutputFrequency      1
+
+1  # number of double parameters
+
+# now all the double parameters
+dblAccuracy  1e-6  # relative accuracy for declaring a solution optimal
+
+1  # number of string parameters
+
+# now all the string parameters
+strInnerBSC  StageBSCfg.txt  # BlockSolverConfig of the stages
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+
+*  # [none]: no extra Configuration
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - -  END SDDPCfg.txt  - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

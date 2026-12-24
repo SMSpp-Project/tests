@@ -675,9 +675,12 @@ int main( int argc , char ** argv )
 
  docopt_desc = "SMS++ SVMBlock test.\n";
  filename_optional = true;
- // -R is --reopt here, a flag, while the standard one takes a value: the
- // standard reading has to go, appending alone would not override it
+ // one BlockConfig at most, by -B: no -F
+ override_short_opt( 'F' );
+ // -R is --reopt here, a flag, and -E is the epsilon of the SVM: the
+ // standard readings, their long names and their help have to go
  override_short_opt( 'R' );
+ override_short_opt( 'E' );
  short_opts += "e:N:M:s:f:K:C:E:n:t:r:G:P:O:X:I:d:Y:gRbA";
  const std::vector< option > my_opts = {
    { "seed"     , required_argument , nullptr , 'e' } ,

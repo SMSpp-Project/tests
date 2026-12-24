@@ -13,9 +13,22 @@
 # reached by Modification of the HQPBlock of the previous step (-P). The
 # runs are those of the control horizon 3 (radial8_s*), whose files have no
 # stage structure, and two consecutive steps of the control horizon 10
-# (radial8_N010_s040 and s041), which have it, so that HQPStageSolver (the
-# 15th HQPSolver of BSPar.txt) solves these and is left out of the others;
-# the other instances with the stage structure, where the dense inner
+# (radial8_N010_s040 and s041), which have it, so that HQPStageSolver (the 15th
+# HQPSolver of BSPar.txt, the 18th with DAQP on levels 0 and 2, the 20th with
+# the residuals updated, the 21st with the warm start shifted, the 22nd with
+# each solve from scratch and the 23rd with the warm start repaired) solves
+# these and is left out of the others. Out of CI, the step radial8_N010_s086 is
+# also reached by Modification of the HQPBlock of the same step (-P with the
+# file itself), where each level starts from its own working set: the 15th and
+# the 21st must take fewer iterations than the 22nd (-I), which they do not if
+# the warm start is rejected (the rows active at the start, those of another
+# point, with the working set make a subproblem that is inconsistent); and from
+# radial8_N010_s085, whose working set some rows of the new step violate: the
+# 23rd, which adds them to it, must take fewer iterations than the 22nd.
+# So must it on radial8_N010_s041 reached from s040 (-I), where on some
+# levels the starting point is already the solution and the working set of
+# the previous step would move the warm start away from it, which is left.
+# The other instances with the stage structure, where the dense inner
 # Solvers take minutes per level, are left to the unit test of HQPBlock,
 # which solves them with HQPStageSolver alone.
 
@@ -46,11 +59,13 @@ fi
 for run in $runs; do
   prev=""
   prev_step=-2
+  iters=""
+  [ "${run}" = radial8_N010_s04 ] && iters="-I 23:22"
   for f in "${data}"/${run}*.nc4; do
     [ -e "${f}" ] || { echo "no instance ${run}* in ${data}"; exit 1; }
     step=$(( 10#$(basename "${f}" .nc4 | sed 's/.*_s//') ))
     if [ $(( prev_step + 1 )) -eq "${step}" ]; then
-      run_test "$exe" -S "$par" -P "${prev}" "${f}"
+      run_test "$exe" -S "$par" -P "${prev}" "${f}" ${iters}
     else
       run_test "$exe" -S "$par" "${f}"
     fi
@@ -58,5 +73,16 @@ for run in $runs; do
     prev_step=${step}
   done
 done
+
+# the same step from its own solution and from the previous one - - - - - - -
+
+if [ -z "$CI" ]; then
+  f="${data}/radial8_N010_s086.nc4"
+  [ -e "${f}" ] || { echo "no instance ${f}"; exit 1; }
+  run_test "$exe" -S "$par" -P "${f}" "${f}" -I 15:22,21:22
+  p="${data}/radial8_N010_s085.nc4"
+  [ -e "${p}" ] || { echo "no instance ${p}"; exit 1; }
+  run_test "$exe" -S "$par" -P "${p}" "${f}" -I 23:22
+fi
 
 # the end - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

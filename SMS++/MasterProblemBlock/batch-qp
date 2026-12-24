@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+#
+# usage: batch-qp < exe file > < par file > < log file >
+#        as those of batch, the < par file > MPBSolvers.txt by default
+#
+# The battery of batch on all the backends of MPBSolvers.txt, on a sweep
+# small enough for the CI (24 cases): the four stabilizations on the primal
+# and on the dual master problems of one component with short cuts (4
+# variables, 20 cuts), with and without lower bounds on the components (the
+# primal ones), with no box and with a box on all the variables, no linear
+# part, no vertical row, no master whose components start empty, 3 rounds;
+# the variables of batch can still be set, e.g., shapes="4:1:20 100:1:5"
+# for the long cuts too (48 cases).
+
+shapes=${shapes:-"4:1:20"} empties=${empties-""} \
+lbs=${lbs:-"0 1"} boxes=${boxes:-"0 2"} lins=${lins:-"0"} \
+verts=${verts:-"0"} iter=${iter:-3} \
+  exec bash "$(dirname "$0")/batch" "$@"

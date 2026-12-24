@@ -17,7 +17,7 @@
 
 # now all the integer parameters
 intMaxIter            10  # iterations of the heuristic itself
-intMaxThread           0  # threads the primal recovery spawns: none
+intMaxThread           1  # threads of the primal recovery: one
 
 2  # number of double parameters
 

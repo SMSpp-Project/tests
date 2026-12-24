@@ -1,13 +1,15 @@
 # test/MMCFBlock
 
-This directory hosts two testers for `MMCFBlock`, sharing the same instance
-data (retrieved / generated as described below):
+This directory hosts the testers of `MMCFBlock`, the first two sharing the
+same instance data (retrieved / generated as described below):
 
 - `MMCF_test`, which loads an instance in a `MMCFBlock`, solves it and
   cross-checks the result against the entirely different `MMCFCplex` solver;
 - `MMCFBlock_test`, which loads the same instance and cross-checks every
   `Solver` of its `BlockSolverConfig` (a `:MILPSolver` and a
-  `LagrangianDualSolver`) against each other.
+  `LagrangianDualSolver`) against each other;
+- `MMCFND_test`, for `MMCFNetworkDesignBlock`;
+- `MMCFMaxMin_test`, for the max-min fair rates of `MMCFMaxMinSolver`.
 
 ## `MMCF_test` (vs the `MMCFCplex` reference)
 
@@ -56,13 +58,18 @@ and `MCFBlock`, as well as for quite a lot of the mechanics of the
 "core" SMS++ library.
 
 This executable, given the filename and (optionally) filetype of one MMCF
-instance, reads it in a `MMCFBlock` and solves it with the two `Solver`
-specified by the `BlockSolverConfig` described by `BSPar.txt`, thought to be
-a `:MILPSolver` and a `LagrangianDualSolver`, comparing the results (and
+instance, reads it in a `MMCFBlock` with the `BlockConfig` of `-B` and solves
+it with the `Solver` of the `BlockSolverConfig` of `-S` (e.g. `BSPar.txt`, a
+`:MILPSolver` and a `LagrangianDualSolver`), comparing the results (and
 printing the running time).
 
-        ./MMCFBlock_test file_name [typ]
+        ./MMCFBlock_test file_name -B blockcfg -S solvercfg [-t typ]
+                         [-w wprnt] [-e epochs] [-E eps] [-v N]
         typ = s*, c, p, o, d, u, m (lower or uppercase)
+        wprnt: what to print to file, bit-wise: 1 duals, 2 primal,
+               4 time & objective value [0]
+        epochs: times the instance is re-solved, overriding the
+                intNTrainRounds of the inner Solver [1]
 
 Its batches are `batch`, `batch-c`, `batch-k`, `batch-m` and `batchML`, over
 the same `data/` set. Its makefile is `makefile-xcheck`. All of them but
@@ -82,6 +89,45 @@ to solve than the flow one.
 
 All the tests passing confirms that no regressions have been done for the
 tested modules, in particular for the used `Solver`.
+
+
+## `MMCFMaxMin_test` (max-min fair rates)
+
+A tester for `MMCFMaxMinSolver`: it reads an `MMCFBlock` out of a netCDF
+file, computes the max-min fair rates of its pairs of an origin and a
+destination with every `Solver` of the `BlockSolverConfig` of `-S` and
+compares them with the reference rates of `-a` (one per line, in the order
+of `MMCFMaxMinSolver::get_rates()`), up to the relative gap of `-g`; with
+`-w prefix` the rates of the i-th `Solver` are written to `prefix.i`:
+
+        ./MMCFMaxMin_test -S BSPar-MMF.txt -a rates [-g gap] [-w prefix] \
+                          instance.nc4
+
+Its batch is `batch-mmf`, its makefile `makefile-mmf`. `BSPar-MMF.txt` has
+nine `MMCFMaxMinSolver` (`MMFCfg.txt`): the linear and the binary and linear
+algorithm with the Linear Programs solved by HiGHS (`MMFLPBSCfg.txt`) and by
+Gurobi (`MMFLPBSCfg-GRB.txt`), the linear one with the barrier of Gurobi
+without crossover (`MMFLPBSCfg-GRB-bar.txt`) and with the Lagrangian
+decomposition of `MMFLDBSCfg.txt` (`LDCfg.txt` with the components down to
+the `MCFBlock`), and the linear one with HiGHS from scratch (`intScratch`,
+a new inner `Solver` for each Linear Program, which takes the same Linear
+Programs and more iterations), and the Newton method on the Lagrangian dual
+of the capacities (`intSearch` 2), with the slack copy solved by HiGHS and
+by the Lagrangian decomposition of `MMFLDBSCfg-cap.txt`, whose components
+are the uncapacitated `MCFBlock` of the commodities (`LPBSCfg-F.txt`) and
+whose master problem is solved by `BDMinQuadSolver`. The Solvers whose
+inner `Solver` is not in the build (those of Gurobi in a build without it)
+are skipped, those whose inner `Solver` needs one that is not (the last one
+in a build without `BDMinQuadSolver`) are left out with a warning, and
+each line gives the time of `compute()`. The instances in
+`data-mmf` are NCFlow topologies (`toy-network`,
+`toy-network-2`, `toy-network-3`, `b4-teavar`) with traffic matrices drawn
+by the generators of NCFlow, capacity 1000 on every arc, converted by
+`MMCFBlock/tools/ncflow2nc4.py` with a commodity per pair and (the `-o`
+ones) per origin; their `.rates` are those of the exact algorithm of Danna
+et al. in the code of Soroush (Namyar et al., NSDI 2024) with Gurobi, given
+all the simple paths of each pair, so that its path formulation is the arc
+formulation of `MMCFBlock`.
 
 
 ## The benchmark of the machine-learning driven bundle
@@ -125,7 +171,7 @@ for JLF) instead of netCDF.
 
 The two configurations that measure what the network is worth are
 `BSPar-ML-K.txt`, the bundle with the machine-learning component, and
-`BSPar-K.txt`, the same setup without it.
+`BSPar-K.txt`, whose last Solver is the same setup without it.
 
 
 ## Authors

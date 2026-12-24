@@ -178,6 +178,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <functional>
+#include <memory>
 #include <random>
 
 #include "common_utils.h"
@@ -255,6 +256,34 @@ static bool process_specific_arg( int opt )
   case( 'V' ): Str2Sthg( optarg , RelaxationViol ); return( true );
   default:                                         return( false );
   }
+ }
+
+/*--------------------------------------------------------------------------*/
+/// the Solver name of the factory, with the ComputeConfig of
+/// MILPCfg-quiet.txt, which only silences its log
+
+static Solver * quiet_Solver( const std::string & name )
+{
+ std::unique_ptr< Solver > slv( Solver::new_Solver( name ) );
+ std::unique_ptr< Configuration > c( Configuration::deserialize(
+                                                 "MILPCfg-quiet.txt" ) );
+ auto cc = dynamic_cast< ComputeConfig * >( c.get() );
+ if( ( ! slv ) || ( ! cc ) )
+  throw( std::logic_error( "quiet_Solver: no " + name + " or no "
+                           "MILPCfg-quiet.txt" ) );
+ slv->set_ComputeConfig( cc );
+ return( slv.release() );
+ }
+
+/*--------------------------------------------------------------------------*/
+/// unregisters from the Block b, and deletes, all the Solver registered to it
+
+static void detach_all( Block * b )
+{
+ const std::vector< Solver * > all( b->get_registered_solvers().begin() ,
+                                    b->get_registered_solvers().end() );
+ for( auto slv : all )
+  b->unregister_Solver( slv , true );
  }
 
 /*--------------------------------------------------------------------------*/
@@ -477,17 +506,10 @@ static UCBlock * load( const std::string & path )
 
 static void attach( UCBlock * uc , bool clear = false )
 {
- BlockSolverConfig bsc( 1 );
- bsc.add_ComputeConfig( std::string( solver_name ) , nullptr );
  if( clear )
-  bsc.clear();
- bsc.apply( uc );
- if( ! clear )
-  if( auto s = uc->get_registered_solvers().front() ) {
-   const auto par = s->int_par_str2idx( "intLogVerb" );
-   if( par < Inf< Solver::idx_type >() )
-    s->set_par( par , 0 );
-   }
+  detach_all( uc );
+ else
+  uc->register_Solver( quiet_Solver( solver_name ) );
  }
 
 /*--------------------------------------------------------------------------*/
@@ -773,8 +795,8 @@ static int test( void )
   * Lagrangian term of the right LagBFunction. The instance being continuous,
   * the Lagrangian dual is its optimum, 3150 with 0.25 copies of the unit,
   * whether it is replicated before the Solver is attached or after. The
-  * ComputeConfig of the LagrangianDualSolver LDCfg-tight.txt, which is the
-  * LDCfg.txt of the batches, next to which the test is run [see
+  * LagrangianDualSolver is that of BSCfg-LD-tight.txt, whose ComputeConfig
+  * LDCfg-tight.txt is the LDCfg.txt of the batches, next to which the test is run [see
   * CMakeLists.txt], with a tighter threshold on the residual: the one of the
   * batches stops the Bundle some 6% away from the optimum, at a value that
   * does not change with the copies, and the check would not see it. */
@@ -782,16 +804,14 @@ static int test( void )
   // the value of the Lagrangian dual of A2 with 0.25 copies of unit 1,
   // before the LagrangianDualSolver is attached or after
   const auto lagrangian = [ & ]( bool after ) {
-   auto cc = dynamic_cast< ComputeConfig * >(
-			       Configuration::deserialize( "LDCfg-tight.txt" ) );
-   if( ! cc )
+   auto bsc = dynamic_cast< BlockSolverConfig * >(
+			    Configuration::deserialize( "BSCfg-LD-tight.txt" ) );
+   if( ! bsc )
     return( std::numeric_limits< double >::quiet_NaN() );
    auto uc = load( ( dir / "A2.nc4" ).string() );
    if( ! after )
     uc->get_unit_block( 1 )->replicate( 0.25 , eNoMod , eNoMod );
-   BlockSolverConfig bsc( 1 );
-   bsc.add_ComputeConfig( "LagrangianDualSolver" , cc );
-   bsc.apply( uc );
+   bsc->apply( uc );
    if( after )
     uc->get_unit_block( 1 )->replicate( 0.25 , eModBlck , eModBlck );
    auto solver = uc->get_registered_solvers().front();
@@ -800,8 +820,9 @@ static int test( void )
                     ( status == Solver::kLowPrecision ) ) ?
                   solver->get_var_value() :
                   std::numeric_limits< double >::quiet_NaN();
-   bsc.clear();
-   bsc.apply( uc );
+   bsc->clear();
+   bsc->apply( uc );
+   delete bsc;
    delete uc;
    return( v );
    };
@@ -1153,7 +1174,7 @@ static std::vector< double > snapshot( UCBlock * uc )
 
  for( Index u = 0 ; u < uc->get_number_units() ; ++u ) {
   v.push_back( uc->get_unit_block( u )->get_objective_weight() );
-  v.push_back( uc->get_unit_block( u )->get_variable_weight() );
+  v.push_back( uc->get_unit_block( u )->get_constraints_weight() );
   auto obj = dynamic_cast< FRealObjective * >(
                                    uc->get_unit_block( u )->get_objective() );
   if( ! obj )
@@ -1199,17 +1220,10 @@ static std::vector< double > snapshot( UCBlock * uc )
 
 static void attach( Block * b , const std::vector< std::string > & names )
 {
- BlockSolverConfig bsc( names.size() );
- for( const auto & nm : names )
-  bsc.add_ComputeConfig( std::string( nm ) , nullptr );
  if( names.empty() )
-  bsc.clear();
- bsc.apply( b );
- for( auto slv : b->get_registered_solvers() ) {
-  auto par = slv->int_par_str2idx( "intLogVerb" );
-  if( par < Inf< Solver::idx_type >() )
-   slv->set_par( par , 0 );
-  }
+  detach_all( b );
+ for( const auto & nm : names )
+  b->register_Solver( quiet_Solver( nm ) );
  }
 
 /*--------------------------------------------------------------------------*/
@@ -1423,6 +1437,7 @@ static int test( void )
  check_dp( thermal , "ThermalUnitDPSolver" , "thermal, standard DP" );
  check_dp( thermal , "ThermalUnitExtDPSolver" , "thermal, extended DP" );
  check_dp( nuclear , "NuclearUnitExtDPSolver" , "nuclear, extended DP" );
+ check_dp( nuclear , "NuclearUnitDPSolver" , "nuclear, DP over the intervals" );
 
  std::filesystem::remove_all( dir );
 
@@ -1590,8 +1605,10 @@ static int test( void )
 
  std::cout << "solving with " << pollutant::solver_name << std::endl;
 
+ // a directory of its own, also when the test runs twice at once
  pollutant::dir = std::filesystem::temp_directory_path() /
-                  ( "UCBlock_thermal_test_" + std::to_string( getpid() ) );
+                  ( "UCBlock_thermal_test_" +
+                    std::to_string( std::random_device{}() ) );
  std::filesystem::create_directories( pollutant::dir );
  const auto path = write();
  const auto copy = ( pollutant::dir / "thermal-copy.nc4" ).string();

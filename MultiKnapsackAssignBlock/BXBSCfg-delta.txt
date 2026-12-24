@@ -3,7 +3,7 @@
 #
 # The BlockSolverConfig that the BranchAndXSolver of BXCfg-delta.txt
 # applies to the MultiKnapsackAssignBlock: that of BXBSCfg.txt, the
-# LagrangianDualRelaxationSolver with LDCfg.txt, with intDeltaCutOff.
+# LagrangianDualRelaxationSolver with LDRSCfg.txt, with intDeltaCutOff.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -20,7 +20,7 @@ LagrangianDualRelaxationSolver  # 1st: the relaxation
 1  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
-*LDCfg.txt +
+*LDRSCfg.txt +
 
 1  # f_diff == 1 ==> only the entries listed below are changed
 

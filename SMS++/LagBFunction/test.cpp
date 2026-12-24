@@ -366,6 +366,10 @@ int SizeEasy = 0;          // how an easy transportation problem is sized
 bool DetachNDO = false;    // if the Solver of NDOBlock are detached and
                            // re-attached to it before each compute()
 
+bool PreciseNDO = false;   // if a Solver of NDOBlock must reach the
+                           // accuracy, bracket the optimum with its bounds
+                           // and leave no rounding residue
+
 /* The last command line parameter, size, says how the inner Block of an easy
  * LagBFunction carries the size Variable that the dual master problem of
  * BundleSolver scales it with [see MasterProblemBlock::configure()]: in the
@@ -985,6 +989,46 @@ static bool NDO_improves_along_LP_ray( Solver * slvrLP )
 
 /*--------------------------------------------------------------------------*/
 
+/// the values that only a rounding can have made nonzero
+/** Counts (i) the Variable x of NDOBlock whose value is not 0 but within
+ * 1e-13 of it, i.e., a multiplier that the master problem put on its bound
+ * 0 and that the sum of the centre and the step has left at a rounding off
+ * it, and (ii) the Lagrangian costs that a LagBFunction has written in the
+ * Objective of its inner Block that are not 0 but below 1e-13 in absolute
+ * value, i.e., the residue of a cancellation. Neither is a value that the
+ * random data of the tester give. */
+
+static Index rounding_residues( void )
+{
+ const double tiny = 1e-13;
+ Index count = 0;
+ auto NDOx = NDOBlock->get_static_variable_v< ColVariable >( "x" );
+ for( Index i = 0 ; i < nvar ; ++i ) {
+  const double v = (*NDOx)[ i ].get_value();
+  if( ( v != 0 ) && ( std::abs( v ) <= tiny ) )
+   ++count;
+  }
+ for( Index b = 0 ; b < NDOBlock->get_number_nested_Blocks() ; ++b ) {
+  auto obj = dynamic_cast< FRealObjective * >(
+                      NDOBlock->get_nested_Block( b )->get_objective() );
+  auto lbf = obj ? dynamic_cast< LagBFunction * >( obj->get_function() )
+                 : nullptr;
+  if( ! lbf )
+   continue;
+  auto iobj = dynamic_cast< FRealObjective * >(
+                                  lbf->get_inner_block()->get_objective() );
+  auto ilf = iobj ? dynamic_cast< LinearFunction * >( iobj->get_function() )
+                  : nullptr;
+  if( ilf )
+   for( const auto & el : ilf->get_v_var() )
+    if( ( el.second != 0 ) && ( std::abs( el.second ) <= tiny ) )
+     ++count;
+  }
+ return( count );
+ }
+
+/*--------------------------------------------------------------------------*/
+
 static bool SolveEach( void )
 {
  // LPBlock with one Solver and NDOBlock with as many as its BlockSolverConfig
@@ -1060,12 +1104,28 @@ static bool SolveEach( void )
 
    std::string v = "KO";
 
+   /* With PreciseNDO the Solver of NDOBlock is asked for an exact answer: a
+    * kLowPrecision one is a KO, and so is an optimal one whose bounds leave
+    * out the value of the LP, i.e., whose declared gap is not a true one, or
+    * one that leaves a rounding residue in x or in a Lagrangian cost [see
+    * rounding_residues()]. */
+   const double tolB = 2e-7 * max( double( 1 ) , abs( foLP ) );
+   const bool false_gap = hsLP && ( rtrnNDO == Solver::kOK ) &&
+                          ( ( slvrNDO->get_lb() > foLP + tolB ) ||
+                            ( slvrNDO->get_ub() < foLP - tolB ) );
+   const Index residues = PreciseNDO ? rounding_residues() : 0;
+   if( residues )
+    cout << residues << " rounding residues" << endl;
+   const bool imprecise = PreciseNDO &&
+                          ( ( rtrnNDO == Solver::kLowPrecision ) ||
+                            false_gap || residues );
+
    const double gap = declared_gap( slvrLP , rtrnLP ) +
                       declared_gap( slvrNDO , rtrnNDO );
    const double tol = 2e-7 * max( double( 1 ) , abs( max( foLP , foNDO ) ) )
                       + gap;
 
-   if( hsLP && hsNDO && ( abs( foLP - foNDO ) <= tol ) )
+   if( hsLP && hsNDO && ( abs( foLP - foNDO ) <= tol ) && ( ! imprecise ) )
     v = ( gap > 0 ) ? "OK(f~)" : "OK(f)";
 
    if( ( v == "KO" ) && hsLP && ( rtrnNDO == Solver::kUnbounded ) ) {
@@ -1168,14 +1228,15 @@ int main( int argc , char **argv )
   "                                    variables, bit 8 delete variables)\n"
  #endif
   );
- short_opts += "N:f:t:d:z:X:";
+ short_opts += "N:f:t:d:z:X:P:";
  const std::vector< option > my_opts = {
    { "nvar" , required_argument , nullptr , 'N' } ,
    { "nf" , required_argument , nullptr , 'f' } ,
    { "nt" , required_argument , nullptr , 't' } ,
    { "dens" , required_argument , nullptr , 'd' } ,
    { "size" , required_argument , nullptr , 'z' } ,
-   { "detach" , required_argument , nullptr , 'X' } };
+   { "detach" , required_argument , nullptr , 'X' } ,
+   { "precise" , required_argument , nullptr , 'P' } };
  long_opts.insert( std::prev( long_opts.end() ) ,
                    my_opts.begin() , my_opts.end() );
  help +=
@@ -1190,6 +1251,10 @@ int main( int argc , char **argv )
   "                                  2 given [0]\n"
   "  -X, --detach <0|1>              if the Solver of NDOBlock are\n"
   "                                  detached and re-attached [0]\n"
+  "  -P, --precise <0|1>             if a Solver of NDOBlock must not\n"
+  "                                  answer kLowPrecision, its bounds\n"
+  "                                  bracket the optimum and it leaves\n"
+  "                                  no rounding residue [0]\n"
 ;
 
  // the instance is generated, so no input file is needed
@@ -1205,6 +1270,7 @@ int main( int argc , char **argv )
     case( 'd' ): Str2Sthg( optarg , dens ); return( true );
     case( 'z' ): Str2Sthg( optarg , SizeEasy ); return( true );
     case( 'X' ): Str2Sthg( optarg , DetachNDO ); return( true );
+    case( 'P' ): Str2Sthg( optarg , PreciseNDO ); return( true );
     default: return( false );
     }
    } );

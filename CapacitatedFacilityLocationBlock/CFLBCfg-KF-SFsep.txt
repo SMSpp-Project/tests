@@ -2,9 +2,10 @@
 # - - - - - - - - - - - - CFLBCfg-KF-SFsep.txt  - - - - - - - - - - - - - - -
 #
 # The BlockConfig of a CapacitatedFacilityLocationBlock in the knapsack
-# formulation with the group of the strong forcing constraints x_{ij} <= y_i
-# (static_constraints = 7), separated at most 375 at a time with violation
-# 1e-4 (dynamic_constraints); the copy of CFLBForm-cuts.txt.
+# formulation with the row of the maximum number of open facilities and the
+# group of the strong forcing constraints x_{ij} <= y_i (static_constraints
+# = 15), separated at most 375 at a time with violation 1e-4
+# (dynamic_constraints); the copy of CFLBForm-cuts.txt.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -16,11 +17,13 @@ BlockConfig # exact type of the ComputeConfig object
 2  # version of the BlockConfig format
 
 # the Configuration for the structure, i.e., the tree of sub-Block
-*  # [none]
+SimpleConfiguration<int>
+1  # 0 = none, 1 = one knapsack sub-Block per facility
 
 # static_constraints
 SimpleConfiguration<int>
-7  # bit 0 = demand, bit 1 = capacity, bit 2 = strong
+15 # bit 0 = demand, bit 1 = capacity, bit 2 = strong, bit 3 =
+   # maximum number of open facilities
 
 # dynamic_constraints
 SimpleConfiguration<std::pair<int,double>>

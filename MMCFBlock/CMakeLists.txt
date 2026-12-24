@@ -10,6 +10,7 @@ if (NOT hasParent)
     find_package(LagrangianDualSolver)
     find_package(MCFLemonSolver)
     find_package(MCFClassSolver)
+    find_package(BDMinQuadSolver)
 endif ()
 
 # the find module of the core [see SMSppModule.cmake of SMS++]
@@ -155,11 +156,10 @@ if (TARGET SMS++::MMCFBlock AND
         target_link_libraries(MMCF_test PRIVATE SMS++::BundleSolver)
     endif ()
 
-    # the ML batch asks for BundleSolverML by name, and the class is in the
-    # factory only if its library is linked [see BundleSolver/CMakeLists.txt]
-    if (TARGET SMS++::BundleSolverML)
-        target_link_libraries(MMCF_test PRIVATE SMS++::BundleSolverML)
-    endif ()
+    # the ML batch asks for BundleSolverML by name, which the factory loads
+    # where its library is a plugin, and which is linked where it is static
+    # [see smspp_link_modules() in SMSppModule.cmake of SMS++]
+    smspp_link_modules(MMCF_test BundleSolverML)
 
     if (TARGET SMS++::MILPSolver)
         target_link_libraries(MMCF_test PRIVATE SMS++::MILPSolver)
@@ -218,11 +218,10 @@ if (TARGET SMS++::MMCFBlock)
         target_link_libraries(MMCFBlock_test PRIVATE SMS++::MCFClassSolver)
     endif ()
 
-    # batchML asks for BundleSolverML by name, and the class is in the
-    # factory only if its library is linked [see BundleSolver/CMakeLists.txt]
-    if (TARGET SMS++::BundleSolverML)
-        target_link_libraries(MMCFBlock_test PRIVATE SMS++::BundleSolverML)
-    endif ()
+    # batchML asks for BundleSolverML by name, which the factory loads where
+    # its library is a plugin, and which is linked where it is static [see
+    # smspp_link_modules() in SMSppModule.cmake of SMS++]
+    smspp_link_modules(MMCFBlock_test BundleSolverML)
 
     smspp_install(MMCFBlock_test)
 
@@ -292,6 +291,40 @@ if (TARGET SMS++::MMCFBlock AND
              WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 endif ()
 
+# The fourth executable computes the max-min fair rates of small traffic
+# engineering instances (data-mmf) with the MMCFMaxMinSolver of BSPar-MMF.txt,
+# whose Linear Programs are solved by a :MILPSolver or by the Lagrangian
+# decompositions of MMFLDBSCfg.txt and MMFLDBSCfg-cap.txt, and compares them
+# with the rates computed by another code (the .rates of each instance).
+if (TARGET SMS++::MMCFBlock AND
+    TARGET SMS++::MILPSolver)
+
+    add_executable(MMCFMaxMin_test mmf_test.cpp ../common_utils.cpp)
+    target_include_directories(MMCFMaxMin_test PRIVATE ..)
+    target_link_libraries(MMCFMaxMin_test PRIVATE
+                          SMS++::MMCFBlock
+                          SMS++::MILPSolver)
+
+    # the Solver of the Lagrangian decompositions, which the tester leaves
+    # out when the build does not have them: the LagrangianDualSolver with
+    # its BundleSolver, the MCFSolver< MCFSimplex > of the components and the
+    # BDMinQuadSolver of the master problem of MMFLDBSCfg-cap.txt
+    foreach (_mod LagrangianDualSolver BundleSolver MCFClassSolver
+                  BDMinQuadSolver)
+        if (TARGET SMS++::${_mod})
+            target_link_libraries(MMCFMaxMin_test PRIVATE SMS++::${_mod})
+        endif ()
+    endforeach ()
+
+    smspp_install(MMCFMaxMin_test)
+
+    add_test(NAME MMCFMaxMin_test/batches/batch-mmf
+             COMMAND ${SMSpp_BASH}
+                     ${CMAKE_CURRENT_SOURCE_DIR}/batches/batch-mmf
+                     $<TARGET_FILE:MMCFMaxMin_test>
+             WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+endif ()
+
 # The benchmark of the machine-learning driven bundle on the instances of
 # this Block: the harness is the generic one (../ml_bench.cpp), which
 # reads whichever instance it is given, and this suite compiles into it
@@ -338,6 +371,20 @@ set(_batch MMCFBlock_test/batches/batch-c)
 if (TEST ${_batch})
     set_tests_properties(${_batch} PROPERTIES LABELS
         "${SMSPP_TEST_LABELS_MMCFBlock};MCFLemonSolver")
+endif ()
+
+# batch-mmf runs MCFClassSolver and BDMinQuadSolver too when the build has
+# them, which the map of the directory does not declare since the suite does
+# not need them
+set(_batch MMCFMaxMin_test/batches/batch-mmf)
+if (TEST ${_batch})
+    set(_labels "${SMSPP_TEST_LABELS_MMCFBlock}")
+    foreach (_mod MCFClassSolver BDMinQuadSolver)
+        if (TARGET SMS++::${_mod})
+            list(APPEND _labels ${_mod})
+        endif ()
+    endforeach ()
+    set_tests_properties(${_batch} PROPERTIES LABELS "${_labels}")
 endif ()
 
 # --------------------------------------------------------------------------- #

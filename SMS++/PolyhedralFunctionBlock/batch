@@ -41,6 +41,8 @@
 #   - sconf: the BlockSolverConfig of the NDOBlock, given to the tester with
 #            -S (default: none, i.e., NDOPar.txt) [see batch-kelley]
 #   - seeds: number of random seeds per configuration (default: 20)
+#   - flb:   if 1, every bound of the functions is finite, given to the
+#            tester with -G (default: none, i.e., 0) [see batch-kelley]
 #
 # Note: very small sizes (e.g. size=2) and very low densities (e.g.
 # dens=1.1) often produce LP-degenerate instances (unbounded /
@@ -89,11 +91,13 @@ for dual in $duals; do
             for (( seed = 0 ; seed < seeds ; seed++ )); do
 
               printf "[-e $seed -k $scaled_what -N $size -d $dens -f $nf "
-              printf "%s]: " "-n $cur_iter -m $nchg -q $pchg -V $vert"
+              printf "%s" "-n $cur_iter -m $nchg -q $pchg -V $vert"
+              printf "%s]: " "${flb:+ -G $flb}"
 
               "$PolyhedralFunctionBlock_test" $(verbose_opt) -e $seed -k $scaled_what \
                   -N $size -d $dens -f $nf -n $cur_iter -m $nchg \
-                  -q $pchg -V $vert ${sconf:+-S "$sconf"}
+                  -q $pchg -V $vert ${sconf:+-S "$sconf"} \
+                  ${flb:+-G "$flb"}
 
               retVal=$?
               cases=$(( cases + 1 ))

@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+#
+# usage: batch-mmf < exe file >
+#        < exe file > = path of the executable file, default ./MMCFMaxMin_test
+#
+# computes the max-min fair rates of the small traffic engineering instances
+# of data-mmf (NCFlow topologies and traffic matrices, uniform capacity 1000)
+# with every MMCFMaxMinSolver of BSPar-MMF.txt, and compares them with the
+# rates of the exact algorithm of Danna et al. in the code of Soroush, run
+# with all the simple paths of each pair (the .rates), up to 1e-5 relative
+# (the accuracy of the bundle of the Lagrangian decomposition); the -o
+# instances are the same with the pairs that share the origin aggregated in
+# one commodity
+
+# shared CLI/run helpers - - - - - - - - - - - - - - - - - - - - - - - - - -
+source "$(dirname "$0")/../../batch_common.sh"
+
+DATADIR=data-mmf
+
+MMCFMaxMin_test=${1:-./MMCFMaxMin_test}
+
+for what in ${DATADIR}/*.nc4; do
+  run_test "$MMCFMaxMin_test" "$what" -S BSPar-MMF.txt -a "${what%.nc4}.rates" \
+           -g 1e-5
+done
+
+# the end - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

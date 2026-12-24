@@ -1,12 +1,13 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - InnerBSCfg-LD-rec.txt - - - - - - - - - - - - - -
 #
-# BlockSolverConfig of the nodes of the BranchAndXSolver of BXCfg-rec.txt:
-# the LagrangianDualRelaxationSolver of LDRSCfg.txt, whose primal recovery
-# is the RepairGeneralizedAssignmentSolver of RepairBSCfg-imp.txt, started
-# from the best assignment found so far (intRecoveryStart) and priced by the
-# current multipliers (intRecoveryPrices), and which solves the restricted
-# problem of the penalties of PenRecBSCfg.txt only at the root
+# BlockSolverConfig of the nodes of the 12th Solver of BSPar.txt, a
+# BranchAndXSolver as that of BXCfg.txt: the LagrangianDualRelaxationSolver
+# of LDRSCfg.txt, whose primal recovery is the
+# RepairGeneralizedAssignmentSolver of RepairBSCfg-imp.txt, started from the
+# best assignment found so far (intRecoveryStart) and priced by the current
+# multipliers (intRecoveryPrices), and which solves the restricted problem
+# of the penalties of PenRecBSCfg.txt only at the root
 # (intPenaltyRecoveryOnce).
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

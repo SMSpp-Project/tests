@@ -1,33 +1,31 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - - - BXCfg-rec.txt - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - HQPCfg-one.txt  - - - - - - - - - - - - - - -
 #
-# ComputeConfig of the BranchAndXSolver of BXCfg.txt whose nodes are solved
-# by the LagrangianDualRelaxationSolver of InnerBSCfg-LD-rec.txt, the
-# heuristic of which starts the primal recovery from the best assignment
-# and prices it by the multipliers, and solves the restricted problem of the
-# penalties at the root only.
+# The ComputeConfig of the HQPSolver of HQPBSCfg.txt with a single inner
+# Solver for all the levels (intOneInner 1), each level starting from the
+# solution of the previous one: that of HQPCfg.txt but for this.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-*BXCfg.txt +
+*HQPCfg.txt +
 
 1  # f_diff == 1 ==> only the entries below are changed
 
-0  # number of integer parameters
+1  # number of integer parameters
 
 # now all the integer parameters
-# [none]
+intOneInner  1  # one inner Solver for all the levels
 
 0  # number of double parameters
 
 # now all the double parameters
 # [none]
 
-1  # number of string parameters
+0  # number of string parameters
 
 # now all the string parameters
-strNameOfBlockSolverConfigurationFile InnerBSCfg-LD-rec.txt
+# [none]
 
 0  # number of vector-of-int parameters
 
@@ -48,5 +46,5 @@ strNameOfBlockSolverConfigurationFile InnerBSCfg-LD-rec.txt
 *  # [none]
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - - END BXCfg-rec.txt - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - END HQPCfg-one.txt  - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

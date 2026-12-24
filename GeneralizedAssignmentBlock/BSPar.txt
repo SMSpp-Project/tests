@@ -1,8 +1,8 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - BSPar.txt - - - - - - - - - - - - - - - - -
 #
-# BlockSolverConfig for a GeneralizedAssignmentBlock, registering the
-# thirteen Solver to be cross-checked:
+# BlockSolverConfig for a GeneralizedAssignmentBlock, registering the fourteen
+# Solver to be cross-checked:
 #
 #   - :MILPSolver            the abstract representation of the whole tree
 #                            (MILPCfg.txt)
@@ -27,18 +27,23 @@
 #                            heuristic at each of them (BXCfg.txt)
 #   - BranchAndXSolver       the same, keeping its tree across the compute()
 #                            (intReoptimize), as -K re-solves
-#   - BranchAndXSolver       the same, the tree explored by PBeFS on 4
+#   - BranchAndXSolver       the same, the tree explored by a scheme on 4
 #                            workers by work stealing and kept
-#                            (intPBeFSIncremental)
-#   - BranchAndXSolver       the same by PBeFS, not kept
+#                            (intBnXIncremental)
+#   - BranchAndXSolver       the same by a scheme, not kept
+#   - BranchAndXSolver       the same as the first, the primal recovery of
+#                            its heuristic started from the best assignment
+#                            and priced by the multipliers
+#                            (InnerBSCfg-LD-rec.txt, RepairBSCfg-imp.txt),
+#                            and solving the restricted problem of the
+#                            penalties at the root only
 #   - PrimalProximalHeur     the heuristic of PPHCfg.txt, which also solves
 #                            the restricted problem of the fixing penalties
 #                            (PPHCfg-pen.txt)
-#   - BranchAndXSolver       the tree of BXCfg.txt, the heuristic at the
-#                            nodes starting the recovery from the best
-#                            assignment and pricing it by the multipliers,
-#                            the restricted problem of the penalties at the
-#                            root only (BXCfg-rec.txt)
+#   - PrimalProximalHeur     the same, the 20% of the binaries kept free
+#                            chosen by their value in the convexified
+#                            solution and then by penalty
+#                            (intPenaltyRecoveryOrder)
 #
 # The problem being an integer one, the Lagrangian dual is a relaxation of it
 # and the battery declares it so (-R ,r,r).
@@ -50,7 +55,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one
 
-13  # number of (the names of) Solver in this BlockSolverConfig
+14  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 GRBMILPSolver         # name of 1st Solver
@@ -67,10 +72,11 @@ BranchAndXSolver      # name of 8th Solver
 BranchAndXSolver      # name of 9th Solver
 BranchAndXSolver      # name of 10th Solver
 BranchAndXSolver      # name of 11th Solver
-PrimalProximalHeur    # name of 12th Solver
-BranchAndXSolver      # name of 13th Solver
+BranchAndXSolver      # name of 12th Solver
+PrimalProximalHeur    # name of 13th Solver
+PrimalProximalHeur    # name of 14th Solver
 
-13  # number of ComputeConfig in this BlockSolverConfig
+14  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 *MILPCfg.txt          # ComputeConfig of the :MILPSolver
@@ -126,7 +132,7 @@ intReoptimize   1
 # pointer to the "extra" Configuration
 *  # [none]
 
-# 10: the BranchAndXSolver by PBeFS, keeping its tree
+# 10: the BranchAndXSolver by a scheme, keeping its tree
 *BXCfg.txt +
 
 1  # f_diff == 1 ==> only the entries below are changed
@@ -134,7 +140,7 @@ intReoptimize   1
 3  # number of integer parameters
 
 # now all the integer parameters
-intPBeFSIncremental 1
+intBnXIncremental   1
 intTreeExplorer     1
 intMaxThread        4
 
@@ -146,7 +152,7 @@ intMaxThread        4
 1  # number of string parameters
 
 # now all the string parameters
-strPBeFSScheme stealing
+strBnXScheme stealing
 
 0  # number of vector-of-int parameters
 
@@ -166,7 +172,7 @@ strPBeFSScheme stealing
 # pointer to the "extra" Configuration
 *  # [none]
 
-# 11: the BranchAndXSolver by PBeFS, from scratch
+# 11: the BranchAndXSolver by a scheme, from scratch
 *BXCfg.txt +
 
 1  # f_diff == 1 ==> only the entries below are changed
@@ -185,7 +191,46 @@ intMaxThread    4
 1  # number of string parameters
 
 # now all the string parameters
-strPBeFSScheme stealing
+strBnXScheme stealing
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 12: the BranchAndXSolver whose heuristic starts the recovery from the best
+# assignment and prices it by the multipliers
+*BXCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+0  # number of integer parameters
+
+# now all the integer parameters
+# [none]
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strNameOfBlockSolverConfigurationFile InnerBSCfg-LD-rec.txt
 
 0  # number of vector-of-int parameters
 
@@ -207,9 +252,45 @@ strPBeFSScheme stealing
 
 *PPHCfg-pen.txt       # ComputeConfig of the PrimalProximalHeur with the
                       # restricted problem of the penalties
-*BXCfg-rec.txt        # ComputeConfig of the BranchAndXSolver whose
-                      # heuristic starts the recovery from the best
-                      # assignment
+
+# 14: the restricted problem of the penalties over the 20% of the binaries
+# of largest convexified value
+*PPHCfg-pen.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+1  # number of integer parameters
+
+# now all the integer parameters
+intPenaltyRecoveryOrder  1
+
+1  # number of double parameters
+
+# now all the double parameters
+dblPenaltyRecoveryFrac   0.2
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - END BSPar.txt - - - - - - - - - - - - - - - -

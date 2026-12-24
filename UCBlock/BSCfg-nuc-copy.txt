@@ -1,0 +1,44 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - BSCfg-nuc-copy.txt  - - - - - - - - - - - - - - -
+#
+# BlockSolverConfig that attaches to a single NuclearUnitBlock the
+# :MILPSolver of BSCfg-nuc.txt as the 1st (reference) Solver, which follows
+# the changes, and a BlockCopySolver as the 2nd one, which at each solve
+# writes the unit as it is then and solves the copy from scratch [see
+# BCSCfg-nuc.txt], so that TUDPS_test compares the reoptimization with a
+# unit that has seen no change. The data of a copy are those of the unit,
+# hence nonnegative costs of the rules: not for the negative ones of -k 256
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one
+
+2  # number of (the names of) Solver in this BlockSolverConfig
+
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+#CPXMILPSolver         # name of 1st Solver
+GRBMILPSolver          # name of 1st Solver
+#SCIPMILPSolver        # name of 1st Solver
+#HiGHSMILPSolver       # name of 1st Solver
+BlockCopySolver        # name of 2nd Solver
+
+2  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig
+# 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+*MILPCfg-NUB.txt
+
+# 2nd ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of BlockCopySolver, a copy solved from scratch
+
+*BCSCfg-nuc.txt
+
+# end of 2nd ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+# end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - END BSCfg-nuc-copy.txt  - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

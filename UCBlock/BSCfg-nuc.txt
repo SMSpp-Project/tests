@@ -1,11 +1,27 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - BSCfg-nuc.txt - - - - - - - - - - - - - - - -
 #
-# BlockSolverConfig that attaches, to a (single-TUB) NuclearUnitBlock,
-# a :MILPSolver as the 1st (reference) Solver and the EXT DP solver
-# (NuclearUnitExtDPSolver) as the 2nd Solver, so the batch compares the
-# nuclear ext DP against the MILP on the T+PC formulation (the DP is the 2nd
-# / "back" Solver).
+# BlockSolverConfig that attaches to a single NuclearUnitBlock the
+# :MILPSolver as the 1st (reference) Solver, NuclearUnitExtDPSolver as the
+# 2nd one and the DP over the on-intervals (NuclearUnitDPSolver) as the 3rd,
+# serial, the 4th, with its economic dispatches on 4 threads, and the 5th,
+# by the bounds of intBoundPrune, and NuclearUnitExtDPSolver again as the
+# 6th, which bounds its states also by the cost-to-go per label (intWCtg 2);
+# then NuclearUnitDPSolver by the bounds in topological order (7th) and by
+# the best-first searches hda (8th), farm (9th) and kbfs (10th) on 4
+# threads, and NuclearUnitExtDPSolver with no bound (11th), with the
+# domination of the states past the minimum up time only (12th) and with no
+# cost-to-go (13th), so that TUDPS_test compares the dynamic programs with
+# the MILP in the formulation of the BlockConfig of the unit (e.g., T with
+# Perspective Cuts); last, NuclearUnitExtDPSolver (14th) and
+# NuclearUnitDPSolver by the bounds (15th) with the domination within the
+# error dblDomEps, NuclearUnitExtDPSolver within the same error that also
+# replaces the value functions by majorants with fewer pieces (16th) and
+# within the error of the absolute accuracy asked (17th), whose interval
+# between get_lb() and the value must contain the optimum, and
+# NuclearUnitExtDPSolver with the bound of the completion from more than 3
+# on-states (18th), and within the larger of the relative and of the
+# absolute accuracy asked (19th), whose interval must contain the optimum
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -14,105 +30,141 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one
 
-2  # number of (the names of) Solver in this BlockSolverConfig
-# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
-#CPXMILPSolver                  # name of 1st Solver
-GRBMILPSolver                   # name of 1st Solver
-#SCIPMILPSolver                 # name of 1st Solver
-#HiGHSMILPSolver                # name of 1st Solver
-NuclearUnitExtDPSolver          # name of 2nd Solver
+19  # number of (the names of) Solver in this BlockSolverConfig
 
-2  # number of ComputeConfig in this BlockSolverConfig
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+#CPXMILPSolver         # name of 1st Solver
+GRBMILPSolver          # name of 1st Solver
+#SCIPMILPSolver        # name of 1st Solver
+#HiGHSMILPSolver       # name of 1st Solver
+NuclearUnitExtDPSolver # name of 2nd Solver
+NuclearUnitDPSolver    # name of 3rd Solver
+NuclearUnitDPSolver    # name of 4th Solver
+NuclearUnitDPSolver    # name of 5th Solver
+NuclearUnitExtDPSolver # name of 6th Solver
+NuclearUnitDPSolver    # name of 7th Solver
+NuclearUnitDPSolver    # name of 8th Solver
+NuclearUnitDPSolver    # name of 9th Solver
+NuclearUnitDPSolver    # name of 10th Solver
+NuclearUnitExtDPSolver # name of 11th Solver
+NuclearUnitExtDPSolver # name of 12th Solver
+NuclearUnitExtDPSolver # name of 13th Solver
+NuclearUnitExtDPSolver # name of 14th Solver
+NuclearUnitDPSolver    # name of 15th Solver
+NuclearUnitExtDPSolver # name of 16th Solver
+NuclearUnitExtDPSolver # name of 17th Solver
+NuclearUnitExtDPSolver # name of 18th Solver
+NuclearUnitExtDPSolver # name of 19th Solver
+
+19  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig
 # 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# this is the ComputeConfig of GRBMILPSolver
-
-ComputeConfig # exact type of the ComputeConfig object
-
-1  # f_diff == 0 ==> all non-provided parameters are set to the default value
-   # f_diff == 1 ==> all non-provided parameters are not changed
-
-3  # number of integer parameters
-
-# now all the integer parameters
-intLogVerb      0 # log verbosity of the MILPSolver
-intRelaxIntVars 0 # nonzero if the continuous relaxation is solved
-intCutSepPar    7 # separate user cuts + lazy constraints (needed by P/C)
-
-0  # number of double parameters
-
-# now all the double parameters
-# [none]
-
-## All specific HiGHS parameter
-#primal_feasibility_tolerance 1e-9
-
-0  # number of string parameters
-
-# now all the string parameters
-#strOutputFile  1tub.lp
-
-0  # number of vector-of-int parameters
-
-# now all the vector-of-int parameters
-# [none]
-
-0  # number of vector-of-double parameters
-
-# now all the vector-of-double parameters
-# [none]
-
-0  # number of vector-of-string parameters
-
-# now all the vector-of-string parameters
-# [none]
-
-# pointer to the "extra" Configuration
-*  # [none]
+*MILPCfg-NUB.txt
 
 # 2nd ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# this is the ComputeConfig of NuclearUnitExtDPSolver
+# NuclearUnitExtDPSolver has none
 
-ComputeConfig # exact type of the ComputeConfig object
-
-1  # f_diff == 0 ==> all non-provided parameters are set to the default value
-   # f_diff == 1 ==> all non-provided parameters are not changed
-
-0  # number of integer parameters
-
-# now all the integer parameters
-# [none]
-
-0  # number of double parameters
-
-# now all the double parameters
-# [none]
-
-0  # number of string parameters
-
-# now all the string parameters
-# [none]
-
-0  # number of vector-of-int parameters
-
-# now all the vector-of-int parameters
-# [none]
-
-0  # number of vector-of-double parameters
-
-# now all the vector-of-double parameters
-# [none]
-
-0  # number of vector-of-string parameters
-
-# now all the vector-of-string parameters
-# [none]
-
-# pointer to the "extra" Configuration
 *  # [none]
 
-# end of 2nd ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+# 3rd ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of NuclearUnitDPSolver, serial
+
+*NUDPCfg.txt
+
+# 4th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of NuclearUnitDPSolver, on 4 threads
+
+*NUDPCfg-par.txt
+
+# 5th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of NuclearUnitDPSolver, by the bounds
+
+*NUDPCfg-bnd.txt
+
+# 6th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of NuclearUnitExtDPSolver, by the cost-to-go per
+# label
+
+*NUEDPCfg-wctg2.txt
+
+# 7th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of NuclearUnitDPSolver, by the bounds in
+# topological order
+
+*NUDPCfg-b1.txt
+
+# 8th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of NuclearUnitDPSolver, by the bounds with the
+# hash distributed A* on 4 threads
+
+*NUDPCfg-hda.txt
+
+# 9th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of NuclearUnitDPSolver, by the bounds with a
+# master and its workers on 4 threads
+
+*NUDPCfg-farm.txt
+
+# 10th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of NuclearUnitDPSolver, by the bounds with the
+# K-best-first search on 4 threads
+
+*NUDPCfg-kbfs.txt
+
+# 11th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of NuclearUnitExtDPSolver, with no bound
+
+*NUEDPCfg-nobnd.txt
+
+# 12th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of NuclearUnitExtDPSolver, with the domination of
+# the states past the minimum up time only
+
+*NUEDPCfg-nodom.txt
+
+# 13th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of NuclearUnitExtDPSolver, with no cost-to-go
+
+*NUEDPCfg-wctg0.txt
+
+# 14th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of NuclearUnitExtDPSolver, with the domination
+# within dblDomEps
+
+*NUEDPCfg-eps.txt
+
+# 15th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of NuclearUnitDPSolver, by the bounds, with the
+# domination within dblDomEps
+
+*NUDPCfg-eps.txt
+
+# 16th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of NuclearUnitExtDPSolver, with the domination
+# within dblDomEps that also cuts pieces
+
+*NUEDPCfg-pieces.txt
+
+# 17th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of NuclearUnitExtDPSolver, with the domination
+# within the absolute accuracy asked
+
+*NUEDPCfg-acc.txt
+
+# 18th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of NuclearUnitExtDPSolver, with the bound of the
+# completion from more than 3 on-states
+
+*NUEDPCfg-cb.txt
+
+# 19th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of NuclearUnitExtDPSolver, with the domination
+# within the larger of the relative and of the absolute accuracy asked
+
+*NUEDPCfg-acc-rel.txt
+
+# end of 19th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - -
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

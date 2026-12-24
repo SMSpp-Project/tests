@@ -3,17 +3,18 @@
 /*--------------------------------------------------------------------------*/
 /** @file
  * Tester of the weights of a Block [see Block::set_objective_weight() and
- * Block::set_variable_weight()] in the :MILPSolver.
+ * Block::set_constraints_weight()] in the :MILPSolver.
  *
  * A random tree of AbstractBlock three levels deep (the root, nson Block
  * under it and nson Block under each of these) is built twice out of the
- * same data: once with a random weight on the Objective and one on the
- * Variable of each Block, the root comprised, and once, the "twin", with
+ * same data: once with a random weight on the Objective and a random
+ * constraints weight of each Block, the root comprised, and once, the
+ * "twin", with
  * no weight, with the coefficients and the constant of each Objective
  * already multiplied by the product of the weights of the Objective along
  * the path up to the root, the root excluded, and with the coefficient of a
  * ColVariable of a son in a row of its father already multiplied by the
- * weight of the Variable of the son.
+ * constraints weight of the son.
  * The Solver of the BlockSolverConfig are attached to both roots, and to
  * the first Block of the middle level of both trees, and each weighted Block
  * is checked against its twin: at the root the two have the same optimal
@@ -99,7 +100,7 @@ struct BlockData {
  int father;                  ///< index of the father, -1 for the root
  std::vector< int > sons;     ///< indices of the sons
  double weight;               ///< weight of its Objective (1 means not set)
- double vweight;              ///< weight of its Variable (1 means not set)
+ double cweight;              ///< its constraints weight (1 means not set)
  double path;                 ///< product of the weights up to the root,
                               ///< the root excluded
  std::vector< double > lb , ub;
@@ -158,7 +159,7 @@ static int add_data( int father , double path )
  auto & d = tdata.back();
  d.father = father;
  d.weight = weight();
- d.vweight = weight();
+ d.cweight = weight();
  d.path = ( father < 0 ) ? 1 : path * d.weight;
  for( Index i = 0 ; i < nvar ; ++i ) {
   d.lb.push_back( - 2 * dis( rg ) );
@@ -229,12 +230,12 @@ static std::vector< ColVariable > & x_of( AbstractBlock * b )
 
 /*--------------------------------------------------------------------------*/
 /// the factor of a ColVariable of the Block a in a row of the Block b: the
-/// weight of the Variable of a, a son of b, already in the coefficient of
+/// constraints weight of a, a son of b, already in the coefficient of
 /// the twin and seen by the Solver in the weighted tree
 
 static double factor( int a , int b , bool is_twin )
 {
- return( ( is_twin && ( a != b ) ) ? tdata[ a ].vweight : 1 );
+ return( ( is_twin && ( a != b ) ) ? tdata[ a ].cweight : 1 );
  }
 
 /*--------------------------------------------------------------------------*/
@@ -299,7 +300,7 @@ static void build( std::vector< AbstractBlock * > & tree , bool is_twin )
 
   if( ! is_twin ) {
    blk->set_objective_weight( d.weight );
-   blk->set_variable_weight( d.vweight );
+   blk->set_constraints_weight( d.cweight );
    }
   }
 
@@ -472,9 +473,9 @@ static void change( int b )
  if( ( wchg & 128 ) && ( d.father >= 0 ) &&
      ( dis( rg ) < round_opts.p_change ) ) {
   const double sv = weight();
-  say( "weight of the Variable" , 0 , sv );
-  W->set_variable_weight( sv );
-  d.vweight = sv;
+  say( "constraints weight" , 0 , sv );
+  W->set_constraints_weight( sv );
+  d.cweight = sv;
   auto & fd = tdata[ d.father ];
   for( Index r = 0 ; r < fd.rows.size() ; ++r )
    for( Index h = 0 ; h < fd.rows[ r ].var.size() ; ++h )
@@ -527,12 +528,12 @@ static bool check( AbstractBlock * W , AbstractBlock * T , double scale ,
  }
 
 /*--------------------------------------------------------------------------*/
-/// a Solver that applies the weights of the Variable [see
-/// Solver::handles_variable_weight()] but cannot handle a change of them
+/// a Solver that applies the constraints weights [see
+/// Solver::handles_constraints_weight()] but cannot handle a change of them
 
 class StaticWeights : public FakeSolver {
  public:
- [[nodiscard]] bool handles_variable_weight( void ) const override {
+ [[nodiscard]] bool handles_constraints_weight( void ) const override {
   return( true );
   }
  };
@@ -573,6 +574,9 @@ int main( int argc , char ** argv )
                     "the Solver attached,\n"
                     "                                    256 the "
                     "coefficients in a channel\n" );
+ // no BlockConfig is read here, so neither -B nor -F
+ override_short_opt( 'B' );
+ override_short_opt( 'F' );
  short_opts += "N:s:";
  const std::vector< option > my_opts = {
    { "nvar" , required_argument , nullptr , 'N' } ,
@@ -623,7 +627,7 @@ int main( int argc , char ** argv )
  catch( const std::logic_error & ) { refused = true; }
  bool AllPassed = refused &&
   ( wgt[ mid ]->get_objective_weight() == tdata[ mid ].weight ) &&
-  ( wgt[ mid ]->get_variable_weight() == tdata[ mid ].vweight );
+  ( wgt[ mid ]->get_constraints_weight() == tdata[ mid ].cweight );
  if( ! AllPassed )
   cout << "set_weight() not refused, or the weights changed, with a Solver "
           "that cannot handle it attached to an ancestor" << endl;

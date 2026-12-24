@@ -22,10 +22,14 @@ relative tolerance for the comparison is fixed at `1e-5`.
 
 The usage of the executable is the following:
 
-       ./TSSB_test TSSB-file [BSC-file ws ref]
-       BSC-file: BlockSolverConfig description [BSPar-2S.txt]
-       ws:       0 = LagrangianDualSolver, 1 = reserved [0]
-       ref:      reference objective value to compare against [none]
+       ./TSSB_test TSSB-file -S BSC-file [-B BC-file | -F formulations]
+                   [-w ws] [-r ref] [-b] [-E eps] [-R rel] [-v N]
+       BSC-file:     BlockSolverConfig description (e.g. BSPar-2S.txt)
+       BC-file:      BlockConfig of the inner Block [none]
+       formulations: list of BlockConfig, in place of -B
+       ws:           0 = LagrangianDualSolver, 1 = PrimalProximalHeur [0]
+       ref:          reference objective value to compare against [none]
+       -b:           solve the Benders form of the instance
 
 The inner Block cloned per scenario can be any SMS++ Block: the
 tester is problem-agnostic. The instances shipped under `batches/`
@@ -48,7 +52,7 @@ iterations and the times are printed. It is built only where
 `BendersDecompositionSolver` and `InvestmentBlock` are in the build,
 the rest of the suite running without them.
 
-The same tester also takes an instance written in its extensive form,
+`TSSB_test` with `-b` takes an instance written in its extensive form,
 i.e., with the design replicated in the scenarios and tied by the
 non-anticipativity `Constraint`: no file format carries the structure
 the Benders `Solver` asks for, since `AbstractBlock` only deserializes
@@ -61,12 +65,12 @@ comes out, a `:MILPSolver` reading it whole being the extensive form.
 
 The usage of the second executable is the following:
 
-       ./TSSB_BDS_test [TSSB-file] [-S BSC-file] [-B BC-file] [-r ref]
+       ./TSSB_BDS_test [TSSB-file]
        TSSB-file: instance to read [tssb_investment.nc4]
-       BSC-file:  BlockSolverConfig; naming one is what asks for the
-                  cross-check on the instance read from file
-       BC-file:   BlockConfig applied to the instance [none]
-       ref:       reference objective value to compare against [none]
+
+The configurations are fixed: `BDSSCfg.txt` for the extensive form,
+`BSPar-BDS.txt` for the generic Benders one, `BSPar-Inv.txt` and
+`IBOCfg.txt` for the ad hoc one.
 
 `batches/batch-bds` repeats the three-form comparison on instances of
 growing size, from 3 to 100 scenarios and from 24 to 96 time steps,
@@ -224,14 +228,24 @@ inner-Block module needed by the instances in `batches/` (currently
   `LagrangianDualSolver` (`LPBSCfg-LD.txt`) instead of a `:MILPSolver`.
   A component of the outer Lagrangian Dual is there an entire inner one,
   which is why every component is evaluated at each iteration
-  (`dblMinNrEvls=-1`). The third Solver is the recursive form
-  (`intRecursive=1`), which relaxes the linking constraints of the
-  scenarios and those of the units within them at once, its components
-  being the units of all the scenarios (`InnerBSCfg.txt`): the nested and
-  the recursive form give the same bound, which is stronger than that of
-  the continuous relaxation the `:MILPSolver` solves (`MILPCfg.txt`), so
-  that the latter is to be declared a relaxation (`-R r,,`). Its two
-  duals are the fragments `LDLDCfg.txt` and `LDrecCfg.txt`.
+  (`dblMinNrEvls=-1`), and which sets no target to the scenarios
+  (`intTrgtMng=0`: with the targets the dual of `TSSB_EC_CO_Test_TUB.nc4`
+  ends 2e-5 below the optimum). The third Solver is the same dual with a
+  `ParallelBundleSolver` as the outer bundle, on 4 threads. The fourth is
+  the recursive form (`intRecursive=1`, `LDrecCfg.txt`), which relaxes the
+  linking constraints of the scenarios and those of the units within them
+  at once, its components being the units of all the scenarios, weighted
+  by the probability of their scenario, and those that are linear
+  programs easy (`intDoEasy=7`: with them hard, on the energy communities
+  the bundle does not reach the accuracy in 30 minutes; their duals, which
+  a `BendersBFunction` reads, are written by the `BundleSolver` as
+  `GetInnerVarSolConfig.txt` asks, by `int_InnerS_WVarSCfg`). The three duals
+  give the same bound, which may be stronger than that of the continuous
+  relaxation the `:MILPSolver` solves (`MILPCfg.txt`), in which case the
+  latter is to be declared a relaxation (`-R r,,,`); on the energy
+  communities they are equal, and `batch-ec` runs the four Solver on
+  every instance. The duals are the fragments `LDLDCfg.txt` and
+  `LDrecCfg.txt`.
 - `BSPar-2S-LD-IP.txt` — a `:MILPSolver` on the integer problem
   (`MILPCfg-IP.txt`), the `PrimalProximalHeur` (`PPHCfg.txt`) and the
   recursive `LagrangianDualSolver` (`LDrecCfg.txt`), for a TSSB whose

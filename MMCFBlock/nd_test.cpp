@@ -142,6 +142,9 @@ bool process_specific_arg( int opt )
 int main( int argc , char ** argv )
 {
  docopt_desc = "SMS++ MMCFNetworkDesignBlock test.\n";
+ // the formulations are compared within -g: no -E, no -R
+ override_short_opt( 'E' );
+ override_short_opt( 'R' );
  short_opts += "t:r:e:g:";
  const std::vector< option > my_opts = {
    { "type"    , required_argument , nullptr , 't' } ,

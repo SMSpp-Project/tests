@@ -7,7 +7,7 @@
 # *MILPSolver (either to integer optimality or the continuous relaxation)
 # with the use of the strong forcing constraints, hence
 # - Natural configuration
-# - all (static) Constraint
+# - all (static) Constraint, the maximum number of open facilities included
 # - no dynamic Constraint active
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -24,7 +24,8 @@ BlockConfig # exact type of the ComputeConfig object
 
 # static_constraints
 SimpleConfiguration<int>
-7  # bit 0 = demand, bit 1 = capacity, bit 2 = strong: the Lagrangian
+15 # bit 0 = demand, bit 1 = capacity, bit 2 = strong, bit 3 = maximum
+   # number of open facilities: the Lagrangian
    # Dual of the knapsack relaxation is as strong as the continuous
    # relaxation *with* the strong linking constraints x_ij <= y_i, hence
    # these are what the bound is compared against

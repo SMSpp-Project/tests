@@ -18,7 +18,7 @@ ComputeConfig # exact type of the ComputeConfig object
 intPushCostToOwner     1 # whether sub-Block Objective are changed
 intDoEasy              0 # do easy components for (some) LagBFunction
 intMaxIter         10000 # max number of iterations for each call
-intMaxThread           1 # MaxThread, max number of new tasks to spawn
+intMaxThread           1 # threads evaluating the components
 intLogVerb             4 # log verbosity of main Bundle algorithm
 # which norm to use in the norm-based stopping condition
 intWZNorm              2

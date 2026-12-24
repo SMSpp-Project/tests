@@ -10,7 +10,10 @@
 #     with the HQPSolver of HQPBSCfg-quad.txt, whose inner Solvers take
 #     quadratic rows;
 #   - F1, the quadratic hard rows by cuts (HQPBCfg-cuts.txt), with those of
-#     HQPBSCfg-cuts.txt, whose inner Solvers separate them.
+#     HQPBSCfg-cuts.txt, whose inner Solvers separate them;
+#   - F2, the quadratic hard rows as rotated second-order cones
+#     (HQPBCfg-cone.txt), with those of HQPBSCfg-cone.txt, whose inner
+#     Solvers take cones.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -18,7 +21,7 @@
 
 SimpleConfiguration<std::vector<Configuration*>>  # exact type
 
-2  # number of formulations
+3  # number of formulations
 
 # now all the formulations - - - - - - - - - - - - - - - - - - - - - - - - -
 # F0: the quadratic hard rows with a QuadFunction
@@ -32,6 +35,12 @@ SimpleConfiguration<std::pair<Configuration*,Configuration*>>
 
 *HQPBCfg-cuts.txt   # its BlockConfig
 *HQPBSCfg-cuts.txt  # its BlockSolverConfig
+
+# F2: the quadratic hard rows as cones
+SimpleConfiguration<std::pair<Configuration*,Configuration*>>
+
+*HQPBCfg-cone.txt   # its BlockConfig
+*HQPBSCfg-cone.txt  # its BlockSolverConfig
 
 # end of the formulations - - - - - - - - - - - - - - - - - - - - - - - - - -
 

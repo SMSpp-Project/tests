@@ -24,6 +24,9 @@
 # --------------------------------------------------------------------------- #
 
 set(SMSPP_TEST_LABELS_BoxSolver                 "SMS++;MILPSolver")
+set(SMSPP_TEST_LABELS_ThinComputeInterface
+    "SMS++;BendersDecompositionSolver;BundleSolver;LagrangianDualSolver"
+    "MILPSolver")
 set(SMSPP_TEST_LABELS_LagBFunction
     "SMS++;BundleSolver;MILPSolver")
 set(SMSPP_TEST_LABELS_PolyhedralFunction
@@ -32,6 +35,7 @@ set(SMSPP_TEST_LABELS_PolyhedralFunctionBlock
     "SMS++;BundleSolver;MILPSolver")
 set(SMSPP_TEST_LABELS_MasterProblemBlock        "SMS++;MILPSolver")
 set(SMSPP_TEST_LABELS_QuadFunction              "SMS++;MILPSolver")
+set(SMSPP_TEST_LABELS_ConvexMIQP                "SMS++;MILPSolver")
 set(SMSPP_TEST_LABELS_ObjectiveWeight           "SMS++;MILPSolver")
 set(SMSPP_TEST_LABELS_compare_formulations      "SMS++")
 # the four testers posed on an AbstractBlock ask for modules beyond these two,
@@ -81,6 +85,9 @@ set(SMSPP_TEST_LABELS_GeneralizedAssignmentBlock
     "LagrangianDualSolver;GeneralizedAssignmentBlock;MILPSolver;SubGradSolver")
 set(SMSPP_TEST_LABELS_HQPBlock                  "HQPBlock;MILPSolver")
 set(SMSPP_TEST_LABELS_CSPBlock                  "CSPBlock")
+set(SMSPP_TEST_LABELS_PlanningBlock
+    "SMS++;MCFBlock;MCFClassSolver;BundleSolver;LagrangianDualSolver"
+    "PlanningBlock;MILPSolver")
 
 # Attach the labels of the current directory (keyed by its name) to every test
 # it registered, dynamic batch-file test names included, and tell ctest that

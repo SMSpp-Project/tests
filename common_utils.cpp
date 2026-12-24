@@ -296,8 +296,10 @@ std::vector< NamedSolver > named_solvers;
 /*--------------------------------------------------------------------------*/
 /* Whether the Solver that a Solver configured by @p cc needs are all in this
  * build: the inner Solver of a LagrangianDualSolver, those of the master of
- * a BundleSolver and those of the R3Block of an R3BSolver, recursively, the
- * name of those missing being appended to @p name. */
+ * a BundleSolver, those of a BranchAndXSolver, those of the R3Block of an
+ * R3BSolver and the inner Solver of strInnerBSC (of MMCFMaxMinSolver and
+ * HQPSolver), recursively, the name of those missing being appended to
+ * @p name. */
 
 static bool needs_there( const ComputeConfig * cc , std::string & name )
 {
@@ -328,8 +330,27 @@ static bool needs_there( const ComputeConfig * cc , std::string & name )
    there = false;
    }
 
-  // a BundleSolver needs the Solver of its master
-  if( pair.first == "strMPBSolverCfg" ) {
+  /* the inner Solver of strInnerBSC is the first of its BlockSolverConfig
+   * that is in the factory, and it needs what it needs; if none is there,
+   * the Solver says so by itself at compute() */
+  if( pair.first == "strInnerBSC" ) {
+   auto ic = Configuration::deserialize( pair.second );
+   if( auto ibsc = dynamic_cast< BlockSolverConfig * >( ic ) ) {
+    Block::Index i = 0;
+    while( ( i < ibsc->num_ComputeConfig() ) &&
+	   ( ! Solver::has_Solver( ibsc->get_SolverName( i ) ) ) )
+     ++i;
+    if( ( i < ibsc->num_ComputeConfig() ) &&
+	( ! needs_there( ibsc->get_SolverConfig( i ) , name ) ) )
+     there = false;
+    }
+   delete ic;
+   }
+
+  // a BundleSolver needs the Solver of its master, a BranchAndXSolver
+  // those of its nodes
+  if( ( pair.first == "strMPBSolverCfg" ) ||
+      ( pair.first == "strNameOfBlockSolverConfigurationFile" ) ) {
    auto mc = Configuration::deserialize( pair.second );
    if( auto mbsc = dynamic_cast< BlockSolverConfig * >( mc ) )
     bsc_there( mbsc );
@@ -1250,8 +1271,20 @@ bool SolveAll( Block * block ,
    return( false );
    }
 
-  // with -v 2, before solving, print what each Solver was actually given
+  // -v drives the log of the Solver [see apply_solver_verbosity()], and with
+  // -v 2, before solving, what each Solver was actually given is printed
+  apply_solver_verbosity( block );
   print_solver_parameters( block );
+
+  if( dryrun ) {  // -D: the configuration is checked, nothing is solved
+   std::cout << "dry run: " << M << " Solver attached, none computed"
+             << std::endl;
+   if( out_fo1 ) *out_fo1 = std::numeric_limits< double >::quiet_NaN();
+   if( out_hs1 ) *out_hs1 = false;
+   if( out_time1 ) *out_time1 = 0;
+   if( out_it1 ) *out_it1 = 0;
+   return( true );
+   }
 
   // solve every Solver, timing each, then read the feasible ones - - - - - - -
   std::vector< int >    status( M );
@@ -1534,12 +1567,12 @@ void print_tree_stats( [[maybe_unused]] Block * block ,
   if( ! bx )
    continue;
   const auto & r = bx->get_kept_tree_repair();
-  const bool pbefs = bx->get_int_par( BranchAndXSolver::intTreeExplorer );
-  const bool kept = bx->get_int_par( pbefs
-                                     ? BranchAndXSolver::intPBeFSIncremental
+  const bool scheme = bx->get_int_par( BranchAndXSolver::intTreeExplorer );
+  const bool kept = bx->get_int_par( scheme
+                                     ? BranchAndXSolver::intBnXIncremental
                                      : BranchAndXSolver::intReoptimize );
   std::cout << "  tree #" << k << ( kept ? " kept" : " scratch" )
-            << ( pbefs ? " PBeFS" : " own" )
+            << ( scheme ? " scheme" : " own" )
             << ": nodes " << bx->get_evaluated_nodes()
             << " leaves " << r.leaves << " seeds " << r.seeds
             << " excluded " << r.excluded
@@ -1919,9 +1952,12 @@ bool check_var_solutions( Block * block , double tol )
 
   if( std::abs( value - reported ) >
       tol * std::max( { 1.0 , std::abs( value ) , std::abs( reported ) } ) ) {
-   std::cerr << "Error: the solution of Solver " << h << " is worth "
-             << fmt_obj( value ) << ", but it reports "
-             << fmt_obj( reported ) << std::endl;
+   // a Solver of a relaxation not declared so by -R fails here, its value
+   // not being that of what it writes: hence the hint
+   std::cerr << "Error: the solution of Solver " << h << " ("
+             << slvr->classname() << ") is worth " << fmt_obj( value )
+             << ", but it reports " << fmt_obj( reported )
+             << " (if it solves a relaxation, -R must say so)" << std::endl;
    allok = false;
    }
   }
@@ -2290,6 +2326,19 @@ void override_short_opt( char opt )
   ++end;
 
  short_opts.erase( pos , end - pos );
+
+ // the standard long name and the lines of the help go with the letter, so
+ // that --help does not give it two meanings, and the long name does not
+ // land on the meaning of the test
+ std::erase_if( long_opts , [ opt ]( const option & o ) {
+   return( o.name && ( o.val == opt ) ); } );
+
+ const std::string head = std::string( "  -" ) + opt + ",";
+ if( auto first = help.find( head ) ; first != std::string::npos ) {
+  auto last = help.find( "\n  -" , first );
+  last = ( last == std::string::npos ) ? help.size() : last + 1;
+  help.erase( first , last - first );
+  }
  }
 
 /*--------------------------------------------------------------------------*/

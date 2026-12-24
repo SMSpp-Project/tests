@@ -1,0 +1,31 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - TUBForm-startup-3bin-T.txt  - - - - - - - - - - - - -
+#
+# The formulations of TUBForm-startup.txt that batch-startup compares on
+# the longer horizons, where the arcs of the pt, DP, SU, SD and SUSD
+# formulations are too many: 3bin and T with the matching variables, with
+# the start-up type indicators (SUTypes), with Perspective Cuts and with
+# both.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+SimpleConfiguration<std::vector<Configuration*>>  # exact type
+
+8  # number of formulations
+
+# now all the formulations - - - - - - - - - - - - - - - - - - - - - - - - -
+*TUBCfg-3bin.txt        # 1st formulation: 3bin
+*TUBCfg-T.txt           # 2nd formulation: T
+*TUBCfg-3bin-STI.txt    # 3rd formulation: 3bin-STI
+*TUBCfg-T-STI.txt       # 4th formulation: T-STI
+*TUBCfg-3bin-PC.txt     # 5th formulation: 3bin-PC
+*TUBCfg-T-PC.txt        # 6th formulation: T-PC
+*TUBCfg-3bin-PC-STI.txt # 7th formulation: 3bin-PC-STI
+*TUBCfg-T-PC-STI.txt    # 8th formulation: T-PC-STI
+
+# end of the formulations - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - END TUBForm-startup-3bin-T.txt  - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
