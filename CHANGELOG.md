@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `LagBFunction_test -P 1` (`--precise`) asks the Solver of NDOBlock for
+  an exact answer: `kLowPrecision` is a KO, and so is an optimal answer
+  whose bounds leave out the value of the LP; `batch-easy` runs with it the
+  level master with an easy component that is not scaled
+  (`NDOPar-Lvl-NoCopy.txt`, size 0), whose lambda is fixed to 1 and which
+  used to stop with `kLowPrecision` at `intMaxLevelNR`
+
 - `HQPBlock`: the nonlinear hard rows as cones, the formulations F2 of
   `HQPForms-quad.txt` and F8 of `HQPForms-conic.txt` (`HQPBCfg-cone.txt`),
   solved in `batch-qcqp` by MOSEK and Clarabel (`HQPBSCfg-cone.txt`), and
