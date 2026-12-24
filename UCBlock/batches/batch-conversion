@@ -2,7 +2,7 @@
 #
 # usage: batch-conversion < exe file > < par file > < log file >
 #        < exe file > = path of the executable file, default UCBlock_test
-#        < par file > = BlockSolverConfig file, default BSPar-DP.txt
+#        < par file > = BlockSolverConfig file, default BSPar-DP-CU.txt
 #        < log file > = name of log file, default no log
 #
 # runs the UCBlock instances with a ConversionUnitBlock, a unit with one
@@ -54,19 +54,26 @@
 #                 other links between two carriers units with outputs
 #                 (*_carriers), held to the same reference
 #
+# The BlockSolverConfig is BSPar-DP-CU.txt, i.e., BSPar-DP.txt with the
+# LagrangianDualSolver whose ConversionUnitBlock is solved by
+# ConversionUnitDPSolver and by ConversionUnitExtDPSolver, except on the
+# instances that these refuse (ramps, a continuous design), which have
+# BSPar-DP.txt [see PAR_OF].
+#
 # They take milliseconds, hence they all run in CI too.
 
 # shared CLI/run helpers - - - - - - - - - - - - - - - - - - - - - - - - - -
 source "$(dirname "$0")/../../batch_common.sh"
 
 DEFAULT_EXE=./UCBlock_test
-DEFAULT_PAR=BSPar-DP.txt
+DEFAULT_PAR=BSPar-DP-CU.txt
 # the LagrangianDualSolver here solves a relaxation of the problem, and with
 # the sub-problems solved exactly the bound it gives is the Lagrangian one,
 # which has a duality gap: it is declared as such, so that it is held to
 # solving its own problem exactly while of this one it only bounds the side
-# a relaxation bounds [see BSPar-DP.txt]
-REL="${REL:-,r,,r}"
+# a relaxation bounds [see BSPar-DP.txt], and so are the 5th and the 6th
+# Solver of BSPar-DP-CU.txt, the same with the dynamic programs
+REL="${REL:-,r,,r,r,r}"
 # the LagrangianDualRelaxationSolver of the BlockSolverConfig (the 4th
 # Solver) is a relaxation: its upper bound is the other side of the
 # relaxation, not of this problem, so it is declared one in REL, and only
@@ -148,14 +155,14 @@ REF_OBJ[chpy_3n_3g_1clmod_build_on_carriers.nc4]=3.573068182e+04
 
 declare -A REL_OF
 
-REL_OF[chpx_3n_3g_1clmod.nc4]=,r,r,r
-REL_OF[chpx_3n_3g_1clmod_build.nc4]=,r,r,r
-REL_OF[chpx_3n_3g_1clmodext.nc4]=,r,r,r
-REL_OF[chpy_3n_3g_1clmod_build_on.nc4]=,r,r,r
-REL_OF[chpx_3n_3g_1clmod_carriers.nc4]=,r,r,r
-REL_OF[chpx_3n_3g_1clmod_build_carriers.nc4]=,r,r,r
-REL_OF[chpx_3n_3g_1clmodext_carriers.nc4]=,r,r,r
-REL_OF[chpy_3n_3g_1clmod_build_on_carriers.nc4]=,r,r,r
+REL_OF[chpx_3n_3g_1clmod.nc4]=,r,r,r,r,r
+REL_OF[chpx_3n_3g_1clmod_build.nc4]=,r,r,r,r,r
+REL_OF[chpx_3n_3g_1clmodext.nc4]=,r,r,r,r,r
+REL_OF[chpy_3n_3g_1clmod_build_on.nc4]=,r,r,r,r,r
+REL_OF[chpx_3n_3g_1clmod_carriers.nc4]=,r,r,r,r,r
+REL_OF[chpx_3n_3g_1clmod_build_carriers.nc4]=,r,r,r,r,r
+REL_OF[chpx_3n_3g_1clmodext_carriers.nc4]=,r,r,r,r,r
+REL_OF[chpy_3n_3g_1clmod_build_on_carriers.nc4]=,r,r,r,r,r
 
 # The LagrangianDualSolver stops on me_bppol_carrier and on
 # me_bppol_unitcarrier with the norm of the aggregated subgradient below
@@ -173,6 +180,21 @@ declare -A EPS_OF
 EPS_OF[me_bppol_carrier.nc4]=,inf,,inf
 EPS_OF[me_bppol_unitcarrier.nc4]=,inf,,inf
 EPS_OF[chp_3n_3g_1cl_ramp_carriers.nc4]=,inf,,inf
+
+# The instances with ramps or a continuous design, which
+# ConversionUnitDPSolver and ConversionUnitExtDPSolver refuse with
+# std::logic_error (the unit test checks the refusals), have the four Solver
+# of BSPar-DP.txt.
+
+declare -A PAR_OF
+
+for base in chp_3n_3g_1cl_ramp chpx_3n_3g_1clext chpy_3n_3g_1clext_ramp \
+            chpy_3n_3g_1clext_ramp_on; do
+    for c in "" _carriers; do
+        PAR_OF[$base$c.nc4]=BSPar-DP.txt
+        REL_OF[$base$c.nc4]=,r,,r
+    done
+done
 
 # run all the instances - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
@@ -199,8 +221,12 @@ for what in ../../UCBlock/data/nc4/multi-energy/me_*.nc4 \
 
     rel=${REL_OF[$base]}
     eps=${EPS_OF[$base]}
+    p=$par
+    if [ "$par" = "$DEFAULT_PAR" ] && [ -n "${PAR_OF[$base]}" ]; then
+      p=${PAR_OF[$base]}
+    fi
 
-    run_test "$exe" "$what" -S "$par" -R "${rel:-$REL}" -E "${eps:-$EPS}" \
+    run_test "$exe" "$what" -S "$p" -R "${rel:-$REL}" -E "${eps:-$EPS}" \
              -F InnerBForm-DCN.txt -r "$ref"
 done
 

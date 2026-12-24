@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `UCBlock/batches/batch-conversion` runs `BSPar-DP-CU.txt`, i.e.,
+  `BSPar-DP.txt` with two more `LagrangianDualSolver` whose
+  `ConversionUnitBlock` is solved by `ConversionUnitDPSolver` and by
+  `ConversionUnitExtDPSolver` (`LDCfg-DP-CU.txt`, `LDCfg-DP-CUE.txt`,
+  `InnerBSCfg-DP-CU.txt`, `InnerBSCfg-DP-CUE.txt`, `CUBSCfg-DP.txt`,
+  `CUBSCfg-EDP.txt`), declared relaxations as the 2nd; the instances with
+  ramps or a continuous design, which the two refuse, keep `BSPar-DP.txt`
+
 - `LagBFunction_test -P 1` (`--precise`) asks the Solver of NDOBlock for
   an exact answer: `kLowPrecision` is a KO, and so is an optimal answer
   whose bounds leave out the value of the LP; `batch-easy` runs with it the
