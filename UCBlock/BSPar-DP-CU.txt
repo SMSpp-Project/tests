@@ -1,5 +1,5 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - - - -  BSPar-DP-CU.txt - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - BSPar-DP-CU.txt - - - - - - - - - - - - - - - -
 #
 # The BlockSolverConfig of BSPar-DP.txt with two more Solver, the
 # LagrangianDualSolver of the 2nd one whose ConversionUnitBlock is solved by
@@ -64,5 +64,5 @@ LagrangianDualSolver  # name of 6th Solver
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - - -  END BSPar-DP-CU.txt - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END BSPar-DP-CU.txt - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

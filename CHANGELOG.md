@@ -757,6 +757,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `UCBlock/batches/batch-conversion` holds the `LagrangianDualSolver` to
+  the default tolerances on `me_bppol_carrier`, `me_bppol_unitcarrier` and
+  `chp_3n_3g_1cl_ramp_carriers` too: with the `dblNZEps` 1e-8 of
+  `LDCfg-DPe.txt` they reach the Lagrangian dual (22350 and 67181.9) on
+  every formulation, and the note on the stop at 1e-2 is gone
+
 - `PolyhedralFunctionBlock`: the `ComputeConfig` of `MPBCfg-BDMQ.txt` is the
   fragment `BDMQCfg.txt`, with `dblRelAcc` 1e-10, and `MPBCfg-BDMQ-prox.txt`
   includes it with `dblRelAcc` 1e-6 for the proximal bundles of

@@ -164,22 +164,11 @@ REL_OF[chpx_3n_3g_1clmod_build_carriers.nc4]=,r,r,r,r,r
 REL_OF[chpx_3n_3g_1clmodext_carriers.nc4]=,r,r,r,r,r
 REL_OF[chpy_3n_3g_1clmod_build_on_carriers.nc4]=,r,r,r,r,r
 
-# The LagrangianDualSolver stops on me_bppol_carrier and on
-# me_bppol_unitcarrier with the norm of the aggregated subgradient below
-# dblNZEps (1e-2 in LDCfg-DPe.txt) and the gap not closed, at [ 21700.8 ,
-# 21718.5 ], while with dblNZEps = 1e-8 it finds 22350: its bound is right
-# but not tight, which is the stopping rule of the BundleSolver and not the
-# model (the two forms of the same case with one carrier reach 22350). The
-# same on chp_3n_3g_1cl_ramp_carriers, at [ 66327.6 , 66624.7 ], while the
-# Lagrangian dual is 67181.9 (the value of the 4th Solver, and of the
-# LagrangianDualSolver with dblNZEps = 1e-8 and on the network form). There
-# it is held to the side it bounds, as the 4th Solver is.
+# The tolerances of an instance, where they differ from EPS: none, the
+# LagrangianDualSolver reaching the Lagrangian dual on all of them with the
+# dblNZEps of LDCfg-DPe.txt (1e-8).
 
 declare -A EPS_OF
-
-EPS_OF[me_bppol_carrier.nc4]=,inf,,inf
-EPS_OF[me_bppol_unitcarrier.nc4]=,inf,,inf
-EPS_OF[chp_3n_3g_1cl_ramp_carriers.nc4]=,inf,,inf
 
 # The instances with ramps or a continuous design, which
 # ConversionUnitDPSolver and ConversionUnitExtDPSolver refuse with
