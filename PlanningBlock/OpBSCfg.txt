@@ -3,7 +3,8 @@
 #
 # BlockSolverConfig of the AbstractBlock of the operators of a
 # PlanningBlock, with the counts or the operators of each step, solved by
-# the :MILPSolver of MILPCfg.txt.
+# the :MILPSolver of MILPCfg.txt; also that of the linear program of the
+# separation of the pair rows (BCfg-S-P.txt).
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

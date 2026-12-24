@@ -21,8 +21,10 @@
 # leaves to decompose into. Last, the state equation with the labels
 # combined (BCfg-S-L.txt) and the optimal cost partitioning over the
 # interesting patterns of at most two variables, without and with the labels
-# (BCfg-G2.txt, BCfg-G2-L.txt), against their values: 4 and 5 on the
-# gripper, 3 on the line.
+# or the coarsest bisimulation (BCfg-G2.txt, BCfg-G2-L.txt, BCfg-G2-B.txt),
+# against their values: 4 and 5 on the gripper, 3 on the line; the state
+# equation with the pair rows separated until none is violated
+# (BCfg-S-P.txt, BSPar-P.txt) has the values of the pairs, 5 and 3.
 
 # run from the test directory so the tester reads its config files
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -48,19 +50,22 @@ done
 run_test "$exe" -S BSPar-Star.txt -B BCfg-Star.txt -r 7 "${data}/gripper.sas" \
          < /dev/null
 
-# the labels combined give the same value, with no time index and over the
-# interesting patterns of at most two variables, which on the gripper give a
-# stronger bound than the single variables
+# the labels combined and the bisimulation give the same value, with no time
+# index and over the interesting patterns of at most two variables, which on
+# the gripper give a stronger bound than the single variables, as the state
+# equation with the pair rows
 for i in "gripper 4 5" "line 3 3"; do
   set -- $i
   for c in S S-L; do
     run_test "$exe" -S "$par" -B "BCfg-$c.txt" -r "$2" "${data}/$1.sas" \
              < /dev/null
   done
-  for c in G2 G2-L; do
+  for c in G2 G2-L G2-B; do
     run_test "$exe" -S "$par" -B "BCfg-$c.txt" -r "$3" "${data}/$1.sas" \
              < /dev/null
   done
+  run_test "$exe" -S BSPar-P.txt -B BCfg-S-P.txt -r "$3" "${data}/$1.sas" \
+           < /dev/null
 done
 
 # PlanningSearchSolver, whose heuristic is the relaxation of each structure
@@ -69,7 +74,7 @@ done
 # them (BSPar-PSS.txt)
 for i in "gripper 7" "line 3"; do
   set -- $i
-  for c in S S-L G2 G2-L T-LP; do
+  for c in S S-L G2 G2-L G2-B T-LP; do
     run_test "$exe" -S BSPar-PSS.txt -B "BCfg-$c.txt" -r "$2" \
              "${data}/$1.sas" < /dev/null
   done

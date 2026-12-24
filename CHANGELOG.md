@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `batch` of the suite `PlanningBlock` also solves the optimal cost
+  partitioning over the interesting patterns of at most two variables with
+  the graphs shrunk to their coarsest bisimulation (`BCfg-G2-B.txt`), and
+  the state equation with the pair rows separated until none is violated
+  (`BCfg-S-P.txt`) by the `:MILPSolver` of `BSPar-P.txt`, whose
+  `MILPCfg-sep.txt` has `intRelaxIntVars` 2, against the values of the pairs
+
 - `MasterProblemBlock_test` takes `-a <r>`, a copy of the first master
   problem that recomputes the constants of the cuts exactly every `r`
   moves of the reference (`set_alpha_refresh()`), and `batch` gives it
