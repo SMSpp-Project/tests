@@ -1,14 +1,15 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - - BSPar-Shift.txt - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - BSPar-NoShift.txt - - - - - - - - - - - - - - -
 #
 # A txt description of a BlockSolverConfig for a Block to be solved by two
 # different Solver: a :MILPSolver and a LagrangianDualSolver using a
 # BundleSolver as the inner Solver, the same as BSPar.txt save for the
-# BundleSolver keeping the global lower bound through a change of the costs
-# of a sub-Block known in an interval (bit 3 of intRstAlg) rather than
-# dropping it. It is a BlockSolverConfig of its own, rather than one more
-# LagrangianDualSolver of BSPar.txt, since two LagrangianDualSolver cannot
-# share the sub-Block: each writes its Lagrangian costs in their Objective
+# BundleSolver dropping the global lower bound at a change of the costs of
+# a sub-Block known in an interval, rather than keeping it as by default
+# (bit 3 of intRstAlg off). It is a BlockSolverConfig of its own, rather
+# than one more LagrangianDualSolver of BSPar.txt, since two
+# LagrangianDualSolver cannot share the sub-Block: each writes its
+# Lagrangian costs in their Objective
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -33,8 +34,8 @@ LagrangianDualSolver            # name of 2nd Solver
 *LPCCfg.txt
 
 # 2nd ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# ComputeConfig of the LagrangianDualSolver, whose BundleSolver keeps the
-# global lower bound through a change of the costs of a sub-Block
+# ComputeConfig of the LagrangianDualSolver, whose BundleSolver drops the
+# global lower bound at a change of the costs of a sub-Block
 *LDSCfg.txt +
 
 1  # f_diff == 1 ==> only the entries below are changed
@@ -42,7 +43,7 @@ LagrangianDualSolver            # name of 2nd Solver
 1  # number of integer parameters
 
 # now all the integer parameters
-intRstAlg             10 # current point from the Variable, interval shift
+intRstAlg              2 # current point from the Variable, no interval
 
 0  # number of double parameters
 
@@ -79,5 +80,5 @@ intRstAlg             10 # current point from the Variable, interval shift
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - END BSPar-Shift.txt - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END BSPar-NoShift.txt - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

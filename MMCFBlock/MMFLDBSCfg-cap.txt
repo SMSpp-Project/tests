@@ -8,7 +8,7 @@
 # commodity, uncapacitated, solved by MCFSolver<MCFSimplex> (the arcs closed
 # to a commodity rule out MCFSolver<SPTree>), and whose master problem is
 # solved by BDMinQuadSolver; the bundle is kept across the Newton steps and
-# the levels (intRstAlg 2), and all the components are evaluated last at
+# the levels (intRstAlg 10), and all the components are evaluated last at
 # the multipliers it returns (intFrcLstSS 1), whose distances the
 # MMCFMaxMinSolver reads from their potentials
 #
@@ -43,7 +43,7 @@ int_LDSlv_iBCopy    0  # 1 if sub-Block must be R3B-copied
 intPushCostToOwner  0  # the value of intPushCostToOwner for the LagBF
 intRecursive        0  # the components are the MCFBlock
 intDoEasy           0  # no easy components
-intRstAlg           2  # the bundle kept across compute()
+intRstAlg          10  # the bundle kept across compute()
 intBPar2           50  # max bundle size per component
 intFrcLstSS         1  # all the components evaluated at the solution
 intMPPrimal         1  # the primal master problem, the only one that

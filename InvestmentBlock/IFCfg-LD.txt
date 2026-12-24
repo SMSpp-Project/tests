@@ -46,9 +46,10 @@
 # pointer to the "extra" Configuration
 SimpleConfiguration<std::map<std::string,Configuration*>>
 
-1  # the number of elements in the map
+2  # the number of elements in the map
 
 BlockSolverConfig  *BSCfg-LD.txt
+UnitBlockConfig    *UnitBCfg-LD.txt
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - END IFCfg-LD.txt  - - - - - - - - - - - - - -

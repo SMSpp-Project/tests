@@ -1,0 +1,18 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - UnitBCfg-GRB.txt  - - - - - - - - - - - - - - -
+#
+# The BlockConfig of UnitBCfg.txt with the copy of a unit solved by
+# GUROBI, as the inner Block of IFCfg-GRB.txt [see BSCfg-GRB.txt].
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*UnitBCfg.txt +
+
+1  # the number of slots that change
+
+extra  *BSCfg-GRB.txt
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END UnitBCfg-GRB.txt  - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
