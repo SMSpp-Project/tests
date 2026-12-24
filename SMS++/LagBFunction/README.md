@@ -223,8 +223,9 @@ The usage of the executable is the following:
        -X, --detach <0|1>  if the Solver of NDOBlock are detached and
                            re-attached before each compute() [0]
        -P, --precise <0|1> if a Solver of NDOBlock must not answer
-                           kLowPrecision, and its bounds bracket the
-                           optimum [0]
+                           kLowPrecision, its bounds bracket the
+                           optimum and no rounding residue is left in x
+                           or in a Lagrangian cost [0]
 
 Whether the `BundleSolver` treat the `LagBFunction` as easy components,
 and which of their dual values they keep, is `intDoEasy` in the

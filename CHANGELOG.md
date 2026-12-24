@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `LagBFunction_test -P 1` also asks for no rounding residue: a Variable x
+  of NDOBlock at a rounding off its bound 0, or a Lagrangian cost left of a
+  cancellation, below 1e-13 and not 0, is a KO; `batch` runs with it the
+  hard LagBFunction of `NDOPar-Hard.txt`, among which a multiplier that the
+  master problem put on its bound 0 used to come out as 2^-50
+
 - `LagBFunction_test -P 1` (`--precise`) asks the Solver of NDOBlock for
   an exact answer: `kLowPrecision` is a KO, and so is an optimal answer
   whose bounds leave out the value of the LP; `batch-easy` runs with it the
