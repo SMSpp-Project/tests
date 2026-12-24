@@ -1,7 +1,7 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - BSPar.txt - - - - - - - - - - - - - - - - -
 #
-# BlockSolverConfig for a MultiKnapsackAssignBlock, registering the eight
+# BlockSolverConfig for a MultiKnapsackAssignBlock, registering the nine
 # Solver to be cross-checked:
 #
 #   - :MILPSolver            the abstract representation of the whole tree
@@ -20,11 +20,12 @@
 #                            formulation of Lalonde, Cote and Gendron,
 #                            solved by a BundleSolver (R3BSCfg-srg.txt)
 #   - LagrangianDualSolver   the first one, the knapsack Solver reporting 4
-#                            solutions (LDCfg-ksol.txt) and stopping at the
-#                            cutoffs (LDCfg-cut.txt)
+#                            solutions (LDCfg-ksol.txt), stopping at the
+#                            cutoffs (LDCfg-cut.txt) and within the
+#                            accuracy asked (LDCfg-eps.txt)
 #
 # The problem being an integer one, the Lagrangian dual is a relaxation of it
-# and the battery declares it so (-R ,r,r,,,r,r,r), while each
+# and the battery declares it so (-R ,r,r,,,r,r,r,r), while each
 # Branch-and-Bound solves the problem itself.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -34,7 +35,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one
 
-8  # number of (the names of) Solver in this BlockSolverConfig
+9  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 GRBMILPSolver         # name of 1st Solver
@@ -48,8 +49,9 @@ BranchAndXSolver      # name of 5th Solver
 R3BSolver             # name of 6th Solver
 LagrangianDualSolver  # name of 7th Solver
 LagrangianDualSolver  # name of 8th Solver
+LagrangianDualSolver  # name of 9th Solver
 
-8  # number of ComputeConfig in this BlockSolverConfig
+9  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 *MILPCfg.txt          # ComputeConfig of the :MILPSolver
@@ -62,6 +64,7 @@ LagrangianDualSolver  # name of 8th Solver
 *R3BSCfg-srg.txt      # ComputeConfig of the R3BSolver
 *LDCfg-ksol.txt       # the LagrangianDualSolver, 4 solutions
 *LDCfg-cut.txt        # the same, the cutoffs
+*LDCfg-eps.txt        # the same, within the accuracy
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - END BSPar.txt - - - - - - - - - - - - - - - -

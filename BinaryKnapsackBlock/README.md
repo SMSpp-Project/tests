@@ -69,6 +69,10 @@ The batteries are in [batches](batches), one per family of instances:
   to complement it, and small instances re-solved many times, which keep
   landing in the corner cases a larger one hits rarely;
 
+- [batch](batches/batch) once more on [BSPar-reopt.txt](BSPar-reopt.txt),
+  which ctest runs as `batch-reopt`: the same sweep re-solved by the
+  `:Solver` that keep what they can of the previous solve;
+
 - [batch-pisinger](batches/batch-pisinger), the curated Pisinger classes, each
   a single `.csv` carrying the published optimum, where the cross-check is
   therefore also against a reference, and then on the steps of `-K` (2 in
