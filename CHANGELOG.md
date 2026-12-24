@@ -749,6 +749,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `PolyhedralFunctionBlock`: the `ComputeConfig` of `MPBCfg-BDMQ.txt` is the
+  fragment `BDMQCfg.txt`, with `dblRelAcc` 1e-10, and `MPBCfg-BDMQ-prox.txt`
+  includes it with `dblRelAcc` 1e-6 for the proximal bundles of
+  `MMFLDBSCfg-cap.txt` (`MMCFBlock`) and `BSPar-LD.txt` (`CSPBlock`): the
+  1e-10 the level method needs kept the proximal bundle of `batch-mmf` out
+  of time on `b4-b1`
+
 - `PolyhedralFunctionBlock`: `batch-kelley` runs the cutting-plane method
   of Kelley on instances whose functions all have a finite bound, which the
   new option `-G` (`--finite-lb`) of the tester and the variable `flb` of

@@ -36,7 +36,10 @@ problem is solved by the `:MILPSolver` of `MPBCfg.txt`, one whose primal
 master problem is solved by the `BDMinQuadSolver` of `MPBCfg-BDMQ.txt` and
 one whose primal master problem is solved by the `DAQPMILPSolver` of
 `MPBCfg-DAQP.txt`, each of the last two being left out when the build does
-not have the `Solver` of its master.
+not have the `Solver` of its master. The `ComputeConfig` of the
+`BDMinQuadSolver` is `BDMQCfg.txt`, with the `dblRelAcc` 1e-10 the level
+method needs; `MPBCfg-BDMQ-prox.txt` overrides it to 1e-6 for the proximal
+bundles of `MMCFBlock` and `CSPBlock`, as a `*file +`.
 
 After all this is done, LPBlock is solved with its `Solver`, which gives the
 reference, and NDOBlock with each of its `Solver`, and the results
