@@ -78,10 +78,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   every state and by lazy A* with the memo of the values of the relaxation
   (`intPSSLPMemo`), on one and two workers, and with the Lagrangian dual
 
-
-
-
-
 - `TUBForm-startup.txt` has 3bin and T with Perspective Cuts and the
   start-up type indicators (`TUBCfg-3bin-PC-STI.txt`,
   `TUBCfg-T-PC-STI.txt`, differential ones of `TUBCfg-3bin-PC.txt` and
