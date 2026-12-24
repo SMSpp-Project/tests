@@ -1,7 +1,7 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - BSPar.txt - - - - - - - - - - - - - - - - -
 #
-# BlockSolverConfig for a GeneralizedAssignmentBlock, registering the eleven
+# BlockSolverConfig for a GeneralizedAssignmentBlock, registering the twelve
 # Solver to be cross-checked:
 #
 #   - :MILPSolver            the abstract representation of the whole tree
@@ -31,6 +31,10 @@
 #                            workers by work stealing and kept
 #                            (intBnXIncremental)
 #   - BranchAndXSolver       the same by a scheme, not kept
+#   - BranchAndXSolver       the same as the first, the primal recovery of
+#                            its heuristic started from the best assignment
+#                            and priced by the multipliers
+#                            (InnerBSCfg-LD-rec.txt, RepairBSCfg-imp.txt)
 #
 # The problem being an integer one, the Lagrangian dual is a relaxation of it
 # and the battery declares it so (-R ,r,r).
@@ -42,7 +46,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one
 
-11  # number of (the names of) Solver in this BlockSolverConfig
+12  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 GRBMILPSolver         # name of 1st Solver
@@ -59,8 +63,9 @@ BranchAndXSolver      # name of 8th Solver
 BranchAndXSolver      # name of 9th Solver
 BranchAndXSolver      # name of 10th Solver
 BranchAndXSolver      # name of 11th Solver
+BranchAndXSolver      # name of 12th Solver
 
-11  # number of ComputeConfig in this BlockSolverConfig
+12  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 *MILPCfg.txt          # ComputeConfig of the :MILPSolver
@@ -124,7 +129,7 @@ intReoptimize   1
 3  # number of integer parameters
 
 # now all the integer parameters
-intBnXIncremental 1
+intBnXIncremental   1
 intTreeExplorer     1
 intMaxThread        4
 
@@ -176,6 +181,45 @@ intMaxThread    4
 
 # now all the string parameters
 strBnXScheme stealing
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 12: the BranchAndXSolver whose heuristic starts the recovery from the best
+# assignment and prices it by the multipliers
+*BXCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+0  # number of integer parameters
+
+# now all the integer parameters
+# [none]
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strNameOfBlockSolverConfigurationFile InnerBSCfg-LD-rec.txt
 
 0  # number of vector-of-int parameters
 

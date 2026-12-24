@@ -14,7 +14,9 @@
 # without and with the ejection chains and with the path relinking, the
 # PrimalProximalHeur with the repair heuristic as its primal recovery and
 # the BranchAndXSolver on the Lagrangian dual of its nodes, which is also
-# run keeping its tree, serial and by a scheme, and by a scheme from scratch.
+# run keeping its tree, serial and by a scheme, and by a scheme from scratch,
+# and with the primal recovery of its heuristic started from the best
+# assignment and priced by the multipliers.
 # Each instance is then changed by a sequence of random steps of -K, each
 # changing the capacity of one to three agents, and solved again by all;
 # the costs are not changed, since the repair heuristic reads them from the

@@ -17,6 +17,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`HQPBSCfg-trots-cone.txt`, `InnerBSCfg-mosek-trots-cone.txt`,
   `MOSEKCfg-trots-cone.txt`) and each level scaled by `intLevelScale 2`
 
+- the suite `GeneralizedAssignmentBlock` cross-checks also a
+  `BranchAndXSolver` whose heuristic starts the primal recovery from the
+  best assignment and prices it by the multipliers (`intRecoveryStart` and
+  `intRecoveryPrices` of `PrimalProximalHeur`, `intStart` and `intPrices`
+  of the repair heuristic, in `InnerBSCfg-LD-rec.txt` and
+  `RepairBSCfg-imp.txt`), as the 12th Solver of `BSPar.txt`
+
 - `MasterProblemBlock_test` takes `-a <r>`, a copy of the first master
   problem that recomputes the constants of the cuts exactly every `r`
   moves of the reference (`set_alpha_refresh()`), and `batch` gives it
