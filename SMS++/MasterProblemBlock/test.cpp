@@ -33,14 +33,16 @@
  * with the first one in the status, in the value of the master problem and
  * in the step d; the value is computed by the tester out of d and of its
  * data, which d is also checked to satisfy (the vertical rows, the box, the
- * level and the trust region). The trust region gives a linear master,
- * whose optimal d need not be unique: there only the value is compared;
- * the value of the level master is || d ||^2 / 2, which is off by about
- * | d | times the error on d: there only d is compared. A
- * master that the first Solver finds infeasible or unbounded (an empty
- * level set, in the primal or in the dual form) is matched by the same
- * status, or by kStopIter or an error of a Solver that cannot tell (e.g.,
- * HPIPMMILPSolver), which is reported as such.
+ * level and the trust region); the master of the first Solver is also
+ * checked to have the vertical rows of the data, in each component and in
+ * all [see MasterProblemBlock::get_vertical_count()]. The trust region
+ * gives a linear master, whose optimal d need not be unique: there only
+ * the value is compared; the value of the level master is || d ||^2 / 2,
+ * which is off by about | d | times the error on d: there only d is
+ * compared. A master that the first Solver finds infeasible or unbounded
+ * (an empty level set, in the primal or in the dual form) is matched by
+ * the same status, or by kStopIter or an error of a Solver that cannot
+ * tell (e.g., HPIPMMILPSolver), which is reported as such.
  * A Solver that throws std::invalid_argument on the master problem, i.e.,
  * that does not handle it, is reported as "n.a." and left out from then
  * on. Then, for a number of rounds, the master problems are changed in the
@@ -776,6 +778,31 @@ static bool quantities( MasterProblemBlock * mpb , Quantities & q )
  }
 
 /*--------------------------------------------------------------------------*/
+// the vertical rows of each component of the master are those of the data,
+// one by one [see MasterProblemBlock::get_vertical_count( int )] and in all
+
+static std::string check_vertical_count( const Master & m )
+{
+ std::vector< int > nv( ncmp , 0 );
+ for( const auto & c : cuts )
+  if( c.vert )
+   ++nv[ c.k ];
+ int tot = 0;
+ std::string why;
+ for( int k = 0 ; k < ncmp ; ++k ) {
+  tot += nv[ k ];
+  if( m.mpb->get_vertical_count( k ) != nv[ k ] )
+   why += ", " + std::to_string( m.mpb->get_vertical_count( k ) ) +
+          " vertical rows of component " + std::to_string( k ) +
+          " instead of " + std::to_string( nv[ k ] );
+  }
+ if( m.mpb->get_vertical_count() != tot )
+  why += ", " + std::to_string( m.mpb->get_vertical_count() ) +
+         " vertical rows instead of " + std::to_string( tot );
+ return( why );
+ }
+
+/*--------------------------------------------------------------------------*/
 // the identities of the proximal master with the step scale t~ of -p: d* =
 // - t~ z* and - v* = Sigma* + 2 D*_{t~}( z* ) under the quadratic
 // stabilizations, - v* = Sigma* + D*_t( z* ) under the trust region, and
@@ -930,6 +957,10 @@ static bool solve( const std::string & what )
      cout << " (" << why.substr( 1 ) << ")";
      same = false;
      }
+    }
+   if( const auto why = check_vertical_count( m ) ; ! why.empty() ) {
+    cout << " (" << why.substr( 2 ) << ")";
+    same = false;
     }
    if( ! same )
     verdict += " KO";
