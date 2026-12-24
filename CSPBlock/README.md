@@ -38,8 +38,11 @@ decomposition (one sub-`CSPBlock` per slot and the crossings in the father),
 and `BSPar-LD.txt` registers a `FlatZincCSPSolver`, which gives the
 optimum, and a `LagrangianDualSolver` with a `BundleSolver` (the
 `LDCfg.txt` of `SATBlock`, with the primal master problem solved by
-`BDMinQuadSolver`), whose sub-`CSPBlock` are solved by a `TableCSPSolver`
-(`SubBSCfg.txt`), declared by `-R` to give a lower bound on it. CTest runs
+`BDMinQuadSolver`, `LDCfg.txt`), whose sub-`CSPBlock` are solved by a
+`TableCSPSolver` (`SubBSCfg.txt`), declared by `-R` to give a lower bound
+on it, and the same `LagrangianDualSolver` on copies of the sub-`CSPBlock`
+(`int_LDSlv_iBCopy` 1, `LDCfg-copy.txt`), with the same bound. CTest runs
 it where `LagrangianDualSolver`, `BundleSolver` and `BDMinQuadSolver` are
 built; a master problem solved by Gurobi, for a comparison, is one more row
-of `BSPar-LD.txt` with `../SATBlock/MPBCfg.txt` as its `strMPBSolverCfg`.
+of `BSPar-LD.txt`, an override of `LDCfg.txt` with
+`../SATBlock/MPBCfg.txt` as its `strMPBSolverCfg`.

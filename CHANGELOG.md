@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `CSPBlock/BSPar-LD.txt` has a third row, the `LagrangianDualSolver` of
+  `LDCfg.txt` on copies of the sub-`CSPBlock` (`LDCfg-copy.txt`,
+  `int_LDSlv_iBCopy` 1), which `batch-structure` declares a relaxation as
+  the second; the ComputeConfig of the second is the fragment `LDCfg.txt`
+
 - `LagBFunction_test -P 1` (`--precise`) asks the Solver of NDOBlock for
   an exact answer: `kLowPrecision` is a KO, and so is an optimal answer
   whose bounds leave out the value of the LP; `batch-easy` runs with it the

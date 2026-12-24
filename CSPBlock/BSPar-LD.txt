@@ -9,10 +9,10 @@
 #                           of CSPBlock, within 30 seconds), which
 #                           sees the instance whatever the structure
 #   - LagrangianDualSolver  the Lagrangian decomposition, a lower bound,
-#                           which the battery declares with -R: the
-#                           ComputeConfig of SATBlock, whose sub-Block
-#                           here get SubBSCfg.txt, with the primal master
-#                           problem solved by BDMinQuadSolver
+#                           which the battery declares with -R [see
+#                           LDCfg.txt]
+#   - LagrangianDualSolver  the same on copies of the sub-Block, the same
+#                           bound [see LDCfg-copy.txt]
 #
 # The LagrangianDualSolver needs a structure: a CSPBlock without one has no
 # sub-Block to relax.
@@ -24,13 +24,14 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one: values are being set
 
-2  # number of (the names of) Solver in this BlockSolverConfig
+3  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 FlatZincCSPSolver     # 1st: CP-SAT through MiniZinc
 LagrangianDualSolver  # 2nd: the Lagrangian decomposition
+LagrangianDualSolver  # 3rd: the same on copies of the sub-Block
 
-2  # number of ComputeConfig in this BlockSolverConfig
+3  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 *../../CSPBlock/config/FlatZincCfg.txt +
@@ -70,46 +71,8 @@ dblMaxTime 30  # seconds
 # pointer to the "extra" Configuration
 *  # [none]
 
-*../SATBlock/LDCfg.txt +
-
-1  # f_diff == 1 ==> only the entries below are changed
-
-2  # number of integer parameters
-
-# now all the integer parameters
-intMPPrimal    1  # the primal master problem, the only one that
-                  # BDMinQuadSolver takes
-intMPHScaling  0  # nor does it take the scaling of the components
-
-0  # number of double parameters
-
-# now all the double parameters
-# [none]
-
-2  # number of string parameters
-
-# now all the string parameters
-str_LagBF_BSCfg  SubBSCfg.txt  # BlockSolverConfig of the sub-CSPBlock
-# BlockSolverConfig of the Solver of the MasterProblemBlock
-strMPBSolverCfg  ../SMS++/PolyhedralFunctionBlock/MPBCfg-BDMQ-prox.txt
-
-0  # number of vector-of-int parameters
-
-# now all the vector-of-int parameters
-# [none]
-
-0  # number of vector-of-double parameters
-
-# now all the vector-of-double parameters
-# [none]
-
-0  # number of vector-of-string parameters
-
-# now all the vector-of-string parameters
-# [none]
-
-# pointer to the "extra" Configuration
-*  # [none]
+*LDCfg.txt
+*LDCfg-copy.txt
 
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
