@@ -283,6 +283,9 @@ double p_vert = 0.0;       // probability that a generated row is vertical
 bool DetachNDO = false;    // if the Solver of NDOBlock is detached and
                            // re-attached to it before each compute()
 
+bool FiniteLB = false;     // if every bound of the PolyhedralFunction, and
+                           // the global one, is finite [see GenerateBND()]
+
 std::set< Solver * > NDOna;  // the Solver of NDOBlock whose compute() has
                              // thrown std::invalid_argument, i.e., that do
                              // not handle the problem: they are "n.a."
@@ -440,10 +443,12 @@ static double GenerateBND( bool force_finite )
  // never produced (the caller has determined that letting the bound become
  // infinite would leave the PolyhedralFunction logically inconsistent --
  // no diagonal linearization, no bound -- which the BundleSolver cannot
- // handle)
+ // handle); so it is with FiniteLB, under which every model is bounded
+ // below and so is the master problem of a BundleSolver with no
+ // stabilization, whatever the domain
 
  double BND = INF;          // no bound
- if( force_finite || dis( rg ) <= 0.333 )   // "tight" bound
+ if( force_finite || FiniteLB || dis( rg ) <= 0.333 )   // "tight" bound
   BND = dis( rg ) * 5 * scale * nvar / 4;
  else{
   #if BOUND_ALWAYS_RANGED == 0
@@ -1010,13 +1015,14 @@ int main( int argc , char **argv )
  override_short_opt( 'F' );
  override_short_opt( 'E' );
  override_short_opt( 'R' );
- short_opts += "N:d:f:V:X:";
+ short_opts += "N:d:f:V:X:G:";
  const std::vector< option > my_opts = {
    { "nvar" , required_argument , nullptr , 'N' } ,
    { "dens" , required_argument , nullptr , 'd' } ,
    { "nf" , required_argument , nullptr , 'f' } ,
    { "pvert" , required_argument , nullptr , 'V' } ,
-   { "detach" , required_argument , nullptr , 'X' } };
+   { "detach" , required_argument , nullptr , 'X' } ,
+   { "finite-lb" , required_argument , nullptr , 'G' } };
  long_opts.insert( std::prev( long_opts.end() ) ,
                    my_opts.begin() , my_opts.end() );
  help +=
@@ -1028,6 +1034,9 @@ int main( int argc , char **argv )
   "                                  is vertical [0]\n"
   "  -X, --detach <0|1>              if the Solver of NDOBlock is\n"
   "                                  detached and re-attached [0]\n"
+  "  -G, --finite-lb <0|1>           if every bound of the functions is\n"
+  "                                  finite, so that the cutting-plane\n"
+  "                                  master problem is bounded [0]\n"
 ;
 
  // the instance is generated, so no input file is needed
@@ -1042,6 +1051,7 @@ int main( int argc , char **argv )
     case( 'f' ): Str2Sthg( optarg , nf ); return( true );
     case( 'V' ): Str2Sthg( optarg , p_vert ); return( true );
     case( 'X' ): Str2Sthg( optarg , DetachNDO ); return( true );
+    case( 'G' ): Str2Sthg( optarg , FiniteLB ); return( true );
     default: return( false );
     }
    } );

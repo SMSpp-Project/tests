@@ -7,8 +7,8 @@
 # each checked against the LP of LPPar.txt, that of BSCfg.txt and the same
 # with no stabilization (the cutting-plane method of Kelley) with the primal
 # and with the dual master problem, all solved by the :MILPSolver of
-# MPBCfg.txt; batch-kelley gives them the instances on which the
-# cutting-plane master does not become unbounded
+# MPBCfg.txt; batch-kelley gives them instances whose functions all have a
+# finite bound (-G 1), on which the cutting-plane master is bounded below
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

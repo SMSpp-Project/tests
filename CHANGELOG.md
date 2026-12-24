@@ -749,6 +749,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `PolyhedralFunctionBlock`: `batch-kelley` runs the cutting-plane method
+  of Kelley on instances whose functions all have a finite bound, which the
+  new option `-G` (`--finite-lb`) of the tester and the variable `flb` of
+  `batch` give, and over every seed of `batch`: its master problem is then
+  bounded below whatever the domain, while the instances of the first seed
+  it took before had been found by trial, and on seeds 2 to 4 Kelley failed
+  on half of them with an unbounded master
+
 - `HQPBlock`: `batch-radial`, outside CI, also requires the 23rd HQPSolver
   of `HQPBSCfg.txt` (`HQPStageSolver` with the warm start repaired) to take
   fewer iterations than the 22nd (each solve from scratch) on the step

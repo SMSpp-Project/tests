@@ -77,6 +77,8 @@ The usage of the executable is the following:
        -V, --pvert <p>     probability that a generated row is vertical [0]
        -X, --detach <0|1>  if the Solver of NDOBlock is detached and
                            re-attached [0]
+       -G, --finite-lb <0|1> if every bound of the functions is finite,
+                           so that the cutting-plane master is bounded [0]
        -S, --solvercfg <f> the BlockSolverConfig of NDOBlock [NDOPar.txt]
 
 A batch file is provided that runs a not-so-large buy yet comprehensive set
@@ -86,8 +88,9 @@ modules, and in particular for `PolyhedralFunction` and
 `PolyhedralFunctionBlock`. `batch-kelley` runs the same battery with the
 `BundleSolver` of `NDOPar-Kelley.txt`, i.e., the proximal one and the
 cutting-plane method of Kelley (no stabilization) with the primal and with
-the dual master problem, on the instances where the cutting-plane master
-does not become unbounded.
+the dual master problem, on instances whose functions all have a finite
+bound (`-G 1`), so that the cutting-plane master problem is bounded below
+whatever the domain.
 
 `PolyhedralFunctionBlock_prune_test` is a unit test of
 `PolyhedralFunctionBlock::remove_redundant_rows()`: it builds a convex
