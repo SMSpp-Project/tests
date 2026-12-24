@@ -36,6 +36,13 @@ solved as linear programs (`BDSSCfg.txt`), which is exact once the master
 is integer. The battery (`batches/batch`) runs the structures on the two
 tasks of the unit test of the module, a gripper and a line, the star
 topology on the gripper alone, since the line has a single variable.
+It also runs the state equation, with and without the labels combined, and
+the interesting patterns of at most two variables (`BCfg-S.txt`,
+`BCfg-S-L.txt`, `BCfg-G2.txt`, `BCfg-G2-L.txt`) on the two tasks with
+conditional effects of the unit test, lights and rotate, whose values are
+2 and 2, 5 and 3; the structures over a horizon and the saturated cost
+partitionings of `BSPar-PSS.txt` refuse them, which is why that file does
+not run on them.
 
 `BCfg-G2-B.txt` shrinks the graph of each group of `BCfg-G2.txt` to its
 coarsest bisimulation, with the same values, and `BCfg-S-P.txt` adds to

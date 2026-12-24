@@ -68,6 +68,26 @@ for i in "gripper 4 5 7" "line 3 3 3"; do
            < /dev/null
 done
 
+# the tasks with conditional effects of the unit test: a robot that lights
+# the lamp where it presses a switch (lights, optimal cost 7) and three
+# colours rotated among three variables (rotate, optimal cost 3); the state
+# equation, with and without the labels combined, gives 2 on both, the
+# interesting patterns of at most two variables 5 and 3, the conditions of
+# the press joining the position and the lamps; the structures over a
+# horizon refuse these tasks, and so do the saturated cost partitionings of
+# rows 10 to 13 of BSPar-PSS.txt, which hence does not run on them
+for i in "lights 2 5" "rotate 2 3"; do
+  set -- $i
+  for c in S S-L; do
+    run_test "$exe" -S "$par" -B "BCfg-$c.txt" -r "$2" "${data}/$1.sas" \
+             < /dev/null
+  done
+  for c in G2 G2-L; do
+    run_test "$exe" -S "$par" -B "BCfg-$c.txt" -r "$3" "${data}/$1.sas" \
+             < /dev/null
+  done
+done
+
 # PlanningSearchSolver, whose heuristic is the relaxation of each structure
 # above (by the :MILPSolver, by the Lagrangian dual, or by the potentials of
 # their dual solutions), must find the cost of the optimal plan with all of
