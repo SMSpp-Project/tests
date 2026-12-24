@@ -1094,6 +1094,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `UCBlock_test --pollutant` changes the kappa of a battery, of its
+  converter and of an `IntermittentUnitBlock` after a first solve by the two
+  `LagrangianDualSolver` of `BSCfg-LD-copy.txt`, one on the sub-Block of the
+  UCBlock and one on their copies (`LDCfg-copy.txt`, `int_LDSlv_iBCopy` 1):
+  both must give the Lagrangian dual of the instance changed before, where
+  the copies kept the old kappa
+
 - `UCBlock/batches/batch-acad-s` is given 2 hours by ctest out of CI,
   where it runs the `BranchAndXSolver` on all its 15 instances and on a
   loaded machine took more than the hour it had
