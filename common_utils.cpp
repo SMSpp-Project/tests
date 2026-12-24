@@ -453,6 +453,22 @@ static void drop_positions( const Dropped & dropped , std::size_t first ,
   if( solver_relaxation.size() > 1 )
    if( p < solver_relaxation.size() )
     solver_relaxation.erase( solver_relaxation.begin() + p );
+  if( p < solver_twin.size() )
+   solver_twin.erase( solver_twin.begin() + p );
+  for( std::size_t j = 0 ; j < solver_twin.size() ; ++j ) {
+   auto & t = solver_twin[ j ];
+   if( ( t == std::string::npos ) || ( t < p ) )
+    continue;
+   if( t > p ) {
+    --t;
+    continue;
+    }
+   std::cerr << ANSI_YELLOW << "[WARNING] -R gives Solver " << j + 1
+	     << " the bound of " << name << ", which is not in this build, "
+	        "so " << fn << " does not compare them" << ANSI_RESET
+	     << std::endl;
+   t = std::string::npos;
+   }
 
   for( auto & n : named_solvers ) {
    if( ( n.at == std::string::npos ) || ( n.at < p ) )
@@ -1177,6 +1193,32 @@ bool cross_check( const std::vector< SolverReading > & rd ,
    zstar = rd[ k ].claimed();
   }
 
+ // a relaxation declared by -R r=k the twin of the k-th Solver, e.g., the
+ // same Lagrangian dual on copies of the sub-Block, has to give its bound,
+ // that on the side they bound this problem on, when both have returned
+ // kOK, within the larger of their tolerances
+ for( std::size_t k = 0 ; ( k < M ) && ( k < solver_twin.size() ) ; ++k ) {
+  const auto t = solver_twin[ k ];
+  if( ( t == std::string::npos ) || ( t >= M ) || ( ! has_solution[ k ] ) ||
+      ( ! has_solution[ t ] ) || ( status[ k ] != Solver::kOK ) ||
+      ( status[ t ] != Solver::kOK ) )
+   continue;
+  const bool upper = ( rd[ k ].valid == SolverReading::kUpper );
+  const double bk = upper ? rd[ k ].ub : rd[ k ].lb;
+  const double bt = upper ? rd[ t ].ub : rd[ t ].lb;
+  double e = tol;
+  for( auto x : { rd[ k ].eps , rd[ t ].eps } )
+   if( std::isfinite( x ) )
+    e = std::max( e , x );
+  if( le( bk , bt , e ) && le( bt , bk , e ) )
+   continue;
+  std::cerr << ANSI_RED << "Solver " << k + 1 << " gives the bound " << bk
+	    << ", while Solver " << t + 1 << ", whose bound it has to give "
+	       "by -R r=" << t + 1 << ", gives " << bt << ANSI_RESET
+	    << std::endl;
+  ok = false;
+  }
+
  if( ( ! std::isnan( zstar ) ) && ( ! std::isnan( ref ) ) )
   diff_out = std::abs( zstar - ref );
 
@@ -1411,13 +1453,18 @@ bool SolveFormulations( const std::vector< Block * > & blocks ,
 
  // SolveAll() of the copy k, with its own -R if it has one
  auto solve = [ & ]( std::size_t k , SolveRecord * rec ) {
+  // the positions of -R r=k are those of -R, not of an -R of the copy
   const auto global = solver_relaxation;
-  if( k < relax.size() )
+  const auto twins = solver_twin;
+  if( k < relax.size() ) {
    solver_relaxation = relax[ k ];
+   solver_twin.clear();
+   }
   const bool ok = SolveAll( blocks[ k ] , classify , ref , tol , nullptr ,
                             nullptr , nullptr , nullptr , bsc_of( k ) ,
                             nullptr , rec );
   solver_relaxation = global;
+  solver_twin = twins;
   return( ok );
   };
 
@@ -1443,10 +1490,14 @@ bool SolveFormulations( const std::vector< Block * > & blocks ,
 
  // the Solver of all the copies against each other: they bound the same
  // optimum, whatever the formulation of the copy they are attached to
+ // (the twins of -R r=k being those of the Solver of one copy)
  std::string verdict;
  double diff;
+ const auto twins = solver_twin;
+ solver_twin.clear();
  const bool cross = cross_check( all.rd , all.hs , all.status , ref , tol ,
                                  verdict , diff );
+ solver_twin = twins;
  std::cout << "formulations against each other:";
  print_instance_line( all.times , all.tok , ref , verdict , diff , true ,
                       all.names , all.peaks );
@@ -2115,6 +2166,8 @@ std::vector< double > solver_eps;
 
 std::vector< bool > solver_relaxation;
 
+std::vector< std::size_t > solver_twin;
+
 // the getopt baseline shared by the tests that opt in; those that need
 // extra switches override short_opts / long_opts / help in their main()
 // before calling process_args()
@@ -2154,7 +2207,9 @@ std::string help =
  "                                  the empty field being an ordinary one:\n"
  "                                  a relaxation is held to solve its own\n"
  "                                  problem exactly, and only the bound on\n"
- "                                  its side is one on this problem\n"
+ "                                  its side is one on this problem; r=k is\n"
+ "                                  a relaxation that has to give the bound\n"
+ "                                  of the k-th Solver (1-based)\n"
  "  -D, --dryrun                    skip the compute() call\n"
  "  -v, --verbose[=N]               verbose output (0 = silent, 1 = basic,\n"
  "                                  2 = debug, with the parameters of the\n"
@@ -2256,11 +2311,13 @@ static void parse_eps_list( const std::string & arg )
 
 /*--------------------------------------------------------------------------*/
 // read the roles of -R, a comma-separated list whose fields are either empty
-// or, case-insensitively, "r"
+// or, case-insensitively, "r", or "r=k", a relaxation that has to give the
+// same bound as the k-th Solver (1-based, in the order of the fields)
 
 static void parse_relaxation_list( const std::string & arg )
 {
  solver_relaxation.clear();
+ solver_twin.clear();
  std::size_t pos = 0;
  while( pos <= arg.size() ) {
   const std::size_t next = arg.find( ',' , pos );
@@ -2279,15 +2336,35 @@ static void parse_relaxation_list( const std::string & arg )
 
   if( lc.empty() ) {          // an ordinary Solver, holding its place
    solver_relaxation.push_back( false );
+   solver_twin.push_back( std::string::npos );
    continue;
    }
 
   if( ( lc == "r" ) || ( lc == "rel" ) || ( lc == "relaxation" ) ) {
    solver_relaxation.push_back( true );
+   solver_twin.push_back( std::string::npos );
    continue;
    }
 
+  // a relaxation that has to give the bound of the k-th Solver, another one
+  if( ( lc.size() > 2 ) && ( lc.compare( 0 , 2 , "r=" ) == 0 ) &&
+      ( lc.find_first_not_of( "0123456789" , 2 ) == std::string::npos ) ) {
+   const auto k = std::stoul( lc.substr( 2 ) );
+   if( ( k >= 1 ) && ( k != solver_relaxation.size() + 1 ) ) {
+    solver_relaxation.push_back( true );
+    solver_twin.push_back( k - 1 );
+    continue;
+    }
+   }
+
   std::cerr << exe << ": invalid role '" << field << "' in -R" << std::endl;
+  exit( 1 );
+  }
+
+ // a twin is a position, which a single value applying to all has not
+ if( ( solver_twin.size() == 1 ) &&
+     ( solver_twin.front() != std::string::npos ) ) {
+  std::cerr << exe << ": r=k in -R needs one field per Solver" << std::endl;
   exit( 1 );
   }
  }

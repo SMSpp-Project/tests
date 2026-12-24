@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- the role `r=k` of `-R` of the testers of `common_utils`, a relaxation
+  that has to give the same bound as the `k`-th `Solver` (1-based) when
+  both return `kOK` (`solver_twin`), kept in step with the `Solver` left
+  out of the build; `CSPBlock/batches/batch-structure` declares so the
+  `LagrangianDualSolver` on copies of the sub-`CSPBlock`, the twin of the
+  one on the sub-`CSPBlock`
+
 - `CSPBlock/BSPar-LD.txt` has a third row, the `LagrangianDualSolver` of
   `LDCfg.txt` on copies of the sub-`CSPBlock` (`LDCfg-copy.txt`,
   `int_LDSlv_iBCopy` 1), which `batch-structure` declares a relaxation as

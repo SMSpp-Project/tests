@@ -41,7 +41,8 @@ optimum, and a `LagrangianDualSolver` with a `BundleSolver` (the
 `BDMinQuadSolver`, `LDCfg.txt`), whose sub-`CSPBlock` are solved by a
 `TableCSPSolver` (`SubBSCfg.txt`), declared by `-R` to give a lower bound
 on it, and the same `LagrangianDualSolver` on copies of the sub-`CSPBlock`
-(`int_LDSlv_iBCopy` 1, `LDCfg-copy.txt`), with the same bound; and a
+(`int_LDSlv_iBCopy` 1, `LDCfg-copy.txt`), which `-R r=2` holds to the same
+bound; and a
 `BranchAndXSolver` (`BXCfg.txt`), whose nodes are solved by the
 `LagrangianDualRelaxationSolver` of the same decomposition branching on
 the indicators of the sub-`CSPBlock` (`LDRSCfg.txt`), with one thread and
