@@ -482,21 +482,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `BranchAndXSolver` whose `LagrangianDualRelaxationSolver` runs that
   heuristic at every node, as the 4th to 6th Solver of `BSPar.txt`
 
-- the `LagrangianDualSolver` with `intRowScaling` 1, 2 and 3 in `batch`
+- the `LagrangianDualSolver` with `intRowScaling` 0, 2 and 3 in `batch`
   and `batch-k` of `MMCFBlock`, as the 3rd to 5th `Solver` of `BSPar.txt`
   (the mutual capacities relaxed) and the 1st to 3rd of `BSPar-K.txt` (the
-  flow conservation relaxed), cross-checked with the one without scaling;
-  the parts of their `ComputeConfig` that they share are in `LDCfg-CX.txt`
-  and `LDCfg-DP.txt`
+  flow conservation relaxed), cross-checked with the one with the
+  structural scaling of `LDCfg.txt`; the parts of their `ComputeConfig`
+  that they share are in `LDCfg-CX.txt` and `LDCfg-DP.txt`
 
 - bit 8 of `-w` in the tester of `MMCFBlock`, which writes the iterations,
   the calls, the time and the value of each `Solver` in `iters/`
-
-- the separable formulation of `MMCFNetworkDesignBlock` in `batch-nd`, as
-  the 3rd formulation of `NDForm.txt` (`BPar-ND-Sep.txt`), solved by four
-  `LagrangianDualSolver` with `intRowScaling` 1, 2, 3 and 0
-  (`BSPar-ND-Sep.txt`), whose values must be equal and not above the
-  optimal one; `-k` of `MMCFND_test` gives the budget of the arcs
 
 - the Benders decomposition of the `HQPDistBlock` in the convex regime in
   `batch-generated` of `HQPBlock`, as the 4th `HQPSolver` of

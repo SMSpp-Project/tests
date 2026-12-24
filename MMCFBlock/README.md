@@ -60,14 +60,16 @@ and `MCFBlock`, as well as for quite a lot of the mechanics of the
 This executable, given the filename and (optionally) filetype of one MMCF
 instance, reads it in a `MMCFBlock` with the `BlockConfig` of `-B` and solves
 it with the `Solver` of the `BlockSolverConfig` of `-S` (e.g. `BSPar.txt`, a
-`:MILPSolver` and a `LagrangianDualSolver`), comparing the results (and
-printing the running time).
+`:MILPSolver` and four `LagrangianDualSolver` scaling the relaxed constraints
+in four ways [see `intRowScaling`]), comparing the results (and printing the
+running time).
 
         ./MMCFBlock_test file_name -B blockcfg -S solvercfg [-t typ]
                          [-w wprnt] [-e epochs] [-E eps] [-v N]
         typ = s*, c, p, o, d, u, m (lower or uppercase)
         wprnt: what to print to file, bit-wise: 1 duals, 2 primal,
-               4 time & objective value [0]
+               4 time & objective value, 8 iterations, calls, time &
+               objective value (in iters/) [0]
         epochs: times the instance is re-solved, overriding the
                 intNTrainRounds of the inner Solver [1]
 
