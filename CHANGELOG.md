@@ -1076,6 +1076,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `TwoStageStochasticBlock/test_scenred` and `test_reduction` remove and
+  delete the Solver of each solve, by applying the `clear()`-ed
+  BlockSolverConfig again; they were never deleted
+
 - the recursive `LagrangianDualSolver` of `TwoStageStochasticBlock`
   (`LDrecCfg.txt`) has `intDoEasy` 7, `int_InnerS_WVarSCfg` 0 and
   `vstr_LDSl_Cfg` with `GetInnerVarSolConfig.txt`, so that the
