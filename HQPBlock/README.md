@@ -293,10 +293,14 @@ The batteries are:
   the slacks of each level fixed 3% above their values
   (`dblSlackRelTol` in `HQPCfg-trots.txt`) and MOSEK
   (`InnerBSCfg-mosek-tol8.txt`) or Gurobi (`InnerBSCfg-gurobi.txt`) as
-  inner Solvers, one for each level or one for all of them, and the linear
-  hard rows lazy (`HQPBCfg-trots-lazy.txt`, those with a single nonzero
-  as bounds, the rows violated by more than `1e-4` entering the model,
-  the cuts of the nonlinear ones separated at `1e-7` relative to the
+  inner Solvers, one for each level or one for all of them, and with a
+  single one also Gurobi with the barrier after 10^5 iterations of the
+  simplex (`InnerBSCfg-gurobi-ipmfb.txt`) and the sparse backend of ProxQP
+  started from the previous solution (`InnerBSCfg-proxqp-sparse.txt`),
+  and the linear hard rows lazy (`HQPBCfg-trots-lazy.txt`, those with a
+  single nonzero as bounds, the rows violated by more than `1e-4`
+  entering the model, the cuts of the nonlinear ones separated at `1e-7`
+  relative to the
   scale of the row, at the boundary point and those of the sum-exp rows
   in the logarithmic form),
   with those of `HQPBSCfg-trots-lazy.txt`, whose inner Solvers (MOSEK, and

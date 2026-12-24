@@ -8,8 +8,11 @@
 # sparse inner Solvers MOSEK (InnerBSCfg-mosek-tol8.txt) and Gurobi
 # (InnerBSCfg-gurobi.txt), with an inner Solver for each level (the 1st and
 # the 2nd) and with a single one for all of them (intOneInner, the 3rd and
-# the 4th), all solving the same hierarchy in the same run, so that the
-# tester compares them with each other.
+# the 4th); with a single one also Gurobi with the barrier after 10^5
+# iterations of the simplex (InnerBSCfg-gurobi-ipmfb.txt, the 5th) and the
+# sparse backend of ProxQP started from the previous solution
+# (InnerBSCfg-proxqp-sparse.txt, the 6th), all solving the same hierarchy
+# in the same run, so that the tester compares them with each other.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -18,15 +21,17 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one: values are being set
 
-4  # number of (the names of) Solver in this BlockSolverConfig
+6  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 HQPSolver  # 1st: MOSEK, the base
 HQPSolver  # 2nd: Gurobi, the base
 HQPSolver  # 3rd: MOSEK, one inner Solver for all the levels
 HQPSolver  # 4th: Gurobi, one inner Solver for all the levels
+HQPSolver  # 5th: Gurobi, one inner Solver, barrier after the simplex
+HQPSolver  # 6th: ProxQP, one inner Solver, sparse and warm started
 
-4  # number of ComputeConfig in this BlockSolverConfig
+6  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
@@ -163,6 +168,82 @@ intOneInner  1  # one inner Solver for all the levels
 
 # now all the string parameters
 strInnerBSC  InnerBSCfg-gurobi.txt        # the inner Solver
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 5: Gurobi, one inner Solver, barrier after the simplex
+*HQPCfg-trots.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+1  # number of integer parameters
+
+# now all the integer parameters
+intOneInner  1  # one inner Solver for all the levels
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strInnerBSC  InnerBSCfg-gurobi-ipmfb.txt  # the inner Solver
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 6: ProxQP, one inner Solver
+*HQPCfg-trots.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+1  # number of integer parameters
+
+# now all the integer parameters
+intOneInner  1  # one inner Solver for all the levels
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strInnerBSC  InnerBSCfg-proxqp-sparse.txt # the inner Solver
 
 0  # number of vector-of-int parameters
 

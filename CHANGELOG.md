@@ -96,6 +96,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   on the conic hierarchy (`HQPBCfg-cuts-cover.txt`,
   `HQPBCfg-cuts-implied.txt`), and the instance `<case>-log.nc4` of
   `batch-trots`, the LTCP rows in the logarithmic form
+- `HQPBlock`: the 5th and the 6th `HQPSolver` of `HQPBSCfg-trots.txt`, with a
+  single inner Solver for all the levels, Gurobi with the barrier after
+  10^5 iterations of the simplex (`InnerBSCfg-gurobi-ipmfb.txt`,
+  `GRBCfg-ipmfb.txt`) and the sparse backend of ProxQP warm started
+  (`InnerBSCfg-proxqp-sparse.txt`, `ProxQPCfg-sparse.txt`)
 
 - the suite `GeneralizedAssignmentBlock` cross-checks also a
   `BranchAndXSolver` whose heuristic starts the primal recovery from the
