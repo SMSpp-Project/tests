@@ -30,7 +30,13 @@ and its core variant (which re-solves with all its reoptimization,
 `RECORDBinaryKnapsackSolver` doing the same when the build has RECORD), the
 `BranchAndXSolver` in each of its exploration modes, and the
 `GreedyRelaxationBinaryKnapsackSolver`. The last one solves a relaxation, so
-it is held to bracketing the optimum rather than to equality.
+it is held to bracketing the optimum rather than to equality. The core variant
+is there three more times: with 4 solutions
+([CDPCfg-ksol.txt](CDPCfg-ksol.txt)), each of which the test reads by
+`new_var_solution()` and checks to be feasible, of the value reported and not
+better than the first, and within a relative error of 1e-3, spent on the cuts
+([CDPCfg-eps.txt](CDPCfg-eps.txt)) or half on an eps-dominance of the states
+([CDPCfg-epsdom.txt](CDPCfg-epsdom.txt)), held to that error.
 [BSPar-mixed.txt](BSPar-mixed.txt) is the same for the instances that carry
 continuous items, where the `BranchAndXSolver` has nothing to branch on and is
 left out. [BSPar-fast.txt](BSPar-fast.txt) keeps one `:Solver` per family,

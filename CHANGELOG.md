@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- the suite `BinaryKnapsackBlock` cross-checks the
+  `CoreDPBinaryKnapsackSolver` also with 4 solutions (`CDPCfg-ksol.txt`),
+  for which the test walks `new_var_solution()` and checks each solution
+  (feasible, of the value it reports, not better than the first, not
+  repeated), and within a relative error of 1e-3, spent on the cuts
+  (`CDPCfg-eps.txt`) or half on an eps-dominance (`CDPCfg-epsdom.txt`);
+  `BSPar-reopt.txt` adds `intReopt 5`, also with 4 solutions
+  (`CDPCfg-reopt5.txt`)
+
+- the suites `GeneralizedAssignmentBlock` and `MultiKnapsackAssignBlock`
+  cross-check two more `LagrangianDualSolver`, whose knapsacks are solved
+  by the `CoreDPBinaryKnapsackSolver` with 4 solutions fetched by the
+  bundle and with the cutoffs that the bundle asks (`LDCfg-ksol.txt`,
+  `LDCfg-cut.txt`, with their `SubBSPar-*.txt` and `KnapBSCfg-*.txt`)
+
 - `LagBFunction_test -P 1` (`--precise`) asks the Solver of NDOBlock for
   an exact answer: `kLowPrecision` is a KO, and so is an optimal answer
   whose bounds leave out the value of the LP; `batch-easy` runs with it the

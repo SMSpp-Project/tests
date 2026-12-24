@@ -27,7 +27,15 @@ they answer is cross-checked:
 - the same `LagrangianDualSolver` with a `SubGradSolver` as the inner
   `Solver` (`LDCfg-SG.txt`), which is also a relaxation and is held to the
   same bound; a build without `SubGradSolver` leaves it out of the
-  cross-check.
+  cross-check;
+
+- the first `LagrangianDualSolver` twice more, the
+  `CoreDPBinaryKnapsackSolver` of the knapsacks being set by
+  `KnapBSCfg-<x>.txt` through `SubBSPar-<x>.txt` and `LDCfg-<x>.txt`: with
+  4 solutions that the bundle fetches at each iteration (`ksol`), and
+  stopping at the cutoffs that the `LagBFunction` passes on from the
+  targets of the bundle (`cut`); each is a relaxation held to the same
+  bound.
 
 - the `RepairGeneralizedAssignmentSolver`, a heuristic that turns the point
   the `Variable` hold into a feasible assignment by a greedy construction
