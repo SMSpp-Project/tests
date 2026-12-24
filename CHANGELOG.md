@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the state equation with the pair rows separated until none is violated
   (`BCfg-S-P.txt`) by the `:MILPSolver` of `BSPar-P.txt`, whose
   `MILPCfg-sep.txt` has `intRelaxIntVars` 2, against the values of the pairs
+  over the default groups of kGroups, 7 on the gripper and 3 on the line
 
 - `MasterProblemBlock_test` takes `-a <r>`, a copy of the first master
   problem that recomputes the constants of the cuts exactly every `r`
