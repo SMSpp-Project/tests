@@ -15,6 +15,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   hard LagBFunction of `NDOPar-Hard.txt`, among which a multiplier that the
   master problem put on its bound 0 used to come out as 2^-50
 
+- `UCBlock`: `BSPar-PYPSA-BUDP.txt`, for `batch-pypsa`, compares the
+  Lagrangian Dual whose `BatteryUnitBlock` are solved by
+  `BatteryUnitDPSolver` (`LDCfg-BUDP.txt`, `InnerBSCfg-BUDP.txt`,
+  `BUBSCfg-DP.txt`) with the one whose inner Block are all LP and with the
+  `:MILPSolver`; the extendable batteries, which have a design variable,
+  are refused by the dynamic programming
+
 - `LagBFunction_test -P 1` (`--precise`) asks the Solver of NDOBlock for
   an exact answer: `kLowPrecision` is a KO, and so is an optimal answer
   whose bounds leave out the value of the LP; `batch-easy` runs with it the
@@ -761,6 +768,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   never takes as easy a component with integer variables. The duals are
   the same and the iterations fewer (e.g., 334 to 182 on pypsa, 24 to 2 on
   the carriers, where the dual becomes one LP).
+
+- `UCBlock`: the `ComputeConfig` of the `LagrangianDualSolver` of
+  `BSPar-PYPSA.txt` is the file `LDCfg-PYPSA.txt`, which
+  `LDCfg-BUDP.txt` also starts from
+
 - `PolyhedralFunctionBlock`: the `ComputeConfig` of `MPBCfg-BDMQ.txt` is the
   fragment `BDMQCfg.txt`, with `dblRelAcc` 1e-10, and `MPBCfg-BDMQ-prox.txt`
   includes it with `dblRelAcc` 1e-6 for the proximal bundles of
