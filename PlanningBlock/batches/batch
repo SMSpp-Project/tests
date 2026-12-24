@@ -74,8 +74,7 @@ done
 # equation, with and without the labels combined, gives 2 on both, the
 # interesting patterns of at most two variables 5 and 3, the conditions of
 # the press joining the position and the lamps; the structures over a
-# horizon refuse these tasks, and so do the saturated cost partitionings of
-# rows 10 to 13 of BSPar-PSS.txt, which hence does not run on them
+# horizon refuse these tasks
 for i in "lights 2 5" "rotate 2 3"; do
   set -- $i
   for c in S S-L; do
@@ -97,6 +96,17 @@ done
 for i in "gripper 7" "line 3"; do
   set -- $i
   for c in S S-L G2 G2-L G2-B T-LP; do
+    run_test "$exe" -S BSPar-PSS.txt -B "BCfg-$c.txt" -r "$2" \
+             "${data}/$1.sas" < /dev/null
+  done
+done
+
+# the same searches on the tasks with conditional effects, over the
+# structures with no time index, the cost partitionings of intPSSMaxSCP
+# over the projections alone
+for i in "lights 7" "rotate 3"; do
+  set -- $i
+  for c in S S-L G2 G2-L; do
     run_test "$exe" -S BSPar-PSS.txt -B "BCfg-$c.txt" -r "$2" \
              "${data}/$1.sas" < /dev/null
   done

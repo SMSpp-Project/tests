@@ -40,9 +40,10 @@ It also runs the state equation, with and without the labels combined, and
 the interesting patterns of at most two variables (`BCfg-S.txt`,
 `BCfg-S-L.txt`, `BCfg-G2.txt`, `BCfg-G2-L.txt`) on the two tasks with
 conditional effects of the unit test, lights and rotate, whose values are
-2 and 2, 5 and 3; the structures over a horizon and the saturated cost
-partitionings of `BSPar-PSS.txt` refuse them, which is why that file does
-not run on them.
+2 and 2, 5 and 3, and the searches of `BSPar-PSS.txt` over these
+structures, which find their optimal costs, 7 and 3, the cost
+partitionings of `intPSSMaxSCP` over the projections alone; the
+structures over a horizon refuse them.
 
 `BCfg-G2-B.txt` shrinks the graph of each group of `BCfg-G2.txt` to its
 coarsest bisimulation, with the same values, and `BCfg-S-P.txt` adds to
