@@ -73,6 +73,10 @@ The batteries are in [batches](batches), one per family of instances:
   which ctest runs as `batch-reopt`: the same sweep re-solved by the
   `:Solver` that keep what they can of the previous solve;
 
+- `grid`, a regression on [knapPI_grid.csv](knapPI_grid.csv): 30 changes
+  of the data re-solved by the `CoreDPBinaryKnapsackSolver` from scratch and
+  warm started [BSPar-grid.txt](BSPar-grid.txt);
+
 - [batch-pisinger](batches/batch-pisinger), the curated Pisinger classes, each
   a single `.csv` carrying the published optimum, where the cross-check is
   therefore also against a reference, and then on the steps of `-K` (2 in

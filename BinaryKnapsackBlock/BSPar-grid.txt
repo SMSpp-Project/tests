@@ -1,0 +1,39 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - BSPar-grid.txt - - - - - - - - - - - - - - -
+#
+# Cross-check BlockSolverConfig of the regression on knapPI_grid.csv: the
+# CoreDPBinaryKnapsackSolver from scratch and warm started (intReopt = 3).
+# A third of the items have odd profits and are the most efficient, the
+# others have profits multiple of 4: at step 20 of -K 30,1 the warm start
+# is worth a value off the grid of the profits of the fixed core [see
+# intLazyCore], and the warm solve misses the optimum by 1 unless the core
+# enumeration floors that value to the grid.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one: values are being set
+
+2  # number of (the names of) Solver in this BlockSolverConfig
+
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+CoreDPBinaryKnapsackSolver            # 1st: core DP, from scratch
+CoreDPBinaryKnapsackSolver            # 2nd: core DP, warm started
+
+2  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# 1: the core DP, from scratch
+*CDPCfg.txt
+
+# 2: the core DP, warm started
+*CDPCfg-reopt3.txt
+
+# end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END BSPar-grid.txt - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

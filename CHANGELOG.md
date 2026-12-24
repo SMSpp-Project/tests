@@ -19,6 +19,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`CDPCfg-reopt5.txt`), and ctest runs the sweep of `batch` on it
   (`BinaryKnapsackBlock_test/batch-reopt`)
 
+- `BinaryKnapsackBlock_test/grid`, a regression of the
+  `CoreDPBinaryKnapsackSolver` warm started on a value off the grid of the
+  profits of its core, which missed the optimum by 1 (`knapPI_grid.csv`,
+  `BSPar-grid.txt`)
+
 - the suites `GeneralizedAssignmentBlock` and `MultiKnapsackAssignBlock`
   cross-check three more `LagrangianDualSolver`, whose knapsacks are
   solved by the `CoreDPBinaryKnapsackSolver` with 4 solutions fetched by
