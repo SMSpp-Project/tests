@@ -84,7 +84,9 @@ if (TARGET SMS++::BinaryKnapsackBlock)
     # batch-negative is the same cross-check on the two regimes the sweep of
     # batch does not reach: mostly negative weights and profits, and small
     # instances re-solved many times.
-    foreach (BATCH_NAME batch batch-mixed batch-negative)
+    # batch-reopt-switch is the cross-check of the BranchAndXSolver that keep
+    # their tree, switched between intReoptimize 1 and 2 at each re-solve.
+    foreach (BATCH_NAME batch batch-mixed batch-negative batch-reopt-switch)
         add_test(NAME BinaryKnapsackBlock_test/${BATCH_NAME}
                  COMMAND ${SMSpp_BASH}
                      "${CMAKE_CURRENT_SOURCE_DIR}/batches/${BATCH_NAME}"

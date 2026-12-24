@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `BinaryKnapsackBlock_test` takes `-A f1[,f2...]`, differential
+  `BlockSolverConfig` applied in turn to the attached Solver before each
+  re-solve, and the battery `batch-reopt-switch` uses it to switch
+  `intReoptimize` of each `BranchAndXSolver` of `BSPar-reopt.txt` between 1
+  and 2 while it keeps its tree (`BSPar-reopt-to1.txt`,
+  `BSPar-reopt-to2.txt`, `BX-reopt1Cfg.txt`, `BX-reopt2Cfg.txt`); the
+  array `bkb_extra` of a battery passes further options to `bkb_run`
+
 - `-k 512` of `MILPSolver_ObjectiveWeight_test`, with which each leaf of
   the weighted tree has, as its father, a `Block` of its own out of the
   tree, as the subproblem of a `BendersBFunction` has the latter; the
