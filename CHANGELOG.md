@@ -755,6 +755,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `LDCfg-DPe.txt` and `LDCfg-easy.txt` of UCBlock no longer keep the
+  `BatteryUnitBlock` out of the easy components: one with no binary
+  variable goes whole into the master of the bundle, as the `BundleSolver`
+  never takes as easy a component with integer variables. The duals are
+  the same and the iterations fewer (e.g., 334 to 182 on pypsa, 24 to 2 on
+  the carriers, where the dual becomes one LP).
 - `PolyhedralFunctionBlock`: the `ComputeConfig` of `MPBCfg-BDMQ.txt` is the
   fragment `BDMQCfg.txt`, with `dblRelAcc` 1e-10, and `MPBCfg-BDMQ-prox.txt`
   includes it with `dblRelAcc` 1e-6 for the proximal bundles of
