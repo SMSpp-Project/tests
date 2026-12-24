@@ -46,6 +46,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `ComputeConfig` from `LDCfg-K.txt`, and `MMCFBlock_ML_bench` keeps the
   last one
 
+- `BSPar-PSS.txt` of `PlanningBlock_test` also cross-checks with the
+  `PlanningSearchSolver` four `BranchAndXSolver` (`BXCfg.txt`) whose inner
+  Solver is the `PlanningRelaxationSolver`, over the prefixes of the plans
+  with the states reached by a costlier prefix pruned (`PRSCfg.txt`):
+  best-first with the bound of the cost of the prefix (`PRSBSCfg.txt`) and
+  plus that of the `:MILPSolver` of `HeurBSCfg-LP.txt` from the state it
+  reaches (`PRSBSCfg-LP.txt`), depth-first, and depth-first on two
+  workers; `HeurBSCfg-LP.txt` is in additive mode, so that the
+  `PlanningRelaxationSolver` leaves the other Solver registered to the
+  `PlanningBlock` (since SMS++ 0.9.0).
+
 - the fourth Solver of `BSPar-2S-LD.txt` is again the recursive dual
   (`LDrecCfg.txt`), whose units that are linear programs are now easy
   (`intDoEasy` 1), and `batch-ec` also solves the Benders form of the
