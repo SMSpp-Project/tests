@@ -10,16 +10,18 @@
 # random ones, those with degenerate levels (no equalities, no inequalities,
 # nothing), an inequality task that cannot be satisfied at its level and
 # one already satisfied, dependent rows, weights, a small Model Predictive
-# Control with its stage structure, a step of Model Predictive Control that
+# Control with its stage structure (also with the robots not coupled and
+# coupled at the last stage), a step of Model Predictive Control that
 # changes all the data of the same HQPBlock, and a run of 10 small such
 # steps, where DAQP and qpOASES starting from the previous solve of each
 # level (the 1st and the 4th HQPSolver of BSPar.txt) must take fewer
 # iterations than the same ones solving from scratch (the 13th and the 14th,
 # -I). HQPStageSolver (the 15th, the 18th with DAQP on levels 0 and 2, the
 # 20th with the residuals updated, the 21st with the warm start shifted, the
-# 22nd with each solve from scratch and the 23rd with the warm start
-# repaired) solves only the hierarchy with the stage structure, and the
-# tester leaves it out of the others.
+# 22nd with each solve from scratch, the 23rd with the warm start repaired
+# and the 27th with the recursion split by the subsystems) solves only the
+# hierarchies with the stage structure, and the tester leaves it out of the
+# others.
 # HQPDAQPSolver (the 19th, and the 24th eliminating the equality rows,
 # which must take fewer iterations, -I) gives for every level the solution
 # of the whole hierarchy, which is not that of each level with the

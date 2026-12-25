@@ -40,7 +40,8 @@
  * - a small Model Predictive Control with its stage structure [see
  *   HQPBlock::StageData]: two robots, four stages, the dynamics, the limits
  *   and the smoothness of the inputs, a row between the robots and their
- *   goals.
+ *   goals; the same with the row on one robot only, and with the row at
+ *   the last stage.
  *
  * With -Q quad or -Q conic, a hierarchy whose hard rows are quadratic or
  * conic [see HQPBlock::HardRows], active at the solution of each level,
@@ -493,12 +494,17 @@ static Instance weighted_instance( void )
 // smoothness |u_k - u_{k-1}| <= 0.3 (rows of stage k on u_{k-1}), 3 the
 // first coordinate of robot 0 at least 0.5 above that of robot 1 at stage
 // 2 (a row on s_2 only, of stage 1), 4 the goals at every stage, beyond
-// what the limits allow at the first stages
+// what the limits allow at the first stages. With couple 0 the row of
+// level 3 is on robot 0 alone, its first coordinate at least 0.5 at stage
+// 2, so that no row couples the robots; with couple 2 it is at stage N (a
+// row of stage N - 1), so that one does at the last stage
 
-static Instance stage_instance( void )
+static Instance stage_instance( int couple = 1 )
 {
  Instance in;
- in.name = "stages";
+ in.name = couple == 1 ? "stages" :
+	   couple ? "stages, robots coupled at the last stage" :
+	   "stages, robots not coupled";
  const int R = 2 , N = 4 , nu = 2 , ns = 2;
  in.n = R * N * ( nu + ns );
  in.eps = 1e-3;
@@ -548,8 +554,10 @@ static Instance stage_instance( void )
       }
      }
     }
- C3( 0 , scol( 1 , 2 , 0 ) ) = 1;
- C3( 0 , scol( 0 , 2 , 0 ) ) = -1;
+ const int kc = couple == 2 ? N : 2;
+ if( couple )
+  C3( 0 , scol( 1 , kc , 0 ) ) = 1;
+ C3( 0 , scol( 0 , kc , 0 ) ) = -1;
  Vec d2 = Vec::Constant( 2 * m , 0.3 );
  add_level( in , A0 , b0 , Mat( 0 , in.n ) , Vec( 0 ) );
  add_level( in , Mat( 0 , in.n ) , Vec( 0 ) , C1 , Vec::Ones( 2 * m ) );
@@ -871,6 +879,8 @@ static int generated( void )
  cases.push_back( dependent_instance() );
  cases.push_back( weighted_instance() );
  cases.push_back( stage_instance() );
+ cases.push_back( stage_instance( 0 ) );
+ cases.push_back( stage_instance( 2 ) );
 
  // the hard rows, which an HQPDistBlock does not split
  std::vector< Instance > central = cases;
