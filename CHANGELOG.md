@@ -22,7 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `BUDPCfg-exact.txt` and `BUDPCfg-iter.txt`); `CUBSCfg-DP.txt`,
   `CUBSCfg-EDP.txt` and `BUBSCfg-DP.txt` read `CUDPCfg.txt`,
   `CUEDPCfg.txt` and `BUDPCfg-exact.txt`, so that the Lagrangian Duals of
-  `batch-conversion` and `batch-pypsa` run them with the same options
+  `batch-conversion` and `batch-pypsa` run them with the same options; both
+  `batch-conversion` run `chp_3n_3g_1cl_ramp1`, whose ramps, of one `p_nom`
+  per hour as in PyPSA-Eur, cannot bind, so that the dynamic programs take
+  it
 
 - `UCBlock/batches/batch-conversion` runs `BSPar-DP-CU.txt`, i.e.,
   `BSPar-DP.txt` with two more `LagrangianDualSolver` whose

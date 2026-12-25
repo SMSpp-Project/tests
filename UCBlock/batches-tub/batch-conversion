@@ -14,9 +14,10 @@
 # the Objective, as a LagBFunction gives them, the commitment fixed and
 # freed, the fixed, start-up and shut-down costs by the setters or through
 # the Objective and the maximum power of a generator raised by the setter.
-# The units with ramps or a continuous design, which the dynamic programs
-# refuse, are not run, nor the copies of the instances with the outputs on
-# carriers, whose unit is the same.
+# The units with ramps that can bind or a continuous design, which the
+# dynamic programs refuse, are not run, nor the copies of the instances with
+# the outputs on carriers, whose unit is the same; chp_3n_3g_1cl_ramp1 has
+# the ramps of PyPSA-Eur, one p_nom per hour, which cannot bind.
 
 # shared CLI/run helpers - - - - - - - - - - - - - - - - - - - - - - - - - -
 source "$(dirname "$0")/../../batch_common.sh"
@@ -41,7 +42,9 @@ for what in "${DATADIR}"/multi-energy/me_*_unit.nc4 \
             "${DATADIR}"/conversion/chp*.nc4; do
   base=$(basename "$what")
   case "$base" in
-    *_carriers.nc4|*_ramp*|chpx_3n_3g_1clext.nc4) continue ;;
+    *_carriers.nc4|chpx_3n_3g_1clext.nc4) continue ;;
+    *_ramp1.nc4) ;;
+    *_ramp*) continue ;;
   esac
   for (( k = 0 ; k < ${NUNITS[$base]:-1} ; k++ )); do
     for seed in $slist; do

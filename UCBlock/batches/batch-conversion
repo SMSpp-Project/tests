@@ -38,7 +38,9 @@
 #   conversion    the committable links of the test networks of pypsa2smspp,
 #                 each a ConversionUnitBlock between a gas, an electric and a
 #                 heat node: a back-pressure CHP alone, with no line, with
-#                 ramps and an empty start-up range, with a heat store and the
+#                 ramps and an empty start-up range, with the ramps of
+#                 PyPSA-Eur, which cannot bind, and the start-up and the
+#                 shut-down at the minimum power, with a heat store and the
 #                 CO2 of the fuel as third output, in a meshed AC network
 #                 with a hyperarc, next to an extendable boiler or a solar
 #                 generator (chp_*), and with a heat pump whose COP changes
@@ -57,8 +59,8 @@
 # The BlockSolverConfig is BSPar-DP-CU.txt, i.e., BSPar-DP.txt with the
 # LagrangianDualSolver whose ConversionUnitBlock is solved by
 # ConversionUnitDPSolver and by ConversionUnitExtDPSolver, except on the
-# instances that these refuse (ramps, a continuous design), which have
-# BSPar-DP.txt [see PAR_OF].
+# instances that these refuse (ramps that can bind, a continuous design),
+# which have BSPar-DP.txt [see PAR_OF].
 #
 # They take milliseconds, hence they all run in CI too.
 
@@ -113,6 +115,7 @@ REF_OBJ[chp_3n_2g_1gext_1cl.nc4]=3.138068182e+04
 REF_OBJ[chp_3n_3g_1cl.nc4]=3.063068182e+04
 REF_OBJ[chp_3n_3g_1cl_0l.nc4]=3.150000000e+04
 REF_OBJ[chp_3n_3g_1cl_ramp.nc4]=8.530000000e+04
+REF_OBJ[chp_3n_3g_1cl_ramp1.nc4]=6.373068182e+04
 REF_OBJ[chp_4n_3g_2s_1cl.nc4]=7.644204545e+04
 REF_OBJ[chp_5n_3g_1cl_3l_1ml.nc4]=3.250000000e+04
 REF_OBJ[chp_tssb_3n_3g_1gext_1cl.nc4]=2.264602273e+04
@@ -131,6 +134,7 @@ REF_OBJ[chp_3n_2g_1gext_1cl_carriers.nc4]=3.138068182e+04
 REF_OBJ[chp_3n_3g_1cl_carriers.nc4]=3.063068182e+04
 REF_OBJ[chp_3n_3g_1cl_0l_carriers.nc4]=3.150000000e+04
 REF_OBJ[chp_3n_3g_1cl_ramp_carriers.nc4]=8.530000000e+04
+REF_OBJ[chp_3n_3g_1cl_ramp1_carriers.nc4]=6.373068182e+04
 REF_OBJ[chp_4n_3g_2s_1cl_carriers.nc4]=7.644204545e+04
 REF_OBJ[chp_5n_3g_1cl_3l_1ml_carriers.nc4]=3.250000000e+04
 REF_OBJ[chp_tssb_3n_3g_1gext_1cl_carriers.nc4]=2.264602273e+04
@@ -170,7 +174,7 @@ REL_OF[chpy_3n_3g_1clmod_build_on_carriers.nc4]=,r,r,r,r,r
 
 declare -A EPS_OF
 
-# The instances with ramps or a continuous design, which
+# The instances with ramps that can bind or a continuous design, which
 # ConversionUnitDPSolver and ConversionUnitExtDPSolver refuse with
 # std::logic_error (the unit test checks the refusals), have the four Solver
 # of BSPar-DP.txt.
