@@ -201,7 +201,12 @@ on the first-stage `Variable` alone, a ramp between consecutive ones and a
 minimum on their sum that the starting point violates: the master of the
 MILP regime reads them out of the master `Block`, and the `BundleSolver` of
 the convex one has them in its master problem, as rows in the primal form and
-as multipliers in the dual one.
+as multipliers in the dual one. Last, the structured model is made the
+sub-`Block` of another `AbstractBlock`, to which a `FakeSolver` is attached:
+in the MILP regime, which grafts the master `Block` into the master of the
+Solver, the `FakeSolver` has to be told of a change of the master `Block`,
+but not of the cuts, both while the Solver is attached and after it has
+gone.
 
 The configurations are the `BSPar-BDS*.txt` files, one per way of writing a
 cut (`BSPar-BDS.txt` the convex regime, whose master is a `BundleSolver`,

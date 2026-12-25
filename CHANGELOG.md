@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `AbstractBlock_BDS_test` checks that a `FakeSolver` attached to the
+  father of the `Block` of a `BendersDecompositionSolver` in the MILP regime
+  is told of a change of that `Block`, not of the cuts of the master, while
+  the Solver is attached and after it has gone (`BSPar-BDS-Deepest.txt`)
+
 - the suite `BinaryKnapsackBlock` cross-checks the
   `CoreDPBinaryKnapsackSolver` also with 4 solutions (`CDPCfg-ksol.txt`),
   for which the test walks `new_var_solution()` and checks each solution
