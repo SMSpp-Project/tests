@@ -367,7 +367,8 @@ bool DetachNDO = false;    // if the Solver of NDOBlock are detached and
                            // re-attached to it before each compute()
 
 bool PreciseNDO = false;   // if a Solver of NDOBlock must reach the
-                           // accuracy and bracket the optimum with its bounds
+                           // accuracy, bracket the optimum with its bounds
+                           // and leave no rounding residue
 
 /* The last command line parameter, size, says how the inner Block of an easy
  * LagBFunction carries the size Variable that the dual master problem of
@@ -988,6 +989,46 @@ static bool NDO_improves_along_LP_ray( Solver * slvrLP )
 
 /*--------------------------------------------------------------------------*/
 
+/// the values that only a rounding can have made nonzero
+/** Counts (i) the Variable x of NDOBlock whose value is not 0 but within
+ * 1e-13 of it, i.e., a multiplier that the master problem put on its bound
+ * 0 and that the sum of the centre and the step has left at a rounding off
+ * it, and (ii) the Lagrangian costs that a LagBFunction has written in the
+ * Objective of its inner Block that are not 0 but below 1e-13 in absolute
+ * value, i.e., the residue of a cancellation. Neither is a value that the
+ * random data of the tester give. */
+
+static Index rounding_residues( void )
+{
+ const double tiny = 1e-13;
+ Index count = 0;
+ auto NDOx = NDOBlock->get_static_variable_v< ColVariable >( "x" );
+ for( Index i = 0 ; i < nvar ; ++i ) {
+  const double v = (*NDOx)[ i ].get_value();
+  if( ( v != 0 ) && ( std::abs( v ) <= tiny ) )
+   ++count;
+  }
+ for( Index b = 0 ; b < NDOBlock->get_number_nested_Blocks() ; ++b ) {
+  auto obj = dynamic_cast< FRealObjective * >(
+                      NDOBlock->get_nested_Block( b )->get_objective() );
+  auto lbf = obj ? dynamic_cast< LagBFunction * >( obj->get_function() )
+                 : nullptr;
+  if( ! lbf )
+   continue;
+  auto iobj = dynamic_cast< FRealObjective * >(
+                                  lbf->get_inner_block()->get_objective() );
+  auto ilf = iobj ? dynamic_cast< LinearFunction * >( iobj->get_function() )
+                  : nullptr;
+  if( ilf )
+   for( const auto & el : ilf->get_v_var() )
+    if( ( el.second != 0 ) && ( std::abs( el.second ) <= tiny ) )
+     ++count;
+  }
+ return( count );
+ }
+
+/*--------------------------------------------------------------------------*/
+
 static bool SolveEach( void )
 {
  // LPBlock with one Solver and NDOBlock with as many as its BlockSolverConfig
@@ -1043,6 +1084,7 @@ static bool SolveEach( void )
   // stopped at it; then the per-instance line of common_utils
   bool ok = true;
   std::string verdict;
+  std::vector< std::string > each;  // the verdict of each Solver
   bool dbl_bound = false;
   const auto slvrs = NDOBlock->get_registered_solvers();  // a copy
   for( auto slvrNDO : slvrs ) {
@@ -1065,14 +1107,19 @@ static bool SolveEach( void )
 
    /* With PreciseNDO the Solver of NDOBlock is asked for an exact answer: a
     * kLowPrecision one is a KO, and so is an optimal one whose bounds leave
-    * out the value of the LP, i.e., whose declared gap is not a true one. */
+    * out the value of the LP, i.e., whose declared gap is not a true one, or
+    * one that leaves a rounding residue in x or in a Lagrangian cost [see
+    * rounding_residues()]. */
    const double tolB = 2e-7 * max( double( 1 ) , abs( foLP ) );
    const bool false_gap = hsLP && ( rtrnNDO == Solver::kOK ) &&
                           ( ( slvrNDO->get_lb() > foLP + tolB ) ||
                             ( slvrNDO->get_ub() < foLP - tolB ) );
+   const Index residues = PreciseNDO ? rounding_residues() : 0;
+   if( residues )
+    cout << residues << " rounding residues" << endl;
    const bool imprecise = PreciseNDO &&
                           ( ( rtrnNDO == Solver::kLowPrecision ) ||
-                            false_gap );
+                            false_gap || residues );
 
    const double gap = declared_gap( slvrLP , rtrnLP ) +
                       declared_gap( slvrNDO , rtrnNDO );
@@ -1114,6 +1161,8 @@ static bool SolveEach( void )
      v = "OK(u~)";
     }
 
+   each.push_back( v );
+
    // the verdict of the line is the first KO, or that of the last Solver
    if( v == "KO" )
     ok = false;
@@ -1131,6 +1180,16 @@ static bool SolveEach( void )
 
   print_instance_line( times , values ,
                        std::numeric_limits< double >::quiet_NaN() , verdict );
+
+  // when that line is printed, the value of the LP and the verdict of each
+  // Solver, numbered as there, since the line only gives the first KO
+  if( ( verbosity_level >= 1 ) || ( ! ok ) ) {
+   cout << "  verdicts: LP = " << values[ 0 ];
+   for( std::size_t k = 0 ; k < each.size() ; ++k )
+    cout << "  S" << k + 1 << " = " << each[ k ];
+   cout << endl;
+   }
+
   return( ok );
   }
  catch( exception &e ) {
@@ -1206,8 +1265,9 @@ int main( int argc , char **argv )
   "  -X, --detach <0|1>              if the Solver of NDOBlock are\n"
   "                                  detached and re-attached [0]\n"
   "  -P, --precise <0|1>             if a Solver of NDOBlock must not\n"
-  "                                  answer kLowPrecision, and its\n"
-  "                                  bounds bracket the optimum [0]\n"
+  "                                  answer kLowPrecision, its bounds\n"
+  "                                  bracket the optimum and it leaves\n"
+  "                                  no rounding residue [0]\n"
 ;
 
  // the instance is generated, so no input file is needed

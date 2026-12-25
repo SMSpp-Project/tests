@@ -144,4 +144,20 @@ for nf in -2 -11; do
   done
 done
 
+# the hard LagBFunction of NDOPar-Hard.txt with -P 1, whose answer has to be
+# exact and to leave no rounding residue: no multiplier at a rounding off its
+# bound 0, which the master problem had put on it, and no Lagrangian cost
+# left of a cancellation [see rounding_residues() in the tester]
+
+for size in 3 10 30; do
+  for (( seed = 0 ; seed < 5 ; seed++ )); do
+    for nf in 1 2 -2; do
+      nt=3
+      [[ "$nf" == 1 ]] && nt=1
+      run_test "$LagBFunction_test" -e "$seed" -k 0 -N "$size" -f "$nf" \
+          -t "$nt" -d 3 -n 0 -m 5 -q 0.75 -S NDOPar-Hard.txt -P 1
+    done
+  done
+done
+
 # the end - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

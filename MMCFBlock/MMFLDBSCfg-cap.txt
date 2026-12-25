@@ -61,7 +61,7 @@ dblRelAcc        1e-9  # relative accuracy required to solution
 # now all the string parameters
 str_LagBF_BSCfg  LPBSCfg-F.txt    # MCFSolver<MCFSimplex>
 # BlockSolverConfig for the MasterProblemBlock's Solver
-strMPBSolverCfg  ../SMS++/PolyhedralFunctionBlock/MPBCfg-BDMQ.txt
+strMPBSolverCfg  ../SMS++/PolyhedralFunctionBlock/MPBCfg-BDMQ-prox.txt
 
 0  # number of vector-of-int parameters
 

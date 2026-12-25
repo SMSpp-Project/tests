@@ -91,7 +91,7 @@ intMPHScaling  0  # nor does it take the scaling of the components
 # now all the string parameters
 str_LagBF_BSCfg  SubBSCfg.txt  # BlockSolverConfig of the sub-CSPBlock
 # BlockSolverConfig of the Solver of the MasterProblemBlock
-strMPBSolverCfg  ../SMS++/PolyhedralFunctionBlock/MPBCfg-BDMQ.txt
+strMPBSolverCfg  ../SMS++/PolyhedralFunctionBlock/MPBCfg-BDMQ-prox.txt
 
 0  # number of vector-of-int parameters
 
