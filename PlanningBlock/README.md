@@ -71,3 +71,10 @@ best-first, depth-first, and depth-first on two workers. `HeurBSCfg-LP.txt`
 is in additive mode, since the `PlanningRelaxationSolver` registers its
 `:MILPSolver` to the `PlanningBlock` that the other Solver are registered
 to.
+
+`BSPar-Stubborn.txt` compares the `PlanningSearchSolver` with the strong
+stubborn sets of `intPSSStubborn` and without, with the saturated cost
+partitionings over the abstractions of the task as the heuristic and no
+inner Solver; the battery runs it on two small tasks of the IPC in
+`instances/` (p03 of elevators-opt08-strips and probLOGISTICS-11-0 of
+logistics00, translated by Fast Downward), against their optimal costs.

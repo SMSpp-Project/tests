@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- the suite `PlanningBlock` runs the `PlanningSearchSolver` of
+  `BSPar-Stubborn.txt`, with the strong stubborn sets and without, on two
+  small tasks of the IPC in `instances/`, p03 of elevators-opt08-strips
+  and probLOGISTICS-11-0 of logistics00, against their optimal costs 55
+  and 48, which the stubborn sets of `PlanningBlock` missed when they kept
+  only the applicable operators that interfere with one of the set
+
 - the role `r=k` of `-R` of the testers of `common_utils`, a relaxation
   that has to give the same bound as the `k`-th `Solver` (1-based, in the
   order of registration) when both return `kOK` (`solver_twin`), a `k`

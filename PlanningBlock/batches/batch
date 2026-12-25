@@ -24,7 +24,10 @@
 # or the coarsest bisimulation (BCfg-G2.txt, BCfg-G2-L.txt, BCfg-G2-B.txt),
 # against their values: 4 and 5 on the gripper, 3 on the line; the state
 # equation with the pair rows of the default groups of kGroups separated
-# until none is violated (BCfg-S-P.txt, BSPar-P.txt), 7 and 3.
+# until none is violated (BCfg-S-P.txt, BSPar-P.txt), 7 and 3. The
+# PlanningSearchSolver with the strong stubborn sets and without
+# (BSPar-Stubborn.txt) also runs on two small tasks of the IPC in
+# instances/.
 
 # run from the test directory so the tester reads its config files
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -80,6 +83,17 @@ for i in "gripper 7" "line 3"; do
     run_test "$exe" -S BSPar-PSS.txt -B "BCfg-$c.txt" -r "$2" \
              "${data}/$1.sas" < /dev/null
   done
+done
+
+# PlanningSearchSolver with the strong stubborn sets and without
+# (BSPar-Stubborn.txt) on two small tasks of the IPC, where leaving out of
+# the stubborn sets the operators that do not apply lost the optimum: p03 of
+# elevators-opt08-strips (55) and probLOGISTICS-11-0 of logistics00 (48)
+for i in "elevators-opt08-strips-p03 55" \
+         "logistics00-probLOGISTICS-11-0 48"; do
+  set -- $i
+  run_test "$exe" -S BSPar-Stubborn.txt -B BCfg-S.txt -r "$2" \
+           "instances/$1.sas" < /dev/null
 done
 
 # the end - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
