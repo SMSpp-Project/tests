@@ -25,6 +25,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `LagrangianDualRelaxationSolver` of `LDRSCfg.txt` branching on the
   indicators in the sub-`CSPBlock`, which must give the optimum
 
+- `TSSB_test/batches/batch-sat`, a stochastic weighted MaxSAT whose
+  scenarios are the `SATBlock` of the WCNF instance spot5_wt-8 of
+  `SATBlock`, written by `sat_stochastic_gen` with the `SimpleDataMapping`
+  of `SATBlock::chg_weights`, `SATBlock::chg_active` (a group of hard
+  clauses on or off by one 0/1 datum) and `SATBlock::chg_costs`, and
+  complete recourse: the `:MILPSolver` on the deterministic equivalent
+  against the Lagrangian dual over the scenarios solved by OLL
+  (`BSPar-SAT-LD.txt`, `SATBSCfg.txt`), with no here-and-now variable and
+  with uncertain weights or hard clauses
+
+- the makefile of the suite `TwoStageStochasticBlock` links `MMCFBlock`,
+  `PlanningBlock` and `SATBlock` with its SAT solvers to `TSSB_test` and
+  builds the generators `mmcf_tssb_gen`, `planning_stochastic_gen` and
+  `sat_stochastic_gen` (`make generators`), so that `batch-mmcf`,
+  `batch-planning` and `batch-sat` run with it as with CMake
+
 - `AbstractBlock_BDS_test` checks that a `FakeSolver` attached to the
   father of the `Block` of a `BendersDecompositionSolver` in the MILP regime
   is told of a change of that `Block`, not of the cuts of the master, while
@@ -916,6 +932,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the limit counts the warm start on the whole QCP, which on a loaded
   machine takes up to 341 s, and with 300 s both ended with no bound and
   the battery said KO
+- the dual over the scenarios with exact components of `BSPar-MMCF-LD.txt`
+  is the fragment `LDCfg-IP.txt`, which `BSPar-SAT-LD.txt` takes with
+  other components
 
 - `HQPBlock`: F0 of `HQPForms-trots.txt` (`HQPBCfg-trots.txt`) separates the
   cuts as F1 does, at `1e-7`, at the boundary point and in the logarithmic
