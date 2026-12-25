@@ -17,6 +17,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `CUBSCfg-EDP.txt`), declared relaxations as the 2nd; the instances with
   ramps or a continuous design, which the two refuse, keep `BSPar-DP.txt`
 
+- `LagBFunction_test -P 1` also asks for no rounding residue: a Variable x
+  of NDOBlock at a rounding off its bound 0, or a Lagrangian cost left of a
+  cancellation, below 1e-13 and not 0, is a KO; `batch` runs with it the
+  hard LagBFunction of `NDOPar-Hard.txt`, among which a multiplier that the
+  master problem put on its bound 0 used to come out as 2^-50
+
+- `UCBlock`: `BSPar-PYPSA-BUDP.txt`, for `batch-pypsa`, compares the
+  Lagrangian Dual whose `BatteryUnitBlock` are solved by
+  `BatteryUnitDPSolver` (`LDCfg-BUDP.txt`, `InnerBSCfg-BUDP.txt`,
+  `BUBSCfg-DP.txt`) with the one whose inner Block are all LP and with the
+  `:MILPSolver`; the extendable batteries, which have a design variable,
+  are refused by the dynamic programming
+
 - `LagBFunction_test -P 1` (`--precise`) asks the Solver of NDOBlock for
   an exact answer: `kLowPrecision` is a KO, and so is an optimal answer
   whose bounds leave out the value of the LP; `batch-easy` runs with it the
@@ -763,6 +776,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `LDCfg-DPe.txt` they reach the Lagrangian dual (22350 and 67181.9) on
   every formulation, and the note on the stop at 1e-2 is gone
 
+- `LDCfg-DPe.txt` and `LDCfg-easy.txt` of UCBlock no longer keep the
+  `BatteryUnitBlock` out of the easy components: one with no binary
+  variable goes whole into the master of the bundle, as the `BundleSolver`
+  never takes as easy a component with integer variables. The duals are
+  the same and the iterations fewer (e.g., 334 to 182 on pypsa, 24 to 2 on
+  the carriers, where the dual becomes one LP).
+
+- `UCBlock`: the `ComputeConfig` of the `LagrangianDualSolver` of
+  `BSPar-PYPSA.txt` is the file `LDCfg-PYPSA.txt`, which
+  `LDCfg-BUDP.txt` also starts from
+
 - `PolyhedralFunctionBlock`: the `ComputeConfig` of `MPBCfg-BDMQ.txt` is the
   fragment `BDMQCfg.txt`, with `dblRelAcc` 1e-10, and `MPBCfg-BDMQ-prox.txt`
   includes it with `dblRelAcc` 1e-6 for the proximal bundles of
@@ -1083,6 +1107,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `cmake/FindCPLEX.cmake`, the one of the core being used
 
 ### Fixed
+
+- `UCBlock_test --pollutant` changes the kappa of a battery, of its
+  converter and of an `IntermittentUnitBlock` after a first solve by the two
+  `LagrangianDualSolver` of `BSCfg-LD-copy.txt`, one on the sub-Block of the
+  UCBlock and one on their copies (`LDCfg-copy.txt`, `int_LDSlv_iBCopy` 1):
+  both must give the Lagrangian dual of the instance changed before, where
+  the copies kept the old kappa
+
+- `UCBlock/batches/batch-acad-s` is given 2 hours by ctest out of CI,
+  where it runs the `BranchAndXSolver` on all its 15 instances and on a
+  loaded machine took more than the hour it had
+
+- `TwoStageStochasticBlock/test_scenred` and `test_reduction` remove and
+  delete the Solver of each solve, by applying the `clear()`-ed
+  BlockSolverConfig again; they were never deleted
 
 - the recursive `LagrangianDualSolver` of `TwoStageStochasticBlock`
   (`LDrecCfg.txt`) has `intDoEasy` 7, `int_InnerS_WVarSCfg` 0 and

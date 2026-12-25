@@ -1,0 +1,27 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - LDCfg-copy.txt - - - - - - - - - - - - - - -
+#
+# The ComputeConfig of LDCfg-tight.txt working on R3 copies of the sub-Block
+# of the UCBlock, to which the Modification of the sub-Block are forwarded,
+# for UCBlock_test --pollutant.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*LDCfg-tight.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+1  # number of integer parameters
+
+# now all the integer parameters
+int_LDSlv_iBCopy  1  # the sub-Block are R3B-copied
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - END LDCfg-copy.txt - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

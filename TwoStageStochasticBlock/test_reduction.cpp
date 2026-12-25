@@ -281,6 +281,7 @@ static SolveResult solve_tssb_file( const std::string & file ,
  }
 
  cfg->clear();
+ cfg->apply( tssb );
  return res;
  }
 /*--------------------------------------------------------------------------*/
