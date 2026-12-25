@@ -90,7 +90,9 @@ which say what the re-optimization is worth. Each regime has its own
 BlockSolverConfig, so that ctest runs the `LDS` one and, as
 `batch-box-NOSHIFT`, the `NOSHIFT` one as two batteries; the two
 `LagrangianDualSolver` could also be in the same BlockSolverConfig, since
-two of them that do not copy the sub-Block hold them in turn.
+two of them that do not copy the sub-Block hold them in turn (the second
+waits until the first gives them back, or throws if waiting could
+deadlock).
 
 
 ## The copy of the abstract representation

@@ -9,7 +9,8 @@
 # (bit 3 of intRstAlg off). It is a BlockSolverConfig of its own, rather
 # than one more LagrangianDualSolver of BSPar.txt, so that the regime is a
 # battery of its own (batch-box-NOSHIFT); two LagrangianDualSolver could
-# share the sub-Block, holding them in turn
+# share the sub-Block, holding them in turn (the second waits until the
+# first gives them back, or throws if waiting could deadlock)
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
