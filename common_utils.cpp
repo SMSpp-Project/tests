@@ -299,7 +299,9 @@ std::vector< NamedSolver > named_solvers;
  * a BundleSolver, those of a BranchAndXSolver, those of the R3Block of an
  * R3BSolver and the inner Solver of strInnerBSC (of MMCFMaxMinSolver and
  * HQPSolver), recursively, the name of those missing being appended to
- * @p name. */
+ * @p name; with none of strInnerBSC in the build the Solver is there, and
+ * says so at compute(), while with none of strFallbackBSC (of
+ * MMCFMaxMinSolver) it is not, as it would run without it. */
 
 static bool needs_there( const ComputeConfig * cc , std::string & name )
 {
@@ -345,6 +347,30 @@ static bool needs_there( const ComputeConfig * cc , std::string & name )
      there = false;
     }
    delete ic;
+   }
+
+  /* the Linear Program that closes a level of an MMCFMaxMinSolver with
+   * intNewtonClose 2 is solved by the first Solver of strFallbackBSC that
+   * is in the factory; unlike strInnerBSC, if none is there the Solver is
+   * not, since compute() would go on without it, closing the levels at
+   * t_lo and returning kLowPrecision */
+  if( pair.first == "strFallbackBSC" ) {
+   auto fc = Configuration::deserialize( pair.second );
+   if( auto fbsc = dynamic_cast< BlockSolverConfig * >( fc ) ) {
+    Block::Index i = 0;
+    while( ( i < fbsc->num_ComputeConfig() ) &&
+	   ( ! Solver::has_Solver( fbsc->get_SolverName( i ) ) ) )
+     ++i;
+    if( i >= fbsc->num_ComputeConfig() ) {
+     if( fbsc->num_ComputeConfig() )
+      name += " with " + fbsc->get_SolverName( 0 );
+     there = false;
+     }
+    else
+     if( ! needs_there( fbsc->get_SolverConfig( i ) , name ) )
+      there = false;
+    }
+   delete fc;
    }
 
   // a BundleSolver needs the Solver of its master, a BranchAndXSolver

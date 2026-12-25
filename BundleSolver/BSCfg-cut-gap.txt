@@ -1,0 +1,53 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - BSCfg-cut-gap.txt   - - - - - - - - - - - - - -
+#
+# The ComputeConfig of the 1st BundleSolver of BSPar-cutoff-gap.txt: that of
+# BSCfg-bdmq.txt with the cutoff 0.5, below the maximum 1 of the function of
+# test_cutoff_gap.cpp, the margin dblCutOffGap 1, i.e., sigma = 0.5, with
+# which compute() stops only at a stability centre beyond the cutoff whose
+# predicted improvement is small enough, and the log that the tester reads.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*BSCfg-bdmq.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+1  # number of integer parameters
+
+# now all the integer parameters
+intLogVerb             2  # the log lines that the tester reads
+
+2  # number of double parameters
+
+# now all the double parameters
+dblUpCutOff          0.5  # the cutoff, below the maximum 1
+dblCutOffGap           1  # the margin, sigma = 0.5
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END BSCfg-cut-gap.txt   - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

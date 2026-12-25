@@ -35,6 +35,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `CUBSCfg-EDP.txt`), declared relaxations as the 2nd; the instances with
   ramps or a continuous design, which the two refuse, keep `BSPar-DP.txt`
 
+- `LagBFunction_test` prints, with -v and at any KO, under the line of the
+  round the line `verdicts:` with the value of the LP and the verdict of
+  each `Solver` of NDOBlock, since that line gives only the first KO
+
 - `LagBFunction_test -P 1` also asks for no rounding residue: a Variable x
   of NDOBlock at a rounding off its bound 0, or a Lagrangian cost left of a
   cancellation, below 1e-13 and not 0, is a KO; `batch` runs with it the
@@ -168,6 +172,58 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `batch-startup` in those of `-k 1735` and, on the nuclear units with
   `-d 100`, of `-k 2040` (before 711 and 1016), so that the labelled
   dynamic programs hear `eSetSUC` and `eSetSDC`.
+
+- `cutoff_gap_test` of `BundleSolver`, for `dblCutOffGap`: the run that
+  stops at a trial point beyond the cutoff without it, the one that stops
+  only at a stability centre within the margin with it, and a second call
+  after the global pool is emptied, whose master has no model; the
+  configurations are differential overrides of `BSCfg-bdmq.txt`
+
+- `-k checkcfg` and `-q levels` of `MMCFMaxMin_test`: each run is checked
+  level by level by the Linear Programs of the linear algorithm
+  (`MMCFMaxMinSolver::max_level()` of the `MMCFMaxMinSolver` of checkcfg),
+  binding for the inexact Newton method, with the levels of `-q` expected
+  to fail; a Solver with the archive and a cutoff must reject no
+  certificate and, with a `LagrangianDualSolver` that has solved twice,
+  must have moved some entries of its global pools
+
+- the 10th Solver of `BSPar-MMF.txt` (`MMFCfg-N10.txt`), the inexact
+  Newton method on the Lagrangian decomposition of
+  `MMFLDBSCfg-cap-sides.txt`, whose global pools follow the deficits, with
+  the levels left open closed by HiGHS; `batch-mmf` runs all the cases
+  with `-k MMFCfg.txt`; `BSPar-MMF-close1.txt` has the same with few
+  iterations of the bundle and the variant that closes a level at its
+  lower bound, run on `toy-u1`; the `ComputeConfig` of the
+  `LagrangianDualSolver` of `MMFLDBSCfg-cap.txt` is the fragment
+  `MMFLDCfg-cap.txt`, which `MMFLDBSCfg-cap-sides.txt` includes with its
+  changes
+
+- `MMCFMaxMin_unit_test` (`makefile-mmfu`), for the parameters of the
+  Newton method of `MMCFMaxMinSolver`
+
+- `-K k[,seed[,kind]]` of `MMCFBlock_test`, whose steps change the demand of
+  a commodity (kind `d`), after each of which every `Solver` is solved
+  again and compared with the first; at the end the entries of the global
+  pools of the `LagBFunction` of each `LagrangianDualSolver` that followed
+  the new deficits and those deleted are printed
+
+- `batch-s` of `MMCFBlock_test`, which runs the four smallest Canad
+  instances with `-K 5,1,d` and `BSPar-2S-sides.txt`, a `HiGHSMILPSolver`
+  and two `LagrangianDualSolver` with `LDCfg-BDMQ.txt` (the master problem
+  solved by `BDMinQuadSolver`), the second with `str_LagBF_CCfg LBFCfg.txt`
+  (`intPoolSides 1`, the tolerance of `LBFChkCfg.txt`) and bit 2 of
+  `intFrcLstSS`; a test only with `MCFClassSolver` and `BDMinQuadSolver`
+
+- `BundleSolver`, the testers of `BundleSolver` whose master problem is
+  solved by `BDMinQuadSolver` (label `SMS++;BundleSolver;BDMinQuadSolver`):
+  `center_reeval_test` and `center_reeval_shf_test`, for bit 2 of
+  `intFrcLstSS`, which computes at the stability centre at the beginning of
+  `compute()` the components whose value there is not known, the second
+  with bit 3 of `intRstAlg` on a `LagBFunction` solved by HiGHS, and
+  `cutoff_frc_test`, for bit 0 after a `kCutOff` at a centre changed by a
+  Modification; the configurations are differential overrides of
+  `BSCfg-bdmq.txt`, whose master is that of `MPBCfg-BDMQ-prox.txt` of
+  `PolyhedralFunctionBlock`
 
 - the fourth Solver of `BSPar-2S-LD.txt` is again the recursive dual
   (`LDrecCfg.txt`), whose units that are linear programs are now easy
@@ -1148,6 +1204,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   units, which the `BundleSolver` now writes and which were not written
   before, `LagrangianDualSolver` now throwing in that case (since SMS++
   0.9.0)
+
+- `makefile-xcheck` of `MMCFBlock_test` builds `MCFClassSolver` and
+  `BDMinQuadSolver` too, which the components of `BSPar-2S.txt` and the
+  master problem of `LDCfg-BDMQ.txt` ask for; before, the tester it built
+  stopped with "MCFSolver<MCFSimplex> not present in Solver factory"
 
 - `BlockCopySolver` keeps in view all the `set_par()` and `get_str_par()` of
   `Solver`, by index and by name

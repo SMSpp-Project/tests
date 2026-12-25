@@ -218,6 +218,11 @@ if (TARGET SMS++::MMCFBlock)
         target_link_libraries(MMCFBlock_test PRIVATE SMS++::MCFClassSolver)
     endif ()
 
+    # the master problem of LDCfg-BDMQ.txt (BSPar-2S-sides.txt, batch-s)
+    if (TARGET SMS++::BDMinQuadSolver)
+        target_link_libraries(MMCFBlock_test PRIVATE SMS++::BDMinQuadSolver)
+    endif ()
+
     # batchML asks for BundleSolverML by name, which the factory loads where
     # its library is a plugin, and which is linked where it is static [see
     # smspp_link_modules() in SMSppModule.cmake of SMS++]
@@ -227,14 +232,19 @@ if (TARGET SMS++::MMCFBlock)
 
     # The ML batch (batchML) drives the inner BundleSolverML, which is only
     # registered in the Solver factory when BundleSolver is built with Torch,
-    # and batch-c the network simplex of MCFLemonSolver: each is registered as
-    # a test only where its Solver is.
+    # batch-c the network simplex of MCFLemonSolver, and batch-s the
+    # MCFSolver< MCFSimplex > of the components and the BDMinQuadSolver of
+    # the master problem: each is registered as a test only where its Solver
+    # are.
     set(OPT_BATCHES "")
     if (TARGET SMS++::BundleSolverML)
         list(APPEND OPT_BATCHES "${CMAKE_CURRENT_SOURCE_DIR}/batches/batchML")
     endif ()
     if (TARGET SMS++::MCFLemonSolver)
         list(APPEND OPT_BATCHES "${CMAKE_CURRENT_SOURCE_DIR}/batches/batch-c")
+    endif ()
+    if (TARGET SMS++::MCFClassSolver AND TARGET SMS++::BDMinQuadSolver)
+        list(APPEND OPT_BATCHES "${CMAKE_CURRENT_SOURCE_DIR}/batches/batch-s")
     endif ()
 
     # Add a test for each batch file
@@ -313,6 +323,12 @@ if (TARGET SMS++::MMCFBlock AND
                   BDMinQuadSolver)
         if (TARGET SMS++::${_mod})
             target_link_libraries(MMCFMaxMin_test PRIVATE SMS++::${_mod})
+            # -k reads the global pools of the LagBFunction of a
+            # LagrangianDualSolver
+            if (_mod STREQUAL "LagrangianDualSolver")
+                target_compile_definitions(MMCFMaxMin_test
+                                           PRIVATE HAVE_LagrangianDualSolver)
+            endif ()
         endif ()
     endforeach ()
 
@@ -322,6 +338,18 @@ if (TARGET SMS++::MMCFBlock AND
              COMMAND ${SMSpp_BASH}
                      ${CMAKE_CURRENT_SOURCE_DIR}/batches/batch-mmf
                      $<TARGET_FILE:MMCFMaxMin_test>
+             WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+endif ()
+
+# The fifth executable checks how MMCFMaxMinSolver keeps its parameters, by
+# index and by name, their defaults and the values set_par() rejects, with
+# no instance and no configuration file.
+if (TARGET SMS++::MMCFBlock)
+    add_executable(MMCFMaxMin_unit_test mmf_unit_test.cpp)
+    target_link_libraries(MMCFMaxMin_unit_test PRIVATE SMS++::MMCFBlock)
+    smspp_install(MMCFMaxMin_unit_test)
+    add_test(NAME MMCFMaxMin_unit_test
+             COMMAND MMCFMaxMin_unit_test
              WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 endif ()
 
@@ -371,6 +399,14 @@ set(_batch MMCFBlock_test/batches/batch-c)
 if (TEST ${_batch})
     set_tests_properties(${_batch} PROPERTIES LABELS
         "${SMSPP_TEST_LABELS_MMCFBlock};MCFLemonSolver")
+endif ()
+
+# batch-s runs MCFClassSolver and BDMinQuadSolver, which the map of the
+# directory does not declare
+set(_batch MMCFBlock_test/batches/batch-s)
+if (TEST ${_batch})
+    set_tests_properties(${_batch} PROPERTIES LABELS
+        "${SMSPP_TEST_LABELS_MMCFBlock};MCFClassSolver;BDMinQuadSolver")
 endif ()
 
 # batch-mmf runs MCFClassSolver and BDMinQuadSolver too when the build has
