@@ -1,5 +1,5 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - - - BSPar-grid.txt - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - BSPar-grid.txt  - - - - - - - - - - - - - - - -
 #
 # Cross-check BlockSolverConfig of the regression on knapPI_grid.csv: the
 # CoreDPBinaryKnapsackSolver from scratch and warm started (intReopt = 3).
@@ -35,5 +35,5 @@ CoreDPBinaryKnapsackSolver            # 2nd: core DP, warm started
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - END BSPar-grid.txt - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END BSPar-grid.txt  - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

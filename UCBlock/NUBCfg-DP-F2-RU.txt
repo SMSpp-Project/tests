@@ -3,7 +3,8 @@
 #
 # The BlockConfig of a NuclearUnitBlock that selects the DP formulation of
 # the thermal part with F2 written on the output of every run (RunRules)
-# (static_variables = 66051), one of the formulations of NUBForm-rules-opt.txt.
+# (static_variables = 66051), one of the formulations of
+# NUBForm-rules-opt.txt.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
