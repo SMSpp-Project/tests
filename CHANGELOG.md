@@ -1204,6 +1204,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- the comments of `BSPar-NoShift.txt` and of the README of
+  `SMS++/AbstractBlock`, of `batch-mmcf` and of `BSPar-MMCF-LD.txt`,
+  `BSPar-MMCF-LDLD.txt` and `BSPar-MMCF-LDrec.txt` of
+  `TwoStageStochasticBlock` no longer say that two `LagrangianDualSolver`
+  that do not copy their components cannot share them: they hold the same
+  ones in turn, and what remains is that the components of one inside those
+  of the other are not seen as shared
+
 - `UCBlock_test --pollutant` changes the kappa of a battery, of its
   converter and of an `IntermittentUnitBlock` after a first solve by the two
   `LagrangianDualSolver` of `BSCfg-LD-copy.txt`, one on the sub-Block of the
