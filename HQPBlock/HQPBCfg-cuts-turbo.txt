@@ -8,7 +8,6 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-
 *HQPBCfg-cuts-init.txt +
 
 1  # the number of slots that change
