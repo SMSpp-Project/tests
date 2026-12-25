@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `AbstractBlock_BDS_test` checks that the master of the MILP regime,
+  dismantled when the `BendersDecompositionSolver` is detached, leaves (B)
+  under the father to which someone else has moved it meanwhile
+
 - the role `r=k` of `-R` of the testers of `common_utils`, a relaxation
   that has to give the same bound as the `k`-th `Solver` (1-based, in the
   order of registration) when both return `kOK` (`solver_twin`), a `k`

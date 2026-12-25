@@ -1346,6 +1346,41 @@ int main( void )
    delete top;
    }
 
+ /* ----- (B) taken from the master by whoever holds it --------------------- #
+  *
+  * A Solver of the father of (B) may give (B) back to its own father in
+  * between two compute(), as LagrangianDualSolver does with its components:
+  * the master dismantled meanwhile, here by the Solver being detached, has
+  * to leave (B) where it is, rather than give it to the father (B) had when
+  * it was grafted. */
+
+ bool ok_mv = false;
+ { auto top = new AbstractBlock();
+   auto away = new AbstractBlock();
+   auto root_mv = build_structured( false , 4 );
+   top->add_nested_Block( root_mv );
+
+   auto bsc = dynamic_cast< BlockSolverConfig * >(
+                Configuration::deserialize( "BSPar-BDS-Deepest.txt" ) );
+   bsc->apply( root_mv );
+   const bool grafted = ( root_mv->get_f_Block() != top );
+   root_mv->set_f_Block( away );
+   bsc->clear();
+   bsc->apply( root_mv );
+   delete bsc;
+
+   ok_mv = grafted && ( root_mv->get_f_Block() == away );
+   std::cout << "(B) taken from the master before it is dismantled: "
+             << ( grafted ? "grafted" : "not grafted" ) << " , "
+             << ( root_mv->get_f_Block() == away ? "left where it is"
+                  : "moved" )
+             << ( ok_mv ? "   -> OK" : "   -> FAIL" ) << std::endl;
+
+   root_mv->set_f_Block( top );
+   delete away;
+   delete top;
+   }
+
  // ----- compare ( optimality-cut cases, the supported ones ) ------------- #
  const double err = rel( ref , ben );
  const double err2 = rel( ref , ben2 );
@@ -1363,7 +1398,8 @@ int main( void )
  std::cout << "2-scenario: " << ( ok2 ? "-> OK" : "-> FAIL" ) << std::endl;
 
  const bool ok = ok1 && ok2 && ok_ns && ok_ng && ok_is && ok_k && ok_cw &&
-                ok_rw && ok_u && ok_r && ok_t && ok_lc && ok_xm && ok_up;
+                ok_rw && ok_u && ok_r && ok_t && ok_lc && ok_xm && ok_up &&
+                ok_mv;
 
  delete root_s2;
  delete root_m2;
