@@ -11,9 +11,10 @@
  * y, the value of the Benders cut at y is compared with the cost of the flow
  * at y, i.e., the value of the monolithic formulation with the y fixed
  * minus the fixed costs: the cut must never be above it, and it should be
- * close to it. Each further formulation (e.g., the arc one, as a MILP) is
- * solved by the first of its Solver, whose optimal value must be the one of
- * the monolithic formulation.
+ * close to it. Every other Solver of each formulation (e.g., the arc one,
+ * as a MILP and by a BranchAndXSolver) solves it as well, and its optimal
+ * value must be the one of the first Solver of the monolithic formulation;
+ * the cuts are those of the first Solver of the two.
  *
  * Usage:
  *
@@ -22,9 +23,9 @@
  *
  * formulations is the list of the formulations [see read_formulations()],
  * each a pair of its BlockConfig and its BlockSolverConfig, the first two
- * being the monolithic and the Benders ones in any order, frmt is the format of MMCFBlock::load()
- * ('s' for the Canad instances, the default), gap the relative tolerance of
- * the comparisons (1e-5 by default).
+ * being the monolithic and the Benders ones in any order, frmt is the
+ * format of MMCFBlock::load() ('s' for the Canad instances, the default),
+ * gap the relative tolerance of the comparisons (1e-5 by default).
  *
  * \author Donato Meoli \n
  *         Dipartimento di Informatica \n
@@ -197,6 +198,20 @@ int main( int argc , char ** argv )
  auto smono = mono->get_registered_solvers().front();
  auto sbend = bend->get_registered_solvers().front();
 
+ // the i-th Solver of a formulation, whose optimal value must be the one
+ // of the first Solver of the monolithic formulation
+ auto check = [ & ]( MMCFNetworkDesignBlock * blk , Solver * slv ,
+                     Index i , int st1 , double v1 ) {
+  const int st = slv->compute();
+  const double v = slv->get_var_value();
+  const bool eq = ( st1 == Solver::kOK ) && ( st == Solver::kOK ) &&
+                  close( v , v1 , gap );
+  ok &= eq;
+  std::cout << inst << " | formulation " << blk->get_formulation()
+            << ", Solver " << i << " = " << v << " (" << st << ") -> "
+            << ( eq ? "OK" : "KO" ) << std::endl;
+  };
+
  const int st1 = smono->compute();
  const double v1 = smono->get_var_value();
  std::cout << inst << " | mono = " << v1 << " (" << st1 << ")" << std::endl;
@@ -208,17 +223,17 @@ int main( int argc , char ** argv )
  std::cout << inst << " | Benders = " << v2 << " (" << st2 << ") -> "
            << ( same ? "OK" : "KO" ) << std::endl;
 
- // the further formulations, by the first of their Solver - - - - - - - - -
+ // the other Solver of the two, then those of the further formulations - -
+ for( auto blk : { mono , bend } ) {
+  Index i = 0;
+  for( auto slv : blk->get_registered_solvers() )
+   if( i++ )
+    check( blk , slv , i - 1 , st1 , v1 );
+  }
  for( auto blk : others ) {
-  auto slv = blk->get_registered_solvers().front();
-  const int st = slv->compute();
-  const double v = slv->get_var_value();
-  const bool eq = ( st1 == Solver::kOK ) && ( st == Solver::kOK ) &&
-                  close( v , v1 , gap );
-  ok &= eq;
-  std::cout << inst << " | formulation " << blk->get_formulation() << " = "
-            << v << " (" << st << ") -> " << ( eq ? "OK" : "KO" )
-            << std::endl;
+  Index i = 0;
+  for( auto slv : blk->get_registered_solvers() )
+   check( blk , slv , i++ , st1 , v1 );
   cleanup( blk );
   }
 

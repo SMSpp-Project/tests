@@ -1,0 +1,97 @@
+##############################################################################
+################################ makefile ####################################
+##############################################################################
+#                                                                            #
+#   makefile of test (for MMCFNetworkDesignBlock)                            #
+#                                                                            #
+#                                Donato Meoli                                #
+#                          Dipartimento di Informatica                       #
+#                              Universita' di Pisa                           #
+#                                                                            #
+##############################################################################
+
+# module name
+NAME = MMCFND_test
+
+# basic directory
+DIR = .
+
+# common stuff
+include ../makefile_common
+
+# define & include the necessary modules- - - - - - - - - - - - - - - - - - -
+# each module outputs some macros to be used here:
+# *OBJ is the final object(s) / library
+# *LIB is the external libraries + -L< libdirs >
+# *H   is the list of all include files
+# *INC is the -I< include directories >
+
+# core SMS++
+SMS++SDR = ../../SMS++
+include $(SMS++SDR)/lib/makefile-inc
+
+# MMCFBlock
+MMCFSDR = ../../MMCFBlock
+include $(MMCFSDR)/makefile-s
+
+# BundleSolver, which includes MILPSolver, whose :MILPSolver solve the
+# monolithic and the arc formulations
+BNDSLVSDR = ../../BundleSolver
+include $(BNDSLVSDR)/makefile-s
+
+# LagrangianDualSolver, which gives the Benders cuts
+LgDSLVSDR = ../../LagrangianDualSolver
+include $(LgDSLVSDR)/makefile
+
+# MCFClass, needed by MCFClassSolver
+MCFC_NO_PATHS = 0
+libMCFClDIR = ../../MCFClassSolver/MCFClass
+include $(libMCFClDIR)/lib/makefile-inc
+
+# MCFClassSolver, the MCFSolver< MCFSimplex > of the commodities in the
+# Lagrangian Dual of the Benders cuts
+MCFCSSDR = ../../MCFClassSolver
+include $(MCFCSSDR)/makefile
+
+# BranchAndXSolver, the second Solver of the arc formulation in
+# NDForm-BX.txt, if the module is there: without it, batch-nd is run with
+# NDForm.txt
+BAXSLVSDR = ../../BranchAndXSolver
+ifneq ($(wildcard $(BAXSLVSDR)/makefile-s),)
+include $(BAXSLVSDR)/makefile-s
+endif
+
+# main module (linking phase) - - - - - - - - - - - - - - - - - - - - - - - -
+
+# object files
+MOBJ =  $(BAXSLVOBJ) $(BNDSLVOBJ) $(LgDSLVOBJ) $(MCFCSOBJ) $(libMCFClOBJ) \
+	$(MMCFOBJ) $(SMS++OBJ) $(CMMNUOBJ)
+
+# libraries
+MLIB =  $(BAXSLVLIB) $(BNDSLVLIB) $(LgDSLVLIB) $(libMCFClLIB) $(MMCFLIB) \
+	$(SMS++LIB)
+
+# the objects of the modules as their shared libraries, with the classes
+# that wrap an external library in their plugins, as the makefile-c of a
+# module has them [see SMSppSOlib in lib/makefile-shared of SMS++]
+$(eval $(call SMSppSOlib,M))
+
+$(DIR)/$(NAME): $(MOBJ) $(DIR)/nd_test.o
+	$(CC) -o $(DIR)/$(NAME) $^ $(MLIB) $(SW)
+
+# dependencies: every .o from its .cpp + every recursively included .h- - - -
+
+# include directives
+MINC =  $(SMS++INC) $(BNDSLVINC) $(LgDSLVINC) $(MCFCSINC) $(BAXSLVINC) \
+	$(MMCFINC) $(CMMNUINC)
+
+# includes
+MH =    $(SMS++H) $(BNDSLVH) $(LgDSLVH) $(MCFCSH) $(BAXSLVH) $(MMCFH) \
+	$(CMMNUH)
+
+# compile command
+
+$(DIR)/nd_test.o: $(DIR)/nd_test.cpp $(MH)
+	$(CC) -c $(DIR)/nd_test.cpp -o $@ $(MINC) $(SW)
+
+############################ End of makefile #################################

@@ -9,6 +9,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- the role `r=k` of `-R` of the testers of `common_utils`, a relaxation
+  that has to give the same bound as the `k`-th `Solver` (1-based, in the
+  order of registration) when both return `kOK` (`solver_twin`), a `k`
+  beyond the `Solver` registered being said; `CSPBlock/batches/batch-structure`
+  declares so the `LagrangianDualSolver` on copies of the sub-`CSPBlock`,
+  the twin of the one on the sub-`CSPBlock`
+
+- `CSPBlock/BSPar-LD.txt` has a third row, the `LagrangianDualSolver` of
+  `LDCfg.txt` on copies of the sub-`CSPBlock` (`LDCfg-copy.txt`,
+  `int_LDSlv_iBCopy` 1), which `batch-structure` declares a relaxation as
+  the second; the ComputeConfig of the second is the fragment `LDCfg.txt`;
+  and two rows of `BranchAndXSolver` (`BXCfg.txt`, one thread, and
+  `BXCfg-par.txt`, 4 threads), whose nodes are solved by the
+  `LagrangianDualRelaxationSolver` of `LDRSCfg.txt` branching on the
+  indicators in the sub-`CSPBlock`, which must give the optimum
+
+- `AbstractBlock_BDS_test` checks that a `FakeSolver` attached to the
+  father of the `Block` of a `BendersDecompositionSolver` in the MILP regime
+  is told of a change of that `Block`, not of the cuts of the master, while
+  the Solver is attached and after it has gone (`BSPar-BDS-Deepest.txt`)
+
 - the suite `BinaryKnapsackBlock` cross-checks the
   `CoreDPBinaryKnapsackSolver` also with 4 solutions (`CDPCfg-ksol.txt`),
   for which the test walks `new_var_solution()` and checks each solution
@@ -61,6 +82,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   round the line `verdicts:` with the value of the LP and the verdict of
   each `Solver` of NDOBlock, since that line gives only the first KO
 
+- `MMCFBlock`: `MMCFND_test` solves each formulation with every `Solver` of
+  its `BlockSolverConfig`, each against the monolithic optimum, and
+  `batch-nd` takes the file of the formulations; where the build has the
+  `BranchAndXSolver`, CMake gives it `NDForm-BX.txt`, whose arc formulation
+  is also solved by a `BranchAndXSolver` with the
+  `LagrangianDualRelaxationSolver` of one knapsack per arc at its nodes
+  (`BSPar-ND-Arc-BX.txt`, `BXCfg-ND.txt`, `InnerBSCfg-ND.txt`,
+  `LDRSCfg-ND.txt`); `makefile-nd`, which `MMCFND_test` lacked, and its
+  section in the README
+
 - the suite `GeneralizedAssignmentBlock` cross-checks also a
   `PrimalProximalHeur` that solves the restricted problem of the fixing
   penalties, the 40% of the binaries of smallest penalty at 1 kept free
@@ -97,6 +128,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `batch-trots` by MOSEK with 8 threads on the primal form of the problem
   (`HQPBSCfg-trots-cone.txt`, `InnerBSCfg-mosek-trots-cone.txt`,
   `MOSEKCfg-trots-cone.txt`) and each level scaled by `intLevelScale 2`
+- `HQPBlock`: the formulations F3 to F6 of `HQPForms-trots.txt`, the sum-exp
+  and p-norm rows lifted with the cuts of their terms covering 90% of the
+  excess (`HQPBCfg-trots-lift.txt`, only one kind in `-lift-se.txt` and
+  `-lift-pn.txt`) and the implied rows of the terms
+  (`HQPBCfg-trots-impl.txt`), F9 and F10 of `HQPForms-conic.txt` the same
+  on the conic hierarchy (`HQPBCfg-cuts-cover.txt`,
+  `HQPBCfg-cuts-implied.txt`), and the instance `<case>-log.nc4` of
+  `batch-trots`, the LTCP rows in the logarithmic form
+- `HQPBlock`: the 5th and the 6th `HQPSolver` of `HQPBSCfg-trots.txt`, with a
+  single inner Solver for all the levels, Gurobi with the barrier after
+  10^5 iterations of the simplex (`InnerBSCfg-gurobi-ipmfb.txt`,
+  `GRBCfg-ipmfb.txt`) and the sparse backend of ProxQP warm started
+  (`InnerBSCfg-proxqp-sparse.txt`, `ProxQPCfg-sparse.txt`)
 
 - the suite `GeneralizedAssignmentBlock` cross-checks also a
   `BranchAndXSolver` whose heuristic starts the primal recovery from the
@@ -875,6 +919,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `HQPBlock`: F0 of `HQPForms-trots.txt` (`HQPBCfg-trots.txt`) separates the
+  cuts as F1 does, at `1e-7`, at the boundary point and in the logarithmic
+  form, rather than the cuts of Kelley at the default tolerance
+
+- `BSCfg1.txt` and `BSCfg2.txt` of TwoStageStochasticBlock solve the
+  subproblems on one thread (`intMaxThread 1`): with the default threads,
+  Gurobi solves an LP by its concurrent method, which is not deterministic,
+  and on a scenario whose optimum is not unique the Lagrangian dual got a
+  different subgradient from run to run (53 or 59 iterations on the same
+  instance)
+
 - `UCBlock/batches/batch-conversion` holds the `LagrangianDualSolver` to
   the default tolerances on `me_bppol_carrier`, `me_bppol_unitcarrier` and
   `chp_3n_3g_1cl_ramp_carriers` too: with the `dblNZEps` 1e-8 of
@@ -1212,6 +1267,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `cmake/FindCPLEX.cmake`, the one of the core being used
 
 ### Fixed
+
+- the comments of `BSPar-NoShift.txt` and of the README of
+  `SMS++/AbstractBlock`, of `batch-mmcf` and of `BSPar-MMCF-LD.txt`,
+  `BSPar-MMCF-LDLD.txt` and `BSPar-MMCF-LDrec.txt` of
+  `TwoStageStochasticBlock` no longer say that two `LagrangianDualSolver`
+  that do not copy their components cannot share them: they hold the same
+  ones in turn, and what remains is that the components of one inside those
+  of the other are not seen as shared
 
 - `UCBlock_test --pollutant` changes the kappa of a battery, of its
   converter and of an `IntermittentUnitBlock` after a first solve by the two

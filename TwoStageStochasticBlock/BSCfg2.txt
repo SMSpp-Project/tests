@@ -27,11 +27,16 @@ ComputeConfig # exact type of the ComputeConfig object
 1  # f_diff == 0 ==> all non-provided parameters are set to the default value
    # f_diff == 1 ==> all non-provided parameters are not changed
 
-4  # number of integer parameters
+5  # number of integer parameters
 
 # now all the integer parameters
 intLogVerb    0   # log verbosity of the MILPSolver
 intRelaxIntVars 1 # nonzero if the continuous relaxation is solved
+intMaxThread  1   # one thread: with more, the default method of the
+                  # LP (concurrent) is not deterministic, and when the
+                  # optimum is not unique the solution, i.e., the
+                  # subgradient of the Lagrangian dual, changes from
+                  # run to run
 # All specific CPLEX parameter (uncomment based on Solver)
 #CPXPARAM_Preprocessing_Presolve  0   # 0 = off, 1 = on (default)
                                       # disable presolve for reproducibility

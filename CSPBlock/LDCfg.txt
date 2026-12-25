@@ -1,0 +1,58 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - LDCfg.txt - - - - - - - - - - - - - - - - -
+#
+# The ComputeConfig of the LagrangianDualSolver of BSPar-LD.txt, the
+# Lagrangian decomposition of a CSPBlock with a structure: the LDCfg.txt of
+# SATBlock, whose sub-Block here get SubBSCfg.txt, with the primal master
+# problem solved by BDMinQuadSolver; the sub-Block are moved under the
+# LagBFunction, not copied.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*../SATBlock/LDCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+2  # number of integer parameters
+
+# now all the integer parameters
+intMPPrimal    1  # the primal master problem, the only one that
+                  # BDMinQuadSolver takes
+intMPHScaling  0  # nor does it take the scaling of the components
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+2  # number of string parameters
+
+# now all the string parameters
+str_LagBF_BSCfg  SubBSCfg.txt  # BlockSolverConfig of the sub-CSPBlock
+# BlockSolverConfig of the Solver of the MasterProblemBlock
+strMPBSolverCfg  ../SMS++/PolyhedralFunctionBlock/MPBCfg-BDMQ-prox.txt
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# end of ComputeConfig
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - END LDCfg.txt - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

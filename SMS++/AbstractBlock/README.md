@@ -86,10 +86,13 @@ through a change of the costs of a sub-Block, moved by the least that the
 [BSPar-NoShift.txt](BSPar-NoShift.txt), whose `BundleSolver` drops it instead.
 In the extended output (`-v`, or `verbose=1`) the value of the
 `LagrangianDualSolver` is followed by `#` and the iterations of its call,
-which say what the re-optimization is worth. The two `LagrangianDualSolver`
-are not in the same BlockSolverConfig since they cannot share the sub-Block,
-each writing its Lagrangian costs in their `Objective`. ctest runs the `LDS`
-regime and, as `batch-box-NOSHIFT`, the `NOSHIFT` one.
+which say what the re-optimization is worth. Each regime has its own
+BlockSolverConfig, so that ctest runs the `LDS` one and, as
+`batch-box-NOSHIFT`, the `NOSHIFT` one as two batteries; the two
+`LagrangianDualSolver` could also be in the same BlockSolverConfig, since
+two of them that do not copy the sub-Block hold them in turn (the second
+waits until the first gives them back, or throws if waiting could
+deadlock).
 
 
 ## The copy of the abstract representation
@@ -198,7 +201,12 @@ on the first-stage `Variable` alone, a ramp between consecutive ones and a
 minimum on their sum that the starting point violates: the master of the
 MILP regime reads them out of the master `Block`, and the `BundleSolver` of
 the convex one has them in its master problem, as rows in the primal form and
-as multipliers in the dual one.
+as multipliers in the dual one. Last, the structured model is made the
+sub-`Block` of another `AbstractBlock`, to which a `FakeSolver` is attached:
+in the MILP regime, which grafts the master `Block` into the master of the
+Solver, the `FakeSolver` has to be told of a change of the master `Block`,
+but not of the cuts, both while the Solver is attached and after it has
+gone.
 
 The configurations are the `BSPar-BDS*.txt` files, one per way of writing a
 cut (`BSPar-BDS.txt` the convex regime, whose master is a `BundleSolver`,

@@ -51,6 +51,7 @@ import smspp.bendersdecompositionsolver;
 #include "BendersDecompositionSolver.h"
 #include "BlockSolverConfig.h"
 #include "ColVariable.h"
+#include "FakeSolver.h"
 #include "FRealObjective.h"
 #include "FRowConstraint.h"
 #include "LinearFunction.h"
@@ -1272,6 +1273,79 @@ int main( void )
    delete mono_xm;
    }
 
+ /* ----- the Block of the Solver inside a larger one ---------------------- #
+  *
+  * In the MILP regime (B) is grafted into the master of the Solver, while it
+  * stays a sub-Block of its father: a Solver attached to the father has to be
+  * told of the changes of (B) as long as the master is there, and not of
+  * those of the master (the cuts), and again once the Solver has gone, when
+  * (B) is back under its father alone. */
+
+ bool ok_up = false;
+ { auto top = new AbstractBlock();
+   auto root_up = build_structured( false , 4 );
+   top->add_nested_Block( root_up );
+   FakeSolver fs;
+   top->register_Solver( & fs );
+
+   // whether a Modification is of root_up or of a Block below it
+   const auto of_root = [ root_up ]( const Modification * mod ,
+                                     auto && self ) -> bool {
+    if( auto gm = dynamic_cast< const GroupModification * >( mod ) ) {
+     for( const auto & sm : gm->sub_Modifications() )
+      if( ! self( sm.get() , self ) )
+       return( false );
+     return( true );
+     }
+    for( auto b = mod->get_Block() ; b ; b = b->get_f_Block() )
+     if( b == root_up )
+      return( true );
+    return( false );
+    };
+
+   // how many Modification fs has been told of since the last call, -1 if
+   // one of them is not of root_up
+   const auto heard = [ & fs , & of_root ]() -> int {
+    auto lck = fs.scoped_lock_Modification_list();
+    auto & mods = fs.get_Modification_list();
+    int n = 0;
+    for( const auto & mod : mods )
+     if( of_root( mod.get() , of_root ) )
+      ++n;
+     else
+      n = -1;
+    mods.clear();
+    return( n );
+    };
+
+   auto obj_up = static_cast< FRealObjective * >( root_up->get_objective() );
+   auto cost = static_cast< LinearFunction * >( obj_up->get_function() );
+
+   auto bsc = dynamic_cast< BlockSolverConfig * >(
+                Configuration::deserialize( "BSPar-BDS-Deepest.txt" ) );
+   bsc->apply( root_up );
+   auto slv = root_up->get_registered_solvers().front();
+   heard();
+   slv->compute( false );
+   const int h_cmp = heard();         // no cut of the master
+   cost->modify_coefficient( 0 , fixed_cost[ 0 ] + 1 );
+   const int h_att = heard();         // the change, with the master there
+   bsc->clear();
+   bsc->apply( root_up );
+   delete bsc;
+   heard();
+   cost->modify_coefficient( 0 , fixed_cost[ 0 ] );
+   const int h_off = heard();         // the change, the Solver gone
+
+   ok_up = ( h_cmp >= 0 ) && ( h_att > 0 ) && ( h_off > 0 );
+   std::cout << "Modification of (B) heard above it: compute() " << h_cmp
+             << " , attached " << h_att << " , detached " << h_off
+             << ( ok_up ? "   -> OK" : "   -> FAIL" ) << std::endl;
+
+   top->unregister_Solver( & fs );
+   delete top;
+   }
+
  // ----- compare ( optimality-cut cases, the supported ones ) ------------- #
  const double err = rel( ref , ben );
  const double err2 = rel( ref , ben2 );
@@ -1289,7 +1363,7 @@ int main( void )
  std::cout << "2-scenario: " << ( ok2 ? "-> OK" : "-> FAIL" ) << std::endl;
 
  const bool ok = ok1 && ok2 && ok_ns && ok_ng && ok_is && ok_k && ok_cw &&
-                ok_rw && ok_u && ok_r && ok_t && ok_lc && ok_xm;
+                ok_rw && ok_u && ok_r && ok_t && ok_lc && ok_xm && ok_up;
 
  delete root_s2;
  delete root_m2;

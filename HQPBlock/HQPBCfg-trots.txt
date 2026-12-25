@@ -6,16 +6,20 @@
 # with the hard rows checked at the solution of each HQPSolver to 1e-3 [see
 # HQPBlock::is_feasible()], the tolerance on the fixed slacks of
 # HQPCfg-trots.txt, which the interior-point inner Solvers, whose
-# tolerances are relative to doses of tens of Gy, leave by some 1e-4.
+# tolerances are relative to doses of tens of Gy, leave by some 1e-4, and
+# the cuts of the nonlinear hard rows separated as in
+# HQPBCfg-trots-lazy.txt, at 1e-7, at the boundary point and in the
+# logarithmic form [see HQPBlock::generate_dynamic_constraints()].
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 *HQPBCfg.txt +
 
-1  # the number of slots that change
+2  # the number of slots that change
 
-is_feasible  SimpleConfiguration<double>  1e-3
+dynamic_constraints  SimpleConfiguration<std::pair<double,int>>  1e-7 3
+is_feasible          SimpleConfiguration<double>  1e-3
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - END HQPBCfg-trots.txt - - - - - - - - - - - - - -

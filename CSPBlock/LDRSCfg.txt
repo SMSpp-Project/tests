@@ -1,0 +1,54 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - -  LDRSCfg.txt  - - - - - - - - - - - - - - - -
+#
+# The ComputeConfig of the LagrangianDualRelaxationSolver that solves the
+# nodes of the BranchAndXSolver of BXCfg.txt: the Lagrangian decomposition
+# of LDCfg.txt, with the sub-Block moved, not copied, as the branching asks,
+# branching on the indicators of the values, each fixed in its
+# sub-CSPBlock (eSubproblem).
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*LDCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+1  # number of integer parameters
+
+# now all the integer parameters
+intApplyStrategy  1  # branch by fixing in the sub-Blocks
+
+1  # number of double parameters
+
+# now all the double parameters
+dblNZEps  1e-4  # integral Lagrangian solution => feasible
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+1  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+vstrBranchGroups 1 y  # the indicators of the values
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# end of ComputeConfig
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - -  END LDRSCfg.txt  - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

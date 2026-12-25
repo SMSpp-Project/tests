@@ -450,6 +450,14 @@ any other `Solver` at least one of the two when it returns `kOK`. An
 interval such as `[ -inf , inf ]`, which no comparison can contradict, then
 makes the verdict `KO`.
 
+A field `r=k` of `-R` declares a relaxation that has to give the same bound
+as the `k`-th `Solver` (1-based, in the order in which the `Solver` are
+registered to the `Block`, as every position of `-R`), e.g., a Lagrangian
+dual on copies of the sub-`Block` and the same dual on the sub-`Block`: when
+both return `kOK`, the bounds on the side they bound the problem on must
+agree within the larger of their tolerances, and the verdict is `KO`
+otherwise.
+
 In case you use CMake, you can see all the (bash) batch tests available by
 running:
 

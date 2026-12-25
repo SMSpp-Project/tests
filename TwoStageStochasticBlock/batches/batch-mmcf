@@ -14,14 +14,16 @@
 # deterministic equivalent against each of the Lagrangian duals, which give
 # lower bounds: over the scenarios with MILP scenarios (BSPar-MMCF-LD.txt),
 # nested (BSPar-MMCF-LDLD.txt) and recursive (BSPar-MMCF-LDrec.txt), one run
-# each, since duals that do not copy their components cannot share the
-# Block of the scenarios; on its Benders form (-b) the MILP against
-# BendersDecompositionSolver, with the scenarios as LPs (BSPar-MMCF-BDS.txt)
-# or solved by the recursive Lagrangian dual (BSPar-MMCF-BDSLD.txt), each in
-# the MILP regime and in the convex one, whose master is solved by the
-# cutting-plane method of Kelley; all give the optimum. The instances have
-# complete recourse (mmcf_tssb_gen -r), which the latter needs, the
-# Lagrangian dual giving no Farkas certificate.
+# each: duals that do not copy their components hold the same ones in turn,
+# but the knapsacks of the recursive one, inside the scenarios of the
+# others, are not seen as shared, and the scenarios held in turn by the
+# nested one, whose inner Solver are duals too, are not tested; on its Benders
+# form (-b) the MILP against BendersDecompositionSolver, with the scenarios as
+# LPs (BSPar-MMCF-BDS.txt) or solved by the recursive Lagrangian dual
+# (BSPar-MMCF-BDSLD.txt), each in the MILP regime and in the convex one, whose
+# master is solved by the cutting-plane method of Kelley; all give the
+# optimum. The instances have complete recourse (mmcf_tssb_gen -r), which the
+# latter needs, the Lagrangian dual giving no Farkas certificate.
 # The instances are written by mmcf_tssb_gen out of the Canad instances of
 # tests/MMCFBlock.
 

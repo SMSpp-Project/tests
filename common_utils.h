@@ -162,6 +162,23 @@ extern std::vector< double > solver_eps;
 extern std::vector< bool > solver_relaxation;
 
 /*--------------------------------------------------------------------------*/
+/// the Solver whose bound a relaxation has to give, by -R r=k
+/** Positional as @ref solver_relaxation, and filled by -R: the entry of a
+ *  Solver declared by the role r=k is k - 1, i.e., the position of the
+ *  k-th Solver (1-based, in the order in which the Solver are registered to
+ *  the Block, as every position of -R), and std::string::npos for every
+ *  other one; a k beyond the Solver there are is said, and compares
+ *  nothing. When
+ *  both return kOK, the bound of the Solver on the side it bounds this
+ *  problem on has to equal that of its twin, within the larger of their
+ *  tolerances and of the one of the cross-check [see cross_check()]; e.g.,
+ *  a Lagrangian dual on copies of the sub-Block and the same dual on the
+ *  sub-Block themselves. A Solver that is not in the build leaves its twin
+ *  without a comparison, which is said. */
+
+extern std::vector< std::size_t > solver_twin;
+
+/*--------------------------------------------------------------------------*/
 /// whether -R declared Solver @p k to be solving a relaxation
 
 bool is_relaxation( std::size_t k );
@@ -742,7 +759,9 @@ std::string reading_token( const SolverReading & r );
  *  nothing), and none of them a bound at the wrong infinity ( lb = +inf or
  *  ub = -inf ), which would claim the problem infeasible while saying it
  *  has a solution. Otherwise the whole line, which contradicts nobody,
- *  would pass whatever the Solver was asked.
+ *  would pass whatever the Solver was asked. A relaxation declared the
+ *  twin of another Solver by -R r=k [see solver_twin] has also to give its
+ *  bound, when both return kOK.
  *
  *  @p verdict_out receives the token ("OK(f)"/"OK(e)"/"OK(u)"/"OK"/"KO",
  *  where OK(f) means at least one reading pinned the optimum from both

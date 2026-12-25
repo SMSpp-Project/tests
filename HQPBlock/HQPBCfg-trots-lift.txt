@@ -1,0 +1,32 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - HQPBCfg-trots-lift.txt  - - - - - - - - - - - - -
+#
+# The BlockConfig of the HQPBlock of the formulation F3 of
+# HQPForms-trots.txt: that of HQPBCfg-trots-lazy.txt with the sum-exp and
+# the p-norm hard rows in the lifted formulation, one auxiliary column for
+# each term, each violated row getting at each separation the cuts of up
+# to 1000 of its terms, at the room that the linear row leaves each, those
+# violated beyond the tolerance and the most violated ones that cover 90%
+# of the excess of its terms, and the cuts inactive at 10 separations in a
+# row removed [see HQPBlock::generate_abstract_variables() and
+# HQPBlock::generate_dynamic_constraints()]. In the space of x, the cuts
+# of an LTCP or of a gEUD of p = 12 are tangents to a function close to a
+# maximum, of which each pass of Prostate_VMAT_107 cut one: 150 of its 202
+# passes at level 0 took 3 cuts, one for each of these rows; in the space
+# of the terms each cut is of one term, and the coverage takes thousands
+# of them in a pass.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*HQPBCfg-trots-lazy.txt +
+
+2  # the number of slots that change
+
+static_variables     SimpleConfiguration<int>  3
+dynamic_constraints  SimpleConfiguration<std::vector<double>>
+                     6 1e-7 3 1000 10 1e-4 0.9
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - END HQPBCfg-trots-lift.txt  - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
