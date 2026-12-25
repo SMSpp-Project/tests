@@ -1,0 +1,22 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - HQPBCfg-trots-adapt.txt - - - - - - - - - - - - - -
+#
+# The BlockConfig of the HQPBlock of the formulation F9 of
+# HQPForms-trots.txt: that of HQPBCfg-trots-agg.txt with the fraction of
+# the excess covered adaptive, from 0.9, rising when a separation removes
+# less than half of the excess and halving beyond 4 cuts for each term
+# [see HQPBlock::generate_dynamic_constraints()].
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*HQPBCfg-trots-agg.txt +
+
+1  # the number of slots that change
+
+dynamic_constraints  SimpleConfiguration<std::vector<double>>
+                     11 1e-7 15 1000 10 1e-4 0.9 3 0 1 0.5 4
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - END HQPBCfg-trots-adapt.txt - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
