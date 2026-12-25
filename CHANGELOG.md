@@ -910,6 +910,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `UCBlock/PPHCfg-AC-24h.txt`, the time limit of the
+  `PrimalProximalHeur` and of the `LagrangianDualRelaxationSolver` on the
+  AC instances over 24 hours of `batch-ac`, is 1800 s rather than 300 s:
+  the limit counts the warm start on the whole QCP, which on a loaded
+  machine takes up to 341 s, and with 300 s both ended with no bound and
+  the battery said KO
+
 - `HQPBlock`: F0 of `HQPForms-trots.txt` (`HQPBCfg-trots.txt`) separates the
   cuts as F1 does, at `1e-7`, at the boundary point and in the logarithmic
   form, rather than the cuts of Kelley at the default tolerance
