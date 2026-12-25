@@ -197,7 +197,8 @@ the `test` directory of the module itself.
   against PyPSA and on small instances with known optima, and the units that
   convert energy among carriers, `ConversionUnitBlock`, in
   `batch-conversion`, against PyPSA and against the known optima of
-  multi-energy instances, and single scenarios of the EDF case Man0euVRE
+  multi-energy instances, with the unit solved also by its dynamic
+  programs, and single scenarios of the EDF case Man0euVRE
   with the expansion in the `UCBlock`, in `batch-man0euvre`, against PyPSA),
   as well as for
   quite a lot of the mechanics of the SMS++ core library. The same suite runs

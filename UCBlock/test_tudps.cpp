@@ -38,6 +38,20 @@
  * refuses a change of the costs of the tiers or of the start-up and
  * shut-down costs, which are valid by construction.
  *
+ * With -U <class>[,<k>] the unit is the k-th (0 by default) UnitBlock of
+ * that class of the UCBlock in the file, read out of its group on its own,
+ * and it can be any UnitBlock: the changes above are those of a
+ * ThermalUnitBlock, and those of any unit are the prices of the active
+ * power and of the reserves through the Objective, as a LagBFunction gives
+ * them (2048), the fixing to 0 or 1 of the commitment, or to 0 of the active
+ * power of a unit with no commitment, and its freeing (4096), the costs of a
+ * ConversionUnitBlock (the fixed, start-up and shut-down ones) and of a
+ * BatteryUnitBlock by the setter or, with 128, through the Objective (8192),
+ * and the maximum power of a generator of a ConversionUnitBlock and the
+ * kappa of a BatteryUnitBlock, raised by the setter (16384). With -A the
+ * Solver after the 1st that close their gap must also agree with each other
+ * within that relative tolerance.
+ *
  * \author Antonio Frangioni \n
  *         Dipartimento di Informatica \n
  *         Universita' di Pisa \n
@@ -117,6 +131,10 @@ import smspp.ucblock;
 // BlockSolverConfig (BSCFG), not hard-wired here.
 #include "NuclearUnitBlock.h"
 
+#include "ConversionUnitBlock.h"
+
+#include "BatteryUnitBlock.h"
+
 #include "common_utils.h"
 
 #include "FRealObjective.h"
@@ -154,7 +172,8 @@ static constexpr auto INF = Inf< FunctionValue >();
 /*------------------------------- GLOBALS ----------------------------------*/
 /*--------------------------------------------------------------------------*/
 
-ThermalUnitBlock * TUBlock;  // the ThermalUnitBlock
+UnitBlock * UBlock;          // the unit
+ThermalUnitBlock * TUBlock;  // the same, if a ThermalUnitBlock, else nullptr
 
 Index time_horizon;          // the length of the time horizon
 
@@ -173,6 +192,8 @@ std::uniform_real_distribution<> dis( 0.0 , 1.0 );
 
 static void PrintSolution( void )
 {
+ if( ! TUBlock )
+  return;
  std::cout.setf( std::ios::fixed );
  // std::cout.setf( std::ios::scientific , std::ios::floatfield );
  // std::cout << std::setprecision( 4 );
@@ -334,11 +355,55 @@ static double linear_cost( Index i )
 // it solves. The perspective-cut variable is the case that matters: its cost
 // is paid by the Objective, an approximate Solver leaves it above the p^2/u
 // that the constraint fences, and the difference is worth its tolerance
-// rather than anything about the round trip, which is what is checked here
+// rather than anything about the round trip, which is what is checked here.
+//
+// a unit other than a ThermalUnitBlock has the active power of each of its
+// generators and its commitment, if any, scribbled over, and its Solution
+// must restore the value of the Objective with nothing recomputed
 
 static bool CheckGetSolution( Solver * slvr , const char * name )
 {
- auto obj = ( static_cast< FRealObjective * >( TUBlock->get_objective() )
+ if( ! TUBlock ) {
+  auto obj = ( static_cast< FRealObjective * >( UBlock->get_objective() )
+	       )->get_function();
+  slvr->get_var_solution();
+  obj->compute();
+  const auto ref = obj->get_value();
+
+  auto sol = slvr->get_Solution();
+  if( ! sol ) {
+   std::cerr << "Error: " << name << " returned no Solution" << std::endl;
+   return( false );
+   }
+
+  for( Index g = 0 ; g < UBlock->get_number_generators() ; ++g ) {
+   auto p = UBlock->get_active_power( g );
+   auto u = UBlock->get_commitment( g );
+   for( Index i = 0 ; i < time_horizon ; ++i ) {
+    if( p && ( ! p[ i ].is_fixed() ) )
+     p[ i ].set_value( -1 );
+    if( u && ( ! u[ i ].is_fixed() ) )
+     u[ i ].set_value( 0.5 );
+    }
+   }
+
+  sol->write( UBlock );
+  delete sol;
+
+  obj->compute();
+  const auto solval = obj->get_value();
+  if( std::abs( ref - solval ) > 1e-6 * std::max( std::abs( ref ) ,
+                                                  double( 1 ) ) ) {
+   std::cerr.setf( std::ios::scientific , std::ios::floatfield );
+   std::cerr << std::setprecision( 9 );
+   std::cerr << "Error: " << name << " Solution is worth " << solval
+	     << " but the one in the Variable is worth " << ref << std::endl;
+   return( false );
+   }
+  return( true );
+  }
+
+ auto obj =( static_cast< FRealObjective * >( TUBlock->get_objective() )
 	      )->get_function();
 
  // the Solution holds (p, u), from which its write() derives the rest of
@@ -436,6 +501,7 @@ static std::string token( bool hs , int rtrn , double fo )
  if( hs )                              return( fmt_obj( fo ) );
  if( rtrn == Solver::kInfeasible )     return( "Unfeas" );
  if( rtrn == Solver::kUnbounded )      return( "Unbounded" );
+ if( rtrn == Solver::kCutOff )         return( "CutOff" );
  return( "Error!" );
  }
 
@@ -447,6 +513,8 @@ static std::string token( bool hs , int rtrn , double fo )
 double cmp_tol = 1e-4;   // relative tolerance of the comparison of the optima
 bool chk_feas = false;   // the schedule of each other Solver must satisfy the
                          // rows of the formulation of the copy
+double dp_tol = 0;       // relative tolerance among the Solver after the 1st
+                         // that close their gap, none if 0 [see -A]
 
 // the copies are solved every skip_beat + 1 rounds of changes [see -b], so
 // that the Modification of several rounds reach the Solver together; the
@@ -481,7 +549,7 @@ static bool agree( const Reading & a , const Reading & b )
 static std::vector< std::pair< double , std::string > > violations( void )
 {
  std::vector< std::pair< double , std::string > > v;
- TUBlock->for_each_constraint_group( [ & v ]( const BaseGroup & g ) {
+ UBlock->for_each_constraint_group( [ & v ]( const BaseGroup & g ) {
    std::size_t k = 0;
    g.for_each_as< FRowConstraint >( [ & ]( FRowConstraint & c ) {
      const auto i = k++;
@@ -512,7 +580,7 @@ static std::vector< std::pair< double , std::string > > violations( void )
      v.emplace_back( c.abs_viol() / sc , s.str() );
      } );
    } );
- TUBlock->for_each_variable_group( [ & v ]( const BaseGroup & g ) {
+ UBlock->for_each_variable_group( [ & v ]( const BaseGroup & g ) {
    std::size_t k = 0;
    g.for_each_as< ColVariable >( [ & ]( ColVariable & x ) {
      const auto i = k++;
@@ -551,17 +619,17 @@ static void print_violations(
                           ( v[ i ].first > FEAS_TOL ) ; ++i )
   std::cerr << "  " << v[ i ].second << std::endl;
  std::cerr << "  schedule (t: u p):";
- auto p = TUBlock->get_active_power( 0 );
- auto u = TUBlock->get_commitment( 0 );
- for( Index t = 0 ; t < time_horizon ; ++t , ++p , ++u )
-  std::cerr << " " << t << ":" << u->get_value() << " "
-            << std::setprecision( 12 ) << p->get_value();
+ auto p = UBlock->get_active_power( 0 );
+ auto u = UBlock->get_commitment( 0 );
+ for( Index t = 0 ; t < time_horizon ; ++t )
+  std::cerr << " " << t << ":" << ( u ? u[ t ].get_value() : 1 ) << " "
+            << std::setprecision( 12 ) << p[ t ].get_value();
  std::cerr << std::endl;
  }
 
 /*--------------------------------------------------------------------------*/
 
-// solves the unit TUBlock with all its Solver and compares each of them with
+// solves the unit UBlock with all its Solver and compares each of them with
 // the 1st; @p names are what they are called in the report, the default
 // numbering if empty, and @p rd receives what the 1st one gave
 
@@ -576,16 +644,16 @@ static bool SolveAll( const std::vector< std::string > & names ,
  #endif
 
  #if( ( LOG_LEVEL > 1 ) || ( CHECK_SOLUTIONS > 0 ) )
-  auto obj = ( static_cast< FRealObjective * >( TUBlock->get_objective() )
+  auto obj = ( static_cast< FRealObjective * >( UBlock->get_objective() )
 	       )->get_function();
  #endif
 
  try {
   // solve with the 1st Solver- - - - - - - - - - - - - - - - - - - - - - - -
-  Solver * Slvr1 = TUBlock->get_registered_solvers().front();
+  Solver * Slvr1 = UBlock->get_registered_solvers().front();
   #if DETACH_1ST
-   TUBlock->unregister_Solver( Slvr1 );
-   TUBlock->register_Solver( Slvr1 , true );  // push it to the front
+   UBlock->unregister_Solver( Slvr1 );
+   UBlock->register_Solver( Slvr1 , true );  // push it to the front
   #endif
   auto start1 = std::chrono::system_clock::now();
   int rtrn1st = Slvr1->compute( false );
@@ -616,7 +684,7 @@ static bool SolveAll( const std::vector< std::string > & names ,
      PrintSolution();
     #endif
     #if( CHECK_SOLUTIONS & 1 )
-     if( ! TUBlock->is_feasible() ) {
+     if( ! UBlock->is_feasible() ) {
       std::cerr << "Error: Solver1 solution is not feasible" << std::endl;
       exit( 1 );
       }
@@ -646,29 +714,36 @@ static bool SolveAll( const std::vector< std::string > & names ,
 
   // solve with each other Solver and compare it with the 1st- - - - - - - -
   // (the list is copied, as DETACH_2ND moves the Solver within it)
-  const auto & reg = TUBlock->get_registered_solvers();
+  const auto & reg = UBlock->get_registered_solvers();
   const std::vector< Solver * > others( std::next( reg.begin() ) , reg.end() );
   std::vector< double > times = { t1 };
   std::vector< std::string > tokens = { token( hs1st , rtrn1st , fo1st ) };
   bool all_ok = true;
   std::string all_verdict;
+  // the value of the first Solver after the 1st that closes its gap, and
+  // which one it is [see dp_tol]
+  double closed = std::numeric_limits< double >::quiet_NaN();
+  std::string closed_name;
 
   for( std::size_t s = 0 ; s < others.size() ; ++s ) {
    Solver * Slvr2 = others[ s ];
    const std::string sname = "Solver" + std::to_string( s + 2 );
    #if DETACH_2ND
-    TUBlock->unregister_Solver( Slvr2 );
-    TUBlock->register_Solver( Slvr2 );  // push it to the back
+    UBlock->unregister_Solver( Slvr2 );
+    UBlock->register_Solver( Slvr2 );  // push it to the back
    #endif
    auto start2 = std::chrono::system_clock::now();
    int rtrn2nd = Slvr2->compute( false );
    auto end2 = std::chrono::system_clock::now();
    double t2 = std::chrono::duration< double >( end2 - start2 ).count();
 
+   // a Solver stopped by its cutoff has a solution only if it says so
    bool hs2nd = ( ( ( rtrn2nd >= Solver::kOK ) && ( rtrn2nd < Solver::kError )
 		    && ( rtrn2nd != Solver::kUnbounded )
 		    && ( rtrn2nd != Solver::kInfeasible ) )
 		  || ( rtrn2nd == Solver::kLowPrecision ) );
+   if( rtrn2nd == Solver::kCutOff )
+    hs2nd = Slvr2->has_var_solution();
    double fo2nd = hs2nd ? Slvr2->get_var_value() : -INF;
    #if( ( LOG_LEVEL > 1 ) || ( CHECK_SOLUTIONS > 0 ) )
     if( hs2nd ) {
@@ -682,7 +757,7 @@ static bool SolveAll( const std::vector< std::string > & names ,
       PrintSolution();
      #endif
      #if( CHECK_SOLUTIONS & 2 )
-      if( ! TUBlock->is_feasible() ) {
+      if( ! UBlock->is_feasible() ) {
        std::cerr << "Error: " << sname << " solution is not feasible"
 		 << std::endl;
        //exit( 1 );
@@ -717,7 +792,8 @@ static bool SolveAll( const std::vector< std::string > & names ,
    // here even when its value is within the tolerance of the comparison
    if( chk_feas && hs2nd && Slvr2->has_var_solution() ) {
     Slvr2->get_var_solution();
-    TUBlock->set_solution();
+    if( TUBlock )
+     TUBlock->set_solution();
     const auto v = violations();
     if( ( ! v.empty() ) && ( v.front().first > FEAS_TOL ) ) {
      std::cerr << "Error: " << sname << " solution is not feasible in the "
@@ -792,6 +868,35 @@ static bool SolveAll( const std::vector< std::string > & names ,
     ok = true; verdict = "OK(u)"; decided = true;
     }
 
+   // a Solver stopped by its cutoff says that the optimum is not below its
+   // lower bound, which an infeasible problem satisfies
+   if( ( ! decided ) && ( rtrn2nd == Solver::kCutOff ) &&
+       ( ( rtrn1st == Solver::kInfeasible ) ||
+         ( hs1st && ( fo1st >= Slvr2->get_lb() - sc ) ) ) ) {
+    ok = true; verdict = "OK(c)"; decided = true;
+    }
+
+   // the Solver after the 1st that close their gap solve the same problem
+   // exactly, hence they must agree with each other far more closely than
+   // with the 1st, whose gap and tolerances are those of a MILP
+   const double tol2 = dp_tol * std::max( 1.0 , std::abs( fo2nd ) );
+   if( ok && ( dp_tol > 0 ) && hs2nd && ( rtrn2nd == Solver::kOK ) &&
+       std::isfinite( fo2nd ) && ( Slvr2->get_lb() >= fo2nd - tol2 ) ) {
+    if( std::isnan( closed ) ) {
+     closed = fo2nd;
+     closed_name = sname;
+     }
+    else
+     if( ! rel_close( closed , fo2nd , dp_tol ) ) {
+      std::cerr.setf( std::ios::scientific , std::ios::floatfield );
+      std::cerr << std::setprecision( 12 ) << "Error: " << sname << " gives "
+		<< fo2nd << " but " << closed_name << " gives " << closed
+		<< std::endl;
+      ok = false;
+      verdict = "KO(A)";
+      }
+    }
+
    times.push_back( t2 );
    tokens.push_back( token( hs2nd , rtrn2nd , fo2nd ) );
    if( ! ok )
@@ -838,6 +943,8 @@ double res_cost2 = 0;
 bool has_qcost = false;     // the reactive power is on and priced at q_cost
 double q_cost = 0;
 int fix_mod = 0;            // one modulation Variable out of fix_mod is fixed
+std::string unit_class;     // the class of the unit of the UCBlock, if any
+Index unit_index = 0;       // which unit of that class it is [see -U]
 
 /*--------------------------------------------------------------------------*/
 
@@ -847,7 +954,7 @@ int fix_mod = 0;            // one modulation Variable out of fix_mod is fixed
 // are compared with each other as the Solver of each of them are
 
 struct Formulation {
- ThermalUnitBlock * tub;   // the copy of the unit
+ UnitBlock * ub;           // the copy of the unit
  Configuration * bsc;      // its BlockSolverConfig, kept for the cleanup
  int wf;                   // its formulation, read back from its BlockConfig
  std::string name;         // what it is called in the report
@@ -861,7 +968,8 @@ std::vector< Formulation > formulations;
 
 static void use_formulation( const Formulation & v )
 {
- TUBlock = v.tub;
+ UBlock = v.ub;
+ TUBlock = dynamic_cast< ThermalUnitBlock * >( v.ub );
  wf = v.wf;
  }
 
@@ -904,8 +1012,182 @@ static bool process_specific_arg( int opt )
   case( 'r' ): Str2Sthg( optarg , RefObjective );
                                                return( true );
   case( 'b' ): Str2Sthg( optarg , skip_beat );  return( true );
+  case( 'A' ): Str2Sthg( optarg , dp_tol );     return( true );
+  case( 'U' ): {
+   const std::string a( optarg );
+   const auto c = a.find( ',' );
+   unit_class = a.substr( 0 , c );
+   if( c != std::string::npos )
+    Str2Sthg( a.substr( c + 1 ).c_str() , unit_index );
+                                               return( true );
+   }
   default:                                     return( false );
   }
+ }
+
+/*--------------------------------------------------------------------------*/
+
+// the unit_index-th UnitBlock of class unit_class of the UCBlock in the file,
+// out of its group, the groups of the units being UnitBlock_0, UnitBlock_1,
+// ... in each group of the file [see UCBlock::deserialize()], with the time
+// horizon of the UCBlock
+
+static Block * read_unit_group( void )
+{
+ netCDF::NcFile file( filename , netCDF::NcFile::read );
+ Index k = 0;
+ for( const auto & [ name , top ] : file.getGroups() )
+  for( Index i = 0 ; ; ++i ) {
+   const auto g = top.getGroup( "UnitBlock_" + std::to_string( i ) );
+   if( g.isNull() )
+    break;
+   const auto type = g.getAtt( "type" );
+   if( type.isNull() )
+    continue;
+   std::string cls;
+   type.getValues( cls );
+   if( ( cls != unit_class ) || ( k++ != unit_index ) )
+    continue;
+   // the time horizon of a unit that has none is that of its UCBlock,
+   // which is not there
+   auto unit = dynamic_cast< UnitBlock * >( Block::new_Block( cls ) );
+   if( ! unit )
+    return( nullptr );
+   const auto th = top.getDim( "TimeHorizon" );
+   if( ! th.isNull() )
+    unit->set_time_horizon( th.getSize() );
+   unit->deserialize( g );
+   return( unit );
+   }
+
+ std::cout << std::endl << filename << " has no UnitBlock " << unit_index
+           << " of class " << unit_class << std::endl;
+ exit( 1 );
+ }
+
+/*--------------------------------------------------------------------------*/
+
+// the linear coefficient of the Variable @p i of the Objective @p f of a
+// unit, which is a DQuadFunction or a LinearFunction
+
+static double lin_coef( Function * f , Index i )
+{
+ if( auto q = dynamic_cast< DQuadFunction * >( f ) )
+  return( q->get_linear_coefficient( i ) );
+ return( static_cast< LinearFunction * >( f )->get_coefficient( i ) );
+ }
+
+// sets the linear coefficients @p coef of the Variable @p nms of the
+// Objective @p f of a unit
+
+static void set_lin_coefs( Function * f , std::vector< double > && coef ,
+                           Subset && nms )
+{
+ if( auto q = dynamic_cast< DQuadFunction * >( f ) )
+  q->modify_linear_coefficients( std::move( coef ) , std::move( nms ) );
+ else
+  static_cast< LinearFunction * >( f )->modify_coefficients(
+                                       std::move( coef ) , std::move( nms ) );
+ }
+
+// the Objective of the unit UBlock
+
+static Function * unit_objective( void )
+{
+ return( static_cast< FRealObjective * >( UBlock->get_objective() )
+         ->get_function() );
+ }
+
+/*--------------------------------------------------------------------------*/
+
+// the Variable of the unit @p ub that a LagBFunction prices at the instant
+// @p t, the active power and the reserves of each generator, in this order;
+// @p kind receives, for each, 0 for a power and 1 for a reserve
+
+static std::vector< ColVariable * > priced_vars( UnitBlock * ub , Index t ,
+                                                std::vector< int > & kind )
+{
+ std::vector< ColVariable * > v;
+ kind.clear();
+ for( Index g = 0 ; g < ub->get_number_generators() ; ++g ) {
+  if( auto p = ub->get_active_power( g ) ) {
+   v.push_back( p + t );
+   kind.push_back( 0 );
+   }
+  for( auto r : { ub->get_primary_spinning_reserve( g ) ,
+                  ub->get_secondary_spinning_reserve( g ) } )
+   if( r ) {
+    v.push_back( r + t );
+    kind.push_back( 1 );
+    }
+  }
+ return( v );
+ }
+
+// gives the Objective of @p ub a term, of coefficient 0, for each Variable
+// that a LagBFunction prices [see priced_vars()] and that it has not, before
+// any Solver is attached, so that a price is the change of a coefficient
+
+static void add_priced_terms( UnitBlock * ub )
+{
+ auto f = static_cast< FRealObjective * >( ub->get_objective() )
+          ->get_function();
+ std::vector< int > kind;
+ for( Index t = 0 ; t < ub->get_time_horizon() ; ++t )
+  for( auto x : priced_vars( ub , t , kind ) )
+   if( f->is_active( x ) >= f->get_num_active_var() ) {
+    if( auto q = dynamic_cast< DQuadFunction * >( f ) )
+     q->add_variable( x , 0 , 0 , eNoMod );
+    else
+     static_cast< LinearFunction * >( f )->add_variable( x , 0 , eNoMod );
+    }
+ }
+
+/*--------------------------------------------------------------------------*/
+
+// the data of a unit other than a ThermalUnitBlock that its changes start
+// from, the same in every copy
+
+static double price_scale = 1;     // the scale of the prices [see -k 2048]
+static std::vector< std::vector< double > > max_power0;  // of a
+                                   // ConversionUnitBlock, per generator
+static double kappa0 = 1;          // the kappa of a BatteryUnitBlock
+static std::vector< std::vector< double > > price_orig;  // the coefficients
+                                   // of the Variable of priced_vars()
+
+static void save_unit_data( void )
+{
+ if( TUBlock )
+  return;
+
+ // the largest cost of a priced Variable, or of any Variable if these cost
+ // nothing, or 1
+ auto f = unit_objective();
+ double sp = 0;
+ double sa = 0;
+ std::vector< int > kind;
+ for( Index t = 0 ; t < time_horizon ; ++t )
+  for( auto x : priced_vars( UBlock , t , kind ) )
+   sp = std::max( sp , std::abs( lin_coef( f , f->is_active( x ) ) ) );
+ for( Index i = 0 ; i < f->get_num_active_var() ; ++i )
+  sa = std::max( sa , std::abs( lin_coef( f , i ) ) );
+ price_scale = sp > 0 ? sp : ( sa > 0 ? sa : 1 );
+
+ price_orig.resize( time_horizon );
+ for( Index t = 0 ; t < time_horizon ; ++t )
+  for( auto x : priced_vars( UBlock , t , kind ) )
+   price_orig[ t ].push_back( lin_coef( f , f->is_active( x ) ) );
+
+ if( auto cub = dynamic_cast< ConversionUnitBlock * >( UBlock ) ) {
+  max_power0.resize( cub->get_number_generators() );
+  for( Index g = 0 ; g < max_power0.size() ; ++g ) {
+   max_power0[ g ].resize( time_horizon );
+   for( Index t = 0 ; t < time_horizon ; ++t )
+    max_power0[ g ][ t ] = cub->get_max_power( t , g );
+   }
+  }
+
+ kappa0 = UBlock->get_kappa();
  }
 
 /*--------------------------------------------------------------------------*/
@@ -914,24 +1196,38 @@ static bool process_specific_arg( int opt )
 // read from @p fn and gives it what the command line asks for, building its
 // abstract representation
 
-static ThermalUnitBlock * read_unit( Configuration * bconf ,
-				     const std::string & fn )
+static UnitBlock * read_unit( Configuration * bconf ,
+			      const std::string & fn )
 {
- auto block = Block::deserialize( filename );
+ auto block = unit_class.empty() ? Block::deserialize( filename )
+                                 : read_unit_group();
  if( ! block ) {
   std::cout << std::endl << "Block::deserialize() failed!" << std::endl;
   exit( 1 );
   }
 
- auto tub = dynamic_cast< ThermalUnitBlock * >( block );
- if( ! tub ) {
-  std::cout << std::endl << "The deserialized Block is not a ThermalUnitBlock"
+ auto unit = dynamic_cast< UnitBlock * >( block );
+ if( ! unit ) {
+  std::cout << std::endl << "The deserialized Block is not a UnitBlock"
             << std::endl;
   exit( 1 );
   }
 
- // the formulation of the unit comes from the BlockConfig
- b_config_Block( tub , bconf , fn );
+ // the formulation of the unit comes from the BlockConfig, if any
+ if( bconf )
+  b_config_Block( unit , bconf , fn );
+
+ auto tub = dynamic_cast< ThermalUnitBlock * >( block );
+ if( ! tub ) {
+  // as for a ThermalUnitBlock below, the reserves that a UCBlock would ask
+  // for, and the terms of the Objective that a LagBFunction would price
+  unit->set_reserve_vars( 3 );
+  unit->generate_abstract_variables();
+  unit->generate_objective( nullptr );
+  unit->generate_abstract_constraints();
+  add_priced_terms( unit );
+  return( unit );
+  }
 
  // enable primary + secondary spinning-reserve variables: when the unit is
  // solved standalone there is no UCBlock parent to do it, so the reserve
@@ -1912,6 +2208,266 @@ static void change_rule_costs_negative( Index tochange )
 
 /*--------------------------------------------------------------------------*/
 
+// @p tochange instants, a range or a subset of them
+
+static Subset draw_instants( Index tochange )
+{
+ Subset ts;
+ if( dis( rg ) <= 0.5 ) {
+  ts.resize( tochange );
+  std::iota( ts.begin() , ts.end() ,
+             Index( dis( rg ) * ( time_horizon - tochange ) ) );
+  }
+ else
+  ts = GenerateRand( time_horizon , tochange , rg );
+ return( ts );
+ }
+
+/*--------------------------------------------------------------------------*/
+
+// -k 2048: prices the Variable of priced_vars() at @p tochange instants
+// through the Objective, as a LagBFunction does: the coefficient of a power
+// is its original one plus a price uniformly distributed in [ -2 s , 2 s ],
+// that of a reserve its original one minus a reward in [ 0 , s ], with s the
+// price_scale
+
+static void change_prices( Index tochange )
+{
+ const auto ts = draw_instants( tochange );
+ std::vector< double > val;
+ std::vector< int > kind;
+ use_formulation( formulations.front() );
+ for( const auto t : ts ) {
+  priced_vars( UBlock , t , kind );
+  for( std::size_t j = 0 ; j < kind.size() ; ++j )
+   val.push_back( price_orig[ t ][ j ] + price_scale *
+                  ( kind[ j ] ? - dis( rg ) : 4 * dis( rg ) - 2 ) );
+  }
+
+ LOG1( "priced " << tochange << " instants - " );
+ for( const auto & v : formulations ) {
+  use_formulation( v );
+  auto f = unit_objective();
+  Subset nms;
+  for( const auto t : ts )
+   for( auto x : priced_vars( UBlock , t , kind ) )
+    nms.push_back( f->is_active( x ) );
+  set_lin_coefs( f , std::vector< double >( val ) , std::move( nms ) );
+  }
+ }
+
+/*--------------------------------------------------------------------------*/
+
+// the Variable that -k 4096 fixes at the instant @p t of the unit UBlock:
+// its commitment if it has one with values 0 and 1 (not that of several
+// modules), the active power of its 1st generator if it has no commitment;
+// @p commit says which, nullptr if none
+
+static ColVariable * fixing_var( Index t , bool & commit )
+{
+ for( Index g = 0 ; g < UBlock->get_number_generators() ; ++g )
+  if( auto u = UBlock->get_commitment( g ) ) {
+   commit = true;
+   return( u[ t ].get_ub() <= 1 ? u + t : nullptr );
+   }
+ commit = false;
+ auto p = UBlock->get_active_power( 0 );
+ return( p ? p + t : nullptr );
+ }
+
+// the instants whose Variable -k 4096 has fixed: only these are freed again
+
+static std::vector< Index > unit_fixed;
+
+/*--------------------------------------------------------------------------*/
+
+// -k 4096: in 50% of the cases, if any, frees one of the Variable that it has
+// fixed, in the others fixes that of a random instant [see fixing_var()]
+// that is free in every copy, the commitment to 0 or 1 and the active power
+// to 0 if within the bounds of the Variable, which may make every copy
+// infeasible
+
+static void change_unit_fixing( void )
+{
+ bool commit;
+ if( ( ! unit_fixed.empty() ) && ( dis( rg ) < 0.5 ) ) {
+  const Index h = std::min( Index( dis( rg ) * unit_fixed.size() ) ,
+                            Index( unit_fixed.size() - 1 ) );
+  const Index t = unit_fixed[ h ];
+  unit_fixed.erase( unit_fixed.begin() + h );
+  LOG1( "freed variable at " << t << " - " );
+  for( const auto & v : formulations ) {
+   use_formulation( v );
+   fixing_var( t , commit )->is_fixed( false , eModBlck );
+   }
+  return;
+  }
+
+ const Index t = std::min( Index( dis( rg ) * time_horizon ) ,
+                           time_horizon - 1 );
+ const bool one = ( dis( rg ) < 0.5 );
+ for( const auto & v : formulations ) {
+  use_formulation( v );
+  const auto x = fixing_var( t , commit );
+  if( ( ! x ) || x->is_fixed() )
+   return;
+  }
+
+ // not out of the bounds of the Variable, e.g., those the initial state
+ // puts on the first commitments
+ const double val = ( commit && one ) ? 1 : 0;
+ const auto x = fixing_var( t , commit );
+ for( Index i = 0 ; i < x->get_num_active() ; ++i )
+  if( auto b = dynamic_cast< OneVarConstraint * >( x->get_active( i ) ) )
+   if( ( ! b->is_relaxed() ) &&
+       ( ( val < b->get_lhs() ) || ( val > b->get_rhs() ) ) )
+    return;
+
+ LOG1( "fixed variable at " << t << " to " << val << " - " );
+ for( const auto & v : formulations ) {
+  use_formulation( v );
+  const auto x = fixing_var( t , commit );
+  x->set_value( val );
+  x->is_fixed( true , eModBlck );
+  }
+ unit_fixed.push_back( t );
+ }
+
+/*--------------------------------------------------------------------------*/
+
+static unsigned n_unit_cost_chg = 0;  // the changes of -k 8192
+
+// -k 8192: changes at @p tochange instants, a range or a subset of them, the
+// costs of a ConversionUnitBlock, in turn the fixed, the start-up and the
+// shut-down ones, by the setter or, half of the times with -k 128, through
+// the Objective, where the coefficient changes by as much as the cost, and
+// the cost of a BatteryUnitBlock by the setter; each new cost is the current
+// one (or, if it is 0, the mean of their absolute values, 1 if they are all
+// 0) times a factor uniformly distributed in [ 0 , 2 ]
+
+static void change_unit_costs( Index tochange )
+{
+ use_formulation( formulations.front() );
+ const bool conv = dynamic_cast< ConversionUnitBlock * >( UBlock );
+ if( ( ! conv ) && ( ! dynamic_cast< BatteryUnitBlock * >( UBlock ) ) )
+  return;
+ const int which = conv ? int( n_unit_cost_chg++ % 3 ) : 3;
+
+ // the cost of the kind which at the instant t of the unit UBlock
+ auto cost = [ which ]( Index t ) -> double {
+  if( which == 3 ) {
+   const auto & c = static_cast< BatteryUnitBlock * >( UBlock )->get_cost();
+   return( c.empty() ? 0 : c[ t ] );
+   }
+  auto cub = static_cast< ConversionUnitBlock * >( UBlock );
+  return( which == 0 ? cub->get_const_term( t ) :
+          ( which == 1 ? cub->get_start_up_cost( t )
+                       : cub->get_shut_down_cost( t ) ) );
+  };
+
+ // the Variable whose coefficient in the Objective the cost is
+ auto vars = [ which ]( void ) -> ColVariable * {
+  auto cub = static_cast< ConversionUnitBlock * >( UBlock );
+  return( which == 0 ? cub->get_unit_commitment() :
+          ( which == 1 ? cub->get_start_up() : cub->get_shut_down() ) );
+  };
+
+ const auto nms = draw_instants( tochange );
+ double mean = 0;
+ for( Index t = 0 ; t < time_horizon ; ++t )
+  mean += std::abs( cost( t ) );
+ mean = ( mean > 0 ) ? mean / time_horizon : 1;
+ std::vector< double > val( tochange ) , old( tochange );
+ for( Index i = 0 ; i < tochange ; ++i ) {
+  old[ i ] = cost( nms[ i ] );
+  val[ i ] = ( old[ i ] != 0 ? std::abs( old[ i ] ) : mean ) * 2 * dis( rg );
+  }
+
+ const bool abstr = conv && ( wchg & 128 ) && ( dis( rg ) < 0.5 );
+ auto set = [ & ]( const std::vector< double > & k ) {
+  if( abstr ) {
+   auto f = unit_objective();
+   Subset idx( tochange );
+   std::vector< double > coef( tochange );
+   for( Index i = 0 ; i < tochange ; ++i ) {
+    idx[ i ] = f->is_active( vars() + nms[ i ] );
+    coef[ i ] = lin_coef( f , idx[ i ] ) + k[ i ] - cost( nms[ i ] );
+    }
+   set_lin_coefs( f , std::move( coef ) , std::move( idx ) );
+   return;
+   }
+  if( which == 3 ) {
+   static_cast< BatteryUnitBlock * >( UBlock )->set_cost(
+                              Block::MF_dbl_sp( k ) , Subset( nms ) , false );
+   return;
+   }
+  auto cub = static_cast< ConversionUnitBlock * >( UBlock );
+  if( which == 0 )
+   cub->set_const_term( Block::MF_dbl_sp( k ) , Subset( nms ) , false );
+  else
+   if( which == 1 )
+    cub->set_startup_costs( Block::MF_dbl_sp( k ) , Subset( nms ) , false );
+   else
+    cub->set_shutdown_costs( Block::MF_dbl_sp( k ) , Subset( nms ) , false );
+  };
+
+ static const char * const kind[] = { "the fixed costs" ,
+                                      "the start-up costs" ,
+                                      "the shut-down costs" ,
+                                      "the costs of the battery" };
+ LOG1( "changed " << tochange << " of " << kind[ which ] <<
+       ( abstr ? " (a)" : "" ) << " - " );
+ to_every_copy( kind[ which ] , [ & ]() { set( val ); } ,
+                [ & ]() { set( old ); } , true );
+ }
+
+/*--------------------------------------------------------------------------*/
+
+// -k 16384: raises by the setter the maximum power of a random generator of
+// a ConversionUnitBlock at @p tochange instants, a range or a subset of
+// them, to the original one plus up to half of its absolute value, or the
+// kappa of a BatteryUnitBlock to the original one times a factor uniformly
+// distributed in [ 1 , 1.5 ]; a change that a copy refuses (e.g., the kappa
+// of a battery that follows a reference schedule) is made to none
+
+static void change_unit_size( Index tochange )
+{
+ use_formulation( formulations.front() );
+ if( dynamic_cast< ConversionUnitBlock * >( UBlock ) ) {
+  const Index ng = max_power0.size();
+  const Index g = std::min( Index( dis( rg ) * ng ) , ng - 1 );
+  const auto nms = draw_instants( tochange );
+  std::vector< double > val( tochange ) , old( tochange );
+  for( Index i = 0 ; i < tochange ; ++i ) {
+   const double mp = max_power0[ g ][ nms[ i ] ];
+   old[ i ] = UBlock->get_max_power( nms[ i ] , g );
+   val[ i ] = mp + 0.5 * dis( rg ) * std::abs( mp );
+   }
+  auto set = [ & ]( const std::vector< double > & k ) {
+   static_cast< ConversionUnitBlock * >( UBlock )->set_maximum_power(
+                         Block::MF_dbl_sp( k ) , g , Subset( nms ) , false );
+   };
+  LOG1( "changed " << tochange << " maximum powers of " << g << " - " );
+  to_every_copy( "the maximum power" , [ & ]() { set( val ); } ,
+                 [ & ]() { set( old ); } );
+  return;
+  }
+
+ if( dynamic_cast< BatteryUnitBlock * >( UBlock ) ) {
+  const std::vector< double > val = { kappa0 * ( 1 + 0.5 * dis( rg ) ) };
+  const std::vector< double > old = { UBlock->get_kappa() };
+  auto set = [ & ]( const std::vector< double > & k ) {
+   static_cast< BatteryUnitBlock * >( UBlock )->set_kappa(
+                                    Block::MF_dbl_sp( k ) , Range( 0 , 1 ) );
+   };
+  LOG1( "changed the kappa - " );
+  to_every_copy( "the kappa" , [ & ]() { set( val ); } ,
+                 [ & ]() { set( old ); } );
+  }
+ }
+
+/*--------------------------------------------------------------------------*/
+
 // compares what the 1st Solver, the reference, gave on each copy of
 // the unit, i.e., the formulations with each other: they are the same unit,
 // hence they must have the same optimum, up to the tolerance with which the
@@ -1985,7 +2541,7 @@ static bool SolveCopies( double ref =
   std::vector< std::string > names;
   if( formulations.size() > 1 )
    for( std::size_t s = 0 ;
-	s < formulations[ k ].tub->get_registered_solvers().size() ; ++s )
+	s < formulations[ k ].ub->get_registered_solvers().size() ; ++s )
     names.push_back( formulations[ k ].name + " S" + std::to_string( s ) );
   if( ! SolveAll( names , rd[ k ] ) )
    ok = false;
@@ -2019,7 +2575,7 @@ int main( int argc , char **argv )
  // standard params (instance positional + -S) are parsed by common_utils;
  // the test only appends its own knobs
 
- docopt_desc = "SMS++ ThermalUnitBlock Solver test.\n";
+ docopt_desc = "SMS++ UnitBlock Solver test.\n";
  round_opts = { 0 , 135 , 100 , 10 , 0.6 };
  add_round_options(
   "                                    1 fixed costs, 2 quadratic\n"
@@ -2040,8 +2596,16 @@ int main( int argc , char **argv )
   "                                    the downward modulations, via\n"
   "                                    the Objective, 512 costs of the\n"
   "                                    start-up tiers, 1024 start-up and\n"
-  "                                    shut-down costs\n" );
- short_opts += "d:ua:fs:o:x:r:b:";
+  "                                    shut-down costs; of any unit,\n"
+  "                                    2048 prices of the active power\n"
+  "                                    and of the reserves via the\n"
+  "                                    Objective, 4096 fix or free the\n"
+  "                                    commitment (or the active power),\n"
+  "                                    8192 costs of a conversion unit\n"
+  "                                    or of a battery, 16384 maximum\n"
+  "                                    power of a conversion unit or\n"
+  "                                    kappa of a battery\n" );
+ short_opts += "d:ua:fs:o:x:r:b:A:U:";
  const std::vector< option > my_opts = {
    { "sdcost"   , required_argument , nullptr , 'd' } ,
    { "mustrun"  , no_argument , nullptr , 'u' } ,
@@ -2051,7 +2615,9 @@ int main( int argc , char **argv )
    { "qcost"    , required_argument , nullptr , 'o' } ,
    { "fixmod"   , required_argument , nullptr , 'x' } ,
    { "ref"      , required_argument , nullptr , 'r' } ,
-   { "beat"     , required_argument , nullptr , 'b' } };
+   { "beat"     , required_argument , nullptr , 'b' } ,
+   { "dpaccuracy" , required_argument , nullptr , 'A' } ,
+   { "unit"     , required_argument , nullptr , 'U' } };
  long_opts.insert( std::prev( long_opts.end() ) ,
                    my_opts.begin() , my_opts.end() );
  help += "  -d, --sdcost <v>                shut-down cost of the unit at\n"
@@ -2082,14 +2648,21 @@ int main( int argc , char **argv )
          "  -b, --beat <k>                  the copies are solved every\n"
          "                                  k + 1 rounds of changes, whose\n"
          "                                  Modification reach the Solver\n"
-         "                                  together [0]\n";
+         "                                  together [0]\n"
+         "  -A, --dpaccuracy <v>            relative tolerance among the\n"
+         "                                  Solver after the 1st that close\n"
+         "                                  their gap [none]\n"
+         "  -U, --unit <class>[,<k>]        the unit is the k-th [0]\n"
+         "                                  UnitBlock of that class of the\n"
+         "                                  UCBlock in the file\n";
 
  process_args( argc , argv , process_specific_arg );
 
  // the BlockSolverConfig (-S) and the BlockConfig (-B), which gives the
  // formulation of the unit (e.g., TUBCfg-T.txt), or the list of them (-F),
- // must be provided explicitly: the test never falls back to a hardcoded
- // default Configuration [see get_formulations()]
+ // must be provided explicitly, the latter but for a unit of -U: the test
+ // never falls back to a hardcoded default Configuration [see
+ // get_formulations()]
 
  rg.seed( seed );  // seed the pseudo-random number generator
 
@@ -2099,40 +2672,46 @@ int main( int argc , char **argv )
  // back, as the changes below depend on it: 0 3bin, 1 T, 2 pt, 3 DP, 4 SU,
  // 5 SD, 6 SUSD, +8 also Perspective Cuts
 
- auto forms = get_formulations();
+ // a unit out of a UCBlock (-U) needs no BlockConfig, the formulation of
+ // a ThermalUnitBlock given none being T
+ auto forms = get_formulations( ! unit_class.empty() );
 
  for( std::size_t k = 0 ; k < forms.configs.size() ; ++k ) {
-  auto tub = read_unit( forms.configs[ k ] , forms.file );
+  auto ub = read_unit( forms.configs[ k ] , forms.file );
 
   int f = 1;  // the T formulation, the one of a unit given no BlockConfig
-  if( auto bc = tub->get_BlockConfig() )
+  if( auto bc = ub->get_BlockConfig() )
    if( auto sc = dynamic_cast< SimpleConfiguration< int > * >(
 					bc->f_static_variables_Configuration ) )
     f = sc->f_value;
 
-  formulations.push_back( { tub , nullptr , f ,
-			std::to_string( k ) + ":" + formulation_name( f ) } );
+  formulations.push_back( { ub , nullptr , f , std::to_string( k ) + ":" +
+			    ( dynamic_cast< ThermalUnitBlock * >( ub )
+			      ? formulation_name( f ) : ub->classname() ) } );
   }
 
- // save some original data of the ThermalUnitBlock - - - - - - - - - - - - -
+ // save some original data of the unit - - - - - - - - - - - - - - - - - - -
  // they are the same in every copy
 
  use_formulation( formulations.front() );
- time_horizon = TUBlock->get_time_horizon();
- a.resize( time_horizon );
- b.resize( time_horizon );
- c.resize( time_horizon );
- // l.resize( time_horizon );
- u.resize( time_horizon );
- for( Index i = 0 ; i < time_horizon ; ++i ) {
-  a[ i ] = TUBlock->get_quad_term( i );
-  b[ i ] = TUBlock->get_linear_term( i );
-  c[ i ] = TUBlock->get_const_term( i );
-  // l[ i ] = TUBlock->get_operational_min_power( i );
-  u[ i ] = TUBlock->get_operational_max_power( i );
+ time_horizon = UBlock->get_time_horizon();
+ save_unit_data();
+ if( TUBlock ) {
+  a.resize( time_horizon );
+  b.resize( time_horizon );
+  c.resize( time_horizon );
+  // l.resize( time_horizon );
+  u.resize( time_horizon );
+  for( Index i = 0 ; i < time_horizon ; ++i ) {
+   a[ i ] = TUBlock->get_quad_term( i );
+   b[ i ] = TUBlock->get_linear_term( i );
+   c[ i ] = TUBlock->get_const_term( i );
+   // l[ i ] = TUBlock->get_operational_min_power( i );
+   u[ i ] = TUBlock->get_operational_max_power( i );
+   }
   }
 
- // attach the Solver(s) to each copy of the ThermalUnitBlock - - - - - - - -
+ // attach the Solver(s) to each copy of the unit- - - - - - - - - - - - - - -
  // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
  // do this by reading an appropriate BlockSolverConfig from file and
  // apply() it to the copy; note that the BlockSolverConfig is clear()-ed
@@ -2144,9 +2723,9 @@ int main( int argc , char **argv )
 
  for( auto & v : formulations ) {
   v.bsc = solver_config_of( forms , &v - formulations.data() );
-  s_config_Block( v.tub , v.bsc , sconf_file );
+  s_config_Block( v.ub , v.bsc , sconf_file );
 
-  if( v.tub->get_registered_solvers().size() < 2 ) {
+  if( v.ub->get_registered_solvers().size() < 2 ) {
    std::cout << std::endl << "too few Solver registered to the Block"
              << std::endl;
    exit( 1 );
@@ -2179,6 +2758,10 @@ int main( int argc , char **argv )
  // sequence, and therefore what each copy is asked, is that of a run with
  // that copy alone
 
+ // the changes of the costs and of the data of a ThermalUnitBlock are made
+ // only to one
+ const bool thermal = ( TUBlock != nullptr );
+
  for( Index rep = 0 ; rep < n_repeat * ( skip_beat + 1 ) ; ) {
   if( ! AllPassed )
    break;
@@ -2186,7 +2769,7 @@ int main( int argc , char **argv )
   LOG1( rep << ": ");
 
   // change fixed costs - - - - - - - - - - - - - - - - - - - - - - - - - - -
-  if( ( wchg & 1 ) && ( dis( rg ) <= p_change ) )
+  if( ( wchg & 1 ) && thermal && ( dis( rg ) <= p_change ) )
    if( Index tochange = std::min( time_horizon ,
                                   Index( dis( rg ) * n_change ) ) ) {
     LOG1( "changed " << tochange << " fixed costs" );
@@ -2198,7 +2781,7 @@ int main( int argc , char **argv )
     }
 
   // change quadratic coefficients- - - - - - - - - - - - - - - - - - - - - -
-  if( ( wchg & 2 ) && ( dis( rg ) <= p_change ) )
+  if( ( wchg & 2 ) && thermal && ( dis( rg ) <= p_change ) )
    if( Index tochange = std::min( time_horizon ,
                                   Index( dis( rg ) * n_change ) ) ) {
     LOG1( "changed " << tochange << " quadratic coeffs" );
@@ -2212,7 +2795,7 @@ int main( int argc , char **argv )
   // change linear coefficients - - - - - - - - - - - - - - - - - - - - - - -
   // linear_cost() reads the current quadratic coefficients, which are the
   // same in every copy, from the first one
-  if( ( wchg & 4 ) && ( dis( rg ) <= p_change ) )
+  if( ( wchg & 4 ) && thermal && ( dis( rg ) <= p_change ) )
    if( Index tochange = std::min( time_horizon ,
                                   Index( dis( rg ) * n_change ) ) ) {
     LOG1( "changed " << tochange << " linear coeffs" );
@@ -2263,7 +2846,7 @@ int main( int argc , char **argv )
     change_modulation_ramps( tochange );
 
   // change the thermal data- - - - - - - - - - - - - - - - - - - - - - - - -
-  if( ( wchg & 64 ) && ( dis( rg ) <= p_change ) )
+  if( ( wchg & 64 ) && thermal && ( dis( rg ) <= p_change ) )
    if( Index tochange = std::min( time_horizon ,
                                   Index( dis( rg ) * n_change ) ) )
     change_thermal_data( tochange );
@@ -2275,14 +2858,36 @@ int main( int argc , char **argv )
     change_rule_costs_negative( tochange );
 
   // change the costs of the start-up tiers - - - - - - - - - - - - - - - - -
-  if( ( wchg & 512 ) && ( dis( rg ) <= p_change ) )
+  if( ( wchg & 512 ) && thermal && ( dis( rg ) <= p_change ) )
    change_tier_costs();
 
   // change the start-up and shut-down costs- - - - - - - - - - - - - - - - -
-  if( ( wchg & 1024 ) && ( dis( rg ) <= p_change ) )
+  if( ( wchg & 1024 ) && thermal && ( dis( rg ) <= p_change ) )
    if( Index tochange = std::min( time_horizon ,
                                   Index( dis( rg ) * n_change ) ) )
     change_susd_costs( tochange );
+
+  // the prices of the active power and of the reserves- - - - - - - - - - -
+  if( ( wchg & 2048 ) && ( dis( rg ) <= p_change ) )
+   if( Index tochange = std::min( time_horizon ,
+                                  Index( dis( rg ) * n_change ) ) )
+    change_prices( tochange );
+
+  // fix or free the commitment, or the active power- - - - - - - - - - - - -
+  if( ( wchg & 4096 ) && ( dis( rg ) <= p_change ) )
+   change_unit_fixing();
+
+  // the costs of the unit by its setters- - - - - - - - - - - - - - - - - - -
+  if( ( wchg & 8192 ) && ( dis( rg ) <= p_change ) )
+   if( Index tochange = std::min( time_horizon ,
+                                  Index( dis( rg ) * n_change ) ) )
+    change_unit_costs( tochange );
+
+  // the maximum power, or the kappa, of the unit by its setters- - - - - - -
+  if( ( wchg & 16384 ) && ( dis( rg ) <= p_change ) )
+   if( Index tochange = std::min( time_horizon ,
+                                  Index( dis( rg ) * n_change ) ) )
+    change_unit_size( tochange );
 
   // finally, re-solve the problems- - - - - - - - - - - - - - - - - - - - -
   // ... every skip_beat + 1 rounds
@@ -2329,9 +2934,9 @@ int main( int argc , char **argv )
  for( auto & v : formulations ) {
   // apply() the clear()-ed BlockSolverConfig (or meta-config) to cleanup
   // Solver, then delete it and the copy of the unit
-  s_config_Block( v.tub , v.bsc );
+  s_config_Block( v.ub , v.bsc );
   delete( v.bsc );
-  delete( v.tub );
+  delete( v.ub );
   }
 
  // terminate - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

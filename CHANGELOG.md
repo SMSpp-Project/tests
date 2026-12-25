@@ -31,6 +31,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`LDCfg-ksol.txt`, `LDCfg-cut.txt`, `LDCfg-eps.txt`, with their
   `SubBSPar-*.txt` and `KnapBSCfg-*.txt`)
 
+- `UCBlock`: `TUDPS_test -U <class>[,<k>]` reads the `k`-th `UnitBlock` of
+  that class of a `UCBlock` instance alone, so that the dynamic programs of
+  any unit are compared with the `:MILPSolver`; the new bits of `-k` change
+  the prices in the `Objective`, the fixings, the costs and the size of the
+  unit, and `-A` asks the Solver that close their gap to agree within it;
+  `batches-tub/batch-conversion` runs so the `ConversionUnitBlock` with
+  `BSCfg-cu.txt` (`ConversionUnitExtDPSolver` with `CUEDPCfg.txt` and its
+  overrides, `ConversionUnitDPSolver` with `CUDPCfg.txt` and one override
+  per search), `batches-tub/batch-battery` the `BatteryUnitBlock` with
+  `BSCfg-bu.txt` (`BatteryUnitDPSolver` with the defaults,
+  `BUDPCfg-exact.txt` and `BUDPCfg-iter.txt`); `CUBSCfg-DP.txt`,
+  `CUBSCfg-EDP.txt` and `BUBSCfg-DP.txt` read `CUDPCfg.txt`,
+  `CUEDPCfg.txt` and `BUDPCfg-exact.txt`, so that the Lagrangian Duals of
+  `batch-conversion` and `batch-pypsa` run them with the same options; both
+  `batch-conversion` run `chp_3n_3g_1cl_ramp1`, whose ramps, of one `p_nom`
+  per hour as in PyPSA-Eur, cannot bind, so that the dynamic programs take
+  it
+
+- `UCBlock/batches/batch-conversion` runs `BSPar-DP-CU.txt`, i.e.,
+  `BSPar-DP.txt` with two more `LagrangianDualSolver` whose
+  `ConversionUnitBlock` is solved by `ConversionUnitDPSolver` and by
+  `ConversionUnitExtDPSolver` (`LDCfg-DP-CU.txt`, `LDCfg-DP-CUE.txt`,
+  `InnerBSCfg-DP-CU.txt`, `InnerBSCfg-DP-CUE.txt`, `CUBSCfg-DP.txt`,
+  `CUBSCfg-EDP.txt`), declared relaxations as the 2nd; the instances with
+  ramps or a continuous design, which the two refuse, keep `BSPar-DP.txt`
+
 - `LagBFunction_test` prints, with -v and at any KO, under the line of the
   round the line `verdicts:` with the value of the LP and the verdict of
   each `Solver` of NDOBlock, since that line gives only the first KO
@@ -839,6 +865,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   as `batch-box-NOSHIFT`
 
 ### Changed
+
+- `UCBlock/batches/batch-conversion` holds the `LagrangianDualSolver` to
+  the default tolerances on `me_bppol_carrier`, `me_bppol_unitcarrier` and
+  `chp_3n_3g_1cl_ramp_carriers` too: with the `dblNZEps` 1e-8 of
+  `LDCfg-DPe.txt` they reach the Lagrangian dual (22350 and 67181.9) on
+  every formulation, and the note on the stop at 1e-2 is gone
 
 - `LDCfg-DPe.txt` and `LDCfg-easy.txt` of UCBlock no longer keep the
   `BatteryUnitBlock` out of the easy components: one with no binary

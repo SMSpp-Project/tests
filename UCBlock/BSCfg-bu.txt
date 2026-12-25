@@ -1,0 +1,37 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - BSCfg-bu.txt  - - - - - - - - - - - - - - - -
+#
+# BlockSolverConfig that attaches to a single BatteryUnitBlock the
+# :MILPSolver as the 1st (reference) Solver and the BatteryUnitDPSolver with
+# its defaults (2nd), with the gap of the cyclic level closed (3rd) and with
+# 2 multipliers of it at most (4th), so that TUDPS_test compares them with
+# each other and with the MILP.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one
+
+4  # number of (the names of) Solver in this BlockSolverConfig
+
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+GRBMILPSolver        # name of 1st Solver
+BatteryUnitDPSolver  # name of 2nd Solver
+BatteryUnitDPSolver  # name of 3rd Solver
+BatteryUnitDPSolver  # name of 4th Solver
+
+4  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig
+*MILPCfg-unit.txt  # 1st
+*                  # 2nd, the defaults
+*BUDPCfg-exact.txt # 3rd
+*BUDPCfg-iter.txt  # 4th
+
+# end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - END BSCfg-bu.txt  - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
