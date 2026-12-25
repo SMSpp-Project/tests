@@ -866,6 +866,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `BSCfg1.txt` and `BSCfg2.txt` of TwoStageStochasticBlock solve the
+  subproblems on one thread (`intMaxThread 1`): with the default threads,
+  Gurobi solves an LP by its concurrent method, which is not deterministic,
+  and on a scenario whose optimum is not unique the Lagrangian dual got a
+  different subgradient from run to run (53 or 59 iterations on the same
+  instance)
+
 - `UCBlock/batches/batch-conversion` holds the `LagrangianDualSolver` to
   the default tolerances on `me_bppol_carrier`, `me_bppol_unitcarrier` and
   `chp_3n_3g_1cl_ramp_carriers` too: with the `dblNZEps` 1e-8 of
