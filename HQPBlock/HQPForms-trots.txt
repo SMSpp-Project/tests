@@ -16,15 +16,20 @@
 #     their terms covering 90% of their excess (HQPBCfg-trots-lift.txt),
 #     F4 and F5 the same with only the sum-exp or the p-norm rows lifted
 #     (HQPBCfg-trots-lift-se.txt, HQPBCfg-trots-lift-pn.txt), and F6, F1
-#     with the implied rows of the terms (HQPBCfg-trots-impl.txt), all with
-#     the HQPSolver of F1.
+#     with the implied rows of the terms (HQPBCfg-trots-impl.txt);
+#   - F7, F4 with three tangents of each term cut (HQPBCfg-trots-tan.txt),
+#     F8, F7 with the terms below their mean share in one aggregate cut
+#     (HQPBCfg-trots-agg.txt), and F9, F8 with the fraction of the excess
+#     covered adaptive (HQPBCfg-trots-adapt.txt).
+#
+# F3 to F9 with the HQPSolver of F1.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 SimpleConfiguration<std::vector<Configuration*>>  # exact type
 
-7  # number of formulations
+10  # number of formulations
 
 # now all the formulations - - - - - - - - - - - - - - - - - - - - - - - - -
 # F0: all the hard rows in the model
@@ -67,6 +72,24 @@ SimpleConfiguration<std::pair<Configuration*,Configuration*>>
 SimpleConfiguration<std::pair<Configuration*,Configuration*>>
 
 *HQPBCfg-trots-impl.txt     # its BlockConfig
+*HQPBSCfg-trots-lazy.txt    # its BlockSolverConfig
+
+# F7: F4 with three tangents of each term
+SimpleConfiguration<std::pair<Configuration*,Configuration*>>
+
+*HQPBCfg-trots-tan.txt      # its BlockConfig
+*HQPBSCfg-trots-lazy.txt    # its BlockSolverConfig
+
+# F8: F7 with the aggregate of the terms below their mean share
+SimpleConfiguration<std::pair<Configuration*,Configuration*>>
+
+*HQPBCfg-trots-agg.txt      # its BlockConfig
+*HQPBSCfg-trots-lazy.txt    # its BlockSolverConfig
+
+# F9: F8 with the fraction of the excess adaptive
+SimpleConfiguration<std::pair<Configuration*,Configuration*>>
+
+*HQPBCfg-trots-adapt.txt    # its BlockConfig
 *HQPBSCfg-trots-lazy.txt    # its BlockSolverConfig
 
 # end of the formulations - - - - - - - - - - - - - - - - - - - - - - - - - -

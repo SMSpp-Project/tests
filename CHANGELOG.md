@@ -127,6 +127,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   on the conic hierarchy (`HQPBCfg-cuts-cover.txt`,
   `HQPBCfg-cuts-implied.txt`), and the instance `<case>-log.nc4` of
   `batch-trots`, the LTCP rows in the logarithmic form
+- `HQPBlock`: the formulations F7 to F9 of `HQPForms-trots.txt`, F4 with
+  three tangents of each term cut (`HQPBCfg-trots-tan.txt`), then with the
+  terms below their mean share in one aggregate cut
+  (`HQPBCfg-trots-agg.txt`), then with the fraction of the excess covered
+  adaptive (`HQPBCfg-trots-adapt.txt`), and F11 of `HQPForms-conic.txt`
+  with the three on the conic hierarchy (`HQPBCfg-cuts-pieces.txt`)
 - `HQPBlock`: the 5th and the 6th `HQPSolver` of `HQPBSCfg-trots.txt`, with a
   single inner Solver for all the levels, Gurobi with the barrier after
   10^5 iterations of the simplex (`InnerBSCfg-gurobi-ipmfb.txt`,

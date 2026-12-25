@@ -1,0 +1,22 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - HQPBCfg-cuts-pieces.txt - - - - - - - - - - - - - -
+#
+# The BlockConfig of the HQPBlock of the formulation F11 of
+# HQPForms-conic.txt: that of HQPBCfg-cuts-cover.txt with three tangents
+# of each term cut at each separation, the terms below their mean share
+# in one aggregate cut and the fraction of the excess covered adaptive
+# [see HQPBlock::generate_dynamic_constraints()].
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*HQPBCfg-cuts-lift.txt +
+
+1  # the number of slots that change
+
+dynamic_constraints  SimpleConfiguration<std::vector<double>>
+                     11 1e-6 13 0 0 1e-6 0.9 3 0 1 0.5 4
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - END HQPBCfg-cuts-pieces.txt - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
