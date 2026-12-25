@@ -1,0 +1,65 @@
+##############################################################################
+################################ makefile ####################################
+##############################################################################
+#                                                                            #
+#   makefile of the unit test of MMCFMaxMinSolver                            #
+#                                                                            #
+#                                Donato Meoli                                #
+#                          Dipartimento di Informatica                       #
+#                              Universita' di Pisa                           #
+#                                                                            #
+##############################################################################
+
+# module name
+NAME = MMCFMaxMin_unit_test
+
+# basic directory
+DIR = .
+
+# common stuff
+include ../makefile_common
+
+# define & include the necessary modules- - - - - - - - - - - - - - - - - - -
+# each module outputs some macros to be used here:
+# *OBJ is the final object(s) / library
+# *LIB is the external libraries + -L< libdirs >
+# *H   is the list of all include files
+# *INC is the -I< include directories >
+
+# core SMS++
+SMS++SDR = ../../SMS++
+include $(SMS++SDR)/lib/makefile-inc
+
+# MMCFBlock, which has MMCFMaxMinSolver
+MMCFSDR = ../../MMCFBlock
+include $(MMCFSDR)/makefile-s
+
+# main module (linking phase) - - - - - - - - - - - - - - - - - - - - - - - -
+
+# object files
+MOBJ =  $(MMCFOBJ) $(SMS++OBJ)
+
+# libraries
+MLIB =  $(MMCFLIB) $(SMS++LIB)
+
+# the objects of the modules as their shared libraries [see SMSppSOlib in
+# lib/makefile-shared of SMS++]
+$(eval $(call SMSppSOlib,M))
+
+$(DIR)/$(NAME): $(MOBJ) $(DIR)/mmf_unit_test.o
+	$(CC) -o $(DIR)/$(NAME) $^ $(MLIB) $(SW)
+
+# dependencies: every .o from its .cpp + every recursively included .h- - - -
+
+# include directives
+MINC =  $(SMS++INC) $(MMCFINC)
+
+# includes
+MH =    $(SMS++H) $(MMCFH)
+
+# compile command
+
+$(DIR)/mmf_unit_test.o: $(DIR)/mmf_unit_test.cpp $(MH)
+	$(CC) -c $(DIR)/mmf_unit_test.cpp -o $@ $(MINC) $(SW)
+
+############################ End of makefile #################################

@@ -20,12 +20,16 @@ SimpleConfiguration<std::vector<Configuration*>>  # exact type
 2  # number of formulations
 
 # now all the formulations - - - - - - - - - - - - - - - - - - - - - - - - -
-*TUBCfg-T-PC.txt +        # 1st formulation: T-PC
-1                         # the number of slots that change
+*TUBCfg-T-PC.txt +  # 1st formulation: T-PC
+
+1  # the number of slots that change
+
 dynamic_constraints       SimpleConfiguration<double> 1e-9
 
-*TUBCfg-T-PC-TRes.txt +   # 2nd formulation: T-PC with the reserves in T
-1                         # the number of slots that change
+*TUBCfg-T-PC-TRes.txt +  # 2nd formulation: T-PC with the reserves in T
+
+1  # the number of slots that change
+
 dynamic_constraints       SimpleConfiguration<double> 1e-9
 
 # end of the formulations - - - - - - - - - - - - - - - - - - - - - - - - - -
