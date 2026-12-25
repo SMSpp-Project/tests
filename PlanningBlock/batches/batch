@@ -24,7 +24,12 @@
 # or the coarsest bisimulation (BCfg-G2.txt, BCfg-G2-L.txt, BCfg-G2-B.txt),
 # against their values: 4 and 5 on the gripper, 3 on the line; the state
 # equation with the pair rows of the default groups of kGroups separated
-# until none is violated (BCfg-S-P.txt, BSPar-P.txt), 7 and 3.
+# until none is violated (BCfg-S-P.txt, BSPar-P.txt), 7 and 3. The integer
+# state equation with the visit rows (BCfg-S-LV.txt) and kChoose with the
+# cover of the groups and the landmark rows (BCfg-C-LC.txt), both declared
+# relaxations, are at most the optimal cost, on these tasks and on three of
+# the International Planning Competition: childsnack pfile01, logistics98
+# prob32 and trucks p01, of optimal costs 20, 20 and 13.
 
 # run from the test directory so the tester reads its config files
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -68,6 +73,17 @@ for i in "gripper 4 5 7" "line 3 3 3"; do
            < /dev/null
 done
 
+# the integer relaxations with the visit rows, the cover and the landmark
+# rows, at most the optimal cost
+for i in "gripper 7" "line 3" "childsnack-p01 20" "logistics98-p32 20" \
+         "trucks-p01 13"; do
+  set -- $i
+  for c in S-LV C-LC; do
+    run_test "$exe" -S "$par" -B "BCfg-$c.txt" -R r -r "$2" \
+             "${data}/$1.sas" < /dev/null
+  done
+done
+
 # PlanningSearchSolver, whose heuristic is the relaxation of each structure
 # above (by the :MILPSolver, by the Lagrangian dual, or by the potentials of
 # their dual solutions), must find the cost of the optimal plan with all of
@@ -76,7 +92,7 @@ done
 # (BSPar-PSS.txt)
 for i in "gripper 7" "line 3"; do
   set -- $i
-  for c in S S-L G2 G2-L G2-B T-LP; do
+  for c in S S-L S-V G2 G2-L G2-B T-LP; do
     run_test "$exe" -S BSPar-PSS.txt -B "BCfg-$c.txt" -r "$2" \
              "${data}/$1.sas" < /dev/null
   done

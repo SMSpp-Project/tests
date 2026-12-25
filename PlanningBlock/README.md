@@ -71,3 +71,15 @@ best-first, depth-first, and depth-first on two workers. `HeurBSCfg-LP.txt`
 is in additive mode, since the `PlanningRelaxationSolver` registers its
 `:MILPSolver` to the `PlanningBlock` that the other Solver are registered
 to.
+
+`BCfg-S-V.txt` adds to the state equation a bound on the optimal cost and
+the visit rows, which the battery gives `BSPar-PSS.txt` as one more
+heuristic. `BCfg-S-LV.txt`, the integer state equation with the labels
+combined, the visit rows and a bound on the optimal cost, and
+`BCfg-C-LC.txt`, `kChoose` with integer counts over the systematic groups
+of two variables completed by the cover and with the landmark rows, are run
+by `BSPar.txt` with both `Solver` declared relaxations (`-R r`), whose
+values must be at most the optimal cost, on the gripper, the line and three
+tasks of the International Planning Competition in the test directory of
+the module (childsnack pfile01, logistics98 prob32 and trucks p01, of
+optimal costs 20, 20 and 13).

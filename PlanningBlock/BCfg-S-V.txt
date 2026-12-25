@@ -1,0 +1,27 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - BCfg-S-V.txt  - - - - - - - - - - - - - - - -
+#
+# As BCfg-S.txt, the state equation heuristic, with the bound 7 on the
+# optimal cost (that of the gripper, above that of the line) and the visit
+# rows [see PlanningBlock::set_visit_rows()], whose big-M are the bounds of
+# the counts that the bound gives.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*BCfg-S.txt +
+
+2  # the number of slots that change
+
+structure SimpleConfiguration<std::pair<int,double>>
+2 7  # kStatic, the bound 7 on the optimal cost
+
+extra SimpleConfiguration<std::map<std::string,Configuration*>>
+
+1  # the number of options
+
+visits  SimpleConfiguration<int>  1  # the visit rows
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - END BCfg-S-V.txt  - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

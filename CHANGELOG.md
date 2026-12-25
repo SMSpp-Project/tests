@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `PlanningBlock/BCfg-S-V.txt`, the state equation with a bound on the
+  optimal cost and the visit rows, one more heuristic of `BSPar-PSS.txt`
+  in `batches/batch`; `BCfg-S-LV.txt`, the integer state equation with the
+  labels combined and the visit rows, and `BCfg-C-LC.txt`, `kChoose` with
+  integer counts over the systematic groups completed by the cover and
+  with the landmark rows, both run by `BSPar.txt` with the two `Solver`
+  declared relaxations against the optimal cost, on the gripper, the line
+  and three tasks of the IPC in the test directory of the module
+  (childsnack pfile01, logistics98 prob32, trucks p01)
+
 - the role `r=k` of `-R` of the testers of `common_utils`, a relaxation
   that has to give the same bound as the `k`-th `Solver` (1-based, in the
   order of registration) when both return `kOK` (`solver_twin`), a `k`
