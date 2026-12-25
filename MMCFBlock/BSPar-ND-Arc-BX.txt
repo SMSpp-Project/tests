@@ -1,0 +1,29 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - BSPar-ND-Arc-BX.txt - - - - - - - - - - - - - -
+#
+# A txt description of a BlockSolverConfig for a MMCFNetworkDesignBlock in
+# the arc formulation [see BPar-ND-Arc.txt]: the MILP of its abstract
+# representation, and the BranchAndXSolver of BXCfg-ND.txt, whose nodes
+# are solved by the LagrangianDualRelaxationSolver with one knapsack per
+# arc; both must give the optimum of the monolithic formulation.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one
+
+2  # number of (the names of) Solver in this BlockSolverConfig
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+GRBMILPSolver         # name of 1st Solver
+BranchAndXSolver      # name of 2nd Solver
+
+2  # number of ComputeConfig in this BlockSolverConfig
+# now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+*MILPCfg-ND.txt       # ComputeConfig of the :MILPSolver
+*BXCfg-ND.txt         # ComputeConfig of the BranchAndXSolver
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END BSPar-ND-Arc-BX.txt - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

@@ -82,6 +82,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   round the line `verdicts:` with the value of the LP and the verdict of
   each `Solver` of NDOBlock, since that line gives only the first KO
 
+- `MMCFBlock`: `MMCFND_test` solves each formulation with every `Solver` of
+  its `BlockSolverConfig`, each against the monolithic optimum, and
+  `batch-nd` takes the file of the formulations; where the build has the
+  `BranchAndXSolver`, CMake gives it `NDForm-BX.txt`, whose arc formulation
+  is also solved by a `BranchAndXSolver` with the
+  `LagrangianDualRelaxationSolver` of one knapsack per arc at its nodes
+  (`BSPar-ND-Arc-BX.txt`, `BXCfg-ND.txt`, `InnerBSCfg-ND.txt`,
+  `LDRSCfg-ND.txt`); `makefile-nd`, which `MMCFND_test` lacked, and its
+  section in the README
+
 - `LagBFunction_test -P 1` also asks for no rounding residue: a Variable x
   of NDOBlock at a rounding off its bound 0, or a Lagrangian cost left of a
   cancellation, below 1e-13 and not 0, is a KO; `batch` runs with it the
