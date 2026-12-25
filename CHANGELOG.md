@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `LagBFunction_test` prints, with -v and at any KO, under the line of the
+  round the line `verdicts:` with the value of the LP and the verdict of
+  each `Solver` of NDOBlock, since that line gives only the first KO
+
 - `LagBFunction_test -P 1` also asks for no rounding residue: a Variable x
   of NDOBlock at a rounding off its bound 0, or a Lagrangian cost left of a
   cancellation, below 1e-13 and not 0, is a KO; `batch` runs with it the
