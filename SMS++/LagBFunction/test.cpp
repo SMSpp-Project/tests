@@ -1084,6 +1084,7 @@ static bool SolveEach( void )
   // stopped at it; then the per-instance line of common_utils
   bool ok = true;
   std::string verdict;
+  std::vector< std::string > each;  // the verdict of each Solver
   bool dbl_bound = false;
   const auto slvrs = NDOBlock->get_registered_solvers();  // a copy
   for( auto slvrNDO : slvrs ) {
@@ -1160,6 +1161,8 @@ static bool SolveEach( void )
      v = "OK(u~)";
     }
 
+   each.push_back( v );
+
    // the verdict of the line is the first KO, or that of the last Solver
    if( v == "KO" )
     ok = false;
@@ -1177,6 +1180,16 @@ static bool SolveEach( void )
 
   print_instance_line( times , values ,
                        std::numeric_limits< double >::quiet_NaN() , verdict );
+
+  // when that line is printed, the value of the LP and the verdict of each
+  // Solver, numbered as there, since the line only gives the first KO
+  if( ( verbosity_level >= 1 ) || ( ! ok ) ) {
+   cout << "  verdicts: LP = " << values[ 0 ];
+   for( std::size_t k = 0 ; k < each.size() ; ++k )
+    cout << "  S" << k + 1 << " = " << each[ k ];
+   cout << endl;
+   }
+
   return( ok );
   }
  catch( exception &e ) {

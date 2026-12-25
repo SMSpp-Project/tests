@@ -250,6 +250,12 @@ scale a copy of it that it has in its place, following the changes of the
 inner `Block`. Bit 3 (+8) has the master leave all the easy components
 unscaled.
 
+At each round the value of each `Solver` of NDOBlock is compared with that
+of the LP. With -v, and at any KO, the tester prints the line of the round,
+with the value of the LP as S0 and those of the `Solver` as S1, S2, ...,
+whose verdict is the first KO, and under it the line `verdicts:` with the
+value of the LP and the verdict of each `Solver`, numbered as there.
+
 A batch file `batches/batch` is provided that runs a largish (but
 typically terminating within half an hour) set of tests with different
 sizes and seeds of the random generator; all these passing is a good sign

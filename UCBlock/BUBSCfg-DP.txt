@@ -1,0 +1,35 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - -  BUBSCfg-DP.txt - - - - - - - - - - - - - - -
+#
+# A txt description of a BlockSolverConfig for a BatteryUnitBlock that is
+# solved, to optimality and in the space of its own variables, by the
+# dynamic programming Solver on the level of the storage, which refuses a
+# unit with ramps, a design variable or the binary variables of the charge
+# [see InnerBSCfg-BUDP.txt], with its cyclic level declared optimal only
+# with the gap closed (BUDPCfg-exact.txt).
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one
+
+1  # number of (the names of) Solver in this BlockSolverConfig
+
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+BatteryUnitDPSolver   # name of Solver
+
+1  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig
+# 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# ComputeConfig of the dynamic programming Solver: the gap closed
+
+*BUDPCfg-exact.txt
+
+# end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - -  END BUBSCfg-DP.txt - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

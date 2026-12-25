@@ -1,0 +1,86 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - BSPar-2S-sides.txt  - - - - - - - - - - - - - -
+#
+# A txt description of a BlockSolverConfig for a MMCFBlock to be solved by
+# three different Solver: a HiGHSMILPSolver, the reference, and two
+# LagrangianDualSolver with LDCfg-BDMQ.txt, the second of which has the
+# global pools of its LagBFunction follow a change of the deficits
+# (LBFCfg.txt) and the stability centre of its BundleSolver computed at the
+# beginning of compute() (bit 2 of intFrcLstSS). Both have int_LDSlv_iBCopy
+# 0, hence they work on the same MCFBlock of the commodities, registering
+# their inner Solver there in turn; MMCFBlock_test gives the log to the last
+# one. Used by batches/batch-s.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one
+
+3  # number of (the names of) Solver in this BlockSolverConfig
+
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+HiGHSMILPSolver       # name of 1st Solver
+LagrangianDualSolver  # name of 2nd Solver
+LagrangianDualSolver  # name of 3rd Solver
+
+3  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig
+# 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# ComputeConfig of the :MILPSolver, the reference
+
+*MILPCfg.txt
+
+# 2nd ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# that of LDCfg-BDMQ.txt, with the global pools as they are
+
+*LDCfg-BDMQ.txt
+
+# 3rd ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# that of LDCfg-BDMQ.txt with the global pools following the deficits
+# and the stability centre computed first
+
+*LDCfg-BDMQ.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+1  # number of integer parameters
+
+# now all the integer parameters
+intFrcLstSS            4  # bit 2: the centre computed first
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+str_LagBF_CCfg  LBFCfg.txt  # the ComputeConfig of the LagBFunction
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# end of BlockSolverConfig  - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END BSPar-2S-sides.txt  - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

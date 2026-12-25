@@ -2,7 +2,7 @@
 #
 # usage: batch-conversion < exe file > < par file > < log file >
 #        < exe file > = path of the executable file, default UCBlock_test
-#        < par file > = BlockSolverConfig file, default BSPar-DP.txt
+#        < par file > = BlockSolverConfig file, default BSPar-DP-CU.txt
 #        < log file > = name of log file, default no log
 #
 # runs the UCBlock instances with a ConversionUnitBlock, a unit with one
@@ -38,7 +38,9 @@
 #   conversion    the committable links of the test networks of pypsa2smspp,
 #                 each a ConversionUnitBlock between a gas, an electric and a
 #                 heat node: a back-pressure CHP alone, with no line, with
-#                 ramps and an empty start-up range, with a heat store and the
+#                 ramps and an empty start-up range, with the ramps of
+#                 PyPSA-Eur, which cannot bind, and the start-up and the
+#                 shut-down at the minimum power, with a heat store and the
 #                 CO2 of the fuel as third output, in a meshed AC network
 #                 with a hyperarc, next to an extendable boiler or a solar
 #                 generator (chp_*), and with a heat pump whose COP changes
@@ -54,19 +56,26 @@
 #                 other links between two carriers units with outputs
 #                 (*_carriers), held to the same reference
 #
+# The BlockSolverConfig is BSPar-DP-CU.txt, i.e., BSPar-DP.txt with the
+# LagrangianDualSolver whose ConversionUnitBlock is solved by
+# ConversionUnitDPSolver and by ConversionUnitExtDPSolver, except on the
+# instances that these refuse (ramps that can bind, a continuous design),
+# which have BSPar-DP.txt [see PAR_OF].
+#
 # They take milliseconds, hence they all run in CI too.
 
 # shared CLI/run helpers - - - - - - - - - - - - - - - - - - - - - - - - - -
 source "$(dirname "$0")/../../batch_common.sh"
 
 DEFAULT_EXE=./UCBlock_test
-DEFAULT_PAR=BSPar-DP.txt
+DEFAULT_PAR=BSPar-DP-CU.txt
 # the LagrangianDualSolver here solves a relaxation of the problem, and with
 # the sub-problems solved exactly the bound it gives is the Lagrangian one,
 # which has a duality gap: it is declared as such, so that it is held to
 # solving its own problem exactly while of this one it only bounds the side
-# a relaxation bounds [see BSPar-DP.txt]
-REL="${REL:-,r,,r}"
+# a relaxation bounds [see BSPar-DP.txt], and so are the 5th and the 6th
+# Solver of BSPar-DP-CU.txt, the same with the dynamic programs
+REL="${REL:-,r,,r,r,r}"
 # the LagrangianDualRelaxationSolver of the BlockSolverConfig (the 4th
 # Solver) is a relaxation: its upper bound is the other side of the
 # relaxation, not of this problem, so it is declared one in REL, and only
@@ -106,6 +115,7 @@ REF_OBJ[chp_3n_2g_1gext_1cl.nc4]=3.138068182e+04
 REF_OBJ[chp_3n_3g_1cl.nc4]=3.063068182e+04
 REF_OBJ[chp_3n_3g_1cl_0l.nc4]=3.150000000e+04
 REF_OBJ[chp_3n_3g_1cl_ramp.nc4]=8.530000000e+04
+REF_OBJ[chp_3n_3g_1cl_ramp1.nc4]=6.373068182e+04
 REF_OBJ[chp_4n_3g_2s_1cl.nc4]=7.644204545e+04
 REF_OBJ[chp_5n_3g_1cl_3l_1ml.nc4]=3.250000000e+04
 REF_OBJ[chp_tssb_3n_3g_1gext_1cl.nc4]=2.264602273e+04
@@ -124,6 +134,7 @@ REF_OBJ[chp_3n_2g_1gext_1cl_carriers.nc4]=3.138068182e+04
 REF_OBJ[chp_3n_3g_1cl_carriers.nc4]=3.063068182e+04
 REF_OBJ[chp_3n_3g_1cl_0l_carriers.nc4]=3.150000000e+04
 REF_OBJ[chp_3n_3g_1cl_ramp_carriers.nc4]=8.530000000e+04
+REF_OBJ[chp_3n_3g_1cl_ramp1_carriers.nc4]=6.373068182e+04
 REF_OBJ[chp_4n_3g_2s_1cl_carriers.nc4]=7.644204545e+04
 REF_OBJ[chp_5n_3g_1cl_3l_1ml_carriers.nc4]=3.250000000e+04
 REF_OBJ[chp_tssb_3n_3g_1gext_1cl_carriers.nc4]=2.264602273e+04
@@ -148,31 +159,35 @@ REF_OBJ[chpy_3n_3g_1clmod_build_on_carriers.nc4]=3.573068182e+04
 
 declare -A REL_OF
 
-REL_OF[chpx_3n_3g_1clmod.nc4]=,r,r,r
-REL_OF[chpx_3n_3g_1clmod_build.nc4]=,r,r,r
-REL_OF[chpx_3n_3g_1clmodext.nc4]=,r,r,r
-REL_OF[chpy_3n_3g_1clmod_build_on.nc4]=,r,r,r
-REL_OF[chpx_3n_3g_1clmod_carriers.nc4]=,r,r,r
-REL_OF[chpx_3n_3g_1clmod_build_carriers.nc4]=,r,r,r
-REL_OF[chpx_3n_3g_1clmodext_carriers.nc4]=,r,r,r
-REL_OF[chpy_3n_3g_1clmod_build_on_carriers.nc4]=,r,r,r
+REL_OF[chpx_3n_3g_1clmod.nc4]=,r,r,r,r,r
+REL_OF[chpx_3n_3g_1clmod_build.nc4]=,r,r,r,r,r
+REL_OF[chpx_3n_3g_1clmodext.nc4]=,r,r,r,r,r
+REL_OF[chpy_3n_3g_1clmod_build_on.nc4]=,r,r,r,r,r
+REL_OF[chpx_3n_3g_1clmod_carriers.nc4]=,r,r,r,r,r
+REL_OF[chpx_3n_3g_1clmod_build_carriers.nc4]=,r,r,r,r,r
+REL_OF[chpx_3n_3g_1clmodext_carriers.nc4]=,r,r,r,r,r
+REL_OF[chpy_3n_3g_1clmod_build_on_carriers.nc4]=,r,r,r,r,r
 
-# The LagrangianDualSolver stops on me_bppol_carrier and on
-# me_bppol_unitcarrier with the norm of the aggregated subgradient below
-# dblNZEps (1e-2 in LDCfg-DPe.txt) and the gap not closed, at [ 21700.8 ,
-# 21718.5 ], while with dblNZEps = 1e-8 it finds 22350: its bound is right
-# but not tight, which is the stopping rule of the BundleSolver and not the
-# model (the two forms of the same case with one carrier reach 22350). The
-# same on chp_3n_3g_1cl_ramp_carriers, at [ 66327.6 , 66624.7 ], while the
-# Lagrangian dual is 67181.9 (the value of the 4th Solver, and of the
-# LagrangianDualSolver with dblNZEps = 1e-8 and on the network form). There
-# it is held to the side it bounds, as the 4th Solver is.
+# The tolerances of an instance, where they differ from EPS: none, the
+# LagrangianDualSolver reaching the Lagrangian dual on all of them with the
+# dblNZEps of LDCfg-DPe.txt (1e-8).
 
 declare -A EPS_OF
 
-EPS_OF[me_bppol_carrier.nc4]=,inf,,inf
-EPS_OF[me_bppol_unitcarrier.nc4]=,inf,,inf
-EPS_OF[chp_3n_3g_1cl_ramp_carriers.nc4]=,inf,,inf
+# The instances with ramps that can bind or a continuous design, which
+# ConversionUnitDPSolver and ConversionUnitExtDPSolver refuse with
+# std::logic_error (the unit test checks the refusals), have the four Solver
+# of BSPar-DP.txt.
+
+declare -A PAR_OF
+
+for base in chp_3n_3g_1cl_ramp chpx_3n_3g_1clext chpy_3n_3g_1clext_ramp \
+            chpy_3n_3g_1clext_ramp_on; do
+    for c in "" _carriers; do
+        PAR_OF[$base$c.nc4]=BSPar-DP.txt
+        REL_OF[$base$c.nc4]=,r,,r
+    done
+done
 
 # run all the instances - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
@@ -199,8 +214,12 @@ for what in ../../UCBlock/data/nc4/multi-energy/me_*.nc4 \
 
     rel=${REL_OF[$base]}
     eps=${EPS_OF[$base]}
+    p=$par
+    if [ "$par" = "$DEFAULT_PAR" ] && [ -n "${PAR_OF[$base]}" ]; then
+      p=${PAR_OF[$base]}
+    fi
 
-    run_test "$exe" "$what" -S "$par" -R "${rel:-$REL}" -E "${eps:-$EPS}" \
+    run_test "$exe" "$what" -S "$p" -R "${rel:-$REL}" -E "${eps:-$EPS}" \
              -F InnerBForm-DCN.txt -r "$ref"
 done
 

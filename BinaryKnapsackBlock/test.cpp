@@ -263,6 +263,71 @@ bool CrossCheckSolvers( void )
   delete sol;
   }
 
+ // the other solutions of a Solver with intMaxSol > 1, which
+ // new_var_solution() moves to: each one fits the capacity, is 0-1 on the
+ // integer items, differs from those before it, has the value that
+ // get_var_value() and the bound on its side say, and is not better than
+ // the first one, which is optimal; there are at most intMaxSol in all
+ const bool maxs = ( BKB->get_objective_sense() == Objective::eMax );
+ const double C = BKB->get_Capacity();
+ for( std::size_t k = 0 ; k < M ; ++k ) {
+  if( ( ! feasible[ k ] ) || bracket[ k ] )
+   continue;
+  const int ms = Solvers[ k ]->get_int_par( Solver::intMaxSol );
+  if( ms <= 1 )
+   continue;
+
+  const double first = Solvers[ k ]->get_var_value();
+  const double tf = 1e-06 * max( abs( first ) , 1.0 );
+  std::vector< std::vector< double > > seen;
+  Solvers[ k ]->get_var_solution();
+  seen.emplace_back( N );
+  for( Index i = 0 ; i < N ; ++i )
+   seen.back()[ i ] = BKB->get_x( i );
+
+  while( Solvers[ k ]->new_var_solution() ) {
+   const double value = Solvers[ k ]->get_var_value();
+   const double side = maxs ? Solvers[ k ]->get_lb()
+                            : Solvers[ k ]->get_ub();
+   Solvers[ k ]->get_var_solution();
+   std::vector< double > x( N );
+   double w = 0 , v = 0;
+   bool binary = true;
+   for( Index i = 0 ; i < N ; ++i ) {
+    x[ i ] = BKB->get_x( i );
+    w += x[ i ] * BKB->get_Weight( i );
+    v += x[ i ] * BKB->get_Profit( i );
+    if( BKB->get_Integrality( i ) && ( x[ i ] != 0 ) && ( x[ i ] != 1 ) )
+     binary = false;
+    }
+   const double tv = 1e-06 * max( abs( value ) , 1.0 );
+   std::string err;
+   if( ! binary )
+    err = "is not 0-1";
+   else if( w > C + 1e-06 * max( abs( C ) , 1.0 ) )
+    err = "exceeds the capacity";
+   else if( abs( v - value ) > tv )
+    err = "has value " + std::to_string( v ) + " != its reported " +
+          std::to_string( value );
+   else if( abs( side - value ) > tv )
+    err = "has a bound " + std::to_string( side ) + " != its value " +
+          std::to_string( value );
+   else if( maxs ? ( value > first + tf ) : ( value < first - tf ) )
+    err = "is better than the first one";
+   else if( std::find( seen.begin() , seen.end() , x ) != seen.end() )
+    err = "repeats one before";
+   else if( int( seen.size() ) >= ms )
+    err = "is beyond intMaxSol";
+   if( ! err.empty() ) {
+    cerr << "Error: Solver " << k << " solution " << seen.size()
+         << " of new_var_solution() " << err << endl;
+    return( false );
+    }
+   seen.push_back( std::move( x ) );
+   }
+  LOG( "Solver " << k << ": " << seen.size() << " solutions" << endl );
+  }
+
  return( true );
  }
 

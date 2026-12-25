@@ -47,7 +47,9 @@
 # zero at the previous compute() merged into the next one (intMergeZero 1),
 # which the steps reached by Modification exercise. The 26th is the 1st
 # with DAQP eliminating the equality rows also when it starts from the
-# previous working set (InnerBSCfg-daqp-eqred.txt).
+# previous working set (InnerBSCfg-daqp-eqred.txt). The 27th is the 15th
+# with the recursion split by the subsystems of the dynamics
+# (InnerBSCfg-stage-split.txt), left out as the 15th.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -56,7 +58,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one: values are being set
 
-26  # number of (the names of) Solver in this BlockSolverConfig
+27  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 HQPSolver  # 1st: DAQP, the base
@@ -85,8 +87,9 @@ HQPSolver  # 23rd: HQPStageSolver, the base, warm start repaired
 HQPDAQPSolver  # 24th: the 19th, the equality rows eliminated
 HQPSolver  # 25th: DAQP, the base, the levels zero before merged
 HQPSolver  # 26th: DAQP, the base, the equality rows eliminated
+HQPSolver  # 27th: HQPStageSolver, the base, recursion split by subsystem
 
-26  # number of ComputeConfig in this BlockSolverConfig
+27  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
@@ -849,6 +852,44 @@ intMergeZero  1  # the leading levels zero before merged
 
 # now all the string parameters
 strInnerBSC  InnerBSCfg-daqp-eqred.txt  # the inner Solver
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 27: HQPStageSolver, the base, recursion split by subsystem
+*HQPCfg-stage.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+0  # number of integer parameters
+
+# now all the integer parameters
+# [none]
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strInnerBSC  InnerBSCfg-stage-split.txt  # the inner Solver
 
 0  # number of vector-of-int parameters
 

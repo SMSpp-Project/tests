@@ -39,7 +39,7 @@ one whose primal master problem is solved by the `DAQPMILPSolver` of
 not have the `Solver` of its master. The `ComputeConfig` of the
 `BDMinQuadSolver` is `BDMQCfg.txt`, with the `dblRelAcc` 1e-10 the level
 method needs; `MPBCfg-BDMQ-prox.txt` overrides it to 1e-6 for the proximal
-bundles of `MMCFBlock` and `CSPBlock`, as a `*file +`.
+bundles of `MMCFBlock`, `CSPBlock` and `BundleSolver`, as a `*file +`.
 
 After all this is done, LPBlock is solved with its `Solver`, which gives the
 reference, and NDOBlock with each of its `Solver`, and the results

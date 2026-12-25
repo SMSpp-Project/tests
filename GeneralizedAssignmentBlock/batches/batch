@@ -50,7 +50,8 @@ for t in a b c d; do
     for n in $jobs; do
       k=()
       if [ -z "$CI" ] || [ "$m" = 05 ]; then k=( -K "$steps,1,b" ); fi
-      run_test "$exe" -S "$par" -R ,r,r "${k[@]}" "${data}/${t}${m}${n}.txt" \
+      run_test "$exe" -S "$par" -R ,r,r,,,,,,,,,,r,r,r "${k[@]}" \
+               "${data}/${t}${m}${n}.txt" \
                < /dev/null
     done
   done

@@ -1,0 +1,26 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - -  InnerBSCfg-BUDP.txt  - - - - - - - - - - - -
+#
+# A "meta"-BlockSolverConfig: a map from a Block classname() to the
+# BlockSolverConfig that says how to solve each inner sub-Block of the
+# Lagrangian Dual [see LDCfg-BUDP.txt]. It is the LPBSCfg.txt that
+# LDCfg.txt gives to every inner Block, but for the BatteryUnitBlock:
+#
+#   BatteryUnitBlock     -> BUBSCfg-DP.txt  (the unit solved exactly by
+#                                            dynamic programming)
+#   *  (catch-all)       -> LPBSCfg.txt     (every other inner Block)
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# a "meta"-BlockConfig , i.e., a map classname --> its BlockConfig
+SimpleConfiguration<std::map<std::string,Configuration*>>
+
+2  # the number of elements in the map
+
+BatteryUnitBlock        *BUBSCfg-DP.txt
+*                       *LPBSCfg.txt
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - -  END InnerBSCfg-BUDP.txt  - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
