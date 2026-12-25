@@ -19,7 +19,6 @@ NAME = center_reeval_test
 DIR = .
 
 # common stuff
-TSTROOT = ..
 include ../makefile_common
 
 # define & include the necessary modules- - - - - - - - - - - - - - - - - - -
@@ -31,11 +30,12 @@ include ../makefile_common
 # *H   is the list of all include files
 # *INC is the -I< include directories >
 
-# define input macros for SMS++ complete makefile, then include it
+# core SMS++
 SMS++SDR = ../../SMS++
-include $(SMS++SDR)/lib/makefile-c
+include $(SMS++SDR)/lib/makefile-inc
 
-# BundleSolver, which brings MILPSolver along
+# BundleSolver, which includes MILPSolver, whose HiGHSMILPSolver solves the
+# inner Block of center_reeval_shf_test
 BNDSLVSDR = ../../BundleSolver
 include $(BNDSLVSDR)/makefile-s
 

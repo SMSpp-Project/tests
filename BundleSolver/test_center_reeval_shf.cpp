@@ -53,6 +53,15 @@
 #include <string>
 #include <vector>
 
+// the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined
+// [see SMSpp_TESTS_IMPORT in CMakeLists.txt of the tests], else from the
+// headers
+#ifdef SMSPP_TESTS_IMPORT
+import smspp;
+import smspp.bundlesolver;
+import smspp.bdminquadsolver;
+import smspp.milpsolver;
+#else
 #include "AbstractBlock.h"
 
 #include "BlockSolverConfig.h"
@@ -68,6 +77,7 @@
 #include "OneVarConstraint.h"
 
 #include "BundleSolver.h"
+#endif
 
 /*--------------------------------------------------------------------------*/
 
