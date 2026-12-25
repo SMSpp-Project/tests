@@ -223,8 +223,9 @@ The usage of the executable is the following:
        -X, --detach <0|1>  if the Solver of NDOBlock are detached and
                            re-attached before each compute() [0]
        -P, --precise <0|1> if a Solver of NDOBlock must not answer
-                           kLowPrecision, and its bounds bracket the
-                           optimum [0]
+                           kLowPrecision, its bounds bracket the
+                           optimum and no rounding residue is left in x
+                           or in a Lagrangian cost [0]
 
 Whether the `BundleSolver` treat the `LagBFunction` as easy components,
 and which of their dual values they keep, is `intDoEasy` in the
@@ -248,6 +249,12 @@ unscaled, unless bit 4 (+16) of `intDoEasy` in the configuration has it
 scale a copy of it that it has in its place, following the changes of the
 inner `Block`. Bit 3 (+8) has the master leave all the easy components
 unscaled.
+
+At each round the value of each `Solver` of NDOBlock is compared with that
+of the LP. With -v, and at any KO, the tester prints the line of the round,
+with the value of the LP as S0 and those of the `Solver` as S1, S2, ...,
+whose verdict is the first KO, and under it the line `verdicts:` with the
+value of the LP and the verdict of each `Solver`, numbered as there.
 
 A batch file `batches/batch` is provided that runs a largish (but
 typically terminating within half an hour) set of tests with different

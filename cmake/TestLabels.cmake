@@ -38,6 +38,8 @@ set(SMSPP_TEST_LABELS_QuadFunction              "SMS++;MILPSolver")
 set(SMSPP_TEST_LABELS_ConvexMIQP                "SMS++;MILPSolver")
 set(SMSPP_TEST_LABELS_ObjectiveWeight           "SMS++;MILPSolver")
 set(SMSPP_TEST_LABELS_compare_formulations      "SMS++")
+set(SMSPP_TEST_LABELS_BundleSolver
+    "SMS++;BundleSolver;BDMinQuadSolver")
 # the four testers posed on an AbstractBlock ask for modules beyond these two,
 # a different set each, and each of them is guarded by its own if( TARGET ),
 # so what the directory declares is what they all need and the rest is set

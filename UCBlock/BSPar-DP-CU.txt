@@ -1,0 +1,68 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - BSPar-DP-CU.txt - - - - - - - - - - - - - - - -
+#
+# The BlockSolverConfig of BSPar-DP.txt with two more Solver, the
+# LagrangianDualSolver of the 2nd one whose ConversionUnitBlock is solved by
+# the dynamic programming of ConversionUnitDPSolver (5th) and by that of
+# ConversionUnitExtDPSolver (6th) rather than by the :MILPSolver [see
+# LDCfg-DP-CU.txt and LDCfg-DP-CUE.txt]: on each unit that they accept, the
+# three LagrangianDualSolver solve the same Lagrangian Dual, and a batch
+# declares the two new ones relaxations as the 2nd [see batch-conversion].
+#
+# NOTE: an overriding ComputeConfig that is not the last in the list must end
+# with the '*' extra-Configuration pointer, or the parser runs into the next.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one
+
+6  # number of (the names of) Solver in this BlockSolverConfig
+
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+#CPXMILPSolver        # name of 1st Solver
+GRBMILPSolver         # name of 1st Solver
+#SCIPMILPSolver       # name of 1st Solver
+#HiGHSMILPSolver      # name of 1st Solver
+LagrangianDualSolver  # name of 2nd Solver
+PrimalProximalHeur    # name of 3rd Solver
+LagrangianDualRelaxationSolver  # name of 4th Solver
+LagrangianDualSolver  # name of 5th Solver
+LagrangianDualSolver  # name of 6th Solver
+
+6  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig
+# 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# ComputeConfig of the :MILPSolver
+
+*MILPCfg-MIP.txt
+
+# 2nd ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# ComputeConfig of the LagrangianDualSolver [see LDCfg-DPe.txt]
+
+*LDCfg-DPe.txt
+
+# 3rd ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# ComputeConfig of the PrimalProximalHeur
+
+*PPHCfg-DP.txt
+*PPHCfg-DP.txt
+
+# 5th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# ComputeConfig of the LagrangianDualSolver by ConversionUnitDPSolver
+
+*LDCfg-DP-CU.txt
+
+# 6th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# ComputeConfig of the LagrangianDualSolver by ConversionUnitExtDPSolver
+
+*LDCfg-DP-CUE.txt
+
+# end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END BSPar-DP-CU.txt - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

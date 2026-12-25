@@ -1,8 +1,8 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - BSPar.txt - - - - - - - - - - - - - - - - -
 #
-# BlockSolverConfig for a GeneralizedAssignmentBlock, registering the twelve
-# Solver to be cross-checked:
+# BlockSolverConfig for a GeneralizedAssignmentBlock, registering the
+# fifteen Solver to be cross-checked:
 #
 #   - :MILPSolver            the abstract representation of the whole tree
 #                            (MILPCfg.txt)
@@ -35,9 +35,13 @@
 #                            its heuristic started from the best assignment
 #                            and priced by the multipliers
 #                            (InnerBSCfg-LD-rec.txt, RepairBSCfg-imp.txt)
+#   - LagrangianDualSolver   the first one, the knapsack Solver reporting 4
+#                            solutions (LDCfg-ksol.txt), stopping at the
+#                            cutoffs (LDCfg-cut.txt) and within the
+#                            accuracy asked (LDCfg-eps.txt)
 #
 # The problem being an integer one, the Lagrangian dual is a relaxation of it
-# and the battery declares it so (-R ,r,r).
+# and the battery declares it so (-R ,r,r,,,,,,,,,,r,r,r).
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -46,7 +50,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one
 
-12  # number of (the names of) Solver in this BlockSolverConfig
+15  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 GRBMILPSolver         # name of 1st Solver
@@ -64,8 +68,11 @@ BranchAndXSolver      # name of 9th Solver
 BranchAndXSolver      # name of 10th Solver
 BranchAndXSolver      # name of 11th Solver
 BranchAndXSolver      # name of 12th Solver
+LagrangianDualSolver  # name of 13th Solver
+LagrangianDualSolver  # name of 14th Solver
+LagrangianDualSolver  # name of 15th Solver
 
-12  # number of ComputeConfig in this BlockSolverConfig
+15  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 *MILPCfg.txt          # ComputeConfig of the :MILPSolver
@@ -238,6 +245,10 @@ strNameOfBlockSolverConfigurationFile InnerBSCfg-LD-rec.txt
 
 # pointer to the "extra" Configuration
 *  # [none]
+
+*LDCfg-ksol.txt       # the LagrangianDualSolver, 4 solutions
+*LDCfg-cut.txt        # the same, the cutoffs
+*LDCfg-eps.txt        # the same, within the accuracy
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - END BSPar.txt - - - - - - - - - - - - - - - -

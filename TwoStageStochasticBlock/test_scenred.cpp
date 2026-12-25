@@ -248,6 +248,7 @@ static double solve_tssb_file( const std::string & file ,
 
  double obj = solver->get_ub();
  cfg->clear();
+ cfg->apply( tssb );
  return( obj );
  }
 

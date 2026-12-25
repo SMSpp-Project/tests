@@ -13,6 +13,11 @@
 #     re-solving with all its reoptimization (intReopt 3: the previous
 #     solution as the incumbent, and returned with no solve when the changes
 #     or a bound show that it is still optimal)
+#   - CoreDPBinaryKnapsackSolver again, reporting up to 4 solutions
+#     (CDPCfg-ksol.txt), whose others test.cpp checks, and stopping within
+#     the accuracy asked, with the cuts widened (CDPCfg-eps.txt) and with
+#     the eps-dominance of the merge (CDPCfg-epsdom.txt): their interval
+#     must contain the optimum
 #   - RECORDBinaryKnapsackSolver, which hands the core to RECORD under the
 #     same reoptimization; a build without RECORD leaves it out of the run,
 #     which says so [see Solver::has_Solver()]
@@ -62,7 +67,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one: values are being set
 
-37  # number of (the names of) Solver in this BlockSolverConfig
+40  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 HiGHSMILPSolver                       # 1st: the exact reference optimum
@@ -130,8 +135,12 @@ DPBinaryKnapsackSolver                # 35th: the 2nd, pruned by bounds
 BranchAndXSolver                      # 36th: BX best-first, shifted bounds
 # 37th: BX best-first, shifted bounds, lazy
 BranchAndXSolver
+CoreDPBinaryKnapsackSolver            # 38th: core DP, 4 solutions
+CoreDPBinaryKnapsackSolver            # 39th: core DP, within the accuracy
+# 40th: core DP, within the accuracy, eps-dominance
+CoreDPBinaryKnapsackSolver
 
-37  # number of ComputeConfig in this BlockSolverConfig
+40  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
@@ -1289,6 +1298,11 @@ intBoundingProtocol 1
 
 # pointer to the "extra" Configuration
 *  # [none]
+
+# 38th-40th: the core DP with 4 solutions, and within the accuracy asked
+*CDPCfg-ksol.txt
+*CDPCfg-eps.txt
+*CDPCfg-epsdom.txt
 
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 

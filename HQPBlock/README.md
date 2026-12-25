@@ -103,6 +103,11 @@ each inner Solver and setting,
   (`InnerBSCfg-daqp-eqred.txt`, with `intDAQPEqReduction` 1 in
   `DAQPCfg-eqred.txt`);
 
+- the 27th is the 15th with the recursion split by the subsystems of the
+  dynamics (`InnerBSCfg-stage-split.txt`, with `intSplit` 1 in
+  `HQPStageCfg-split.txt`): the stages after the last one of a row coupling
+  two subsystems run a recursion for each of them; left out as the 15th;
+
 while the `HQPDistBlock`, where each hierarchy built by the tester is split
 among 3 owners of consecutive blocks of columns, is solved once for each
 formulation of `HQPDistForms.txt`, given with `-F`, a pair of a
@@ -179,7 +184,8 @@ and an empty one, an inequality task that cannot be satisfied at its level
 and one already satisfied (whose values are known), dependent rows, weights
 different from 1, hard rows (not in the `HQPDistBlock`, which does not
 split them), a small Model Predictive Control of two robots over four
-stages with its stage structure, a step of Model Predictive Control that
+stages with its stage structure (also with no row coupling the robots and
+with that row at the last stage), a step of Model Predictive Control that
 changes `b`, `d`,
 `A` (also out of the pattern of a row) and `C` of the same `HQPBlock`
 between two solves, checked also against a new `HQPBlock` solved from

@@ -92,6 +92,24 @@ if (TARGET SMS++::BinaryKnapsackBlock)
                  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
     endforeach ()
 
+    # The same sweep of batch on the lineup of BSPar-reopt.txt, whose
+    # Solver re-solve each instance with all their reoptimization (the
+    # BranchAndXSolver keeping its tree, the CoreDPBinaryKnapsackSolver with
+    # intReopt 5, also with 4 solutions); it takes a few seconds.
+    add_test(NAME BinaryKnapsackBlock_test/batch-reopt
+             COMMAND ${SMSpp_BASH}
+                 "${CMAKE_CURRENT_SOURCE_DIR}/batches/batch"
+                 "$<TARGET_FILE:BinaryKnapsackBlock_test>" BSPar-reopt.txt
+             WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+
+    # A regression of the core enumeration of the CoreDPBinaryKnapsackSolver
+    # warm started on a value off the grid of the profits of its core [see
+    # BSPar-grid.txt].
+    add_test(NAME BinaryKnapsackBlock_test/grid
+             COMMAND BinaryKnapsackBlock_test -S BSPar-grid.txt -K 30,1
+                     -C knapPI_grid.csv
+             WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+
     # ----- Curated Pisinger knapsack validation (batches/batch-pisinger) --- #
     # batch-pisinger drives BinaryKnapsackBlock_test over the curated .csv
     # (which carry, per instance, the published optimum z): the test loads

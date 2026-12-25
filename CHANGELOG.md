@@ -12,10 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - the role `r=k` of `-R` of the testers of `common_utils`, a relaxation
   that has to give the same bound as the `k`-th `Solver` (1-based, in the
   order of registration) when both return `kOK` (`solver_twin`), a `k`
-  beyond the `Solver` there are being said, kept in step with the `Solver` left
-  out of the build; `CSPBlock/batches/batch-structure` declares so the
-  `LagrangianDualSolver` on copies of the sub-`CSPBlock`, the twin of the
-  one on the sub-`CSPBlock`
+  beyond the `Solver` registered being said; `CSPBlock/batches/batch-structure`
+  declares so the `LagrangianDualSolver` on copies of the sub-`CSPBlock`,
+  the twin of the one on the sub-`CSPBlock`
 
 - `CSPBlock/BSPar-LD.txt` has a third row, the `LagrangianDualSolver` of
   `LDCfg.txt` on copies of the sub-`CSPBlock` (`LDCfg-copy.txt`,
@@ -25,6 +24,71 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `BXCfg-par.txt`, 4 threads), whose nodes are solved by the
   `LagrangianDualRelaxationSolver` of `LDRSCfg.txt` branching on the
   indicators in the sub-`CSPBlock`, which must give the optimum
+
+- the suite `BinaryKnapsackBlock` cross-checks the
+  `CoreDPBinaryKnapsackSolver` also with 4 solutions (`CDPCfg-ksol.txt`),
+  for which the test walks `new_var_solution()` and checks each solution
+  (feasible, of the value it reports, not better than the first, not
+  repeated), and within a relative error of 1e-3, spent on the cuts
+  (`CDPCfg-eps.txt`) or half on an eps-dominance (`CDPCfg-epsdom.txt`);
+  `BSPar-reopt.txt` adds `intReopt 5`, also with 4 solutions
+  (`CDPCfg-reopt5.txt`), and ctest runs the sweep of `batch` on it
+  (`BinaryKnapsackBlock_test/batch-reopt`)
+
+- `BinaryKnapsackBlock_test/grid`, a regression of the
+  `CoreDPBinaryKnapsackSolver` warm started on a value off the grid of the
+  profits of its core, which missed the optimum by 1 (`knapPI_grid.csv`,
+  `BSPar-grid.txt`)
+
+- the suites `GeneralizedAssignmentBlock` and `MultiKnapsackAssignBlock`
+  cross-check three more `LagrangianDualSolver`, whose knapsacks are
+  solved by the `CoreDPBinaryKnapsackSolver` with 4 solutions fetched by
+  the bundle, with the cutoffs and within the accuracy that the bundle asks
+  (`LDCfg-ksol.txt`, `LDCfg-cut.txt`, `LDCfg-eps.txt`, with their
+  `SubBSPar-*.txt` and `KnapBSCfg-*.txt`)
+
+- `UCBlock`: `TUDPS_test -U <class>[,<k>]` reads the `k`-th `UnitBlock` of
+  that class of a `UCBlock` instance alone, so that the dynamic programs of
+  any unit are compared with the `:MILPSolver`; the new bits of `-k` change
+  the prices in the `Objective`, the fixings, the costs and the size of the
+  unit, and `-A` asks the Solver that close their gap to agree within it;
+  `batches-tub/batch-conversion` runs so the `ConversionUnitBlock` with
+  `BSCfg-cu.txt` (`ConversionUnitExtDPSolver` with `CUEDPCfg.txt` and its
+  overrides, `ConversionUnitDPSolver` with `CUDPCfg.txt` and one override
+  per search), `batches-tub/batch-battery` the `BatteryUnitBlock` with
+  `BSCfg-bu.txt` (`BatteryUnitDPSolver` with the defaults,
+  `BUDPCfg-exact.txt` and `BUDPCfg-iter.txt`); `CUBSCfg-DP.txt`,
+  `CUBSCfg-EDP.txt` and `BUBSCfg-DP.txt` read `CUDPCfg.txt`,
+  `CUEDPCfg.txt` and `BUDPCfg-exact.txt`, so that the Lagrangian Duals of
+  `batch-conversion` and `batch-pypsa` run them with the same options; both
+  `batch-conversion` run `chp_3n_3g_1cl_ramp1`, whose ramps, of one `p_nom`
+  per hour as in PyPSA-Eur, cannot bind, so that the dynamic programs take
+  it
+
+- `UCBlock/batches/batch-conversion` runs `BSPar-DP-CU.txt`, i.e.,
+  `BSPar-DP.txt` with two more `LagrangianDualSolver` whose
+  `ConversionUnitBlock` is solved by `ConversionUnitDPSolver` and by
+  `ConversionUnitExtDPSolver` (`LDCfg-DP-CU.txt`, `LDCfg-DP-CUE.txt`,
+  `InnerBSCfg-DP-CU.txt`, `InnerBSCfg-DP-CUE.txt`, `CUBSCfg-DP.txt`,
+  `CUBSCfg-EDP.txt`), declared relaxations as the 2nd; the instances with
+  ramps or a continuous design, which the two refuse, keep `BSPar-DP.txt`
+
+- `LagBFunction_test` prints, with -v and at any KO, under the line of the
+  round the line `verdicts:` with the value of the LP and the verdict of
+  each `Solver` of NDOBlock, since that line gives only the first KO
+
+- `LagBFunction_test -P 1` also asks for no rounding residue: a Variable x
+  of NDOBlock at a rounding off its bound 0, or a Lagrangian cost left of a
+  cancellation, below 1e-13 and not 0, is a KO; `batch` runs with it the
+  hard LagBFunction of `NDOPar-Hard.txt`, among which a multiplier that the
+  master problem put on its bound 0 used to come out as 2^-50
+
+- `UCBlock`: `BSPar-PYPSA-BUDP.txt`, for `batch-pypsa`, compares the
+  Lagrangian Dual whose `BatteryUnitBlock` are solved by
+  `BatteryUnitDPSolver` (`LDCfg-BUDP.txt`, `InnerBSCfg-BUDP.txt`,
+  `BUBSCfg-DP.txt`) with the one whose inner Block are all LP and with the
+  `:MILPSolver`; the extendable batteries, which have a design variable,
+  are refused by the dynamic programming
 
 - `LagBFunction_test -P 1` (`--precise`) asks the Solver of NDOBlock for
   an exact answer: `kLowPrecision` is a KO, and so is an optimal answer
@@ -146,6 +210,58 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `batch-startup` in those of `-k 1735` and, on the nuclear units with
   `-d 100`, of `-k 2040` (before 711 and 1016), so that the labelled
   dynamic programs hear `eSetSUC` and `eSetSDC`.
+
+- `cutoff_gap_test` of `BundleSolver`, for `dblCutOffGap`: the run that
+  stops at a trial point beyond the cutoff without it, the one that stops
+  only at a stability centre within the margin with it, and a second call
+  after the global pool is emptied, whose master has no model; the
+  configurations are differential overrides of `BSCfg-bdmq.txt`
+
+- `-k checkcfg` and `-q levels` of `MMCFMaxMin_test`: each run is checked
+  level by level by the Linear Programs of the linear algorithm
+  (`MMCFMaxMinSolver::max_level()` of the `MMCFMaxMinSolver` of checkcfg),
+  binding for the inexact Newton method, with the levels of `-q` expected
+  to fail; a Solver with the archive and a cutoff must reject no
+  certificate and, with a `LagrangianDualSolver` that has solved twice,
+  must have moved some entries of its global pools
+
+- the 10th Solver of `BSPar-MMF.txt` (`MMFCfg-N10.txt`), the inexact
+  Newton method on the Lagrangian decomposition of
+  `MMFLDBSCfg-cap-sides.txt`, whose global pools follow the deficits, with
+  the levels left open closed by HiGHS; `batch-mmf` runs all the cases
+  with `-k MMFCfg.txt`; `BSPar-MMF-close1.txt` has the same with few
+  iterations of the bundle and the variant that closes a level at its
+  lower bound, run on `toy-u1`; the `ComputeConfig` of the
+  `LagrangianDualSolver` of `MMFLDBSCfg-cap.txt` is the fragment
+  `MMFLDCfg-cap.txt`, which `MMFLDBSCfg-cap-sides.txt` includes with its
+  changes
+
+- `MMCFMaxMin_unit_test` (`makefile-mmfu`), for the parameters of the
+  Newton method of `MMCFMaxMinSolver`
+
+- `-K k[,seed[,kind]]` of `MMCFBlock_test`, whose steps change the demand of
+  a commodity (kind `d`), after each of which every `Solver` is solved
+  again and compared with the first; at the end the entries of the global
+  pools of the `LagBFunction` of each `LagrangianDualSolver` that followed
+  the new deficits and those deleted are printed
+
+- `batch-s` of `MMCFBlock_test`, which runs the four smallest Canad
+  instances with `-K 5,1,d` and `BSPar-2S-sides.txt`, a `HiGHSMILPSolver`
+  and two `LagrangianDualSolver` with `LDCfg-BDMQ.txt` (the master problem
+  solved by `BDMinQuadSolver`), the second with `str_LagBF_CCfg LBFCfg.txt`
+  (`intPoolSides 1`, the tolerance of `LBFChkCfg.txt`) and bit 2 of
+  `intFrcLstSS`; a test only with `MCFClassSolver` and `BDMinQuadSolver`
+
+- `BundleSolver`, the testers of `BundleSolver` whose master problem is
+  solved by `BDMinQuadSolver` (label `SMS++;BundleSolver;BDMinQuadSolver`):
+  `center_reeval_test` and `center_reeval_shf_test`, for bit 2 of
+  `intFrcLstSS`, which computes at the stability centre at the beginning of
+  `compute()` the components whose value there is not known, the second
+  with bit 3 of `intRstAlg` on a `LagBFunction` solved by HiGHS, and
+  `cutoff_frc_test`, for bit 0 after a `kCutOff` at a centre changed by a
+  Modification; the configurations are differential overrides of
+  `BSCfg-bdmq.txt`, whose master is that of `MPBCfg-BDMQ-prox.txt` of
+  `PolyhedralFunctionBlock`
 
 - the fourth Solver of `BSPar-2S-LD.txt` is again the recursive dual
   (`LDrecCfg.txt`), whose units that are linear programs are now easy
@@ -766,6 +882,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `BSCfg1.txt` and `BSCfg2.txt` of TwoStageStochasticBlock solve the
+  subproblems on one thread (`intMaxThread 1`): with the default threads,
+  Gurobi solves an LP by its concurrent method, which is not deterministic,
+  and on a scenario whose optimum is not unique the Lagrangian dual got a
+  different subgradient from run to run (53 or 59 iterations on the same
+  instance)
+
+- `UCBlock/batches/batch-conversion` holds the `LagrangianDualSolver` to
+  the default tolerances on `me_bppol_carrier`, `me_bppol_unitcarrier` and
+  `chp_3n_3g_1cl_ramp_carriers` too: with the `dblNZEps` 1e-8 of
+  `LDCfg-DPe.txt` they reach the Lagrangian dual (22350 and 67181.9) on
+  every formulation, and the note on the stop at 1e-2 is gone
+
+- `LDCfg-DPe.txt` and `LDCfg-easy.txt` of UCBlock no longer keep the
+  `BatteryUnitBlock` out of the easy components: one with no binary
+  variable goes whole into the master of the bundle, as the `BundleSolver`
+  never takes as easy a component with integer variables. The duals are
+  the same and the iterations fewer (e.g., 334 to 182 on pypsa, 24 to 2 on
+  the carriers, where the dual becomes one LP).
+
+- `UCBlock`: the `ComputeConfig` of the `LagrangianDualSolver` of
+  `BSPar-PYPSA.txt` is the file `LDCfg-PYPSA.txt`, which
+  `LDCfg-BUDP.txt` also starts from
+
 - `PolyhedralFunctionBlock`: the `ComputeConfig` of `MPBCfg-BDMQ.txt` is the
   fragment `BDMQCfg.txt`, with `dblRelAcc` 1e-10, and `MPBCfg-BDMQ-prox.txt`
   includes it with `dblRelAcc` 1e-6 for the proximal bundles of
@@ -1087,6 +1227,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- the comments of `BSPar-NoShift.txt` and of the README of
+  `SMS++/AbstractBlock`, of `batch-mmcf` and of `BSPar-MMCF-LD.txt`,
+  `BSPar-MMCF-LDLD.txt` and `BSPar-MMCF-LDrec.txt` of
+  `TwoStageStochasticBlock` no longer say that two `LagrangianDualSolver`
+  that do not copy their components cannot share them: they hold the same
+  ones in turn, and what remains is that the components of one inside those
+  of the other are not seen as shared
+
+- `UCBlock_test --pollutant` changes the kappa of a battery, of its
+  converter and of an `IntermittentUnitBlock` after a first solve by the two
+  `LagrangianDualSolver` of `BSCfg-LD-copy.txt`, one on the sub-Block of the
+  UCBlock and one on their copies (`LDCfg-copy.txt`, `int_LDSlv_iBCopy` 1):
+  both must give the Lagrangian dual of the instance changed before, where
+  the copies kept the old kappa
+
+- `UCBlock/batches/batch-acad-s` is given 2 hours by ctest out of CI,
+  where it runs the `BranchAndXSolver` on all its 15 instances and on a
+  loaded machine took more than the hour it had
+
+- `TwoStageStochasticBlock/test_scenred` and `test_reduction` remove and
+  delete the Solver of each solve, by applying the `clear()`-ed
+  BlockSolverConfig again; they were never deleted
+
 - the recursive `LagrangianDualSolver` of `TwoStageStochasticBlock`
   (`LDrecCfg.txt`) has `intDoEasy` 7, `int_InnerS_WVarSCfg` 0 and
   `vstr_LDSl_Cfg` with `GetInnerVarSolConfig.txt`, so that the
@@ -1094,6 +1257,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   units, which the `BundleSolver` now writes and which were not written
   before, `LagrangianDualSolver` now throwing in that case (since SMS++
   0.9.0)
+
+- `makefile-xcheck` of `MMCFBlock_test` builds `MCFClassSolver` and
+  `BDMinQuadSolver` too, which the components of `BSPar-2S.txt` and the
+  master problem of `LDCfg-BDMQ.txt` ask for; before, the tester it built
+  stopped with "MCFSolver<MCFSimplex> not present in Solver factory"
 
 - `BlockCopySolver` keeps in view all the `set_par()` and `get_str_par()` of
   `Solver`, by index and by name

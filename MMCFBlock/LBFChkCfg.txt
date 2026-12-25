@@ -1,0 +1,19 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - LBFChkCfg.txt   - - - - - - - - - - - - - - -
+#
+# The Configuration that the LagBFunction of LBFCfg.txt give to
+# is_sol_feasible() of the MCFBlock of their commodities when they check an
+# entry of their global pool [see LagBFunction::strChkCfg]: the tolerance of
+# the flow conservation and of the bounds, looser than the default one, which
+# the rounding of a flow moved to new deficits may exceed on a transit node
+# [see MCFSolution::follow_sides()].
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+SimpleConfiguration<double>
+1e-9  # largest violation, relative to the deficit if nonzero
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - END LBFChkCfg.txt   - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

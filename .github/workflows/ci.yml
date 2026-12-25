@@ -1,0 +1,31 @@
+# The pipeline of GitLab of the module, i.e., the jobs of its .gitlab-ci.yml,
+# run on GitHub when GitLab cannot run it, and on develop and master always
+# [see .github/workflows/gitlab-ci.yml and item 4 of CONTRIBUTING.md of the
+# umbrella]. By hand, the variables of the pipeline are given as on GitLab.
+# This file is the same in every module.
+
+name: CI
+
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      variables:
+        description: 'variables of the pipeline: KEY=VALUE, KEY=VALUE, ...'
+        required: false
+        default: ''
+
+# a branch runs its last commit only; develop and master run each commit,
+# one after the other, unless a newer one is waiting
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: >-
+    ${{ github.ref != 'refs/heads/develop' &&
+        github.ref != 'refs/heads/master' }}
+
+jobs:
+  gitlab:
+    uses: SMSpp-Project/smspp-project/.github/workflows/gitlab-ci.yml@develop
+    with:
+      variables: ${{ inputs.variables }}
+    secrets: inherit
