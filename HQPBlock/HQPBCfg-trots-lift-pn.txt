@@ -1,0 +1,20 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - HQPBCfg-trots-lift-pn.txt - - - - - - - - - - - - -
+#
+# The BlockConfig of the HQPBlock of the formulation F5 of
+# HQPForms-trots.txt: that of HQPBCfg-trots-lift.txt with only the p-norm
+# hard rows lifted, the sum-exp ones cut in the space of x, which tells
+# how much of the passes of F3 the gEUD rows take.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*HQPBCfg-trots-lift.txt +
+
+1  # the number of slots that change
+
+static_variables  SimpleConfiguration<int>  2
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - END HQPBCfg-trots-lift-pn.txt - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

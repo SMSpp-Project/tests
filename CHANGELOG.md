@@ -25,6 +25,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `LagrangianDualRelaxationSolver` of `LDRSCfg.txt` branching on the
   indicators in the sub-`CSPBlock`, which must give the optimum
 
+- `AbstractBlock_BDS_test` checks that a `FakeSolver` attached to the
+  father of the `Block` of a `BendersDecompositionSolver` in the MILP regime
+  is told of a change of that `Block`, not of the cuts of the master, while
+  the Solver is attached and after it has gone (`BSPar-BDS-Deepest.txt`)
+
 - the suite `BinaryKnapsackBlock` cross-checks the
   `CoreDPBinaryKnapsackSolver` also with 4 solutions (`CDPCfg-ksol.txt`),
   for which the test walks `new_var_solution()` and checks each solution
@@ -104,6 +109,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `batch-trots` by MOSEK with 8 threads on the primal form of the problem
   (`HQPBSCfg-trots-cone.txt`, `InnerBSCfg-mosek-trots-cone.txt`,
   `MOSEKCfg-trots-cone.txt`) and each level scaled by `intLevelScale 2`
+- `HQPBlock`: the formulations F3 to F6 of `HQPForms-trots.txt`, the sum-exp
+  and p-norm rows lifted with the cuts of their terms covering 90% of the
+  excess (`HQPBCfg-trots-lift.txt`, only one kind in `-lift-se.txt` and
+  `-lift-pn.txt`) and the implied rows of the terms
+  (`HQPBCfg-trots-impl.txt`), F9 and F10 of `HQPForms-conic.txt` the same
+  on the conic hierarchy (`HQPBCfg-cuts-cover.txt`,
+  `HQPBCfg-cuts-implied.txt`), and the instance `<case>-log.nc4` of
+  `batch-trots`, the LTCP rows in the logarithmic form
+- `HQPBlock`: the 5th and the 6th `HQPSolver` of `HQPBSCfg-trots.txt`, with a
+  single inner Solver for all the levels, Gurobi with the barrier after
+  10^5 iterations of the simplex (`InnerBSCfg-gurobi-ipmfb.txt`,
+  `GRBCfg-ipmfb.txt`) and the sparse backend of ProxQP warm started
+  (`InnerBSCfg-proxqp-sparse.txt`, `ProxQPCfg-sparse.txt`)
 
 - the suite `GeneralizedAssignmentBlock` cross-checks also a
   `BranchAndXSolver` whose heuristic starts the primal recovery from the
@@ -881,6 +899,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   as `batch-box-NOSHIFT`
 
 ### Changed
+
+- `HQPBlock`: F0 of `HQPForms-trots.txt` (`HQPBCfg-trots.txt`) separates the
+  cuts as F1 does, at `1e-7`, at the boundary point and in the logarithmic
+  form, rather than the cuts of Kelley at the default tolerance
 
 - `BSCfg1.txt` and `BSCfg2.txt` of TwoStageStochasticBlock solve the
   subproblems on one thread (`intMaxThread 1`): with the default threads,
