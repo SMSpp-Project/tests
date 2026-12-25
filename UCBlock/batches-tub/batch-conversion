@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+#
+# usage: batch-conversion < exe file >
+#        < exe file > = path of the executable file, default ./TUDPS_test
+#
+# runs the ConversionUnitBlock of the UCBlock instances of the batch of the
+# same name in batches, each read alone out of its group (-U), with the
+# Solver of BSCfg-cu.txt: the :MILPSolver as the reference, the
+# ConversionUnitExtDPSolver and the ConversionUnitDPSolver with every search,
+# bound, pool and accuracy of their parameters. The DPs that close their gap
+# must agree with each other within 1e-9 (-A) and with the :MILPSolver within
+# 1e-6 (-a), first on the costs of the instance and then after rounds of
+# changes (-k 30848): the prices of the powers and of the reserves through
+# the Objective, as a LagBFunction gives them, the commitment fixed and
+# freed, the fixed, start-up and shut-down costs by the setters or through
+# the Objective and the maximum power of a generator raised by the setter.
+# The units with ramps or a continuous design, which the dynamic programs
+# refuse, are not run, nor the copies of the instances with the outputs on
+# carriers, whose unit is the same.
+
+# shared CLI/run helpers - - - - - - - - - - - - - - - - - - - - - - - - - -
+source "$(dirname "$0")/../../batch_common.sh"
+
+DATADIR=../../UCBlock/data/nc4
+
+TUDPS_test=${1:-./TUDPS_test}
+par=BSCfg-cu.txt
+
+wchg=30848
+if [ -n "$CI" ]; then slist="0"; else slist=$(seq 0 4); fi
+
+# the units of each instance, where they are more than one
+declare -A NUNITS
+NUNITS[chpx_3n_3g_2cl_cop.nc4]=2
+NUNITS[chpx_3n_3g_2cl_cop_delay.nc4]=2
+
+need_files "${DATADIR}/multi-energy/me_*_unit.nc4" \
+           "${DATADIR}/conversion/chp*.nc4"
+
+for what in "${DATADIR}"/multi-energy/me_*_unit.nc4 \
+            "${DATADIR}"/conversion/chp*.nc4; do
+  base=$(basename "$what")
+  case "$base" in
+    *_carriers.nc4|*_ramp*|chpx_3n_3g_1clext.nc4) continue ;;
+  esac
+  for (( k = 0 ; k < ${NUNITS[$base]:-1} ; k++ )); do
+    for seed in $slist; do
+      run_test "$TUDPS_test" "$what" -U "ConversionUnitBlock,$k" \
+          -S "$par" -e "$seed" -k "$wchg" -a 1e-6 -A 1e-9
+    done
+  done
+done
+
+# the end - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

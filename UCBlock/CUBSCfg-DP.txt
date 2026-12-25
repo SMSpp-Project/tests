@@ -4,7 +4,9 @@
 # A txt description of a BlockSolverConfig for a ConversionUnitBlock
 # inner to a LagrangianDualSolver, solved exactly, with its integer
 # commitment, by the dynamic programming on the graph of the intervals of
-# ConversionUnitDPSolver [see CUBSCfg-MIP.txt and InnerBSCfg-DP-CU.txt]
+# ConversionUnitDPSolver, with the ComputeConfig of CUDPCfg.txt (the whole
+# graph, the economic dispatches on 4 threads and a pool of 40 schedules)
+# [see CUBSCfg-MIP.txt and InnerBSCfg-DP-CU.txt]
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -23,9 +25,9 @@ ConversionUnitDPSolver    # name of Solver
 
 # now all the ComputeConfig
 # 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# none: the defaults
+# the whole graph, with the pool
 
-*  # [none]
+*CUDPCfg.txt
 
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 

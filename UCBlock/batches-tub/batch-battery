@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+#
+# usage: batch-battery < exe file >
+#        < exe file > = path of the executable file, default ./TUDPS_test
+#
+# runs the BatteryUnitBlock of the UCBlock instances with batteries, each
+# read alone out of its group (-U), with the Solver of BSCfg-bu.txt: the
+# :MILPSolver as the reference and the BatteryUnitDPSolver with its default
+# parameters, with the exact search and with a bound on the iterations. The
+# DPs that close their gap must agree with each other within 1e-9 (-A) and
+# with the :MILPSolver within 1e-6 (-a), first on the costs of the instance
+# and then after rounds of changes (-k 30848): the prices of the powers and
+# of the reserves through the Objective, as a LagBFunction gives them, the
+# active power fixed to 0 and freed, the cost by the setter and the kappa
+# raised by the setter. The extendable batteries, whose design variable the
+# dynamic program refuses, are not run, nor the instances of mesh, which
+# have none.
+
+# shared CLI/run helpers - - - - - - - - - - - - - - - - - - - - - - - - - -
+source "$(dirname "$0")/../../batch_common.sh"
+
+DATADIR=../../UCBlock/data/nc4
+
+TUDPS_test=${1:-./TUDPS_test}
+par=BSCfg-bu.txt
+
+wchg=30848
+if [ -n "$CI" ]; then slist="0"; else slist=$(seq 0 4); fi
+
+# the instance, and the indices of its batteries that have no design
+INST=( "multi-energy/me_*.nc4 0"
+       "conversion/chp_4n_3g_2s_1cl*.nc4 0 1"
+       "carriers/carriers_h2.nc4 0"
+       "carriers/carriers_net.nc4 0"
+       "pypsa-data/ucblock/smspp_2n_1c_1g_1b_2l*.nc 0"
+       "pypsa-data/ucblock/smspp_mod_t48_s1_b2c_det_ucblock.nc 0 1"
+       "pypsa-data/ucblock/smspp_network_small_fewsectors__snap24.nc 0" )
+
+for line in "${INST[@]}"; do
+  read -r pat ks <<< "$line"
+  need_files "${DATADIR}/$pat"
+  for what in ${DATADIR}/$pat; do
+    case "$(basename "$what")" in
+      me_mesh_*) continue ;;
+    esac
+    for k in $ks; do
+      for seed in $slist; do
+        run_test "$TUDPS_test" "$what" -U "BatteryUnitBlock,$k" \
+            -S "$par" -e "$seed" -k "$wchg" -a 1e-6 -A 1e-9
+      done
+    done
+  done
+done
+
+# the end - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

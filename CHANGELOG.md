@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `UCBlock`: `TUDPS_test -U <class>[,<k>]` reads the `k`-th `UnitBlock` of
+  that class of a `UCBlock` instance alone, so that the dynamic programs of
+  any unit are compared with the `:MILPSolver`; the new bits of `-k` change
+  the prices in the `Objective`, the fixings, the costs and the size of the
+  unit, and `-A` asks the Solver that close their gap to agree within it;
+  `batches-tub/batch-conversion` runs so the `ConversionUnitBlock` with
+  `BSCfg-cu.txt` (`ConversionUnitExtDPSolver` with `CUEDPCfg.txt` and its
+  overrides, `ConversionUnitDPSolver` with `CUDPCfg.txt` and one override
+  per search), `batches-tub/batch-battery` the `BatteryUnitBlock` with
+  `BSCfg-bu.txt` (`BatteryUnitDPSolver` with the defaults,
+  `BUDPCfg-exact.txt` and `BUDPCfg-iter.txt`); `CUBSCfg-DP.txt`,
+  `CUBSCfg-EDP.txt` and `BUBSCfg-DP.txt` read `CUDPCfg.txt`,
+  `CUEDPCfg.txt` and `BUDPCfg-exact.txt`, so that the Lagrangian Duals of
+  `batch-conversion` and `batch-pypsa` run them with the same options
+
 - `UCBlock/batches/batch-conversion` runs `BSPar-DP-CU.txt`, i.e.,
   `BSPar-DP.txt` with two more `LagrangianDualSolver` whose
   `ConversionUnitBlock` is solved by `ConversionUnitDPSolver` and by

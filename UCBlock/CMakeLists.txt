@@ -151,12 +151,12 @@ if (TARGET SMS++::UCBlock)
         smspp_install(UCBlock_FW_test)
     endif ()
 
-    # The specialised dynamic programming solver of ThermalUnitBlock against a
+    # The specialised dynamic programming solvers of a UnitBlock against a
     # :MILPSolver on the same unit: it reads the instances of this suite and
-    # compares two solvers of this module's Block, hence it is one of the
+    # compares the solvers of this module's Block, hence it is one of the
     # tests of UCBlock and not a suite of its own. Its batteries live apart,
-    # in batches-tub, because they walk the instances that carry one unit
-    # alone rather than a whole unit commitment.
+    # in batches-tub, because they walk the units alone rather than a whole
+    # unit commitment.
     add_executable(TUDPS_test test_tudps.cpp BlockCopySolver.cpp
                    ../common_utils.cpp)
     target_include_directories(TUDPS_test PRIVATE ..)
@@ -168,8 +168,8 @@ if (TARGET SMS++::UCBlock)
 
     smspp_install(TUDPS_test)
 
-    # Each battery of batches-tub walks a family of the instances that carry
-    # one unit alone, thermal or nuclear, and runs it with every Solver that
+    # Each battery of batches-tub walks a family of the units alone, thermal,
+    # nuclear, conversion or battery, and runs it with every Solver that
     # applies to it: the dynamic programme against the :MILPSolver with this
     # tester, and, where the family is one Frank-Wolfe can be posed on, the
     # decomposition of a father of K copies of the unit with the tester above,

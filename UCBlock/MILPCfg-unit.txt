@@ -1,0 +1,55 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - MILPCfg-unit.txt  - - - - - - - - - - - - - - -
+#
+# The ComputeConfig of the :MILPSolver that BSCfg-cu.txt and BSCfg-bu.txt
+# attach to a single unit as the reference of its dynamic programs: that of
+# MILPCfg-quiet.txt with the relative gap and the tolerances of GUROBI at
+# 1e-9, so that its optimum is the one the dynamic programs, which are
+# exact, have to give; with the default optimality tolerance the LP of a
+# battery whose costs are nearly 0 is off by some 1e-6.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*MILPCfg-quiet.txt +
+
+1  # f_diff == 1 ==> only the entries listed below are changed
+
+0  # number of integer parameters
+
+# now all the integer parameters
+# [none]
+
+3  # number of double parameters
+
+# now all the double parameters
+dblRelAcc         1e-9 # the relative gap of the MILP
+FeasibilityTol    1e-9 # feasibility tolerance of GUROBI
+OptimalityTol     1e-9 # optimality tolerance of GUROBI
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END MILPCfg-unit.txt  - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

@@ -4,7 +4,9 @@
 # A txt description of a BlockSolverConfig for a ConversionUnitBlock
 # inner to a LagrangianDualSolver, solved exactly, with its integer
 # commitment, by the dynamic programming on the lengths of the runs of
-# ConversionUnitExtDPSolver [see CUBSCfg-DP.txt and InnerBSCfg-DP-CUE.txt]
+# ConversionUnitExtDPSolver, with the ComputeConfig of CUEDPCfg.txt (the
+# cost-to-go per label, the trimming domination, a cutoff and 3 schedules
+# of a run) [see CUBSCfg-DP.txt and InnerBSCfg-DP-CUE.txt]
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -23,9 +25,9 @@ ConversionUnitExtDPSolver # name of Solver
 
 # now all the ComputeConfig
 # 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# none: the defaults
+# the cost-to-go per label, the trimming domination and 3 schedules
 
-*  # [none]
+*CUEDPCfg.txt
 
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 

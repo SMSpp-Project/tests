@@ -1,5 +1,5 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - - - LDCfg-copy.txt - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - LDCfg-copy.txt  - - - - - - - - - - - - - - - -
 #
 # The ComputeConfig of LDCfg-tight.txt working on R3 copies of the sub-Block
 # of the UCBlock, to which the Modification of the sub-Block are forwarded,
@@ -23,5 +23,5 @@ int_LDSlv_iBCopy  1  # the sub-Block are R3B-copied
 # [none]
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - - END LDCfg-copy.txt - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END LDCfg-copy.txt  - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
