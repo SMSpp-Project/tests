@@ -22,6 +22,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   tree, as the subproblem of a `BendersBFunction` has the latter; the
   settings of `batch-weight` with all the changes have it too
 
+- `print_tree_stats()` of `common_utils` prints, for a `BranchAndXSolver`
+  whose scheme explorer keeps its tree, the rest of what the repair did
+  (`BranchAndXSolver::KeptTreeRepair`): its counters, the events by class,
+  the evaluations of the seeds, the nodes of the last search from the root
+  and the time of the repair
+
 - `AbstractBlock_BDS_test` checks that the master of the MILP regime,
   dismantled when the `BendersDecompositionSolver` is detached, leaves (B)
   under the father to which someone else has moved it meanwhile

@@ -1660,6 +1660,19 @@ void print_tree_stats( [[maybe_unused]] Block * block ,
             << " leaves " << r.leaves << " seeds " << r.seeds
             << " excluded " << r.excluded
             << ( r.restarted ? " restarted" : "" ) << std::endl;
+  if( ! ( scheme && kept ) )
+   continue;
+  std::cout << "    repair: events " << r.events << " merged " << r.merged
+            << " closed " << r.closed << " corrected " << r.corrected
+            << " lost " << r.lost << " reopened " << r.reopened
+            << " dropped " << r.dropped << ( r.kept ? " kept" : "" )
+            << ( r.from_leaf ? " from_leaf" : "" ) << std::endl
+            << "    events: restricted " << r.restricted << " enlarged "
+            << r.enlarged << " objective " << r.objective << " invalidated "
+            << r.invalidated << " unlocalized " << r.unlocalized
+            << " unclassified " << r.unclassified << std::endl
+            << "    seeds evaluated " << r.reevaluated << " root nodes "
+            << r.root << " time " << r.time << std::endl;
   }
 #endif
  }
