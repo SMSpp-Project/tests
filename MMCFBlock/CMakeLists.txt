@@ -277,7 +277,10 @@ endif ()
 # Canad instance with fewer commodities) with MMCFNetworkDesignBlock in the
 # monolithic formulation, in the Benders one, whose cuts come from a
 # LagrangianDualSolver of the MMCFBlock, and in the arc one, and cross-checks
-# them, and the cuts with the cost of the flow.
+# them, and the cuts with the cost of the flow. Where the build has the
+# BranchAndXSolver, the arc formulation is also solved by it, with the
+# LagrangianDualRelaxationSolver at its nodes (NDForm-BX.txt instead of
+# NDForm.txt).
 if (TARGET SMS++::MMCFBlock AND
     TARGET SMS++::LagrangianDualSolver AND
     TARGET SMS++::BundleSolver AND
@@ -293,11 +296,17 @@ if (TARGET SMS++::MMCFBlock AND
                           SMS++::MILPSolver
                           SMS++::MCFClassSolver)
 
+    set(ND_FORMS NDForm.txt)
+    if (TARGET SMS++::BranchAndXSolver)
+        target_link_libraries(MMCFND_test PRIVATE SMS++::BranchAndXSolver)
+        set(ND_FORMS NDForm-BX.txt)
+    endif ()
+
     smspp_install(MMCFND_test)
 
     add_test(NAME MMCFND_test/batches/batch-nd
              COMMAND ${SMSpp_BASH} ${CMAKE_CURRENT_SOURCE_DIR}/batches/batch-nd
-                     $<TARGET_FILE:MMCFND_test>
+                     $<TARGET_FILE:MMCFND_test> ${ND_FORMS}
              WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 endif ()
 

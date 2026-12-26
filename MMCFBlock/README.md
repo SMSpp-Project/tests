@@ -117,6 +117,27 @@ All the tests passing confirms that no regressions have been done for the
 tested modules, in particular for the used `Solver`.
 
 
+## `MMCFND_test` (Network Design formulations)
+
+A tester for `MMCFNetworkDesignBlock`: it reads one Canad instance once per
+formulation of `-F`, each a pair of its `BlockConfig` and its
+`BlockSolverConfig`, and every `Solver` of every formulation must give the
+optimal value of the first `Solver` of the monolithic one; then, at random
+designs `y`, the Benders cut must be below the cost of the flow there:
+
+        ./MMCFND_test -F NDForm.txt [-t typ] [-r samples] [-e seed] \
+                      [-g gap] instance
+
+Its batch is `batch-nd`, on the p33 instance with its first 3 and 5
+commodities (`data-nd`), and its makefile `makefile-nd`. `NDForm.txt` has the
+monolithic formulation and the arc one solved by a `:MILPSolver`, and the
+Benders one by a `:MILPSolver` whose cuts come from a `LagrangianDualSolver`;
+where the build has the `BranchAndXSolver`, `NDForm-BX.txt` takes its place,
+whose arc formulation is also solved by it (`BSPar-ND-Arc-BX.txt`), with the
+`LagrangianDualRelaxationSolver` of `LDRSCfg-ND.txt` at its nodes: one
+knapsack per arc [see `intRecursive`] and branching upon the design
+variables alone.
+
 ## `MMCFMaxMin_test` (max-min fair rates)
 
 A tester for `MMCFMaxMinSolver`: it reads an `MMCFBlock` out of a netCDF

@@ -163,11 +163,28 @@ second stage: it registers no test of its own and is run by the
 `CapacitatedFacilityLocationBlock` suites, on the instances their
 generators write. It is built with `make scenred`.
 
+`batches/batch-sat` solves a stochastic weighted MaxSAT, i.e., a
+`TwoStageStochasticBlock` whose scenarios are the `SATBlock` of a WCNF
+instance of that module, written by `sat_stochastic_gen`: the scenarios
+change, through the methods `SATBlock` registers in the methods factory,
+the weights of the soft clauses (`SATBlock::chg_weights`), whether some
+groups of hard clauses are there (`SATBlock::chg_active`, one 0/1 datum
+per group that the `SimpleDataMapping` expands to its clauses) and the
+costs of the variables of the second stage (`SATBlock::chg_costs`). The
+here-and-now decisions are the first variables of the instance, and every
+hard clause with one of them becomes soft with a weight above what a
+scenario may pay otherwise, so that the recourse is complete; the batch
+checks the `:MILPSolver` on the deterministic equivalent against the
+Lagrangian dual over the scenarios, equal with no here-and-now variable
+and a lower bound otherwise.
+
 A makefile is also provided that builds the executable including the
 `TwoStageStochasticBlock`, `LagrangianDualSolver`, `BundleSolver`,
 `MILPSolver` modules and the core SMS++ library, together with the
-inner-Block module needed by the instances in `batches/` (currently
-`UCBlock`).
+inner-Block modules needed by the instances in `batches/` (`UCBlock`,
+`MMCFBlock`, `PlanningBlock` and `SATBlock` with its SAT solvers);
+`make generators` builds `mmcf_tssb_gen`, `planning_stochastic_gen` and
+`sat_stochastic_gen`.
 
 ## Configuration files
 
@@ -274,6 +291,15 @@ inner-Block module needed by the instances in `batches/` (currently
   `BSPar-BDS-2S-CVX-LD.txt` puts beside it in the same way, together with
   the same with the master of the cutting-plane method of Kelley
   (`BDSMCfg-Kelley.txt`).
+- `BSPar-SAT-LD.txt` — the `:MILPSolver` on the deterministic
+  equivalent (`MILPCfg-IP.txt`) and the `LagrangianDualSolver` over the
+  scenarios of `LDCfg-IP.txt`, whose components are `SATBlock` solved by
+  OLL on CaDiCaL (`SATBSCfg.txt`, with `OLLCfg.txt` of the `SATBlock`
+  suite). `LDCfg-IP.txt` is the dual over the scenarios with exact
+  components and no targets, which `BSPar-MMCF-LD.txt` uses with MILP
+  components (`InnerBSCfg-IP.txt`); a `SATBlock` cannot be copied, hence
+  its components are moved under the `LagBFunction` and a second dual
+  needs a `BlockSolverConfig` of its own.
 - `LPBSCfg-LD.txt` — the inner `LagrangianDualSolver` of that chain,
   whose components are the units of the scenario (`InnerBSCfg.txt`).
   `LPBSCfg-LD-noeasy.txt` is the same with `intDoEasy=0`, which the

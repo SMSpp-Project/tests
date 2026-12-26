@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `AbstractBlock_BDS_test` checks that the master of the MILP regime,
+  dismantled when the `BendersDecompositionSolver` is detached, leaves (B)
+  under the father to which someone else has moved it meanwhile
+
 - `PlanningBlock/BCfg-S-V.txt`, the state equation with a bound on the
   optimal cost and the visit rows, one more heuristic of `BSPar-PSS.txt`
   in `batches/batch`; `BCfg-S-LV.txt`, the integer state equation with the
@@ -34,6 +38,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `BXCfg-par.txt`, 4 threads), whose nodes are solved by the
   `LagrangianDualRelaxationSolver` of `LDRSCfg.txt` branching on the
   indicators in the sub-`CSPBlock`, which must give the optimum
+
+- `TSSB_test/batches/batch-sat`, a stochastic weighted MaxSAT whose
+  scenarios are the `SATBlock` of the WCNF instance spot5_wt-8 of
+  `SATBlock`, written by `sat_stochastic_gen` with the `SimpleDataMapping`
+  of `SATBlock::chg_weights`, `SATBlock::chg_active` (a group of hard
+  clauses on or off by one 0/1 datum) and `SATBlock::chg_costs`, and
+  complete recourse: the `:MILPSolver` on the deterministic equivalent
+  against the Lagrangian dual over the scenarios solved by OLL
+  (`BSPar-SAT-LD.txt`, `SATBSCfg.txt`), with no here-and-now variable and
+  with uncertain weights or hard clauses
+
+- the makefile of the suite `TwoStageStochasticBlock` links `MMCFBlock`,
+  `PlanningBlock` and `SATBlock` with its SAT solvers to `TSSB_test` and
+  builds the generators `mmcf_tssb_gen`, `planning_stochastic_gen` and
+  `sat_stochastic_gen` (`make generators`), so that `batch-mmcf`,
+  `batch-planning` and `batch-sat` run with it as with CMake
 
 - `AbstractBlock_BDS_test` checks that a `FakeSolver` attached to the
   father of the `Block` of a `BendersDecompositionSolver` in the MILP regime
@@ -91,6 +111,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `LagBFunction_test` prints, with -v and at any KO, under the line of the
   round the line `verdicts:` with the value of the LP and the verdict of
   each `Solver` of NDOBlock, since that line gives only the first KO
+
+- `MMCFBlock`: `MMCFND_test` solves each formulation with every `Solver` of
+  its `BlockSolverConfig`, each against the monolithic optimum, and
+  `batch-nd` takes the file of the formulations; where the build has the
+  `BranchAndXSolver`, CMake gives it `NDForm-BX.txt`, whose arc formulation
+  is also solved by a `BranchAndXSolver` with the
+  `LagrangianDualRelaxationSolver` of one knapsack per arc at its nodes
+  (`BSPar-ND-Arc-BX.txt`, `BXCfg-ND.txt`, `InnerBSCfg-ND.txt`,
+  `LDRSCfg-ND.txt`); `makefile-nd`, which `MMCFND_test` lacked, and its
+  section in the README
 
 - `LagBFunction_test -P 1` also asks for no rounding residue: a Variable x
   of NDOBlock at a rounding off its bound 0, or a Lagrangian cost left of a
@@ -909,6 +939,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   as `batch-box-NOSHIFT`
 
 ### Changed
+
+- `UCBlock/PPHCfg-AC-24h.txt`, the time limit of the
+  `PrimalProximalHeur` and of the `LagrangianDualRelaxationSolver` on the
+  AC instances over 24 hours of `batch-ac`, is 1800 s rather than 300 s:
+  the limit counts the warm start on the whole QCP, which on a loaded
+  machine takes up to 341 s, and with 300 s both ended with no bound and
+  the battery said KO
+- the dual over the scenarios with exact components of `BSPar-MMCF-LD.txt`
+  is the fragment `LDCfg-IP.txt`, which `BSPar-SAT-LD.txt` takes with
+  other components
 
 - `HQPBlock`: F0 of `HQPForms-trots.txt` (`HQPBCfg-trots.txt`) separates the
   cuts as F1 does, at `1e-7`, at the boundary point and in the logarithmic

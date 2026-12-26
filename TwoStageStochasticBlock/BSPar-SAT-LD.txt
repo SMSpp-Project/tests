@@ -1,0 +1,77 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - BSPar-SAT-LD.txt  - - - - - - - - - - - - - - -
+#
+# A txt description of a BlockSolverConfig for a TwoStageStochasticBlock
+# whose scenarios are SATBlock (sat_stochastic_gen), comparing the
+# :MILPSolver on the deterministic equivalent with a LagrangianDualSolver
+# over the scenarios, each solved by OLL (SATBSCfg.txt), which gives a lower
+# bound (-R ,r), and the same value with no here-and-now variable. The
+# Lagrangian dual is that of LDCfg-IP.txt, the BlockSolverConfig of its
+# LagBFunctions apart: a SATBlock cannot be copied, hence a second
+# Lagrangian dual (e.g., with MiniSat) would need a run of its own.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one
+
+2  # number of (the names of) Solver in this BlockSolverConfig
+
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+GRBMILPSolver        # 1st Solver: MILP
+LagrangianDualSolver # 2nd Solver: LD
+
+2  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig
+
+# 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*MILPCfg-IP.txt
+
+# 2nd ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*LDCfg-IP.txt +
+
+1  # f_diff == 1 ==> only the entries listed below are changed
+
+0  # number of integer parameters
+
+# now all the integer parameters
+# [none]
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+str_LagBF_BSCfg SATBSCfg.txt # BlockSolverConfig of the LagBF
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END BSPar-SAT-LD.txt  - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

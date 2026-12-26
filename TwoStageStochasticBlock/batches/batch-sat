@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# usage: batch-sat < exe file > < generator >
+#        < exe file >  = path of the executable, default ./TSSB_test
+#        < generator > = path of sat_stochastic_gen, default
+#                        ./sat_stochastic_gen
+#
+# A stochastic weighted MaxSAT, i.e., a TwoStageStochasticBlock whose
+# scenarios are the SATBlock of the WCNF instance spot5_wt-8 of the
+# SATBlock suite (12 variables, 17 hard clauses and 8 soft ones), solved by
+# the MILP on the deterministic equivalent and by the Lagrangian dual over
+# the scenarios, each solved by OLL (BSPar-SAT-LD.txt), cross-checked: with
+# uncertain weights, hard clauses and costs and no here-and-now variable,
+# the scenarios are independent, and the two give the same value; with the
+# first 2 variables here-and-now and uncertain weights and costs, the
+# Lagrangian dual is a lower bound (-R); with the same here-and-now
+# variables and uncertain groups of hard clauses, it is again a lower bound.
+# The instance is in the archive of the WCNF instances of SATBlock, which
+# the tests of the SATBlock suite extract.
+
+source "$( dirname "$0" )/../../batch_common.sh"   # verbose_opt
+
+exe="${1:-./TSSB_test}"
+gen="${2:-./sat_stochastic_gen}"
+
+# the configuration files are in the suite, the batch in its batches/
+# directory, the instance in the data of the module
+here="$( cd "$( dirname "$0" )/.." && pwd )"
+data="$here/../../SATBlock/data/wcnf/mse24-small"
+tmp="$( mktemp -d )"
+trap 'rm -rf "$tmp"' EXIT
+cd "$here" || exit 1
+
+fail=0
+
+run() {
+  local name=$1 args=$2 rel=$3
+  "$gen" -i "$data/spot5_wt-8.wcsp.log.wcnf" -o "$tmp/$name.nc4" $args \
+         > /dev/null || return 1
+  echo "== spot5_wt-8 ($args)"
+  "$exe" $(verbose_opt) -S BSPar-SAT-LD.txt $rel "$tmp/$name.nc4" ||
+    fail=1
+  }
+
+run waitsee "-m whc -n 3 -k 0 -s 1" "" || fail=1
+run weights "-m wc -n 3 -k 2 -s 2" "-R ,r" || fail=1
+run hard "-m h -n 3 -k 2 -s 3" "-R ,r" || fail=1
+
+exit $fail
