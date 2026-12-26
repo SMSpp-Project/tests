@@ -1612,6 +1612,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   relative tolerance bounds it when the optimum is (close to) 0, as with
   `-d 0.01` and no item that fits the capacity
 
+### Fixed
+
+- the `batches-scenred` batteries of `CapacitatedFacilityLocationBlock` and
+  `UCBlock` fail, printing the end of what the tester wrote, when a run
+  gives no value: they passed with a table of `NA` also when
+  `TSSB_scenred_test` died, as it did on every instance of
+  `CapacitatedFacilityLocationBlock` while
+  `TwoStageStochasticBlock::deserialize()` threw on the weights of the
+  scenarios
+
 ## [0.9.0] - 2026-11-16
 
 ### Added

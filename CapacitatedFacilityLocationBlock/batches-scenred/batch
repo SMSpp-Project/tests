@@ -98,6 +98,7 @@ printf "\n%-8s %-5s %-4s %-10s %16s %16s %10s %15s %15s\n" \
     "RedTime(s)" "AlgoTime(s)"
 printf '%.0s=' {1..106}; printf "\n"
 
+FAILED=0
 for INST in $INSTANCES; do
     INSTANCE="$IDIR/${INST}.nc4"
 
@@ -127,6 +128,12 @@ for INST in $INSTANCES; do
                       'Reduced \(K=[0-9]+\):[^(]*\(\K[0-9.]+(?=\s*ms\))' \
                     | head -1)
                 : ${FULL:=NA}; : ${RED:=NA}; : ${GAP:=NA}; : ${RTIME_MS:=NA}
+                # a run that gives no value has failed: the battery says so,
+                # with what the tester printed, rather than a row of NA
+                if [ "$FULL" = NA ] || [ "$RED" = NA ]; then
+                    FAILED=$(( FAILED + 1 ))
+                    echo "$OUT" | tail -5 >&2
+                fi
 
                 # RedTime_s/AlgoTime_s: the generic solver only reports one
                 # timing (the reduction step itself, in ms); kept in both
@@ -148,3 +155,5 @@ for INST in $INSTANCES; do
         done
     done
 done
+
+[ "$FAILED" -eq 0 ] || { echo "$FAILED runs gave no value"; exit 1; }
