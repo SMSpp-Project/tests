@@ -1329,6 +1329,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `BlockCopySolver::compute()` of the suite of `UCBlock` holds the mutex
   of the `Solver` while it runs [see `Solver::compute()`]
 
+- the batteries of `InvestmentBlock` that run `IB_test` (`batch-man0euvre`,
+  `batch-pypsa` and `batch-stochastic` in `batches/`, and
+  `batches-design/batch`) run it in a temporary directory of their own,
+  removed at the end, with the configurations of the suite given by `-c`:
+  before, the `investment_candidates.txt` that `IFCfg.txt` names was
+  written in the suite and appended to by all of them at once under
+  `ctest -j`; if a battery fails, the file is printed. The helpers
+  `enter_work_dir` and `abs_path` of `batch_common.sh` do it
 - `TwoStageStochasticBlock/batches-scenred/batch` names each
   `BSCfg-scenred*.txt` after the `:MILPSolver` it names (`cplex`, `grb`,
   `scip`, `highs`), and its default is the one of `BSCfg-scenred.txt`:
