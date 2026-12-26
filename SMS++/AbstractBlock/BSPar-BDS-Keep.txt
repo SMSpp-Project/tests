@@ -2,7 +2,8 @@
 # - - - - - - - - - - - - - -  BSPar-BDS-Keep.txt - - - - - - - - - - - - - -
 #
 # A txt description of a BlockSolverConfig for a Block having a single
-# BendersDecompositionSolver attached, in the MILP regime, saying which
+# BendersDecompositionSolver attached, in the convex regime with the master
+# of the cutting-plane method of Kelley (BDSMCfg-Kelley.txt), saying which
 # sub-Block the master keeps for itself and which Variable are complicating:
 # the first sub-Block is not projected out, hence it is solved together with
 # the master, and the three Variable of the master are named one by one,

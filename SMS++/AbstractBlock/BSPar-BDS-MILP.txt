@@ -2,9 +2,11 @@
 # - - - - - - - - - - - - - -  BSPar-BDS-MILP.txt - - - - - - - - - - - - - -
 #
 # A txt description of a BlockSolverConfig for a Block having a single
-# BendersDecompositionSolver attached, in the MILP regime: the master is
-# solved by a :MILPSolver with Benders cuts added as lazy constraints, while
-# each subproblem and the master are configured via the referenced files.
+# BendersDecompositionSolver attached, in the convex regime: the master is
+# solved by the cutting-plane method of Kelley (BDSMCfg-Kelley.txt), i.e.,
+# the loop of the MILP regime, after which the file is named, run by the
+# bundle, while each subproblem and the master are configured via the
+# referenced files.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

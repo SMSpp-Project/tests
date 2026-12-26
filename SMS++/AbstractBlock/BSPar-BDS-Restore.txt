@@ -2,7 +2,8 @@
 # - - - - - - - - - - - - - BSPar-BDS-Restore.txt - - - - - - - - - - - - - -
 #
 # A txt description of a BlockSolverConfig for a Block having a single
-# BendersDecompositionSolver attached, in the MILP regime, which gives the
+# BendersDecompositionSolver attached, in the convex regime with the master
+# of the cutting-plane method of Kelley (BDSMCfg-Kelley.txt), which gives the
 # Block back as it was at the end of each compute(): the complicating
 # Variable return to the Constraint they were taken out of, with the
 # coefficient and the sides they had, and the master the Block was grafted
