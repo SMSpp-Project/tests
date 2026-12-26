@@ -57,14 +57,28 @@ include $(StcBlkSDR)/makefile-s
 TSSBkSDR = ../../TwoStageStochasticBlock
 include $(TSSBkSDR)/makefile
 
+# the inner Block of the instances of batch-mmcf, batch-planning and
+# batch-sat: MMCFBlock with its dependencies, PlanningBlock by the plain
+# makefile, since MCFBlock is already there, brought in by MMCFBlock, and
+# SATBlock with the SAT solvers
+MMCFSDR = ../../MMCFBlock
+include $(MMCFSDR)/makefile-s
+
+PBkSDR = ../../PlanningBlock
+include $(PBkSDR)/makefile
+
+SATBkSDR = ../../SATBlock
+include $(SATBkSDR)/makefile-s
+
 # main module (linking phase) - - - - - - - - - - - - - - - - - - - - - - - -
 
 # object files
 MOBJ =  $(CMMNUOBJ) $(STCHTOBJ) $(BNDSLVOBJ) $(LgDSLVOBJ) $(TSSBkOBJ) \
-	$(StcBlkOBJ) $(UCBckOBJ) $(SMS++OBJ)
+	$(StcBlkOBJ) $(UCBckOBJ) $(PBkOBJ) $(MMCFOBJ) $(SATBkOBJ) $(SMS++OBJ)
 
 # libraries
-MLIB =  $(SMS++LIB) $(BNDSLVLIB) $(LgDSLVLIB) $(UCBckLIB) $(StcBlkLIB)
+MLIB =  $(SMS++LIB) $(BNDSLVLIB) $(LgDSLVLIB) $(UCBckLIB) $(StcBlkLIB) \
+	$(MMCFLIB) $(SATBkLIB)
 
 # the objects of the modules as their shared libraries, with the classes
 # that wrap an external library in their plugins, as the makefile-c of a
@@ -78,11 +92,11 @@ $(DIR)/$(NAME): $(MOBJ) $(DIR)/test.o
 
 # include directives
 MINC =  $(SMS++INC) $(BNDSLVINC) $(LgDSLVINC) $(UCBckINC) $(StcBlkINC) \
-	$(TSSBkINC) $(CMMNUINC)
+	$(TSSBkINC) $(MMCFINC) $(PBkINC) $(SATBkINC) $(CMMNUINC)
 
 # includes
 MH =    $(SMS++H) $(BNDSLVH) $(LgDSLVH) $(UCBckH) $(StcBlkH) $(TSSBkH) \
-	$(CMMNUH) $(STCHTH)
+	$(MMCFH) $(PBkH) $(SATBkH) $(CMMNUH) $(STCHTH)
 
 # compile command
 
@@ -122,9 +136,38 @@ $(DIR)/TSSB_scenred_test: $(MOBJ) $(SRSkOBJ) $(DIR)/test_scenred.o
 $(DIR)/test_scenred.o: $(DIR)/test_scenred.cpp $(MH) $(SRSkH)
 	$(CC) -c $(DIR)/test_scenred.cpp -o $@ $(MINC) $(SRSkINC) $(SW)
 
-.PHONY: reduction scenred
+# the generators of the instances of batch-mmcf, batch-planning and
+# batch-sat - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# each writes a TwoStageStochasticBlock whose scenarios are a Block of the
+# modules included above
+
+generators: SW = $(SW_RELEASE)
+generators: $(DIR)/mmcf_tssb_gen $(DIR)/planning_stochastic_gen \
+	    $(DIR)/sat_stochastic_gen
+
+$(DIR)/mmcf_tssb_gen: $(MOBJ) $(DIR)/mmcf_tssb_gen.o
+	$(CC) -o $@ $(DIR)/mmcf_tssb_gen.o $(MOBJ) $(MLIB) $(SW)
+
+$(DIR)/mmcf_tssb_gen.o: $(DIR)/mmcf_tssb_gen.cpp $(MH)
+	$(CC) -c $(DIR)/mmcf_tssb_gen.cpp -o $@ $(MINC) $(SW)
+
+$(DIR)/planning_stochastic_gen: $(MOBJ) $(DIR)/planning_stochastic_gen.o
+	$(CC) -o $@ $(DIR)/planning_stochastic_gen.o $(MOBJ) $(MLIB) $(SW)
+
+$(DIR)/planning_stochastic_gen.o: $(DIR)/planning_stochastic_gen.cpp $(MH)
+	$(CC) -c $(DIR)/planning_stochastic_gen.cpp -o $@ $(MINC) $(SW)
+
+$(DIR)/sat_stochastic_gen: $(MOBJ) $(DIR)/sat_stochastic_gen.o
+	$(CC) -o $@ $(DIR)/sat_stochastic_gen.o $(MOBJ) $(MLIB) $(SW)
+
+$(DIR)/sat_stochastic_gen.o: $(DIR)/sat_stochastic_gen.cpp $(MH)
+	$(CC) -c $(DIR)/sat_stochastic_gen.cpp -o $@ $(MINC) $(SW)
+
+.PHONY: reduction scenred generators
 
 clean::
 	rm -f $(DIR)/TSSB_reduction_test $(DIR)/TSSB_scenred_test
+	rm -f $(DIR)/mmcf_tssb_gen $(DIR)/planning_stochastic_gen \
+	      $(DIR)/sat_stochastic_gen
 
 ############################ End of makefile #################################
