@@ -5,31 +5,17 @@
 # MasterProblemBlock used by the 2nd BundleSolver of NDOPar.txt, which
 # solves the primal master problem with BDMinQuad, and by the tests of
 # MasterProblemBlock, which report as "n.a." a master it does not handle,
-# e.g., one with easy components or with integer variables; the proximal
-# bundles of MMCFBlock and CSPBlock use MPBCfg-BDMQ-prox.txt
+# e.g., one with easy components or with integer variables: the level one
+# of MPBCfg-BDMQ-level.txt, the proximal bundles of MMCFBlock, CSPBlock and
+# BundleSolver taking MPBCfg-BDMQ-prox.txt
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-BlockSolverConfig     # exact type of the Configuration object
+# the path being from the directory of the tests of PolyhedralFunctionBlock
+# and of MasterProblemBlock
 
-1  # the BlockSolverConfig is a "differential" one
-
-1  # number of (the names of) Solver in this BlockSolverConfig
-
-# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
-BDMinQuadSolver       # name of Solver
-
-1  # number of ComputeConfig in this BlockSolverConfig
-
-# now all the ComputeConfig
-# 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# that of BDMQCfg.txt, the path being from the directory of the tests of
-# PolyhedralFunctionBlock and of MasterProblemBlock
-
-*../PolyhedralFunctionBlock/BDMQCfg.txt
-
-# end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+*../PolyhedralFunctionBlock/MPBCfg-BDMQ-level.txt
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - -  END MPBCfg-BDMQ.txt  - - - - - - - - - - - - - -

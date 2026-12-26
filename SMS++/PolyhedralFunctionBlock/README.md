@@ -37,9 +37,13 @@ master problem is solved by the `BDMinQuadSolver` of `MPBCfg-BDMQ.txt` and
 one whose primal master problem is solved by the `DAQPMILPSolver` of
 `MPBCfg-DAQP.txt`, each of the last two being left out when the build does
 not have the `Solver` of its master. The `ComputeConfig` of the
-`BDMinQuadSolver` is `BDMQCfg.txt`, with the `dblRelAcc` 1e-10 the level
-method needs; `MPBCfg-BDMQ-prox.txt` overrides it to 1e-6 for the proximal
-bundles of `MMCFBlock`, `CSPBlock` and `BundleSolver`, as a `*file +`.
+`BDMinQuadSolver` common to all the stabilizations is `BDMQCfg.txt`, and
+each stabilization writes on top of it, as a `*file +`, the `dblRelAcc` it
+needs: `MPBCfg-BDMQ-level.txt` the 1e-10 of the level method, which
+`MPBCfg-BDMQ.txt` takes, and `MPBCfg-BDMQ-prox.txt` the 1e-6 of the
+proximal bundles of `MMCFBlock`, `CSPBlock` and `BundleSolver`. The
+`BundleSolver` of `NDOPar-Kelley.txt` without stabilization is the
+override `BSCfg-Kelley.txt` of `BSCfg.txt`.
 
 After all this is done, LPBlock is solved with its `Solver`, which gives the
 reference, and NDOBlock with each of its `Solver`, and the results

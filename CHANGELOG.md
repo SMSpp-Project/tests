@@ -1009,6 +1009,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `BinaryKnapsackBlock` alone, the costs were not those that
   `RepairGeneralizedAssignmentSolver` read, so that kind `c` was left out
 
+- the parameters of each stabilization of the bundle are written once, in
+  an override `*BSCfg.txt +` of its own that the configurations of the
+  `Solver` take as their base: `BSCfg-TR.txt`, `BSCfg-Lvl.txt` and
+  `BSCfg-DS.txt` in `SMS++/LagBFunction`, `BSCfg-TR.txt` in
+  `SMS++/PolyhedralFunction` and `BSCfg-Kelley.txt` in
+  `SMS++/PolyhedralFunctionBlock`; there, `BDMQCfg.txt` no longer has the
+  `dblRelAcc` 1e-10 of the level method, which goes to
+  `MPBCfg-BDMQ-level.txt` (taken by `MPBCfg-BDMQ.txt`) as the 1e-6 of the
+  proximal one is in `MPBCfg-BDMQ-prox.txt`; every battery reads the same
+  values as before
+
 - `HQPBlock_test` accepts against the solution of each level that an
   instance file carries one that is lexicographically better (the values
   of the levels equal up to the first one where they differ, and lower

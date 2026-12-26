@@ -2,8 +2,9 @@
 # - - - - - - - - - - - - - -   BDMQCfg.txt   - - - - - - - - - - - - - - - -
 #
 # A txt description of the ComputeConfig of the BDMinQuadSolver of the
-# MasterProblemBlock, included by MPBCfg-BDMQ.txt as it is and by
-# MPBCfg-BDMQ-prox.txt with its own dblRelAcc
+# MasterProblemBlock common to all the stabilizations, every parameter
+# being at its default; MPBCfg-BDMQ-level.txt and MPBCfg-BDMQ-prox.txt
+# write on top of it the relative accuracy that each stabilization needs
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -18,11 +19,10 @@ ComputeConfig # exact type of the ComputeConfig object
 # now all the integer parameters
 # [none]
 
-1  # number of double parameters
+0  # number of double parameters
 
 # now all the double parameters
-dblRelAcc   1e-10     # relative accuracy; the level method needs it, as its
-                      # value, || d ||^2 / 2, is small near the optimum
+# [none]
 
 0  # number of string parameters
 

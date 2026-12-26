@@ -261,7 +261,10 @@ typically terminating within half an hour) set of tests with different
 sizes and seeds of the random generator; all these passing is a good sign
 that no regressions have been done for the tested modules; its
 `NDOPar.txt` attaches two BundleSolver to the same Block, the proximal one
-and the trust-region one, which are checked in the same run.
+of `BSCfg.txt` and the trust-region one of `BSCfg-TR.txt`, which are
+checked in the same run; `BSCfg-Lvl.txt` and `BSCfg-DS.txt` are the level
+and doubly stabilized ones, the overrides of `BSCfg.txt` on which the
+other `NDOPar-*.txt` write how the easy components are treated.
 `batches/batch-easy` stresses the easy components, with the proximal
 stabilization, and with the level and doubly stabilized methods
 (`NDOPar-Lvl.txt`, `NDOPar-DS.txt`) and the three ways of scaling, the

@@ -5,10 +5,11 @@
 # "linear objective" and multiple sub-Block having a "C05 objective" solved
 # by the tester for PolyhedralFunctionBlock (with -S): three BundleSolver,
 # each checked against the LP of LPPar.txt, that of BSCfg.txt and the same
-# with no stabilization (the cutting-plane method of Kelley) with the primal
-# and with the dual master problem, all solved by the :MILPSolver of
-# MPBCfg.txt; batch-kelley gives them instances whose functions all have a
-# finite bound (-G 1), on which the cutting-plane master is bounded below
+# with no stabilization (the cutting-plane method of Kelley,
+# BSCfg-Kelley.txt) with the primal and with the dual master problem, all
+# solved by the :MILPSolver of MPBCfg.txt; batch-kelley gives them instances
+# whose functions all have a finite bound (-G 1), on which the cutting-plane
+# master is bounded below
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -35,14 +36,13 @@ BundleSolver          # name of 3rd Solver
 # 2nd ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # no stabilization, primal master problem
 
-*BSCfg.txt +
+*BSCfg-Kelley.txt +
 
 1  # f_diff == 1 ==> only the entries listed below are changed
 
-2  # number of integer parameters
+1  # number of integer parameters
 
 # now all the integer parameters
-intMPStbl         3 # no stabilization: the cutting-plane master of Kelley
 intMPPrimal       1 # the primal master problem
 
 0  # number of double parameters
@@ -76,14 +76,13 @@ intMPPrimal       1 # the primal master problem
 # 3rd ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # no stabilization, dual master problem
 
-*BSCfg.txt +
+*BSCfg-Kelley.txt +
 
 1  # f_diff == 1 ==> only the entries listed below are changed
 
-2  # number of integer parameters
+1  # number of integer parameters
 
 # now all the integer parameters
-intMPStbl         3 # no stabilization: the cutting-plane master of Kelley
 intMPPrimal       0 # the dual master problem
 
 0  # number of double parameters
