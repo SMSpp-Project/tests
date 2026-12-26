@@ -5,7 +5,8 @@
 # coefficients of the rows and of the weights with the Solver attached
 # comprised (-k 207), the QuadFunction in the first leaf too (-k 223), with
 # the Solver of BSPar.txt, and with all the Objective linear (-k 235) with
-# those of BSPar-LP.txt, which comprise HiGHSMILPSolver.
+# those of BSPar-LP.txt, which comprise HiGHSMILPSolver; the first and the
+# last also with the leaves under a Block of their own (-k 719, -k 747).
 #
 # usage: batch-weight [ <tester> ]
 
@@ -14,7 +15,7 @@ source "$(dirname "$0")/../../../batch_common.sh"   # verbose_opt
 exe="${1:-./MILPSolver_ObjectiveWeight_test}"
 fail=0
 for run in "207 BSPar.txt" "223 BSPar.txt" "235 BSPar-LP.txt" "463 BSPar.txt" \
-           "491 BSPar-LP.txt" ; do
+           "491 BSPar-LP.txt" "719 BSPar.txt" "747 BSPar-LP.txt" ; do
  set -- $run
  for N in 2 4 8 ; do
   for s in 1 2 3 ; do

@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `-k 512` of `MILPSolver_ObjectiveWeight_test`, with which each leaf of
+  the weighted tree has, as its father, a `Block` of its own out of the
+  tree, as the subproblem of a `BendersBFunction` has the latter; the
+  settings of `batch-weight` with all the changes have it too
+
 - `AbstractBlock_BDS_test` checks that the master of the MILP regime,
   dismantled when the `BendersDecompositionSolver` is detached, leaves (B)
   under the father to which someone else has moved it meanwhile
