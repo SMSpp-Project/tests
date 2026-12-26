@@ -1289,9 +1289,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- `TwoStageStochasticBlock/batches-scenred/batch` gives `BSCfg-scenred.txt`,
-  whose name has no solver suffix, the default solver rather than an empty
-  name, which bash refused as an array subscript
+- `TwoStageStochasticBlock/batches-scenred/batch` names each
+  `BSCfg-scenred*.txt` after the `:MILPSolver` it names (`cplex`, `grb`,
+  `scip`, `highs`), and its default is the one of `BSCfg-scenred.txt`:
+  before, that file had an empty name, which bash refused as an array
+  subscript, and the default was called `cplex` while the file ran
+  `GRBMILPSolver`
 - the comments of `BSPar-NoShift.txt` and of the README of
   `SMS++/AbstractBlock`, of `batch-mmcf` and of `BSPar-MMCF-LD.txt`,
   `BSPar-MMCF-LDLD.txt` and `BSPar-MMCF-LDrec.txt` of
