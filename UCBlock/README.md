@@ -260,9 +260,9 @@ and writes what each run gives into a CSV. It is run with the generator and
 that tester, and every directory it reads defaults to a path relative to
 itself, so it runs from any working directory and against any build tree; the
 same paths can be given as flags (`--generator --solve --instances --n --k
---seeds --methods --solver --variation --uncertainty --instance-dir
---scenario-dir --config-dir --output`) or in the environment (`GEN`, `SOLVE`,
-`IDIR`, `SDIR`, `CFGDIR`).
+--seeds --methods --solver --reduction --variation --uncertainty
+--instance-dir --scenario-dir --config-dir --output`) or in the environment
+(`GEN`, `SOLVE`, `IDIR`, `SDIR`, `CFGDIR`, `REDCFG`).
 
 
 ## The benchmark of the machine-learning driven bundle

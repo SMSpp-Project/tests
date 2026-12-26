@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `TwoStageStochasticBlock/SRBSCfg-cssc.txt`, the `BlockSolverConfig` of a
+  `CSSCScenarioReductionSolver` whose MILPs are those of the
+  `BSCfg-scenred.txt` of the suite, which `TSSB_scenred_test -m cssc` now
+  gives to `DiscreteScenarioSet::init_representative_pool()` (the new `-s`
+  names another one, as `--reduction` of the `batches-scenred` batteries of
+  `UCBlock` and `CapacitatedFacilityLocationBlock`), instead of building
+  the `Solver` and its scenario applicator in code
+
 - `-k 512` of `MILPSolver_ObjectiveWeight_test`, with which each leaf of
   the weighted tree has, as its father, a `Block` of its own out of the
   tree, as the subproblem of a `BendersBFunction` has the latter; the

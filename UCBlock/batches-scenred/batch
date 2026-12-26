@@ -10,6 +10,8 @@
 #        --seeds < list >       random seeds, default 10
 #        --methods < list >     reduction methods, default cssc
 #        --solver < file >      BlockSolverConfig, default BSCfg-scenred.txt
+#        --reduction < file >   BlockSolverConfig of cssc, default
+#                               TwoStageStochasticBlock/SRBSCfg-cssc.txt
 #        --variation < x >      data variation, default 0.5
 #        --uncertainty < w >    demand | renewable | both, default demand
 #        --instance-dir < dir > where the UC instances are searched
@@ -44,6 +46,8 @@ done
 IDIR="${IDIR:-${HERE}/../../../UCBlock/data/nc4}"
 SDIR="${SDIR:-${TMPDIR:-/tmp}/uc_scenarios}"
 CFGDIR="${CFGDIR:-${HERE}/..}"   # where the configurations live
+# the BlockSolverConfig of cssc, that of the suite of the tester
+REDCFG="${REDCFG:-${HERE}/../../TwoStageStochasticBlock/SRBSCfg-cssc.txt}"
 
 INSTANCES="EC_CO_Test_TUB"
 N_VALUES="25"
@@ -67,6 +71,7 @@ while [[ $# -gt 0 ]]; do
         --seeds)        SEEDS="$2";       shift 2 ;;
         --methods)      METHODS="$2";     shift 2 ;;
         --solver)       SOLVER="$2";      shift 2 ;;
+        --reduction)    REDCFG="$2";      shift 2 ;;
         --variation)    VARIATION="$2";   shift 2 ;;
         --uncertainty)  UNCERTAINTY="$2"; shift 2 ;;
         --instance-dir) IDIR="$2";        shift 2 ;;
@@ -144,7 +149,7 @@ for INST in $INSTANCES; do
                 [ "$K" -ge "$N" ] && continue
                 for M in $METHODS; do
                     OUT=$("$SOLVE" -i "$TSSB" -r "$K" -m "$M" -c "$SOLVER" \
-                          2>&1)
+                          -s "$REDCFG" 2>&1)
 
                     FULL=$(echo "$OUT" \
                         | grep -oP 'Full\s+\(N=[0-9]+\):\s*\K[0-9.eE+-]+' \

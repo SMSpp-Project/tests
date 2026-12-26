@@ -1,0 +1,67 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - SRBSCfg-cssc.txt  - - - - - - - - - - - - - -
+#
+# The BlockSolverConfig of a ScenarioReductionBlock: a
+# CSSCScenarioReductionSolver, whose MILPs are solved by the
+# BlockSolverConfig of its "extra" Configuration. TSSB_scenred_test -m cssc
+# gives it to DiscreteScenarioSet::init_representative_pool(), reading the
+# relative names in the directory of its -c file, so that the MILPs are
+# those of the BSCfg-scenred.txt of the suite that runs it.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig  # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one
+
+1  # number of (the names of) Solver in this BlockSolverConfig
+
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+CSSCScenarioReductionSolver  # name of the Solver
+
+1  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig
+# 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+ComputeConfig  # exact type of the Configuration object
+
+0  # f_diff == 0 ==> the parameters not given get their default
+
+1  # number of integer parameters
+
+# now all the integer parameters
+intFixWithMod   0  # the inner Block is reloaded after each scenario
+
+1  # number of double parameters
+
+# now all the double parameters
+dblMILPTimeLim 120 # time limit of the MILP of the clustering, in seconds
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*BSCfg-scenred.txt  # the BlockSolverConfig of the MILPs
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END SRBSCfg-cssc.txt  - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

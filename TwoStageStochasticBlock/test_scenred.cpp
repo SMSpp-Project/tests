@@ -22,6 +22,7 @@
  *
  * Usage:
  *   TSSB_scenred_test -i <tssb.nc4> -m <method> -r <K> -c <solver.txt>
+ *                     [-s <reduction.txt>]
  *
  * \author Minh Duc Pham \n
  *         Dipartimento di Informatica \n
@@ -300,65 +301,52 @@ static Reduction heuristic_reduce( DiscreteScenarioSet * dss , int K ,
 /*--------------------------------------------------------------------------*/
 /*------------------------------ cssc_reduce -------------------------------*/
 /*--------------------------------------------------------------------------*/
-/* CSSC via CSSCScenarioReductionSolver, reading a pre-built TSSB file.
- * Generic: no set_var_extractor() call, the solver's own AbstractPath-based
- * fallback (generic_var_extractor) identifies the here-and-now variables
- * directly from the TSSB, whatever problem it describes */
+/* CSSC via CSSCScenarioReductionSolver, attached by
+ * DiscreteScenarioSet::init_representative_pool() with the BlockSolverConfig
+ * of the file red_file: the TwoStageStochasticBlock of the file is given to
+ * the DiscreteScenarioSet by set_Block(), and the Solver takes from it the
+ * StochasticBlock that writes the data of a scenario, and from its
+ * ComputeConfig the BlockSolverConfig of its MILPs. The relative names of
+ * the files included in red_file are those of the directory of cfg_file, so
+ * that the MILPs of CSSC are solved by the BSCfg-scenred.txt of the suite
+ * that runs the tester. Generic: the here-and-now variables are found by
+ * the AbstractPath of the TwoStageStochasticBlock, whatever problem it
+ * describes */
 
 static Reduction cssc_reduce( const std::string & tssb_file ,
                               DiscreteScenarioSet * dss , int K ,
-                              BlockSolverConfig * bsc )
+                              const std::string & red_file ,
+                              const std::string & cfg_file )
 {
- Block * raw = Block::deserialize( tssb_file );
- auto * tssb = dynamic_cast< TwoStageStochasticBlock * >( raw );
- if( ! tssb ) {
-  delete raw;
+ std::unique_ptr< Block > tssb( Block::deserialize( tssb_file ) );
+ if( ! dynamic_cast< TwoStageStochasticBlock * >( tssb.get() ) )
   throw( std::runtime_error( "cssc_reduce: not a TwoStageStochasticBlock" ) );
-  }
- std::unique_ptr< Block > owner( tssb );
 
- // Deserialize a standalone StochasticBlock (the file's own Block_0/
- // StochasticBlock group) to serve as the scenario applicator required by
- // CSSCScenarioReductionSolver::set_Block
- std::unique_ptr< Block > stoch_owner;
- {
-  netCDF::NcFile f( tssb_file , netCDF::NcFile::read );
-  auto b0 = f.getGroup( "Block_0" );
-  auto sg = b0.getGroup( "StochasticBlock" );
-  stoch_owner.reset( Block::new_Block( sg , nullptr ) );
-  }
- auto * stoch = dynamic_cast< StochasticBlock * >( stoch_owner.get() );
- if( ! stoch )
-  throw( std::runtime_error( "cssc_reduce: no StochasticBlock applicator" ) );
+ const auto red_path = std::filesystem::absolute( red_file ).string();
+ const auto dir = std::filesystem::path( cfg_file ).parent_path();
+ Configuration::set_filename_prefix( dir.empty() ? std::string()
+                                     : dir.string() + "/" );
+ std::unique_ptr< Configuration > cfg( Configuration::deserialize(
+                                                              red_path ) );
+ Configuration::set_filename_prefix( std::string() );
+ auto bsc = dynamic_cast< BlockSolverConfig * >( cfg.get() );
+ if( ! bsc )
+  throw( std::runtime_error( "cssc_reduce: " + red_file +
+                             " is not a BlockSolverConfig" ) );
+ cfg.release();
 
- // Re-resolve every DataMapping caller against this StochasticBlock's own
- // inner block: an empty-path mapping (caller is the inner Block itself)
- // resolves to null when freshly deserialized standalone
- if( auto * inner = stoch->get_inner_block() )
-  for( const auto & m : stoch->get_data_mappings() )
-   m->set_caller_from_reference( inner );
-
- auto srb = std::make_unique< ScenarioReductionBlock >();
- srb->set_scenario_generator( dss );
- srb->set_stochastic_block( tssb );
- srb->set_scenario_applicator( stoch );
-
- auto solver = std::make_unique< CSSCScenarioReductionSolver >();
- solver->set_milp_config( static_cast< BlockSolverConfig * >( bsc->clone() ) );
- solver->set_nb_reduced( K );
- solver->set_fix_with_modification( false );
- solver->set_Block( srb.get() );
- solver->compute();
- solver->get_var_solution();
-
- const auto & sol = srb->get_solution();
- if( sol.selected_indices.empty() )
-  throw( std::runtime_error( "cssc_reduce: no representative selected" ) );
+ dss->set_Block( tssb.get() );
+ dss->set_solver_config( bsc );
+ dss->init_representative_pool( K );
+ dss->set_Block( nullptr );
 
  Reduction r;
- r.selected   = sol.selected_indices;
- r.assignment = sol.assignments;
- r.weights    = sol.weights;
+ const auto sel = dss->get_selected_scenarios();
+ r.selected.assign( sel.begin() , sel.end() );
+ const auto w = dss->get_pool_weights();
+ r.weights.assign( w.begin() , w.end() );
+ if( r.selected.empty() )
+  throw( std::runtime_error( "cssc_reduce: no representative selected" ) );
  return( r );
  }
 
@@ -369,6 +357,7 @@ static Reduction cssc_reduce( const std::string & tssb_file ,
 int main( int argc , char * argv[] )
 {
  std::string instance_file , solver_file = "BSPar_CPLEX.txt" , method = "cssc";
+ std::string red_file = "SRBSCfg-cssc.txt";
  int K = 5;
 
  for( int i = 1 ; i < argc ; ++i ) {
@@ -376,14 +365,17 @@ int main( int argc , char * argv[] )
   if(      a == "-i" && i + 1 < argc ) instance_file = argv[ ++i ];
   else if( a == "-c" && i + 1 < argc ) solver_file   = argv[ ++i ];
   else if( a == "-m" && i + 1 < argc ) method        = argv[ ++i ];
+  else if( a == "-s" && i + 1 < argc ) red_file      = argv[ ++i ];
   else if( a == "-r" && i + 1 < argc ) K             =
                                         std::atoi( argv[ ++i ] );
   }
 
  if( instance_file.empty() ) {
   std::cerr << "Usage: " << argv[ 0 ]
-            << " -i <tssb.nc4> [-m <method>] [-r <K>] [-c <solver.txt>]\n"
-            << "  method: baseline | dupacova | bestfit | firstfit | cssc\n";
+            << " -i <tssb.nc4> [-m <method>] [-r <K>] [-c <solver.txt>]"
+            << " [-s <reduction.txt>]\n"
+            << "  method: baseline | dupacova | bestfit | firstfit | cssc\n"
+            << "  -s: the BlockSolverConfig of cssc, SRBSCfg-cssc.txt\n";
   return( 1 );
   }
 
@@ -423,7 +415,8 @@ int main( int argc , char * argv[] )
 
   Reduction red;
   if( method == "cssc" )
-   red = cssc_reduce( instance_file , dss.get() , K , bsc.get() );
+   red = cssc_reduce( instance_file , dss.get() , K , red_file ,
+                      solver_file );
   else {
    int algo;
    if(      method == "baseline" ) algo = 0;
