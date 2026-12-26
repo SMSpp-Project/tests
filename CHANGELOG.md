@@ -1326,6 +1326,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `BlockCopySolver::compute()` of the suite of `UCBlock` holds the mutex
+  of the `Solver` while it runs [see `Solver::compute()`]
+
 - `TwoStageStochasticBlock/batches-scenred/batch` names each
   `BSCfg-scenred*.txt` after the `:MILPSolver` it names (`cplex`, `grb`,
   `scip`, `highs`), and its default is the one of `BSCfg-scenred.txt`:
