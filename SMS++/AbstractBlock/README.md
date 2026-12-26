@@ -198,10 +198,11 @@ its own rather than a bare set of rows, and with a minimum shipment on every
 second-stage `Variable`, a lower bound that the feasibility cut counts
 through the multipliers of the columns. One more instance has `Constraint`
 on the first-stage `Variable` alone, a ramp between consecutive ones and a
-minimum on their sum that the starting point violates: the master of the
-MILP regime reads them out of the master `Block`, and the `BundleSolver` of
-the convex one has them in its master problem, as rows in the primal form and
-as multipliers in the dual one. Last, the structured model is made the
+minimum on their sum that the starting point violates: the `BundleSolver` of
+the convex regime has them in its master problem, as rows in the primal form
+(`BSPar-BDS-Primal.txt`, and the cutting-plane method of Kelley of
+`BSPar-BDS-MILP.txt`) and as multipliers in the dual one (`BSPar-BDS.txt`).
+Last, the structured model is made the
 sub-`Block` of another `AbstractBlock`, to which a `FakeSolver` is attached:
 in the MILP regime, which grafts the master `Block` into the master of the
 Solver, the `FakeSolver` has to be told of a change of the master `Block`,

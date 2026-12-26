@@ -1205,11 +1205,12 @@ int main( void )
 
  /* ----- Constraint of the first stage ----------------------------------- #
   *
-  * The rows of add_first_stage_rows() on y: in the MILP regime the master
-  * Solver reads them out of (B), in the convex one the BundleSolver hands
-  * them to its master problem, which has them as rows in the primal form
-  * and as multipliers in the dual one. The optimum has to be the one of the
-  * monolithic model, which the rows change. */
+  * The rows of add_first_stage_rows() on y: in the convex regime the
+  * BundleSolver hands them to its master problem, which has them as rows in
+  * the primal form (BSPar-BDS-Primal.txt, and the cutting-plane method of
+  * Kelley of BSPar-BDS-MILP.txt) and as multipliers in the dual one
+  * (BSPar-BDS.txt). The optimum has to be the one of the monolithic model,
+  * which the rows change. */
 
  bool ok_lc;
  { auto mono_lc = build_monolithic( true , 2 , false , true );
