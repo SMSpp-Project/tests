@@ -78,10 +78,13 @@
 # copy that stops there passes if the interval between its bound and its value
 # contains the optimum of the reference and the values of the dynamic programs
 # on it, so that the battery ends in bounded time and checks the flows as far
-# as their MILP goes. In CI only the first unit of the first seed of each
-# family is run, and the changes after the Solver are attached (-k 112 and
-# -k 1400), whose solves take most of the time, only on the units of e9 and
-# of EDF, with fewer rounds.
+# as their MILP goes; so is F2 on the DP formulation written on the output of
+# every run of NUBForm-rules-opt.txt, whose continuous relaxation at the root
+# on the unit of e5 (495000 rows, 241000 columns) the dual simplex of the MILP
+# solver does not solve in hours. In CI only the first unit of the first seed
+# of each family is run, and the changes after the Solver are attached (-k 112
+# and -k 1400), whose solves take most of the time, only on the units of e9
+# and of EDF, with fewer rounds.
 
 # shared CLI/run helpers - - - - - - - - - - - - - - - - - - - - - - - - - -
 source "$(dirname "$0")/../../batch_common.sh"

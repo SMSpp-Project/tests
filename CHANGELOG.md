@@ -986,11 +986,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `UCBlock/NUBForm-rules-opt.txt` solves its 7th formulation, F2 on the DP
+  formulation written on the output of every run (`NUBCfg-DP-F2-RU.txt`),
+  by the Solver of `BSCfg-nuc-lim.txt`, whose `:MILPSolver` stops at 300
+  s, as the flows of `NUBForm-graph.txt` are: on the unit of e5 (495000
+  rows, 241000 columns) the dual simplex of the continuous relaxation at
+  the root stalled for hours and ended on a wrong value (GUROBI 13.0 and
+  14.0), and `batch-nuclear` now checks that the optimum of the reference
+  lies between the bound and the value the `:MILPSolver` stops with
+
 - `GeneralizedAssignmentBlock_test` makes the steps of `-K` by
   `chg_costs()` and `chg_capacity()` of the `GeneralizedAssignmentBlock`,
   and its battery changes the costs too (kind `cb` of `-K`): changed in the
   `BinaryKnapsackBlock` alone, the costs were not those that
   `RepairGeneralizedAssignmentSolver` read, so that kind `c` was left out
+
 - `HQPBlock_test` accepts against the solution of each level that an
   instance file carries one that is lexicographically better (the values
   of the levels equal up to the first one where they differ, and lower
