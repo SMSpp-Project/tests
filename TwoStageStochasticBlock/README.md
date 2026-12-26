@@ -198,15 +198,16 @@ inner-Block modules needed by the instances in `batches/` (`UCBlock`,
 - `BSPar-BDS-2S.txt` — the cross-check on the Benders form the tester
   assembles around an instance on file: a `:MILPSolver`, which reads
   the whole tree and is therefore solving the extensive form, and
-  `BendersDecompositionSolver` in its MILP regime, which is asked to
-  give the Block back at the end of each `compute()` so that the two
-  can stand on it together. `BSPar-BDS-2S-CVX.txt` is the same in the
-  convex regime, where the value functions enter the `Objective` of
-  the master and a bundle drives the loop: that is the regime for a
-  first stage that decides something, and it takes from 1.2 to 2.3
-  times less than the MILP one on the instances where the expansion
-  is built. It reads the master configuration from `BDSMCfg-INV.txt`,
-  which is `BDSMCfg.txt` with the initial value of t and the accuracy
+  `BendersDecompositionSolver` in its convex regime with the master
+  solved by the cutting-plane method of Kelley (`BDSMCfg-Kelley.txt`),
+  which is asked to give the Block back at the end of each `compute()`
+  so that the two can stand on it together. `BSPar-BDS-2S-CVX.txt` is
+  the same with a stabilized bundle driving the loop: that is the
+  setting for a first stage that decides something, and it took from
+  1.2 to 2.3 times less than the MILP regime on the instances where the
+  expansion is built. It reads the master configuration from
+  `BDSMCfg-INV.txt`, which is `BDSMCfg.txt` with the initial value of
+  t and the accuracy
   required at what the scale of those instances asks for: with the
   ones of `BDSMCfg.txt`, which are those of the small problem the
   Solver was written on, the bundle stops short of the optimum on
@@ -214,13 +215,15 @@ inner-Block modules needed by the instances in `batches/` (`UCBlock`,
   instance whose design is integer, e.g., a number of modules: the
   Benders `Solver` keeps the design integer in its master, so the
   `:MILPSolver` solves the integer problem as well, and the
-  subproblems of a round are evaluated by 4 threads
-  (`intMaxThread`). The first `Solver` of all of them is that of
+  subproblems of an iteration are evaluated in up to 32 threads by the
+  `ParallelBundleSolver` of `BDSMCfg-Kelley-par.txt`. The first
+  `Solver` of all of them is that of
   `MILPCfg-2S.txt`, and the Benders one of `BSPar-BDS-2S-CVX.txt` that
   of `BDSCfg-2S-CVX.txt`. `BSPar-BDS-2S-par.txt` puts the two of
-  `BSPar-BDS-2S.txt` beside them, the subproblems of a round being
-  evaluated by 32 threads and the one with HiGHS stopping at a relative
-  gap of 1e-5.
+  `BSPar-BDS-2S.txt` beside them, the one with GUROBI evaluating the
+  subproblems of an iteration in up to 32 threads (the master of
+  `BDSMCfg-Kelley-par.txt`) and the one with HiGHS stopping at a
+  relative gap of 1e-5.
 - `BSPar-Inv.txt` — `BlockSolverConfig` of the ad hoc form, i.e., a
   bundle over the `InvestmentBlock`; `IBOCfg.txt` is the `OBlockConfig`
   of that Block, which reformulates its bounds and gives the

@@ -2,13 +2,15 @@
 # - - - - - - - - - - - - - -  BSPar-BDS-2S-par.txt - - - - - - - - - - - - -
 #
 # The Solver of BSPar-BDS-2S-CVX.txt and of BSPar-BDS-2S.txt on the Benders
-# form of a two-stage stochastic instance, the subproblems of a round of
-# the two BendersDecompositionSolver in the MILP regime being evaluated by
-# 32 threads, and the one with HiGHS stopping at a relative gap of 1e-5:
-# these two are the Benders decomposition that SPSUnipi/RESILIENT-instances
-# runs on its cases [see batch-man0euvre]. The four describe one problem,
-# hence they have to agree on its optimal value, which is what the
-# cross-check checks [see BSPar-BDS-2S.txt].
+# form of a two-stage stochastic instance, the two BendersDecompositionSolver
+# of BSPar-BDS-2S.txt being in the convex regime: the one with GUROBI has
+# the master of BDSMCfg-Kelley-par.txt, which evaluates the subproblems of
+# an iteration in up to 32 threads, and the one with HiGHS has that of
+# BDSMCfg-Kelley-HiGHS.txt, which evaluates them one after the other, and
+# stops at a relative gap of 1e-5. These two are the Benders decomposition
+# that SPSUnipi/RESILIENT-instances runs on its cases [see batch-man0euvre].
+# The four describe one problem, hence they have to agree on its optimal
+# value, which is what the cross-check checks [see BSPar-BDS-2S.txt].
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -46,7 +48,8 @@ BendersDecompositionSolver  # name of 4th Solver
 1  # number of integer parameters
 
 # now all the integer parameters
-intMaxThread  32  # threads giving the subproblems their Solver
+intMaxThread  32  # threads of the recovery [strRecoveryBSC], which is
+                  # not set here
 
 0  # number of double parameters
 
@@ -86,7 +89,8 @@ str_Mstr_BSCfg  BDSMCfg-Kelley-par.txt  # the master, which evaluates
 1  # number of integer parameters
 
 # now all the integer parameters
-intMaxThread  32  # threads evaluating the subproblems of a round
+intMaxThread  32  # threads of the recovery [strRecoveryBSC], which is
+                  # not set here
 
 1  # number of double parameters
 

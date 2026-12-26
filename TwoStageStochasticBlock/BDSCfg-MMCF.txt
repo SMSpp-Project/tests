@@ -3,9 +3,10 @@
 #
 # The ComputeConfig of the BendersDecompositionSolver on the Benders form of
 # a TwoStageStochasticBlock over MMCFBlock (BSPar-MMCF-BDS.txt): the arcs to
-# build in a MILP master (BDSMCfg-MILP.txt), the scenarios solved as linear
-# programs (BDSSCfg.txt), the feasibility cuts from the phase one, the Farkas
-# certificate giving a wrong cut on this form.
+# build in the master, solved in the convex regime by the cutting-plane
+# method of Kelley on the integer arcs (BDSMCfg-Kelley.txt), the scenarios
+# solved as linear programs (BDSSCfg.txt), the feasibility cuts from the
+# phase one, the Farkas certificate giving a wrong cut on this form.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
