@@ -1289,6 +1289,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `TwoStageStochasticBlock/batches-scenred/batch` gives `BSCfg-scenred.txt`,
+  whose name has no solver suffix, the default solver rather than an empty
+  name, which bash refused as an array subscript
 - the comments of `BSPar-NoShift.txt` and of the README of
   `SMS++/AbstractBlock`, of `batch-mmcf` and of `BSPar-MMCF-LD.txt`,
   `BSPar-MMCF-LDLD.txt` and `BSPar-MMCF-LDrec.txt` of

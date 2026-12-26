@@ -26,12 +26,14 @@ INSTANCE_DIR="$SELF_DIR/data-scenred"
 RESULTS_DIR="$SELF_DIR/results-scenred"
 
 # --- available solver configs -----------------------------------------------
-# every BSCfg of this directory, one per :MILPSolver it names
+# every BSCfg of this directory, one per :MILPSolver it names; the one with
+# no suffix is the default solver
 declare -A SOLVER_CONFIGS=()
 for cfg_file in "$SELF_DIR"/BSCfg-scenred*.txt; do
   if [[ -f "$cfg_file" ]]; then
     solver_name=$(basename "$cfg_file" .txt | sed 's/BSCfg-scenred-\?//' \
                   | tr '[:upper:]' '[:lower:]')
+    solver_name=${solver_name:-$SOLVER}
     SOLVER_CONFIGS[$solver_name]="$cfg_file"
   fi
 done
