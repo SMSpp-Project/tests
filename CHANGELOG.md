@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `AbstractBlock_BDS_test` solves a master whose optimal face is not a
+  single point, by the two `BendersDecompositionSolver` in the MILP regime
+  of `SMS++/AbstractBlock/BSPar-BDS-Gap.txt` (the ordinary and the unified
+  cuts), and checks that the first stops at the round where the master
+  value is within `dblRelAcc` of the best upper bound, with the solution of
+  that bound in the Block, and that both give its value
+
+- `AbstractBlock_BDS_test` attaches a `BendersDecompositionSolver` with
+  its default parameters, which keeps its reformulation, to a Block held
+  locked by another owner, and checks that the Block is refused and the
+  father of the subproblems is left as it is
+
 - `BinaryKnapsackBlock_test` takes `-A f1[,f2...]`, differential
   `BlockSolverConfig` applied in turn to the attached Solver before each
   re-solve, and the battery `batch-reopt-switch` uses it to switch

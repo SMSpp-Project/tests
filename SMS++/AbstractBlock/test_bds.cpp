@@ -32,6 +32,7 @@
 /*------------------------------ INCLUDES ----------------------------------*/
 /*--------------------------------------------------------------------------*/
 
+#include <algorithm>
 #include <cmath>
 #include <iostream>
 #include <random>
@@ -482,6 +483,66 @@ static AbstractBlock * build_sparse( unsigned seed , bool scaled ,
  }
 
 /*--------------------------------------------------------------------------*/
+
+/* An instance whose master has an optimal face of more than one point: one
+ * first-stage Variable z in [ 0 , 1 ] at no cost and one subproblem, whose
+ * value is v( z ) = K max{ 1 , 1 + d ( 3 - 10 z ) , 1 + d ( 10 z - 5 ) ,
+ * 8 - 30 z , 30 z - 16 } with d tiny, i.e., the epigraph s of rows of z and
+ * s. The cuts of the two pieces of slope d are where the value of the model
+ * changes by less than dblRelAcc and by more than dblCutTol, hence the loop
+ * has the optimum K to dblRelAcc some rounds before no cut is violated, and
+ * it has to stop there: v_lb gives that value. */
+
+static const double flat_K = 1e4;
+static const double flat_d = 1e-7;
+
+static AbstractBlock * build_flat( void )
+{
+ auto root = new AbstractBlock();
+ auto z = new std::vector< ColVariable >( 1 );
+ ( * z )[ 0 ].is_unitary( true );
+ ( * z )[ 0 ].is_positive( true );
+ root->add_static_variable( * z , "z" );
+
+ auto df = new LinearFunction();
+ df->add_variable( & ( * z )[ 0 ] , 0 );
+ auto robj = new FRealObjective( root , df );
+ robj->set_sense( Objective::eMin );
+ root->set_objective( robj );
+
+ auto sub = new AbstractBlock( root );
+ auto s = new std::vector< ColVariable >( 1 );
+ ( * s )[ 0 ].is_positive( true );
+ sub->add_static_variable( * s , "s" );
+
+ // the rows s + a z >= b, one per piece of v
+ const double K = flat_K , d = flat_d;
+ const double a[] = { 0 , 10 * K * d , - 10 * K * d , 30 * K , - 30 * K };
+ const double b[] = { K , K * ( 1 + 3 * d ) , K * ( 1 - 5 * d ) , 8 * K ,
+		      - 16 * K };
+ auto rows = new std::vector< FRowConstraint >( 5 );
+ for( int i = 0 ; i < 5 ; ++i ) {
+  auto f = new LinearFunction();
+  f->add_variable( & ( * s )[ 0 ] , 1 );
+  if( a[ i ] )
+   f->add_variable( & ( * z )[ 0 ] , a[ i ] );
+  ( * rows )[ i ].set_function( f );
+  ( * rows )[ i ].set_lhs( b[ i ] );
+  ( * rows )[ i ].set_rhs( Inf< double >() );
+  }
+ sub->add_static_constraint( * rows , "pieces" );
+
+ auto sf = new LinearFunction();
+ sf->add_variable( & ( * s )[ 0 ] , 1 );
+ auto sobj = new FRealObjective( sub , sf );
+ sobj->set_sense( Objective::eMin );
+ sub->set_objective( sobj );
+ root->add_nested_Block( sub );
+
+ return( root );
+ }
+
+/*--------------------------------------------------------------------------*/
 /*------------------------------ SOLVING -----------------------------------*/
 /*--------------------------------------------------------------------------*/
 
@@ -534,13 +595,15 @@ static double solve_from_config( AbstractBlock * block ,
 // as solve_from_config(), for a BlockSolverConfig that attaches more than
 // one Solver to the Block, i.e., a battery: each of them is computed in
 // turn, in the order of the BlockSolverConfig, and its lower bound, its
-// status and its number of cuts are pushed back in lb, status and cuts
+// status and its number of cuts (and of rounds, if iters is given) are
+// pushed back in lb, status and cuts (and iters)
 
 static void solve_all_from_config( AbstractBlock * block ,
 				   const std::string & fn ,
 				   std::vector< double > & lb ,
 				   std::vector< int > & status ,
-				   std::vector< long > & cuts )
+				   std::vector< long > & cuts ,
+				   std::vector< long > * iters = nullptr )
 {
  auto cfg = Configuration::deserialize( fn );
  auto bsc = dynamic_cast< BlockSolverConfig * >( cfg );
@@ -558,6 +621,8 @@ static void solve_all_from_config( AbstractBlock * block ,
    lb.push_back( solver->get_lb() );
    auto bds = dynamic_cast< BendersDecompositionSolver * >( solver );
    cuts.push_back( bds ? bds->get_num_cuts() : 0 );
+   if( iters )
+    iters->push_back( solver->get_elapsed_iterations() );
    }
   }
  catch( ... ) { give_back(); throw; }
@@ -1382,6 +1447,89 @@ int main( void )
    delete top;
    }
 
+ /* The master of build_flat() has an optimal face of more than one point,
+  * and the cuts of the pieces of slope d change its value by less than
+  * dblRelAcc: the loop of the ordinary cuts has to stop at the round where
+  * the master value comes within dblRelAcc of the best upper bound (the
+  * third or the fourth), rather than going on until no cut is violated,
+  * which takes 6, and the z it gives back in the Block has to be one of
+  * value K. The loop of the unified cuts has an upper bound only from the
+  * rounds where their separation finds nothing, hence here it stops where
+  * no cut is violated, and only its value is checked. */
+
+ bool ok_gap = true;
+ {
+  auto root_g = build_flat();
+  std::vector< double > v_g;
+  std::vector< int > st_g;
+  std::vector< long > ct_g , it_g;
+  solve_all_from_config( root_g , "BSPar-BDS-Gap.txt" , v_g , st_g , ct_g ,
+			 & it_g );
+  for( std::size_t i = 0 ; i < v_g.size() ; ++i ) {
+   const bool ok_i = ( st_g[ i ] == Solver::kOK ) &&
+                     ( rel( flat_K , v_g[ i ] ) <= tol ) &&
+                     ( i || ( it_g[ i ] <= 4 ) );
+   ok_gap = ok_gap && ok_i;
+   std::cout << "flat master, " << ( i ? "unified" : "ordinary" )
+             << " cuts: status " << st_g[ i ] << "   lb = " << v_g[ i ]
+             << " ( " << it_g[ i ] << " rounds , " << ct_g[ i ]
+             << " cuts )   ref = " << flat_K
+             << ( ok_i ? "   -> OK" : "   -> FAIL" ) << std::endl;
+   }
+  ok_gap = ok_gap && ( v_g.size() == 2 );
+  delete root_g;
+
+  // the z the ordinary cuts leave in the Block, which is given back to it
+  auto root_z = build_flat();
+  int st_z;
+  solve_from_config( root_z , "BSPar-BDS-Gap.txt" , st_z );
+  const double z =
+   root_z->get_static_variable_v< ColVariable >( "z" )->front().get_value();
+  const double vz = flat_K * std::max( { 1.0 , 1 + flat_d * ( 3 - 10 * z ) ,
+					 1 + flat_d * ( 10 * z - 5 ) ,
+					 8 - 30 * z , 30 * z - 16 } );
+  const bool ok_z = ( rel( flat_K , vz ) <= tol );
+  ok_gap = ok_gap && ok_z;
+  std::cout << "flat master, solution: z = " << z << "   v( z ) = " << vz
+            << ( ok_z ? "   -> OK" : "   -> FAIL" ) << std::endl;
+  delete root_z;
+  }
+
+ /* The reformulation makes each subproblem the inner Block of its
+  * BendersBFunction, which changes its father: it has to be done under the
+  * lock of (B). Attached to a (B) that this thread holds on behalf of
+  * another owner, a Solver with all its parameters at their default, which
+  * keeps its reformulation and attaches no Solver to the subproblems (which
+  * would lock them), cannot lock it, and set_Block() has to refuse (B),
+  * leaving the father of the subproblems as it is and the Solver not
+  * registered. */
+
+ bool ok_lk = false;
+ {
+  auto root_l = build_structured( true , 2 );
+  const auto sub0 = root_l->get_nested_Block( 0 );
+  auto slv = Solver::new_Solver( "BendersDecompositionSolver" );
+  const int owner = 0;
+  bool refused = false , kept = false;
+  if( root_l->lock( & owner ) ) {
+   try {
+    root_l->register_Solver( slv );
+    }
+   catch( const std::runtime_error & ) { refused = true; }
+   kept = ( sub0->get_f_Block() == root_l );
+   ok_lk = refused && kept && root_l->get_registered_solvers().empty();
+   root_l->unlock( & owner );
+   }
+  if( ! refused )
+   root_l->unregister_Solver( slv );
+  std::cout << "(B) locked by another owner: the Block is "
+            << ( refused ? "refused" : "taken" ) << " , father "
+            << ( kept ? "kept" : "changed" )
+            << ( ok_lk ? "   -> OK" : "   -> FAIL" ) << std::endl;
+  delete slv;
+  delete root_l;
+  }
+
  // ----- compare ( optimality-cut cases, the supported ones ) ------------- #
  const double err = rel( ref , ben );
  const double err2 = rel( ref , ben2 );
@@ -1400,7 +1548,7 @@ int main( void )
 
  const bool ok = ok1 && ok2 && ok_ns && ok_ng && ok_is && ok_k && ok_cw &&
                 ok_rw && ok_u && ok_r && ok_t && ok_lc && ok_xm && ok_up &&
-                ok_mv;
+                ok_mv && ok_gap && ok_lk;
 
  delete root_s2;
  delete root_m2;
