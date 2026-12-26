@@ -18,9 +18,8 @@
 # and with the primal recovery of its heuristic started from the best
 # assignment and priced by the multipliers.
 # Each instance is then changed by a sequence of random steps of -K, each
-# changing the capacity of one to three agents, and solved again by all;
-# the costs are not changed, since the repair heuristic reads them from the
-# GeneralizedAssignmentBlock, which keeps those it loaded.
+# changing one to three costs or capacities of the agents, and solved again
+# by all.
 
 # run from the test directory so the tester reads its config files
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -49,7 +48,7 @@ for t in a b c d; do
   for m in 05 10 20; do
     for n in $jobs; do
       k=()
-      if [ -z "$CI" ] || [ "$m" = 05 ]; then k=( -K "$steps,1,b" ); fi
+      if [ -z "$CI" ] || [ "$m" = 05 ]; then k=( -K "$steps,1,cb" ); fi
       run_test "$exe" -S "$par" -R ,r,r,,,,,,,,,,r,r,r "${k[@]}" \
                "${data}/${t}${m}${n}.txt" \
                < /dev/null

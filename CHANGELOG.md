@@ -986,6 +986,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `GeneralizedAssignmentBlock_test` makes the steps of `-K` by
+  `chg_costs()` and `chg_capacity()` of the `GeneralizedAssignmentBlock`,
+  and its battery changes the costs too (kind `cb` of `-K`): changed in the
+  `BinaryKnapsackBlock` alone, the costs were not those that
+  `RepairGeneralizedAssignmentSolver` read, so that kind `c` was left out
 - `HQPBlock_test` accepts against the solution of each level that an
   instance file carries one that is lexicographically better (the values
   of the levels equal up to the first one where they differ, and lower

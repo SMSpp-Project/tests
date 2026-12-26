@@ -89,16 +89,14 @@ all). The instances are the OR-Library ones of types A, B, C and D, in
 `data/txt` of GeneralizedAssignmentBlock.
 
 A step of `-K` makes one to three changes, each of the cost of a job for an
-agent (`c`) or of the capacity of an agent (`b`), in the
-`BinaryKnapsackBlock` of the agent; the generator of step `s` is seeded with
-`seed + s`. After each step all the `Solver` are computed again and
-cross-checked, and for each `BranchAndXSolver` a line gives the nodes it
-evaluated and what it did of the tree it kept. The costs that
-`get_Costs()` gives are those loaded, which the
-`RepairGeneralizedAssignmentSolver` reads, so `c` is only for the `Solver`
-that read them in the sub-`Block`.
+agent (`c`) or of the capacity of an agent (`b`), by `chg_costs()` and
+`chg_capacity()` of the `GeneralizedAssignmentBlock`, which change them in
+the `BinaryKnapsackBlock` of the agent too; the generator of step `s` is
+seeded with `seed + s`. After each step all the `Solver` are computed again
+and cross-checked, and for each `BranchAndXSolver` a line gives the nodes it
+evaluated and what it did of the tree it kept.
 
 The battery `batches/batch` runs the tester on each of the 24 instances,
 on the 12 with 100 jobs when `CI` is set, each followed by 5 steps of `-K`
-changing the capacities, 2 in CI and there only on the instances of 5
-agents.
+changing the costs and the capacities, 2 in CI and there only on the
+instances of 5 agents.
