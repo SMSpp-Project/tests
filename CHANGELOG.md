@@ -1340,6 +1340,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `UCBlock/BSCfg-scenred.txt` gives the `:MILPSolver` 3600 seconds again,
+  as the same file of the other suites does: 10 seconds, the time limit
+  of a scenario of `UCScenarioGenerator` written there when the generator
+  stopped setting it in its code, also bounded the whole problem of 25
+  scenarios that `TSSB_scenred_test` solves with the file, which stopped
+  at the limit (`solver status=11`, i.e., `kStopTime`) and made
+  `UCScenarioGenerator/batches-scenred/batch` fail before the reduction;
+  a validation of the scenarios that has to be quicker is given a file
+  with a lower `dblMaxTime` by `--solver-config`
+
 - `BlockCopySolver::compute()` of the suite of `UCBlock` holds the mutex
   of the `Solver` while it runs [see `Solver::compute()`]
 
