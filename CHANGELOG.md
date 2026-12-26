@@ -974,6 +974,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `HQPBlock_test` accepts against the solution of each level that an
+  instance file carries one that is lexicographically better (the values
+  of the levels equal up to the first one where they differ, and lower
+  there) and says so, since the file comes from the solver that generated
+  it and may be suboptimal, as on the steps 96, 97 and 194 of the 30
+  robots of the radial Model Predictive Control
+
 - `UCBlock/PPHCfg-AC-24h.txt`, the time limit of the
   `PrimalProximalHeur` and of the `LagrangianDualRelaxationSolver` on the
   AC instances over 24 hours of `batch-ac`, is 1800 s rather than 300 s:

@@ -80,8 +80,11 @@
  * HQPBlock in it is solved, and the values of its levels (\f$ \| v_p \|^2 /
  * 2 + \| w_p \|^2 / 2 \f$) are compared with those at the solution of each
  * level that the file carries (group HQPReference, written by the code that
- * generated the instance) and with the reference with the regularization
- * of the file on the step and on the slacks; x is printed but not checked,
+ * generated the instance, which may be suboptimal: a solution
+ * lexicographically better than it, i.e., with the values equal up to the
+ * first level where they differ and lower there, is reported as such and
+ * accepted) and with the reference with the regularization of the file on
+ * the step and on the slacks; x is printed but not checked,
  * since with a small regularization it is fixed only to about the square
  * root of the accuracy of each solve; if the reference runs out of
  * iterations (its active-set method has no rule against cycling, which the
@@ -985,6 +988,34 @@ static RefSolution file_solution( const std::string & file ,
  }
 
 /*--------------------------------------------------------------------------*/
+// compares the levels solved by s with the solution of each level that the
+// file carries, which the code that generated it computed and which may be
+// suboptimal: as compare(), but if the first level where the values differ
+// by more than vtol (relative) has a lower value, s is lexicographically
+// better than the file, which is reported and is not an error; returns the
+// number of errors
+
+static int compare_file( const std::string & what , HQPSolver * s ,
+                         const RefSolution & fsol , double vtol )
+{
+ const std::size_t P = fsol.value.size();
+ if( std::size_t( s->get_num_solved_levels() ) == P ) {
+  std::size_t p = 0;
+  while( ( p < P ) &&
+         ( rel( s->get_level_value( p ) , fsol.value[ p ] ) <= vtol ) )
+   ++p;
+  if( ( p < P ) && ( s->get_level_value( p ) < fsol.value[ p ] ) ) {
+   std::cout << what << " [" << label( s ) << "]: the levels agree up to "
+             << p << ", where " << s->get_level_value( p ) << " < "
+             << fsol.value[ p ] << ", lexicographically better than the "
+             << "file -> OK" << std::endl;
+   return( 0 );
+   }
+  }
+ return( compare( what , s , fsol , vtol , 1e100 ) );
+ }
+
+/*--------------------------------------------------------------------------*/
 // solves with all the HQPSolver and compares; returns the number of errors
 
 static int check_file( const std::string & what ,
@@ -1007,7 +1038,7 @@ static int check_file( const std::string & what ,
    }
   // the tolerance on x is infinite: it is printed, not checked
   const double vtol = vtol_of( s , VTOL );
-  errors += compare( what + " vs file" , s , fsol , vtol , 1e100 );
+  errors += compare_file( what + " vs file" , s , fsol , vtol );
   if( ref.ok )
    errors += compare( what + " vs reference" , s , ref , vtol , 1e100 );
   }
