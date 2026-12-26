@@ -75,6 +75,7 @@ to.
 `BSPar-Stubborn.txt` compares the `PlanningSearchSolver` with the strong
 stubborn sets of `intPSSStubborn` and without, with the saturated cost
 partitionings over the abstractions of the task as the heuristic, by A*
-and by HDA* on two workers, and no inner Solver; the battery runs it on two small tasks of the IPC in
-`instances/` (p03 of elevators-opt08-strips and probLOGISTICS-11-0 of
-logistics00, translated by Fast Downward), against their optimal costs.
+and by HDA* on two workers, and no inner Solver; the battery runs it on two
+small tasks of the IPC in `instances/` (p03 of elevators-opt08-strips and
+probLOGISTICS-11-0 of logistics00, translated by Fast Downward), against
+their optimal costs.
