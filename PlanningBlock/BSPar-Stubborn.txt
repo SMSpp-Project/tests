@@ -6,8 +6,9 @@
 # without: the saturated cost partitioning over the projections of the task
 # as the heuristic (intPSSHeur 3), with the stubborn sets and without, and
 # that over the projections and the Cartesian abstractions (intPSSHeur 5)
-# by HDA* on two workers with them; none has an inner Solver. All find an
-# optimal plan, whose cost the battery gives with -r.
+# by HDA* on two workers with them, by A* with them and without, and that
+# over the projections by HDA* with them; none has an inner Solver. All
+# find an optimal plan, whose cost the battery gives with -r.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -16,14 +17,17 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one
 
-3  # number of (the names of) Solver in this BlockSolverConfig
+6  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 PlanningSearchSolver  # 1st: SCP over projections, stubborn sets
 PlanningSearchSolver  # 2nd: SCP over projections, all the successors
 PlanningSearchSolver  # 3rd: SCP over both, HDA* on two workers, stubborn
+PlanningSearchSolver  # 4th: SCP over both, stubborn sets
+PlanningSearchSolver  # 5th: SCP over both, all the successors
+PlanningSearchSolver  # 6th: SCP over projections, HDA*, stubborn
 
-3  # number of ComputeConfig in this BlockSolverConfig
+6  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
@@ -115,6 +119,124 @@ intPSSStubborn  0  # all the successors
 
 # now all the integer parameters
 intPSSHeur      5  # SCP, projections and Cartesian
+intMaxThread    2  # HDA*, two workers
+intPSSStubborn  1  # strong stubborn sets
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 4: SCP over projections and Cartesian abstractions, stubborn sets
+*PSSCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+2  # number of integer parameters
+
+# now all the integer parameters
+intPSSHeur      5  # SCP, projections and Cartesian
+intPSSStubborn  1  # strong stubborn sets
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 5: SCP over projections and Cartesian abstractions, all the successors
+*PSSCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+2  # number of integer parameters
+
+# now all the integer parameters
+intPSSHeur      5  # SCP, projections and Cartesian
+intPSSStubborn  0  # all the successors
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 6: SCP over projections, HDA* on two workers, stubborn sets
+*PSSCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+3  # number of integer parameters
+
+# now all the integer parameters
+intPSSHeur      3  # SCP, projections
 intMaxThread    2  # HDA*, two workers
 intPSSStubborn  1  # strong stubborn sets
 
