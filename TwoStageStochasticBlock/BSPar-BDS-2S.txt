@@ -8,7 +8,8 @@
 # BendersDecompositionSolver twice, which reads the structure, keeps the
 # design in the master and projects the scenarios out, with GUROBI
 # (BDSCfg-2S.txt) and with HiGHS (BDSCfg-2S-HiGHS.txt) in master and
-# subproblems.
+# subproblems, both in the convex regime with the master solved by the
+# cutting-plane method of Kelley.
 #
 # The three describe one problem, hence they have to agree on its optimal
 # value, which is what the cross-check checks. They can stand on the same

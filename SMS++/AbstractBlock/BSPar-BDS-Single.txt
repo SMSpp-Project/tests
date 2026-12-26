@@ -2,10 +2,10 @@
 # - - - - - - - - - - - - -  BSPar-BDS-Single.txt - - - - - - - - - - - - - -
 #
 # A txt description of a BlockSolverConfig for a Block having a single
-# BendersDecompositionSolver attached, in the MILP regime with SINGLE-cut:
-# the master is solved by a :MILPSolver with Benders cuts added as lazy
-# constraints, while each subproblem and the master are configured via the
-# referenced files.
+# BendersDecompositionSolver attached, in the convex regime with SINGLE-cut:
+# the master is solved by the cutting-plane method of Kelley with all the
+# value functions summed into one component (BDSMCfg-Single.txt), while
+# each subproblem and the master are configured via the referenced files.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

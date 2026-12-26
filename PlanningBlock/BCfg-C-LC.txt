@@ -1,0 +1,34 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - BCfg-C-LC.txt - - - - - - - - - - - - - - - -
+#
+# As BCfg-S-LV.txt, integer counts and the bound 40 on the optimal cost, but
+# with the structure kChoose: kGroups over the systematic groups of two
+# variables completed by the cover, a group for each variable in none [see
+# PlanningBlock::set_group_cover()], if their graphs have at most 2e5 arcs
+# (the default of choice_arcs), kStatic otherwise; the labels combined and
+# the landmark rows [see PlanningBlock::set_landmark_rows()].
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*BCfg-S-L.txt +
+
+3  # the number of slots that change
+
+structure SimpleConfiguration<std::pair<int,double>>
+5 40  # kChoose, the bound 40 on the optimal cost
+
+static_variables SimpleConfiguration<int>
+0  # the counts are integer
+
+extra SimpleConfiguration<std::map<std::string,Configuration*>>
+
+3  # the number of options
+
+groups     SimpleConfiguration<std::pair<int,int>>  2 1  # SYS2, labels
+cover      SimpleConfiguration<int>                 1    # the cover
+landmarks  SimpleConfiguration<int>                 1    # the landmark rows
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - END BCfg-C-LC.txt - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

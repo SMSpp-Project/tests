@@ -8,7 +8,11 @@
  * batches/batch and batch-mixed for the cross-check of all the mathematically
  * equivalent formulations). In the mode of the Pisinger instances, -K
  * computes the Solver again after each of a sequence of random changes of
- * the capacity, of the weights and of the profits of each instance.
+ * the capacity, of the weights and of the profits of each instance. With
+ * -A, a list of differential BlockSolverConfig is applied in turn to the
+ * Solver attached before each re-solve, which can, e.g., switch a parameter
+ * of a Solver back and forth while it keeps what it has kept of the
+ * previous solves [see apply_alternate()].
  *
  * \author Federica Di Pasquale \n
  *         Dipartimento di Informatica \n
@@ -113,6 +117,10 @@ static constexpr double rangeP = 100;  // range values of profits
 // reference value ref_opt
 bool have_ref = false;
 double ref_opt = 0;
+
+// the differential BlockSolverConfig of -A, with their files, applied in
+// turn before each re-solve [see apply_alternate()]
+std::vector< std::pair< std::string , BlockSolverConfig * > > alternates;
 
 /*--------------------------------------------------------------------------*/
 /*----------------------------- FUNCTIONS ----------------------------------*/
@@ -332,6 +340,39 @@ bool CrossCheckSolvers( void )
  }
 
 /*--------------------------------------------------------------------------*/
+// -A: read the BlockSolverConfig of the comma-separated files of list
+
+static void read_alternates( const std::string & list )
+{
+ std::istringstream in( list );
+ for( std::string fn ; std::getline( in , fn , ',' ) ; ) {
+  auto c = dynamic_cast< BlockSolverConfig * >(
+					   Configuration::deserialize( fn ) );
+  if( ! c ) {
+   cerr << "Error: " << fn << " is not a BlockSolverConfig" << endl;
+   exit( 1 );
+   }
+  alternates.emplace_back( fn , c );
+  }
+ }
+
+/*--------------------------------------------------------------------------*/
+// before the k-th re-solve, k >= 1, the ( k - 1 ) mod n -th of the n
+// BlockSolverConfig of -A is applied to the Solver attached by -S, which
+// it configures by their position: it is differential and names no Solver,
+// so that each keeps what it has kept of the previous solves (say, the tree
+// of a BranchAndXSolver with intReoptimize)
+
+static void apply_alternate( Index k )
+{
+ if( alternates.empty() || ( ! k ) )
+  return;
+ const auto & [ fn , c ] = alternates[ ( k - 1 ) % alternates.size() ];
+ c->apply( BKB );
+ LOG( "[" << fn << "] " );
+ }
+
+/*--------------------------------------------------------------------------*/
 // one step of -K: one to three changes, each of the capacity (c, by up to
 // 10%), of the weight (w) or of the profit (p) of an item (by up to 20%),
 // rounded since the data are integer and kept positive
@@ -473,6 +514,7 @@ static bool run_pisinger( const std::string & csv , const std::string & sconf )
   for( Index s = 1 ; s <= modseq_opts.steps ; ++s ) {
    std::mt19937 srg( modseq_opts.seed + s );
    cout << "step " << s << ":" << bkb_step( srg );
+   apply_alternate( s );
    AllPassed &= CrossCheckSolvers();
    print_tree_stats( BKB );
    }
@@ -487,6 +529,8 @@ static bool run_pisinger( const std::string & csv , const std::string & sconf )
 
  s_config_Block( BKB , bsc );
  delete bsc;
+ for( auto & a : alternates )
+  delete a.second;
  delete BKB;
  return( AllPassed );
  }
@@ -507,6 +551,7 @@ double nP = 0.1;            // percentage of negative profits
 double nI = 0.5;            // percentage of integer variables
 double nM = 0.2;            // max percentage of items to modify
 std::string pisinger_csv;   // if set (-C), test these Pisinger instances vs z
+std::string alternate_csv;  // the BlockSolverConfig of -A, comma-separated
 
 /*--------------------------------------------------------------------------*/
 
@@ -523,6 +568,7 @@ static bool process_specific_arg( int opt )
   case( 'i' ): Str2Sthg( optarg , nI );        return( true );
   case( 'M' ): Str2Sthg( optarg , nM );        return( true );
   case( 'C' ): pisinger_csv = optarg;          return( true );
+  case( 'A' ): alternate_csv = optarg;         return( true );
   default:                      return( process_modseq_option( opt ) );
   }
  }
@@ -548,7 +594,7 @@ int main( int argc , char **argv )
  // no BlockConfig is read here, so neither -B nor -F
  override_short_opt( 'B' );
  override_short_opt( 'F' );
- short_opts += "e:k:N:n:d:W:P:i:M:C:";
+ short_opts += "e:k:N:n:d:W:P:i:M:C:A:";
  const std::vector< option > my_opts = {
    { "seed"   , required_argument , nullptr , 'e' } ,
    { "wchg"   , required_argument , nullptr , 'k' } ,
@@ -559,7 +605,8 @@ int main( int argc , char **argv )
    { "nP"     , required_argument , nullptr , 'P' } ,
    { "nI"     , required_argument , nullptr , 'i' } ,
    { "nM"     , required_argument , nullptr , 'M' } ,
-   { "csv"    , required_argument , nullptr , 'C' } };
+   { "csv"    , required_argument , nullptr , 'C' } ,
+   { "alternate" , required_argument , nullptr , 'A' } };
  long_opts.insert( std::prev( long_opts.end() ) ,
                    my_opts.begin() , my_opts.end() );
  help += "  -e, --seed <n>                  pseudo-random generator seed\n"
@@ -580,7 +627,11 @@ int main( int argc , char **argv )
          "  -M, --nM <x>                    max fraction of items to modify "
          "[0.2]\n"
          "  -C, --csv <file>                Pisinger .csv: test its instances "
-         "against their published optimum z\n";
+         "against their published optimum z\n"
+         "  -A, --alternate <f1[,f2...]>    differential BlockSolverConfig "
+         "applied in turn,\n"
+         "                                    by position, before each "
+         "re-solve\n";
  // -K changes the instances of -C
  add_modseq_option( "                                    c capacity, "
                     "w weights, p profits\n" );
@@ -590,6 +641,8 @@ int main( int argc , char **argv )
  // the BlockSolverConfig (-S) must be provided explicitly: the test never
  // falls back to a hardcoded default Configuration
  require_solver_config();
+
+ read_alternates( alternate_csv );
 
  // Pisinger mode: instead of generating a random instance and mutating it,
  // run all the attached Solver on every instance of the given .csv, checking
@@ -1013,8 +1066,10 @@ int main( int argc , char **argv )
    }
   // finally, re-solve - - - - - - - - - - - - - - - - - - - - - - - - - - -
  
-  if( ! ( i % STEP ) )
+  if( ! ( i % STEP ) ) {
+   apply_alternate( i / STEP );
    AllPassed &= CrossCheckSolvers();
+   }
 
   }  // end( main loop ) - - - - - - - - - - - - - - - - - - - - - - - - - -
      //- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -1032,6 +1087,9 @@ int main( int argc , char **argv )
                                // clear()-ed bsc (or meta-config)
 
  delete( bsc );      // delete the BlockSolverConfig
+
+ for( auto & a : alternates )  // and those of -A
+  delete a.second;
 
  delete( BKB );      // delete the BinaryKnapsackBlock
 

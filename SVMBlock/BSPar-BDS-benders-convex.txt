@@ -4,8 +4,10 @@
 # A txt description of a BlockSolverConfig for the Benders structure of a SVM
 # training problem, i.e., the model and the regularisation term in the master
 # and the loss of each chunk in a sub-Block: the master is therefore a
-# quadratic program, solved by a :MILPSolver with the Benders cuts added to
-# it, while each chunk is a linear program in its own slacks.
+# quadratic program, solved in the convex regime by the stabilized bundle of
+# BSPar-BDS-master-convex.txt, the regularisation term being the quadratic
+# 0-th component of its master problem, while each chunk is a linear program
+# in its own slacks.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

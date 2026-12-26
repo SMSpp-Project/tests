@@ -8,8 +8,9 @@
 # the recursive LagrangianDualSolver over their units, the master being
 # solved by a BundleSolver (BDSCfg-CVX-LD.txt) and by the one that is the
 # cutting-plane method of Kelley on the integer design (BDSMCfg-Kelley.txt):
-# the convex regime of BSPar-BDS-2S-LD.txt, exact where the subproblems are
-# linear programs.
+# BSPar-BDS-2S-LD.txt with these two masters in place of the
+# ParallelBundleSolver of BDSMCfg-Kelley-par.txt and the dual of BDSSCfg-
+# LDrec-CVX.txt, exact where the subproblems are linear programs.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

@@ -956,7 +956,11 @@ using ModSeqStep = std::function< std::string( Block * block ,
  *  by @p bsc, if given, in its order), one line with its position, the
  *  nodes evaluated by its last compute() and what this did of the kept
  *  tree: the leaves, those searched again, the tests that excluded a leaf
- *  and whether it searched from the root. Nothing in a build without
+ *  and whether it searched from the root; when the scheme explorer keeps
+ *  its tree, three more lines with the rest of the repair [see
+ *  BranchAndXSolver::KeptTreeRepair]: its counters, the events by class,
+ *  the evaluations of the seeds, the nodes of the last search from the
+ *  root and the time of the repair. Nothing in a build without
  *  BranchAndXSolver. */
 
 void print_tree_stats( Block * block , BlockSolverConfig * bsc = nullptr );

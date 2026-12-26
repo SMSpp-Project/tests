@@ -4,11 +4,13 @@
 # A txt description of a BlockSolverConfig for the Benders structure of a SVM
 # training problem, i.e., the model and the regularisation term in the master
 # and the loss of each chunk in a sub-Block: the master is therefore a
-# quadratic program, solved by a :MILPSolver with the Benders cuts added to
-# it, while each chunk is a linear program in its own slacks.
+# quadratic program, solved in the convex regime by the cutting-plane method
+# of Kelley of BSPar-BDS-master-kelley-single.txt, the regularisation term
+# being the quadratic 0-th component of its master problem, while each chunk
+# is a linear program in its own slacks.
 #
-# The cuts of all the chunks are aggregated into one: the master then carries
-# a single epigraph Variable and gets one cut per round instead of one per
+# The cuts of all the chunks are aggregated into one: the master then has a
+# single component and gets one cut per iteration instead of one per
 # chunk, which is the comparison the multi-cut claim rests on.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

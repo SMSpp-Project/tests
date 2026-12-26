@@ -8,8 +8,9 @@
 # BendersDecompositionSolver in its convex regime, where the value functions
 # enter the Objective of the master as C05Function and a bundle drives the
 # stabilized cutting-plane loop. This is the regime for a first stage that
-# is continuous and decides something: BSPar-BDS-2S.txt, which uses the MILP
-# one, takes from two to six times longer on the same instances.
+# is continuous and decides something: the MILP regime took from two to six
+# times longer on the same instances, and BSPar-BDS-2S.txt runs the loop of
+# that regime by the cutting-plane method of Kelley (BDSMCfg-Kelley.txt).
 #
 # The two describe one problem, hence they have to agree on its optimal
 # value, which is what the cross-check checks. They can stand on the same

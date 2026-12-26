@@ -9,9 +9,46 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `BinaryKnapsackBlock_test` takes `-A f1[,f2...]`, differential
+  `BlockSolverConfig` applied in turn to the attached Solver before each
+  re-solve, and the battery `batch-reopt-switch` uses it to switch
+  `intReoptimize` of each `BranchAndXSolver` of `BSPar-reopt.txt` between 1
+  and 2 while it keeps its tree (`BSPar-reopt-to1.txt`,
+  `BSPar-reopt-to2.txt`, `BX-reopt1Cfg.txt`, `BX-reopt2Cfg.txt`); the
+  array `bkb_extra` of a battery passes further options to `bkb_run`
+
+- `TwoStageStochasticBlock/BDSMCfg-Kelley-par-HiGHS.txt`, the
+  `ParallelBundleSolver` of `BDSMCfg-Kelley-par.txt` with its master
+  problem solved by HiGHS, whose `ComputeConfig` the two share
+  (`KelleyCfg-par.txt`): the `BendersDecompositionSolver` with HiGHS of
+  `BSPar-BDS-2S-par.txt` evaluates the subproblems of an iteration in up
+  to 32 threads as the one with GUROBI does, instead of one after the
+  other
+
+- `-k 512` of `MILPSolver_ObjectiveWeight_test`, with which each leaf of
+  the weighted tree has, as its father, a `Block` of its own out of the
+  tree, as the subproblem of a `BendersBFunction` has the latter; the
+  settings of `batch-weight` with all the changes have it too
+
+- `print_tree_stats()` of `common_utils` prints, for a `BranchAndXSolver`
+  whose scheme explorer keeps its tree, the rest of what the repair did
+  (`BranchAndXSolver::KeptTreeRepair`): its counters, the events by class,
+  the evaluations of the seeds, the nodes of the last search from the root
+  and the time of the repair
+
 - `AbstractBlock_BDS_test` checks that the master of the MILP regime,
   dismantled when the `BendersDecompositionSolver` is detached, leaves (B)
   under the father to which someone else has moved it meanwhile
+
+- `PlanningBlock/BCfg-S-V.txt`, the state equation with a bound on the
+  optimal cost and the visit rows, one more heuristic of `BSPar-PSS.txt`
+  in `batches/batch`; `BCfg-S-LV.txt`, the integer state equation with the
+  labels combined and the visit rows, and `BCfg-C-LC.txt`, `kChoose` with
+  integer counts over the systematic groups completed by the cover and
+  with the landmark rows, both run by `BSPar.txt` with the two `Solver`
+  declared relaxations against the optimal cost, on the gripper, the line
+  and three tasks of the IPC in the test directory of the module
+  (childsnack pfile01, logistics98 prob32, trucks p01)
 
 - the suite `PlanningBlock` runs the `PlanningSearchSolver` of
   `BSPar-Stubborn.txt`, with the strong stubborn sets and without, on two
@@ -1296,6 +1333,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `BlockCopySolver::compute()` of the suite of `UCBlock` holds the mutex
+  of the `Solver` while it runs [see `Solver::compute()`]
+
+- the batteries of `InvestmentBlock` that run `IB_test` (`batch-man0euvre`,
+  `batch-pypsa` and `batch-stochastic` in `batches/`, and
+  `batches-design/batch`) run it in a temporary directory of their own,
+  removed at the end, with the configurations of the suite given by `-c`:
+  before, the `investment_candidates.txt` that `IFCfg.txt` names was
+  written in the suite and appended to by all of them at once under
+  `ctest -j`; if a battery fails, the file is printed. The helpers
+  `enter_work_dir` and `abs_path` of `batch_common.sh` do it
 - `TwoStageStochasticBlock/batches-scenred/batch` names each
   `BSCfg-scenred*.txt` after the `:MILPSolver` it names (`cplex`, `grb`,
   `scip`, `highs`), and its default is the one of `BSCfg-scenred.txt`:
@@ -1570,6 +1618,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   item, when that is larger than the one its `-E` declares, since no
   relative tolerance bounds it when the optimum is (close to) 0, as with
   `-d 0.01` and no item that fits the capacity
+
+- the `batches-scenred` batteries of `CapacitatedFacilityLocationBlock` and
+  `UCBlock` fail, printing the end of what the tester wrote, when a run
+  gives no value: they passed with a table of `NA` also when
+  `TSSB_scenred_test` died, as it did on every instance of
+  `CapacitatedFacilityLocationBlock` while
+  `TwoStageStochasticBlock::deserialize()` threw on the weights of the
+  scenarios
 
 ## [0.9.0] - 2026-11-16
 

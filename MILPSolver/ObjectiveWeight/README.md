@@ -38,13 +38,16 @@ leaf) while the `Solver` are attached, which they have to handle [see
 `Solver::handles_weight_change()`], 256 the changes of the coefficients of
 a round issued in a channel of each root, so that the `Solver` attached to
 it take them as one `GroupModification`; with 16 the first leaf has a convex
-`QuadFunction`, with 32 all the `Objective` are linear. With `-v` the changes
-are printed. A change of the weights is also checked to be refused, with
-nothing changed, while a `Solver` that cannot handle it is attached to an
-ancestor.
+`QuadFunction`, with 32 all the `Objective` are linear; with 512 each leaf of
+the weighted tree has, as its father, a `Block` of its own out of the tree,
+the son of the father of the leaf, as the subproblem of a `BendersBFunction`
+has the latter, so that its weights are those along the sub-`Block`. With
+`-v` the changes are printed. A change of the weights is also checked to be
+refused, with nothing changed, while a `Solver` that cannot handle it is
+attached to an ancestor.
 
 [batches/batch-weight](batches/batch-weight) runs it on 27 trees of
-different sizes and seeds in each of five settings: the `Objective` partly
+different sizes and seeds in each of seven settings: the `Objective` partly
 quadratic with every change (`-k 207`), in a channel too (`-k 463`), and
 with the `QuadFunction` (`-k 223`), with the `Solver` of `BSPar.txt`
 (`GRBMILPSolver`, `CPXMILPSolver`, `SCIPMILPSolver`, `MOSEKMILPSolver`,
@@ -52,4 +55,6 @@ with the `QuadFunction` (`-k 223`), with the `Solver` of `BSPar.txt`
 (`-k 491`), with those of `BSPar-LP.txt`, which adds `HiGHSMILPSolver`:
 the active set QP solver of HiGHS (up to 1.15.1 at least)
 calls unbounded some of these convex QPs, whose variables are all bounded.
+The last two settings are `-k 207` and `-k 235` with the leaves under a
+`Block` of their own (`-k 719`, `-k 747`).
 A `Solver` that the build has not is left out.

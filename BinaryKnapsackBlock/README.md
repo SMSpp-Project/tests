@@ -77,6 +77,16 @@ The batteries are in [batches](batches), one per family of instances:
   of the data re-solved by the `CoreDPBinaryKnapsackSolver` from scratch and
   warm started [BSPar-grid.txt](BSPar-grid.txt);
 
+- [batch-reopt-switch](batches/batch-reopt-switch), the cross-check of
+  [BSPar-reopt.txt](BSPar-reopt.txt) on instances whose capacity, profits
+  and weights change, with `-A` applying in turn
+  [BSPar-reopt-to1.txt](BSPar-reopt-to1.txt) and
+  [BSPar-reopt-to2.txt](BSPar-reopt-to2.txt) before each re-solve, so that
+  every `BranchAndXSolver` keeps its tree while its `intReoptimize` goes
+  from 1 to 2 and back (`-A` takes a list of differential
+  `BlockSolverConfig` that name no `:Solver` and configure by position
+  those attached by `-S`);
+
 - [batch-pisinger](batches/batch-pisinger), the curated Pisinger classes, each
   a single `.csv` carrying the published optimum, where the cross-check is
   therefore also against a reference, and then on the steps of `-K` (2 in

@@ -33,8 +33,9 @@
 # Benders form the :MILPSolver is cross-checked with
 # BendersDecompositionSolver whose subproblems are solved by the
 # recursive Lagrangian dual and a feasible solution is recovered at the
-# design of its master, with a MILP master (BSPar-BDS-2S-LD.txt) and with
-# a bundle master and the one of the cutting-plane method of Kelley
+# design of its master, all in the convex regime, with the master of the
+# cutting-plane method of Kelley in up to 32 threads (BSPar-BDS-2S-LD.txt)
+# and with a bundle master and the sequential one of Kelley
 # (BSPar-BDS-2S-CVX-LD.txt), whose intervals, as that of the
 # PrimalProximalHeur, must contain the optimum [-E].
 #
@@ -145,8 +146,9 @@ for what in ../../UCBlock/data/nc4/pypsa-data/tssb-thermal/smspp_*.nc4; do
     # are solved by the recursive Lagrangian dual: BDS gives the bound of the
     # dual below and, recovering a feasible solution at the design of its
     # master (strRecoveryBSC of BDSCfg-LD.txt), its value above, an interval
-    # that has to contain the optimum [-E], with a MILP master and with a
-    # bundle master, whose design is the best point of the bundle; the 3rd
+    # that has to contain the optimum [-E], with the master of the
+    # cutting-plane method of Kelley in up to 32 threads and with a bundle
+    # master, whose design is the best point of the bundle; the 3rd
     # Solver of BSPar-BDS-2S-CVX-LD.txt is the 2nd with its master solved by
     # the cutting-plane method of Kelley
     run_test "$exe" "$what" -b -S BSPar-BDS-2S-LD.txt -B InnerBCfg.txt \
