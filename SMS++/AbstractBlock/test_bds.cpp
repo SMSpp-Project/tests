@@ -599,19 +599,19 @@ int main( void )
  std::cout << "Benders(convex) status = " << st << "   lb = " << ben
            << std::endl;
 
- // ----- Benders, MILP regime ( multi-cut ), configured from file --------- #
+ // ----- Benders, Kelley master ( multi-cut ), from file ------------------ #
  auto root2 = build_structured();
  int st2;
  const double ben2 = solve_from_config( root2 , "BSPar-BDS-MILP.txt" , st2 );
- std::cout << "Benders(MILP,multi) status = " << st2 << "   lb = " << ben2
+ std::cout << "Benders(Kelley,multi) status = " << st2 << "   lb = " << ben2
            << std::endl;
 
- // ----- Benders, MILP regime ( single-cut ), configured from file -------- #
+ // ----- Benders, Kelley master ( single-cut ), from file ----------------- #
  auto root3 = build_structured();
  int st3;
  const double ben3 = solve_from_config( root3 , "BSPar-BDS-Single.txt" ,
 					st3 );
- std::cout << "Benders(MILP,single) status = " << st3 << "   lb = " << ben3
+ std::cout << "Benders(Kelley,single) status = " << st3 << "   lb = " << ben3
            << std::endl;
 
  // ----- multi-subproblem ( 2 scenarios ): >1 BendersBFunction ------------ #
@@ -631,10 +631,10 @@ int main( void )
  const double ben_s2 = solve_from_config( root_s2 ,
 					  "BSPar-BDS-Single.txt" , dummy );
  std::cout << "2-scenario: ref = " << ref2 << "   convex = " << ben_c2
-           << "   MILP-multi = " << ben_m2 << "   MILP-single = " << ben_s2
+           << "   Kelley-multi = " << ben_m2 << "   Kelley-single = " << ben_s2
            << std::endl;
 
- /* ----- how many cuts each variant of the MILP regime takes -------------- #
+ /* ----- how many cuts each variant of the Kelley master takes ------------ #
   *
   * The three of them describe the same problem and have to end at the same
   * value: what changes is how many cuts are needed to get there, which is the
@@ -662,7 +662,7 @@ int main( void )
    const double v_t = solve_from_config( root_t , "BSPar-BDS-Par.txt" ,
 					 st_t , & it_t , & ct_t );
    ok_t = ( v_t == v_m ) && ( it_t == it_m ) && ( ct_t == ct_m );
-   std::cout << "4-scenario MILP master, 4 threads: " << v_t << " ( " << it_t
+   std::cout << "4-scenario Kelley master, 4 threads: " << v_t << " ( " << it_t
              << " rounds , " << ct_t << " cuts )"
              << ( ok_t ? "   -> OK" : "   -> FAIL" ) << std::endl;
    delete root_t;
@@ -686,7 +686,7 @@ int main( void )
              << ( ok_v ? "   -> OK" : "   -> FAIL" ) << std::endl;
    }
 
- // ----- feasibility cuts: no-slack instance, MILP regime ----------------- #
+ // ----- feasibility cuts: no-slack instance, Kelley master --------------- #
  // without the slack the subproblem is infeasible for small y, so the solver
  // must generate Benders feasibility cuts out of the Farkas certificate of the
  // subproblem: whether there is one depends on how the subproblem Solver is
@@ -751,8 +751,8 @@ int main( void )
  // the root with an Objective of weight 3, as when the Block of the
  // BendersDecompositionSolver is a sub-Block: the master is the problem
  // times the weight and the value functions are in the scale of the
- // problem, hence the bound is the one of the problem, with the MILP master
- // and with its trust region, whose serious steps compare values of the
+ // problem, hence the bound is the one of the problem, with the master of
+ // Kelley and with its trust region, whose serious steps compare values of the
  // problem
  bool ok_rw = true;
  for( const char * cfg : { "BSPar-BDS-MILP.txt" , "BSPar-BDS-TR.txt" } ) {
@@ -799,7 +799,7 @@ int main( void )
   ok_ns = ( rel( ref_ns , ben_ns ) <= tol ) &&
           ( rel( ref_ns , ben_nn ) <= tol ) &&
           ( rel( ref_ns , ben_p1 ) <= tol );
-  std::cout << "Benders(MILP,feas-cuts,no-slack) = " << ben_ns
+  std::cout << "Benders(Kelley,feas-cuts,no-slack) = " << ben_ns
             << " ( " << ct_ns << " cuts )   normalized = " << ben_nn
             << " ( " << ct_nn << " cuts )   phase one = " << ben_p1
             << " ( " << ct_p1 << " cuts )   ref = " << ref_ns
@@ -982,7 +982,7 @@ int main( void )
   delete mono4;
   }
  catch( const std::exception & e ) {
-  std::cout << "Benders(MILP,feas-cuts,no-slack): skipped, the subproblem "
+  std::cout << "Benders(Kelley,feas-cuts,no-slack): skipped, the subproblem "
                "Solver gives no certificate - " << e.what() << std::endl;
   }
 
@@ -1237,7 +1237,7 @@ int main( void )
    std::cout << "first-stage rows: ref = " << ref_lc << " ( " << ref2
              << " without )   convex-primal = " << v_p << " ( " << it_p
              << " iterations )   convex-dual = " << v_d << " ( " << it_d
-             << " iterations )   MILP-multi = " << v_m
+             << " iterations )   Kelley-multi = " << v_m
              << ( ok_lc ? "   -> OK" : "   -> FAIL" ) << std::endl;
 
    delete root_d;
@@ -1262,12 +1262,12 @@ int main( void )
     const double v_xm = solve_from_config( root_xm , "BSPar-BDS-MILP.txt" ,
 					   st_xm , nullptr , & ct_xm );
     ok_xm = rel( ref_xm , v_xm ) <= tol;
-    std::cout << "Benders(MILP,feas-cuts,min-shipment) = " << v_xm
+    std::cout << "Benders(Kelley,feas-cuts,min-shipment) = " << v_xm
               << " ( " << ct_xm << " cuts )   ref = " << ref_xm
               << ( ok_xm ? "   -> OK" : "   -> FAIL" ) << std::endl;
     }
    catch( const std::exception & e ) {
-    std::cout << "Benders(MILP,feas-cuts,min-shipment) threw: " << e.what()
+    std::cout << "Benders(Kelley,feas-cuts,min-shipment) threw: " << e.what()
               << "   -> FAIL" << std::endl;
     }
    delete root_xm;
@@ -1389,8 +1389,8 @@ int main( void )
  const bool ok1 = ( err <= tol ) && ( err2 <= tol ) && ( err3 <= tol );
  std::cout << "1-scenario: monolithic = " << ref
            << "   convex = " << ben << " (err " << err << ")"
-           << "   MILP-multi = " << ben2 << " (err " << err2 << ")"
-           << "   MILP-single = " << ben3 << " (err " << err3 << ")"
+           << "   Kelley-multi = " << ben2 << " (err " << err2 << ")"
+           << "   Kelley-single = " << ben3 << " (err " << err3 << ")"
            << ( ok1 ? "   -> OK" : "   -> FAIL" ) << std::endl;
 
  const bool ok2 = ( rel( ref2 , ben_c2 ) <= tol )
