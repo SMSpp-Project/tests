@@ -279,14 +279,15 @@ inner-Block modules needed by the instances in `batches/` (`UCBlock`,
   components; `batch-pypsa-modular` runs it on the modular family with a
   continuous design.
 - `BDSCfg-IP.txt` — the ComputeConfig of the `BendersDecompositionSolver` of
-  `BSPar-BDS-2S-IP.txt` (MILP master, one cut per scenario, 4 threads), and
+  `BSPar-BDS-2S-IP.txt` (convex regime, the master of
+  `BDSMCfg-Kelley-par.txt`, one cut per scenario), and
   `BDSCfg-LD.txt` the same with the subproblems solved by the recursive
   `LagrangianDualSolver` (`BDSSCfg-LDrec.txt`) and a feasible solution
   recovered at the design of the master (`strRecoveryBSC`, each subproblem a
   MILP of `BSCfg1-IP.txt`), which `BSPar-BDS-2S-LD.txt` puts beside the
-  `:MILPSolver` on the Benders form; `BDSCfg-CVX-LD.txt` is the latter in
-  the convex regime (the master of `BDSMCfg-INV.txt`, the subproblems
-  solved by the dual of `BDSSCfg-LDrec-CVX.txt`, and the feasible
+  `:MILPSolver` on the Benders form; `BDSCfg-CVX-LD.txt` is the latter
+  with the master of `BDSMCfg-INV.txt`, the subproblems solved by the
+  dual of `BDSSCfg-LDrec-CVX.txt` (and the feasible
   solution recovered at the best point of the bundle), which
   `BSPar-BDS-2S-CVX-LD.txt` puts beside it in the same way, together with
   the same with the master of the cutting-plane method of Kelley

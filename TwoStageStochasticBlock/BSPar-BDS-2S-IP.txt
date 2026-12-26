@@ -18,7 +18,8 @@
 # It is BSPar-BDS-2S.txt for an instance whose design is integer, e.g., a
 # number of modules: the Benders Solver keeps the design integer in its
 # master, hence the :MILPSolver solves the integer problem too, and the
-# subproblems of a round are evaluated by 4 threads.
+# subproblems of an iteration are evaluated in up to 32 threads by the
+# ParallelBundleSolver of its master [see BDSCfg-IP.txt].
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

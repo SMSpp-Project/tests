@@ -3,8 +3,9 @@
 #
 # The ComputeConfig of the BendersDecompositionSolver whose master is solved
 # by a BundleSolver (the convex regime, BDSMCfg-INV.txt) and whose
-# subproblems are solved by the recursive LagrangianDualSolver: that of
-# BDSCfg-LD.txt, the regime and the Solver of the master apart.
+# subproblems are solved by the recursive LagrangianDualSolver of BDSSCfg-
+# LDrec-CVX.txt: that of BDSCfg-LD.txt, whose regime is the convex one as
+# well, the Solver of the master and the configuration of the dual apart.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
