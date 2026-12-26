@@ -17,6 +17,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `BSPar-reopt-to2.txt`, `BX-reopt1Cfg.txt`, `BX-reopt2Cfg.txt`); the
   array `bkb_extra` of a battery passes further options to `bkb_run`
 
+- `TwoStageStochasticBlock/BDSMCfg-Kelley-par-HiGHS.txt`, the
+  `ParallelBundleSolver` of `BDSMCfg-Kelley-par.txt` with its master
+  problem solved by HiGHS, whose `ComputeConfig` the two share
+  (`KelleyCfg-par.txt`): the `BendersDecompositionSolver` with HiGHS of
+  `BSPar-BDS-2S-par.txt` evaluates the subproblems of an iteration in up
+  to 32 threads as the one with GUROBI does, instead of one after the
+  other
+
 - `-k 512` of `MILPSolver_ObjectiveWeight_test`, with which each leaf of
   the weighted tree has, as its father, a `Block` of its own out of the
   tree, as the subproblem of a `BendersBFunction` has the latter; the

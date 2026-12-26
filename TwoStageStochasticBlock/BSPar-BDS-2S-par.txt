@@ -6,8 +6,8 @@
 # of BSPar-BDS-2S.txt being in the convex regime: the one with GUROBI has
 # the master of BDSMCfg-Kelley-par.txt, which evaluates the subproblems of
 # an iteration in up to 32 threads, and the one with HiGHS has that of
-# BDSMCfg-Kelley-HiGHS.txt, which evaluates them one after the other, and
-# stops at a relative gap of 1e-5. These two are the Benders decomposition
+# BDSMCfg-Kelley-par-HiGHS.txt, which does the same with HiGHS, and stops
+# at a relative gap of 1e-5. These two are the Benders decomposition
 # that SPSUnipi/RESILIENT-instances runs on its cases [see batch-man0euvre].
 # The four describe one problem, hence they have to agree on its optimal
 # value, which is what the cross-check checks [see BSPar-BDS-2S.txt].
@@ -97,10 +97,12 @@ intMaxThread  32  # threads of the recovery [strRecoveryBSC], which is
 # now all the double parameters
 dblRelAcc   1e-5  # relative gap at which the loop stops
 
-0  # number of string parameters
+1  # number of string parameters
 
 # now all the string parameters
-# [none]
+str_Mstr_BSCfg  BDSMCfg-Kelley-par-HiGHS.txt  # the master, which
+                                              # evaluates the subproblems
+                                              # in 32 threads
 
 0  # number of vector-of-int parameters
 

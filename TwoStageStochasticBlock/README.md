@@ -220,10 +220,10 @@ inner-Block modules needed by the instances in `batches/` (`UCBlock`,
   `Solver` of all of them is that of
   `MILPCfg-2S.txt`, and the Benders one of `BSPar-BDS-2S-CVX.txt` that
   of `BDSCfg-2S-CVX.txt`. `BSPar-BDS-2S-par.txt` puts the two of
-  `BSPar-BDS-2S.txt` beside them, the one with GUROBI evaluating the
-  subproblems of an iteration in up to 32 threads (the master of
-  `BDSMCfg-Kelley-par.txt`) and the one with HiGHS stopping at a
-  relative gap of 1e-5.
+  `BSPar-BDS-2S.txt` beside them, both evaluating the subproblems of an
+  iteration in up to 32 threads (the master of `BDSMCfg-Kelley-par.txt`,
+  and that of `BDSMCfg-Kelley-par-HiGHS.txt` with HiGHS) and the one with
+  HiGHS stopping at a relative gap of 1e-5.
 - `BSPar-Inv.txt` — `BlockSolverConfig` of the ad hoc form, i.e., a
   bundle over the `InvestmentBlock`; `IBOCfg.txt` is the `OBlockConfig`
   of that Block, which reformulates its bounds and gives the
