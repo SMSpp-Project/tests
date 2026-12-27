@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `BinaryKnapsackBlock/BSPar-reopt.txt` has two `SCIPMILPSolver` more,
+  which keeps the search of SCIP from a solve to the next
+  (`intReoptimize` 1, the default) and which solves from scratch
+  (`MILPCfg-reopt0.txt`); `batch-reopt-switch` swaps their
+  `intReoptimize` between 0 and 1 (`MILPCfg-reopt1.txt`), the battery
+  `batch-reopt-restrict` changes only the sense, the profits and the
+  fixings of the items, which never enlarge the feasible region, and
+  `BinaryKnapsackBlock_test` leaves out of each `BlockSolverConfig` of
+  `-A`, which now names the `:Solver` of `-S`, those that the build lacks,
+  as it does for `-S` (`drop_missing_Solvers()`)
+
 - `TUDPS_test` takes the bit 32768 of `-k`: the Solver after the 1st are
   given, at each solve, the value of the 1st as the upper end of an
   estimate of the optimal value, and 10% of it (at least 1) less at

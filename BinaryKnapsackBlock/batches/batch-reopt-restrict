@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+#
+# usage: batch-reopt-restrict < exe file > < par file > < solver > < log file >
+#        < exe file > = path of the executable,
+#        default BinaryKnapsackBlock_test
+#        < par file > = BlockSolverConfig file, default BSPar-reopt.txt
+#        < solver > = unused
+#        < log file > = name of log file, default no log
+#
+# The cross-check of BSPar-reopt.txt on pure-binary instances whose changes
+# never enlarge the feasible region: the sense, the profits and the fixings
+# of items, which the SCIPMILPSolver that keeps the search of SCIP takes
+# with no new problem, the fixings piling up from a re-solve to the next.
+
+# run from the test directory so BinaryKnapsackBlock_test reads its config
+# files
+here="$(cd "$(dirname "$0")" && pwd)"
+cd "$here/.." || exit 1
+
+# shared CLI/run helpers - - - - - - - - - - - - - - - - - - - - - - - - - -
+source "$here/../../batch_common.sh"
+source "$here/bkb_battery.sh"
+
+DEFAULT_EXE=./BinaryKnapsackBlock_test
+DEFAULT_PAR=BSPar-reopt.txt
+# every Solver of BSPar-reopt.txt is exact, and is held to the dblRelAcc of
+# its ComputeConfig
+EPS="${EPS:-}"
+parse_batch_args "$@"
+
+# fixed harness parameters - - - - - - - - - - - - - - - - - - - - - - - - -
+seed=264
+wchg=21
+n_repeat=10
+nI=1
+nW=0
+
+# sweep- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+sweep N "100 300" delta "0.1 0.5" nP "0 0.2" nM "0.05 0.2" -- bkb_run
+
+# the end - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
