@@ -2,9 +2,10 @@
 # - - - - - - - - - - - - - - -  BSPar-BDS-TR.txt - - - - - - - - - - - - - -
 #
 # A txt description of a BlockSolverConfig for a Block having a single
-# BendersDecompositionSolver attached, in the MILP regime stabilized by the
-# trust region: BSPar-BDS-MILP.txt with dblTRRadius 1, the box of radius 1
-# around the incumbent that serious steps move.
+# BendersDecompositionSolver attached, in the convex regime stabilized by
+# the trust region: BSPar-BDS-MILP.txt with the master of BDSMCfg-TR.txt,
+# that of Kelley within the box of radius 1 around the stability center that
+# serious steps move.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

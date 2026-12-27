@@ -40,9 +40,10 @@ BNDSLVSDR = ../../BundleSolver
 include $(BNDSLVSDR)/makefile-s
 
 # LagrangianDualSolver, the inner Solver of MMFLDBSCfg.txt and
-# MMFLDBSCfg-cap.txt
+# MMFLDBSCfg-cap.txt, whose LagBFunction -k reads
 LgDSLVSDR = ../../LagrangianDualSolver
 include $(LgDSLVSDR)/makefile
+LgDSLVINC += -DHAVE_LagrangianDualSolver
 
 # MCFClass, needed by MCFClassSolver
 MCFC_NO_PATHS = 0

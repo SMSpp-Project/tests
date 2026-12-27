@@ -139,6 +139,18 @@ for group in static updates sized sparse all-easy; do
                                 done
                             done
                         done
+                        # The level master with an easy component that
+                        # is not scaled (no size Variable and no copy), so
+                        # that lambda is fixed to 1 and the master is a
+                        # proximal one, which has to stop by its own test:
+                        # with -P 1 an answer kLowPrecision is a KO, and so
+                        # is an optimal one whose bounds leave out the LP.
+                        for mask in 0 32; do
+                            run_test "$LagBFunction_test" -e "$seed" \
+                                -k "$mask" -N "$size" -f "$nf" -t "$nt" \
+                                -d 3 -n "$(( mask ? rounds : 0 ))" -m 5 \
+                                -q 0.75 -S NDOPar-Lvl-NoCopy.txt -z 0 -P 1
+                        done
                         ;;
                     sparse)
                         # Bit 9 selects partial coupling to the outer

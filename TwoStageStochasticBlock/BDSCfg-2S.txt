@@ -2,7 +2,10 @@
 # - - - - - - - - - - - - - - - BDSCfg-2S.txt - - - - - - - - - - - - - - - -
 #
 # The ComputeConfig of the BendersDecompositionSolver of BSPar-BDS-2S.txt:
-# a MILP master, and the Block given back as it was at the end of each
+# the convex regime, the master being solved by the cutting-plane method of
+# Kelley (BDSMCfg-Kelley.txt), which keeps the integer design integer, the
+# subproblems as linear programs by Gurobi (BDSSCfg.txt), and the Block
+# given back as it was at the end of each
 # compute(), so that the other Solver of the cross-check find the problem
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

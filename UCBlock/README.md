@@ -200,6 +200,24 @@ indicators of `TUBCfg-3bin-STI.txt` and `TUBCfg-T-STI.txt`), of
 the nuclear units are compared with each other and with the dynamic
 programs, also after the bit 512 of `-k` has changed the costs of the tiers.
 
+## The conversion and battery units
+
+`TUDPS_test -U <class>[,<k>]` reads the `k`-th `UnitBlock` of that class of
+a `UCBlock` instance out of its group, alone, so that the dynamic programs of
+any unit are compared with the `:MILPSolver` as those of the thermal units
+are. [`batches-tub/batch-conversion`](batches-tub/batch-conversion) runs so
+the `ConversionUnitBlock` of the instances of `batches/batch-conversion`
+with the Solver of `BSCfg-cu.txt`, i.e., `ConversionUnitExtDPSolver` with
+the options of `CUEDPCfg.txt` and of its overrides and
+`ConversionUnitDPSolver` on the whole graph with a pool (`CUDPCfg.txt`) and
+with every search by the bounds (`CUDPCfg-<search>.txt`);
+[`batches-tub/batch-battery`](batches-tub/batch-battery) runs the
+`BatteryUnitBlock` of the instances with batteries with `BSCfg-bu.txt`. The
+rounds of `-k` change what a `LagBFunction` changes, the prices of the
+powers and of the reserves in the `Objective`, and the fixings, the costs
+and the size of the unit; the dynamic programs that close their gap must
+agree with each other within `-A`.
+
 ## The scenarios of a unit commitment, and their reduction
 
 `UCScenarioGenerator` reads a unit commitment instance and writes a set of
@@ -242,9 +260,9 @@ and writes what each run gives into a CSV. It is run with the generator and
 that tester, and every directory it reads defaults to a path relative to
 itself, so it runs from any working directory and against any build tree; the
 same paths can be given as flags (`--generator --solve --instances --n --k
---seeds --methods --solver --variation --uncertainty --instance-dir
---scenario-dir --config-dir --output`) or in the environment (`GEN`, `SOLVE`,
-`IDIR`, `SDIR`, `CFGDIR`).
+--seeds --methods --solver --reduction --variation --uncertainty
+--instance-dir --scenario-dir --config-dir --output`) or in the environment
+(`GEN`, `SOLVE`, `IDIR`, `SDIR`, `CFGDIR`, `REDCFG`).
 
 
 ## The benchmark of the machine-learning driven bundle

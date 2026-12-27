@@ -4,7 +4,9 @@
 # The ComputeConfig of the recursive LagrangianDualSolver of a
 # TwoStageStochasticBlock: the linking constraints of the scenarios and those
 # of the units within them are relaxed at once, the components being the
-# units of all the scenarios
+# units of all the scenarios; the duals of the easy units, which a
+# BendersBFunction reads, are written by the BundleSolver as
+# GetInnerVarSolConfig.txt asks (int_InnerS_WVarSCfg)
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -13,24 +15,29 @@
 
 1  # f_diff == 1 ==> only the entries listed below are changed
 
-5  # number of integer parameters
+6  # number of integer parameters
 
 # now all the integer parameters
-int_LDSlv_iBCopy  0 # 1 if sub-Block must be R3B-copied
-intRecursive      1 # decompose the descendants too, not the children alone
-intDoEasy         1 # the units that are linear programs are easy in the
-                    # master problem, weighted by the probability of their
-                    # scenario: with them hard the dual of
-                    # TSSB_EC_CO_Test_TUB.nc4 does not reach the accuracy in
-                    # 30 minutes, with them easy it ends in 74 iterations
-intLogVerb        0 # log verbosity of main Bundle algorithm
-intTrgtMng       31 # bit-wise targets and accuracies management:
-                    # bit 0: lower/upper target to each convex/concave
-                    #        component
-                    # bit 1: upper/lower target to each convex/concave
-                    #        component
-                    # bit 2-3: accuracy (2 = upper - lower, 3 = EpsU)
-                    # bit 4: Lipschitz constant in the upper model
+int_LDSlv_iBCopy     0 # 1 if sub-Block must be R3B-copied
+intRecursive         1 # decompose the descendants too, not the children
+                       # alone
+intDoEasy            7 # the units that are linear programs are easy in
+                       # the master problem, weighted by the probability
+                       # of their scenario: with them hard the dual of
+                       # TSSB_EC_CO_Test_TUB.nc4 does not reach the
+                       # accuracy in 30 minutes, with them easy it ends in
+                       # 74 iterations; the duals of their rows and columns
+                       # are kept
+int_InnerS_WVarSCfg  0 # position in vstr_LDSl_Cfg of the Configuration
+                       # with which the duals of the easy units are written
+intLogVerb           0 # log verbosity of main Bundle algorithm
+intTrgtMng          31 # bit-wise targets and accuracies management:
+                       # bit 0: lower/upper target to each convex/concave
+                       #        component
+                       # bit 1: upper/lower target to each convex/concave
+                       #        component
+                       # bit 2-3: accuracy (2 = upper - lower, 3 = EpsU)
+                       # bit 4: Lipschitz constant in the upper model
 
 6  # number of double parameters
 
@@ -60,10 +67,14 @@ str_LagBF_BSCfg  InnerBSCfg.txt # BlockSolverConfig for the LagBFunctions
 # now all the vector-of-double parameters
 # [none]
 
-0  # number of vector-of-string parameters
+1  # number of vector-of-string parameters
 
 # now all the vector-of-string parameters
-# [none]
+# the "cache" of Configuration of the LagrangianDualSolver: the 1st one is
+# given to get_var_solution() of the inner Solver (int_InnerS_WVarSCfg)
+vstr_LDSl_Cfg
+1  # number of elements
+GetInnerVarSolConfig.txt
 
 # pointer to the "extra" Configuration
 *  # [none]

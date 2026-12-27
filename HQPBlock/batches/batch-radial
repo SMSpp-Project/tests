@@ -16,8 +16,9 @@
 # (radial8_N010_s040 and s041), which have it, so that HQPStageSolver (the 15th
 # HQPSolver of BSPar.txt, the 18th with DAQP on levels 0 and 2, the 20th with
 # the residuals updated, the 21st with the warm start shifted, the 22nd with
-# each solve from scratch and the 23rd with the warm start repaired) solves
-# these and is left out of the others. Out of CI, the step radial8_N010_s086 is
+# each solve from scratch, the 23rd with the warm start repaired and the 27th
+# with the recursion split by the subsystems) solves these and is left out of
+# the others. Out of CI, the step radial8_N010_s086 is
 # also reached by Modification of the HQPBlock of the same step (-P with the
 # file itself), where each level starts from its own working set: the 15th and
 # the 21st must take fewer iterations than the 22nd (-I), which they do not if

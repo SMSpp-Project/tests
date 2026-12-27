@@ -1,0 +1,61 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - CUEDPCfg.txt  - - - - - - - - - - - - - - - -
+#
+# The ComputeConfig of the ConversionUnitExtDPSolver of BSCfg-cu.txt and of
+# CUBSCfg-EDP.txt: the inner ThermalUnitExtDPSolver bounds its states by the
+# cost-to-go per label (intWCtg 2) from the first instant and by the bound
+# of the completion, its domination trims the domains, a finite cutoff
+# bounds the states, which no schedule reaches, and it keeps the 3 best
+# schedules of a run; a polytope may have up to 100000 vertices. CUEDPCfg-
+# vanilla.txt and CUEDPCfg-eps.txt take it.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+ComputeConfig # exact type of the ComputeConfig object
+
+1  # f_diff == 0 ==> all non-provided parameters are set to the default value
+   # f_diff == 1 ==> all non-provided parameters are not changed
+
+7  # number of integer parameters
+
+# now all the integer parameters
+intWCtg              2 # the cost-to-go per label too
+intWCtgMinStates     0 # with any number of on-states
+intCBMinStates       0 # the bound of the completion from the 1st
+intTrimDomination 1 # the domination trims the domains
+intUseCutOff         1 # dblUpCutOff bounds the states
+intMaxSol            3 # the schedules of a run
+intMaxVertices  100000 # the vertices of a polytope
+
+1  # number of double parameters
+
+# now all the double parameters
+dblUpCutOff      1e+15 # the cutoff, above any schedule
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - END CUEDPCfg.txt  - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

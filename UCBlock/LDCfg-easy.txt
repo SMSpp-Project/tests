@@ -47,9 +47,10 @@ dbltInit  1e-3 # initial value for t
 
 # now all the vector-of-string parameters
 # the components that the inner BundleSolver never treats as "easy": the
-# ThermalUnitBlock, which have binary variables and their own Solver, and
-# the BatteryUnitBlock, which may have binary variables too
-vstrNoEasy 2 ThermalUnitBlock BatteryUnitBlock
+# ThermalUnitBlock, which have their own Solver; a BatteryUnitBlock is easy
+# when it has no binary variable, since the BundleSolver never takes as easy
+# a component with integer ones, and then the master gets its LP whole
+vstrNoEasy 1 ThermalUnitBlock
 
 # pointer to the "extra" Configuration
 *  # [none]

@@ -2,7 +2,8 @@
 # - - - - - - - - - - - - - -  BSPar-BDS-Norm.txt - - - - - - - - - - - - - -
 #
 # A txt description of a BlockSolverConfig for a Block having a single
-# BendersDecompositionSolver attached, in the MILP regime with the
+# BendersDecompositionSolver attached, in the convex regime with the master
+# of BDSMCfg-Norm.txt (that of Kelley with its rows scaled) and the
 # feasibility cuts normalized: the Farkas certificate they are made of is a
 # ray, hence its scale is an accident of the subproblem Solver, and dividing
 # it by a norm of its own coefficients puts all of them on the same footing.

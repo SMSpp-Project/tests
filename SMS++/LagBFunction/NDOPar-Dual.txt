@@ -68,14 +68,13 @@ intDoEasy        7  # easy components, all their dual values
 # 2nd ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # trust region, all the dual values of the easy components
 
-*BSCfg.txt +
+*BSCfg-TR.txt +
 
 1  # f_diff == 1 ==> only the entries listed below are changed
 
-2  # number of integer parameters
+1  # number of integer parameters
 
 # now all the integer parameters
-intMPStbl        4  # trust region
 intDoEasy        7  # easy components, all their dual values
 
 0  # number of double parameters

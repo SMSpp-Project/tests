@@ -40,7 +40,8 @@
  * - a small Model Predictive Control with its stage structure [see
  *   HQPBlock::StageData]: two robots, four stages, the dynamics, the limits
  *   and the smoothness of the inputs, a row between the robots and their
- *   goals.
+ *   goals; the same with the row on one robot only, and with the row at
+ *   the last stage.
  *
  * With -Q quad or -Q conic, a hierarchy whose hard rows are quadratic or
  * conic [see HQPBlock::HardRows], active at the solution of each level,
@@ -79,8 +80,11 @@
  * HQPBlock in it is solved, and the values of its levels (\f$ \| v_p \|^2 /
  * 2 + \| w_p \|^2 / 2 \f$) are compared with those at the solution of each
  * level that the file carries (group HQPReference, written by the code that
- * generated the instance) and with the reference with the regularization
- * of the file on the step and on the slacks; x is printed but not checked,
+ * generated the instance, which may be suboptimal: a solution
+ * lexicographically better than it, i.e., with the values equal up to the
+ * first level where they differ and lower there, is reported as such and
+ * accepted) and with the reference with the regularization of the file on
+ * the step and on the slacks; x is printed but not checked,
  * since with a small regularization it is fixed only to about the square
  * root of the accuracy of each solve; if the reference runs out of
  * iterations (its active-set method has no rule against cycling, which the
@@ -493,12 +497,17 @@ static Instance weighted_instance( void )
 // smoothness |u_k - u_{k-1}| <= 0.3 (rows of stage k on u_{k-1}), 3 the
 // first coordinate of robot 0 at least 0.5 above that of robot 1 at stage
 // 2 (a row on s_2 only, of stage 1), 4 the goals at every stage, beyond
-// what the limits allow at the first stages
+// what the limits allow at the first stages. With couple 0 the row of
+// level 3 is on robot 0 alone, its first coordinate at least 0.5 at stage
+// 2, so that no row couples the robots; with couple 2 it is at stage N (a
+// row of stage N - 1), so that one does at the last stage
 
-static Instance stage_instance( void )
+static Instance stage_instance( int couple = 1 )
 {
  Instance in;
- in.name = "stages";
+ in.name = couple == 1 ? "stages" :
+	   couple ? "stages, robots coupled at the last stage" :
+	   "stages, robots not coupled";
  const int R = 2 , N = 4 , nu = 2 , ns = 2;
  in.n = R * N * ( nu + ns );
  in.eps = 1e-3;
@@ -548,8 +557,10 @@ static Instance stage_instance( void )
       }
      }
     }
- C3( 0 , scol( 1 , 2 , 0 ) ) = 1;
- C3( 0 , scol( 0 , 2 , 0 ) ) = -1;
+ const int kc = couple == 2 ? N : 2;
+ if( couple )
+  C3( 0 , scol( 1 , kc , 0 ) ) = 1;
+ C3( 0 , scol( 0 , kc , 0 ) ) = -1;
  Vec d2 = Vec::Constant( 2 * m , 0.3 );
  add_level( in , A0 , b0 , Mat( 0 , in.n ) , Vec( 0 ) );
  add_level( in , Mat( 0 , in.n ) , Vec( 0 ) , C1 , Vec::Ones( 2 * m ) );
@@ -871,6 +882,8 @@ static int generated( void )
  cases.push_back( dependent_instance() );
  cases.push_back( weighted_instance() );
  cases.push_back( stage_instance() );
+ cases.push_back( stage_instance( 0 ) );
+ cases.push_back( stage_instance( 2 ) );
 
  // the hard rows, which an HQPDistBlock does not split
  std::vector< Instance > central = cases;
@@ -975,6 +988,34 @@ static RefSolution file_solution( const std::string & file ,
  }
 
 /*--------------------------------------------------------------------------*/
+// compares the levels solved by s with the solution of each level that the
+// file carries, which the code that generated it computed and which may be
+// suboptimal: as compare(), but if the first level where the values differ
+// by more than vtol (relative) has a lower value, s is lexicographically
+// better than the file, which is reported and is not an error; returns the
+// number of errors
+
+static int compare_file( const std::string & what , HQPSolver * s ,
+                         const RefSolution & fsol , double vtol )
+{
+ const std::size_t P = fsol.value.size();
+ if( std::size_t( s->get_num_solved_levels() ) == P ) {
+  std::size_t p = 0;
+  while( ( p < P ) &&
+         ( rel( s->get_level_value( p ) , fsol.value[ p ] ) <= vtol ) )
+   ++p;
+  if( ( p < P ) && ( s->get_level_value( p ) < fsol.value[ p ] ) ) {
+   std::cout << what << " [" << label( s ) << "]: the levels agree up to "
+             << p << ", where " << s->get_level_value( p ) << " < "
+             << fsol.value[ p ] << ", lexicographically better than the "
+             << "file -> OK" << std::endl;
+   return( 0 );
+   }
+  }
+ return( compare( what , s , fsol , vtol , 1e100 ) );
+ }
+
+/*--------------------------------------------------------------------------*/
 // solves with all the HQPSolver and compares; returns the number of errors
 
 static int check_file( const std::string & what ,
@@ -997,7 +1038,7 @@ static int check_file( const std::string & what ,
    }
   // the tolerance on x is infinite: it is printed, not checked
   const double vtol = vtol_of( s , VTOL );
-  errors += compare( what + " vs file" , s , fsol , vtol , 1e100 );
+  errors += compare_file( what + " vs file" , s , fsol , vtol );
   if( ref.ok )
    errors += compare( what + " vs reference" , s , ref , vtol , 1e100 );
   }

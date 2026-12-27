@@ -118,7 +118,14 @@ the `test` directory of the module itself.
   the `Solver` attached to the root and to a Block of the middle level, at
   first and after rounds of random changes of the `Objective`.
 
-- [`BundleSolver/ML`](BundleSolver/ML), the benchmark of the machine-learning
+- [`BundleSolver`](BundleSolver), the testers of `BundleSolver` whose
+  master problem is solved by `BDMinQuadSolver`, which is not one of its
+  dependencies: the components computed at the stability centre at the
+  beginning of `compute()` (bit 2 of `intFrcLstSS`), also with the lower
+  bound kept through a change known in an interval, and at the returned
+  point after a `kCutOff` (bit 0).
+
+- [`ml_bench.cpp`](ml_bench.cpp), the benchmark of the machine-learning
   driven `BundleSolver` against the plain one, over a split of the instances
   of `MMCFBlock` and of `UCBlock`: it is here, and not in the `test` of its
   module, because those two Block are not among the dependencies of
@@ -190,7 +197,8 @@ the `test` directory of the module itself.
   against PyPSA and on small instances with known optima, and the units that
   convert energy among carriers, `ConversionUnitBlock`, in
   `batch-conversion`, against PyPSA and against the known optima of
-  multi-energy instances, and single scenarios of the EDF case Man0euVRE
+  multi-energy instances, with the unit solved also by its dynamic
+  programs, and single scenarios of the EDF case Man0euVRE
   with the expansion in the `UCBlock`, in `batch-man0euvre`, against PyPSA),
   as well as for
   quite a lot of the mechanics of the SMS++ core library. The same suite runs
@@ -441,6 +449,14 @@ it: a relaxation declared by `-R` the one on its side whatever its status,
 any other `Solver` at least one of the two when it returns `kOK`. An
 interval such as `[ -inf , inf ]`, which no comparison can contradict, then
 makes the verdict `KO`.
+
+A field `r=k` of `-R` declares a relaxation that has to give the same bound
+as the `k`-th `Solver` (1-based, in the order in which the `Solver` are
+registered to the `Block`, as every position of `-R`), e.g., a Lagrangian
+dual on copies of the sub-`Block` and the same dual on the sub-`Block`: when
+both return `kOK`, the bounds on the side they bound the problem on must
+agree within the larger of their tolerances, and the verdict is `KO`
+otherwise.
 
 In case you use CMake, you can see all the (bash) batch tests available by
 running:

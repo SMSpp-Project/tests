@@ -483,9 +483,10 @@ int main( int argc , char ** argv )
 
  /* The regularisation term makes the master strongly convex, which is what
   * the bundle carries as the quadratic 0-th component of its sum-function
-  * [see MasterProblemBlock::set_zeroth_quadratic()]: with the cutting plane
-  * of the MILP master the term is there but nobody knows it is, with the
-  * bundle it is what the stabilization is made of. */
+  * [see MasterProblemBlock::set_zeroth_quadratic()]: the cutting-plane
+  * method of Kelley of the runs above carries it too, but with no
+  * stabilization, while with the bundle it is what the stabilization is
+  * made of. */
 
  /* A bundle that does not carry it throws instead, in which case the case is
   * skipped rather than failed, exactly as the LIBSVM one above. */

@@ -6,7 +6,9 @@
 # the deterministic equivalent as an integer problem, which gives the
 # optimum, and the BendersDecompositionSolver whose subproblems are solved by
 # the recursive LagrangianDualSolver over their units (BDSCfg-LD.txt), which
-# is exact where the subproblems are linear programs, in the MILP regime.
+# is exact where the subproblems are linear programs, its master being
+# solved in the convex regime by the cutting-plane method of Kelley run by
+# a ParallelBundleSolver (BDSMCfg-Kelley-par.txt).
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

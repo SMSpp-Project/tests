@@ -3,11 +3,12 @@
 #
 # A txt description of a BlockSolverConfig registering two Solver on the same
 # Block, which is what a cross-check is: a BendersDecompositionSolver in the
-# MILP regime, giving the Block back as it was at the end of each compute(),
-# and a :MILPSolver reading the whole tree, i.e., the extensive form of the
-# same problem. The two describe one problem, hence they must agree, and the
-# second one is right only because the first gives back the complicating
-# Variable it takes out of the Constraint of the subproblems.
+# convex regime, the master solved by the cutting-plane method of Kelley
+# (BDSMCfg-Kelley.txt), giving the Block back as it was at the end of each
+# compute(), and a :MILPSolver reading the whole tree, i.e., the extensive
+# form of the same problem. The two describe one problem, hence they must
+# agree, and the second one is right only because the first gives back the
+# complicating Variable it takes out of the Constraint of the subproblems.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

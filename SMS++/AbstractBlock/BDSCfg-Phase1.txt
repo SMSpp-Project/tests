@@ -2,8 +2,9 @@
 # - - - - - - - - - - - - - - BDSCfg-Phase1.txt - - - - - - - - - - - - - - -
 #
 # The ComputeConfig of the BendersDecompositionSolver of BSPar-BDS-Phase1.txt
-# and BSPar-BDS-Phase1-DAQP.txt: the MILP regime, with an infeasible
-# subproblem cut away by the cut of a phase one.
+# and BSPar-BDS-Phase1-DAQP.txt: the convex regime, the master solved by
+# the cutting-plane method of Kelley (BDSMCfg-Kelley.txt), with an
+# infeasible subproblem cut away by the cut of a phase one.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

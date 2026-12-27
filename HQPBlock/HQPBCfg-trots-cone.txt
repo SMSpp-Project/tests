@@ -10,7 +10,6 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-
 *HQPBCfg-trots-lazy.txt +
 
 1  # the number of slots that change

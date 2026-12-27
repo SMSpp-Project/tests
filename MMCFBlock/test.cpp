@@ -4,14 +4,17 @@
 /** @file
  * Main for testing LagrangianDualSolver with MMCFBlock
  *
- * An MMCFBlock instance is loaded from a text file, two different Solver are
- * registered to the MMCFBlock, the second of which is assumed to be a
+ * An MMCFBlock instance is loaded from a text file, n different Solver are
+ * registered to the MMCFBlock, the last of which is assumed to be a
  * LagrangianDualSolver, the MMCFBlock is solved by the Solver and the
- * results are compared.
+ * results are compared, every Solver after the first with the first.
  *
- * The tester has some parts for the future extension when the MMCFBlock is
- * repeatedly randomly modified and re-solved several times, but this is not
- * done yet.
+ * With -K k[,seed[,kind]] the MMCFBlock is then changed k times, each step
+ * changing the demand of a commodity (d), and after each step it is solved
+ * again by every Solver and the results are compared [see ModSeqOptions in
+ * common_utils.h]; at the end, the entries of the global pools of the
+ * LagBFunction of each LagrangianDualSolver that followed the new deficits
+ * and those that were deleted are printed.
  *
  * \author Francesca Demelas \n
  *         Laboratoire d'Informatique de Paris Nord \n
@@ -83,6 +86,10 @@ import smspp.mmcfblock;
 #else
 #include "CDASolver.h"
 
+#include "FRealObjective.h"
+
+#include "LagBFunction.h"
+
 #include "LagrangianDualSolver.h"
 
 #include "MMCFBlock.h"
@@ -134,24 +141,22 @@ int wprnt = 0;
 
 /*--------------------------------------------------------------------------*/
 
-static void PrintSol( CDASolver * slvr , bool first ,
+static void PrintSol( CDASolver * slvr , std::size_t k ,
 		      double time ,  double objFunc )
 {
  if( ! wprnt )
   return;
 
+ const bool first = ( k == 0 );
  std::string name( filename );
  name = name.substr( name.find_last_of( "/" ) + 1 , name.length() );
  name = name.substr( 0 , name.find( "." ) );
- if( first )
-  name.append( "_1" );
- else
-  name.append( "_2" );
+ name.append( "_" + std::to_string( k + 1 ) );
 
  // start: reduced costs extraction
 
  if( wprnt & 1 ) {
-  // for the second Solver only, read a Configuration for
+  // for every Solver after the first, read a Configuration for
   // get_dual_solution( ) from file
   Configuration * cfg = nullptr;
   if( ! first )
@@ -248,7 +253,7 @@ static bool SolveBoth( void )
    if( hs[ k ] )
     rd[ k ] = read_bounds( Slvr , k );
 
-   PrintSol( Slvr , k == 0 , times[ k ] ,
+   PrintSol( Slvr , k , times[ k ] ,
              hs[ k ] ? rd[ k ].claimed() : -INF );
 
    if( hs[ k ] )
@@ -279,6 +284,54 @@ static bool SolveBoth( void )
  }
 
 /*--------------------------------------------------------------------------*/
+// one step of -K: the demand of a commodity, drawn by the generator of the
+// step, multiplied by a factor in [0.8, 1], the deficits of its MCFBlock
+// following [see MMCFBlock::chg_demands()]
+
+static std::string mmcf_step( std::mt19937 & srg )
+{
+ if( ! modseq_allows( 'd' ) )
+  return( " nothing" );
+
+ std::uniform_int_distribution< Index > comm( 0 , TestBlock->get_NComm() - 1 );
+ std::uniform_real_distribution<> alpha( 0.8 , 1 );
+ const Index k = comm( srg );
+ const double d = alpha( srg ) * TestBlock->get_demand( k );
+ TestBlock->chg_demands( Block::MF_dbl_sp( std::vector< double >( 1 , d ) ) ,
+			 Range( k , k + 1 ) , eModBlck , eModBlck );
+ std::ostringstream what;
+ what << " d" << k << "=" << d;
+ return( what.str() );
+ }
+
+/*--------------------------------------------------------------------------*/
+// the entries of the global pools of the LagBFunction of each
+// LagrangianDualSolver of the TestBlock that followed the new deficits and
+// those that were deleted, summed over the LagBFunction; only printed
+
+static void print_pool_counts( void )
+{
+ Index h = 0;
+ for( auto s : TestBlock->get_registered_solvers() ) {
+  ++h;
+  auto lds = dynamic_cast< LagrangianDualSolver * >( s );
+  if( ( ! lds ) || ( ! lds->get_inner_Solver() ) ||
+      ( ! lds->get_inner_Solver()->get_Block() ) )
+   continue;
+  unsigned long moved = 0;
+  unsigned long purged = 0;
+  for( auto sb : lds->get_inner_Solver()->get_Block()->get_nested_Blocks() )
+   if( auto o = dynamic_cast< FRealObjective * >( sb->get_objective() ) )
+    if( auto lbf = dynamic_cast< LagBFunction * >( o->get_function() ) ) {
+     moved += lbf->get_pool_moved();
+     purged += lbf->get_pool_purged();
+     }
+  cout << "Solver " << h << ": global pools, " << moved << " entries moved"
+       << " to the new sides, " << purged << " deleted" << endl;
+  }
+ }
+
+/*--------------------------------------------------------------------------*/
 
 // test-specific command-line knobs, set by process_specific_arg(); the
 // standard parameters (instance positional, -B BlockConfig, -S
@@ -299,7 +352,7 @@ static bool process_specific_arg( int opt )
   case( 't' ): filetype = optarg[ 0 ];        return( true );
   case( 'w' ): Str2Sthg( optarg , wprnt );    return( true );
   case( 'e' ): Str2Sthg( optarg , n_epochs ); return( true );
-  default:                                    return( false );
+  default:     return( process_modseq_option( opt ) );
   }
  }
 
@@ -337,6 +390,9 @@ int main( int argc , char **argv )
          "(training rounds);\n"
          "                                  overrides the inner Solver's "
          "intNTrainRounds [1]\n";
+
+ // -K changes the demands
+ add_modseq_option( "                                    d demands\n" );
 
  process_args( argc , argv , process_specific_arg );
 
@@ -430,6 +486,18 @@ int main( int argc , char **argv )
   CLOG1( n_rounds > 1 , "[round " << r << "] " );
   AllPassed &= SolveBoth();
   }
+
+ // the steps of -K, each followed by the same rounds and comparisons
+ for( Index s = 1 ; s <= modseq_opts.steps ; ++s ) {
+  std::mt19937 srg( modseq_opts.seed + s );
+  cout << "step " << s << ":" << mmcf_step( srg ) << " ";
+  for( int r = 0 ; r < n_rounds ; ++r ) {
+   CLOG1( n_rounds > 1 , "[round " << r << "] " );
+   AllPassed &= SolveBoth();
+   }
+  }
+ if( modseq_opts.steps )
+  print_pool_counts();
 
  if( AllPassed )
   cout << GREEN( All tests passed!! ) << endl;

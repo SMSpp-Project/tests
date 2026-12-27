@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+#
+# usage: batch-reopt-switch < exe file > < par file > < solver > < log file >
+#        < exe file > = path of the executable,
+#        default BinaryKnapsackBlock_test
+#        < par file > = BlockSolverConfig file, default BSPar-reopt.txt
+#        < solver > = unused
+#        < log file > = name of log file, default no log
+#
+# The cross-check of BSPar-reopt.txt (the exact reference and each
+# BranchAndXSolver keeping its tree) on pure-binary instances whose
+# capacity, profits and weights change, with intReoptimize of every
+# BranchAndXSolver switched to 1 before every other re-solve and back to 2
+# before the others (-A, BSPar-reopt-to1.txt and BSPar-reopt-to2.txt): a
+# tree kept under 1 and bounded again under 2 must not shift a certificate
+# of a bound that its node has under older data.
+
+# run from the test directory so BinaryKnapsackBlock_test reads its config
+# files
+here="$(cd "$(dirname "$0")" && pwd)"
+cd "$here/.." || exit 1
+
+# shared CLI/run helpers - - - - - - - - - - - - - - - - - - - - - - - - - -
+source "$here/../../batch_common.sh"
+source "$here/bkb_battery.sh"
+
+DEFAULT_EXE=./BinaryKnapsackBlock_test
+DEFAULT_PAR=BSPar-reopt.txt
+# every Solver of BSPar-reopt.txt is exact, and is held to the dblRelAcc of
+# its ComputeConfig
+EPS="${EPS:-}"
+parse_batch_args "$@"
+
+# fixed harness parameters - - - - - - - - - - - - - - - - - - - - - - - - -
+seed=264
+wchg=14
+n_repeat=10
+nI=1
+nW=0
+bkb_extra=( -A BSPar-reopt-to1.txt,BSPar-reopt-to2.txt )
+
+# sweep- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+sweep N "30 100" delta "0.1 0.6" nP "0 0.2" nM "0.2 0.5" -- bkb_run
+
+# the end - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

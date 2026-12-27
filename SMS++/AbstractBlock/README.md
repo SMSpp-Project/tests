@@ -86,10 +86,13 @@ through a change of the costs of a sub-Block, moved by the least that the
 [BSPar-NoShift.txt](BSPar-NoShift.txt), whose `BundleSolver` drops it instead.
 In the extended output (`-v`, or `verbose=1`) the value of the
 `LagrangianDualSolver` is followed by `#` and the iterations of its call,
-which say what the re-optimization is worth. The two `LagrangianDualSolver`
-are not in the same BlockSolverConfig since they cannot share the sub-Block,
-each writing its Lagrangian costs in their `Objective`. ctest runs the `LDS`
-regime and, as `batch-box-NOSHIFT`, the `NOSHIFT` one.
+which say what the re-optimization is worth. Each regime has its own
+BlockSolverConfig, so that ctest runs the `LDS` one and, as
+`batch-box-NOSHIFT`, the `NOSHIFT` one as two batteries; the two
+`LagrangianDualSolver` could also be in the same BlockSolverConfig, since
+two of them that do not copy the sub-Block hold them in turn (the second
+waits until the first gives them back, or throws if waiting could
+deadlock).
 
 
 ## The copy of the abstract representation
@@ -195,20 +198,31 @@ its own rather than a bare set of rows, and with a minimum shipment on every
 second-stage `Variable`, a lower bound that the feasibility cut counts
 through the multipliers of the columns. One more instance has `Constraint`
 on the first-stage `Variable` alone, a ramp between consecutive ones and a
-minimum on their sum that the starting point violates: the master of the
-MILP regime reads them out of the master `Block`, and the `BundleSolver` of
-the convex one has them in its master problem, as rows in the primal form and
-as multipliers in the dual one.
+minimum on their sum that the starting point violates: the `BundleSolver` of
+the convex regime has them in its master problem, as rows in the primal form
+(`BSPar-BDS-Primal.txt`, and the cutting-plane method of Kelley of
+`BSPar-BDS-MILP.txt`) and as multipliers in the dual one (`BSPar-BDS.txt`).
+Last, the structured model is made the
+sub-`Block` of another `AbstractBlock`, to which a `FakeSolver` is attached:
+in the MILP regime, which grafts the master `Block` into the master of the
+Solver, the `FakeSolver` has to be told of a change of the master `Block`,
+but not of the cuts, both while the Solver is attached and after it has
+gone.
 
 The configurations are the `BSPar-BDS*.txt` files, one per way of writing a
 cut (`BSPar-BDS.txt` the convex regime, whose master is a `BundleSolver`,
 `BSPar-BDS-Primal.txt` the same with the primal master problem in the
-`BundleSolver`, `BSPar-BDS-MILP.txt` the MILP regime, whose master is a
-`:MILPSolver`, and the others each a variant of the latter named after what
-it changes); the master is configured by `BDSMCfg.txt` in the convex regime
-(the `BundleSolver` by `BDSMCCfg.txt`, and `MPBCfg.txt` for the master
-problem of the bundle), by `BDSMCfg-Primal.txt` with the primal master
-problem and by `BDSMCfg-MILP.txt` in the MILP one, and the subproblems by
+`BundleSolver`, `BSPar-BDS-MILP.txt` the same with the cutting-plane method
+of Kelley as the master, and the others each a variant of the latter named
+after what it changes, all in the convex regime but `BSPar-BDS-Static.txt`,
+`BSPar-BDS-StaticSL.txt`, `BSPar-BDS-Unified.txt`, `BSPar-BDS-Deepest.txt`
+and a row each of `BSPar-BDS-NoGood.txt` and `BSPar-BDS-IntSub.txt`, which
+are in the MILP one); the master is configured by `BDSMCfg.txt` with the
+bundle (the `BundleSolver` by `BDSMCCfg.txt`, and `MPBCfg.txt` for the
+master problem of the bundle), by `BDSMCfg-Primal.txt` with the primal
+master problem, by `BDSMCfg-Kelley.txt` and its variants
+(`BDSMCfg-{Par,Single,TR,Norm,Pareto}.txt`) with the cutting-plane method of
+Kelley and by `BDSMCfg-MILP.txt` in the MILP regime, and the subproblems by
 `BDSSCfg.txt`, which also gives the reference optimum of the monolithic
 model. The tester takes no argument:
 

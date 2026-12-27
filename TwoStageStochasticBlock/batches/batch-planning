@@ -17,10 +17,11 @@
 # Lagrangian dual is again a lower bound. Last, the same design with the
 # state equation of each scenario as the second stage (-x), whose operators
 # are continuous and whose design Variable binary (PBCfg-relax.txt, through
-# InnerBCfg.txt), is solved on its Benders form (-b) by the MILP, by
-# BendersDecompositionSolver with a MILP master and by the one in the convex
-# regime, the scenarios being linear programs (BSPar-MMCF-BDS.txt, not
-# specific to network design either): all give the optimum.
+# InnerBCfg.txt), is solved on its Benders form (-b) by the MILP and by
+# BendersDecompositionSolver twice, both in the convex regime with the master
+# of the cutting-plane method of Kelley, the scenarios being linear programs
+# (BSPar-MMCF-BDS.txt, not specific to network design either): all give the
+# optimum.
 
 source "$( dirname "$0" )/../../batch_common.sh"   # verbose_opt
 

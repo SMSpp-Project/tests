@@ -2,13 +2,14 @@
 # - - - - - - - - - - - -  BSPar-BDS-Phase1Norm.txt - - - - - - - - - - - - -
 #
 # A txt description of a BlockSolverConfig for a Block having a single
-# BendersDecompositionSolver attached, in the MILP regime, with an infeasible
-# subproblem cut away by the cut of a phase one, i.e., of the problem that
-# minimizes the total violation of the coupling Constraint, the slacks of
-# each row costing the inverse of its norm: the multipliers are bounded by
-# those costs, which is the normalization that decides which of the many cuts
-# the infeasibility offers is taken, and with these costs it does not depend
-# on how the rows are scaled.
+# BendersDecompositionSolver attached, in the convex regime with the master
+# of the cutting-plane method of Kelley (BDSMCfg-Kelley.txt), with an
+# infeasible subproblem cut away by the cut of a phase one, i.e., of the
+# problem that minimizes the total violation of the coupling Constraint, the
+# slacks of each row costing the inverse of its norm: the multipliers are
+# bounded by those costs, which is the normalization that decides which of
+# the many cuts the infeasibility offers is taken, and with these costs it
+# does not depend on how the rows are scaled.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

@@ -49,11 +49,18 @@ LD_INNER[smspp_3n_3c_2gext_1lext_1mlext.nc]=1
 # in the build
 ld_bcfg="${IB_LD_BCFG-InnerBCfg-LD.txt}"
 
+# IB_test runs in a directory of its own, where the InvestmentFunction
+# writes the file that IFCfg.txt names [see enter_work_dir]
+[[ "$exe" == */* ]] && exe="$( abs_path "$exe" )"
+enter_work_dir investment_candidates.txt
+cfg=( -c "${start}/" )
+
 # run all the instances - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 ran=0
 
-for what in ../../InvestmentBlock/data/nc4/pypsa-data/smspp_*.nc; do
+for what in "${start}"/../../InvestmentBlock/data/nc4/pypsa-data/smspp_*.nc
+do
 
     # skip if pattern did not match any file
     if [ ! -f "$what" ]; then
@@ -75,11 +82,12 @@ for what in ../../InvestmentBlock/data/nc4/pypsa-data/smspp_*.nc; do
     # formulations of the network on an instance with one; the BlockConfig
     # given alone otherwise
     if [ -n "${ld_bcfg}" ] && [ -n "${LD_INNER[$base]}" ]; then
-      run_test "$exe" -F InnerBForm-LD.txt -S "$spar" -o "$ref" "$what"
+      run_test "$exe" "${cfg[@]}" -F InnerBForm-LD.txt -S "$spar" -o "$ref" \
+               "$what"
     elif [ "$bpar" = InnerBCfg.txt ] && [[ "$base" != *_1n_* ]]; then
-      run_test "$exe" -F "$forms" -S "$spar" -o "$ref" "$what"
+      run_test "$exe" "${cfg[@]}" -F "$forms" -S "$spar" -o "$ref" "$what"
     else
-      run_test "$exe" -B "$bpar" -S "$spar" -o "$ref" "$what"
+      run_test "$exe" "${cfg[@]}" -B "$bpar" -S "$spar" -o "$ref" "$what"
     fi
 
 done

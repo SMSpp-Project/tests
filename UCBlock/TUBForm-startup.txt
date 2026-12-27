@@ -5,7 +5,9 @@
 # batch-startup compares on a unit with start-up tiers: every formulation,
 # i.e., 3bin and T with the matching variables and with the start-up type
 # indicators (SUTypes), pt, DP, SU, SD and SUSD, whose arcs pay the tiers,
-# and 3bin and T with Perspective Cuts. The unit is read once per
+# 3bin and T with Perspective Cuts, with the matching variables and with
+# the indicators, and pt, DP, SU, SD and SUSD with Perspective Cuts. The
+# unit is read once per
 # formulation, each copy is solved by the same BlockSolverConfig and the
 # copies are compared with each other, being the same unit [see -F of
 # TUDPS_test].
@@ -15,7 +17,7 @@
 
 SimpleConfiguration<std::vector<Configuration*>>  # exact type
 
-11  # number of formulations
+18  # number of formulations
 
 # now all the formulations - - - - - - - - - - - - - - - - - - - - - - - - -
 *TUBCfg-3bin.txt        # 1st formulation: 3bin
@@ -29,6 +31,13 @@ SimpleConfiguration<std::vector<Configuration*>>  # exact type
 *TUBCfg-SUSD.txt        # 9th formulation: SUSD
 *TUBCfg-3bin-PC.txt     # 10th formulation: 3bin-PC
 *TUBCfg-T-PC.txt        # 11th formulation: T-PC
+*TUBCfg-3bin-PC-STI.txt # 12th formulation: 3bin-PC-STI
+*TUBCfg-T-PC-STI.txt    # 13th formulation: T-PC-STI
+*TUBCfg-pt-PC.txt       # 14th formulation: pt-PC
+*TUBCfg-DP-PC.txt       # 15th formulation: DP-PC
+*TUBCfg-SU-PC.txt       # 16th formulation: SU-PC
+*TUBCfg-SD-PC.txt       # 17th formulation: SD-PC
+*TUBCfg-SUSD-PC.txt     # 18th formulation: SUSD-PC
 
 # end of the formulations - - - - - - - - - - - - - - - - - - - - - - - - - -
 

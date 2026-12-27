@@ -1,0 +1,32 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - BCfg-S-LV.txt - - - - - - - - - - - - - - - -
+#
+# As BCfg-S-L.txt, the state equation with the labels combined, but with
+# integer counts, the bound 40 on the optimal cost (above that of every task
+# of the battery) and the visit rows [see PlanningBlock::set_visit_rows()]:
+# its value is at most the optimal cost, by the :MILPSolver and by the
+# Lagrangian dual, which the battery declares relaxations.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*BCfg-S-L.txt +
+
+3  # the number of slots that change
+
+structure SimpleConfiguration<std::pair<int,double>>
+2 40  # kStatic, the bound 40 on the optimal cost
+
+static_variables SimpleConfiguration<int>
+0  # the counts are integer
+
+extra SimpleConfiguration<std::map<std::string,Configuration*>>
+
+2  # the number of options
+
+groups  SimpleConfiguration<std::pair<int,int>>  0 1  # the labels combined
+visits  SimpleConfiguration<int>                 1    # the visit rows
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - END BCfg-S-LV.txt - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

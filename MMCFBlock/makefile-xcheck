@@ -44,6 +44,23 @@ include $(BNDSLVSDR)/makefile-s
 LgDSLVSDR = ../../LagrangianDualSolver
 include $(LgDSLVSDR)/makefile
 
+# MCFClass, needed by MCFClassSolver
+MCFC_NO_PATHS = 0
+libMCFClDIR = ../../MCFClassSolver/MCFClass
+include $(libMCFClDIR)/lib/makefile-inc
+
+# MCFClassSolver, the MCFSolver< MCFSimplex > of the components of
+# BSPar-2S.txt and BSPar-2S-sides.txt
+MCFCSSDR = ../../MCFClassSolver
+include $(MCFCSSDR)/makefile
+
+# BDMinQuadSolver, the Solver of the master problem of LDCfg-BDMQ.txt, if
+# the module is there: without it the tester leaves that Solver out
+BDMQSkSDR = ../../BDMinQuadSolver
+ifneq ($(wildcard $(BDMQSkSDR)/makefile-s),)
+include $(BDMQSkSDR)/makefile-s
+endif
+
 # not necessary, BundleSolver does that already
 # MILPSolver
 #MILPSSDR = ../../MILPSolver
@@ -58,11 +75,12 @@ include $(LgDSLVSDR)/makefile
 # main module (linking phase) - - - - - - - - - - - - - - - - - - - - - - - -
 
 # object files
-MOBJ =  $(BNDSLVOBJ) $(LgDSLVOBJ) $(MMCFOBJ) $(SMS++OBJ) $(MCFLEOBJ) \
-	$(CMMNUOBJ)
+MOBJ =  $(BDMQSkOBJ) $(BNDSLVOBJ) $(LgDSLVOBJ) $(MCFCSOBJ) $(libMCFClOBJ) \
+	$(MMCFOBJ) $(SMS++OBJ) $(MCFLEOBJ) $(CMMNUOBJ)
 
 # libraries
-MLIB =  $(BNDSLVLIB) $(LgDSLVLIB) $(MMCFLIB) $(SMS++LIB) $(MCFLELIB)
+MLIB =  $(BDMQSkLIB) $(BNDSLVLIB) $(LgDSLVLIB) $(libMCFClLIB) $(MMCFLIB) \
+	$(SMS++LIB) $(MCFLELIB)
 
 # the objects of the modules as their shared libraries, with the classes
 # that wrap an external library in their plugins, as the makefile-c of a
@@ -75,11 +93,12 @@ $(DIR)/$(NAME): $(MOBJ) $(DIR)/test.o
 # dependencies: every .o from its .cpp + every recursively included .h- - - -
 
 # include directives
-MINC =  $(SMS++INC) $(BNDSLVINC) $(LgDSLVINC) $(MMCFINC) $(MCFLEINC) \
-	$(CMMNUINC)
+MINC =  $(SMS++INC) $(BNDSLVINC) $(LgDSLVINC) $(MCFCSINC) $(BDMQSkINC) \
+	$(MMCFINC) $(MCFLEINC) $(CMMNUINC)
 
 # includes
-MH =    $(SMS++H) $(BNDSLVH) $(LgDSLVH) $(MMCFH) $(MCFLEH) $(CMMNUH)
+MH =    $(SMS++H) $(BNDSLVH) $(LgDSLVH) $(MCFCSH) $(BDMQSkH) $(MMCFH) \
+	$(MCFLEH) $(CMMNUH)
 
 # compile command
 
