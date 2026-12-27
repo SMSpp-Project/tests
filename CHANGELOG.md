@@ -9,6 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `TUDPS_test` takes the bit 32768 of `-k`: the Solver after the 1st are
+  given, at each solve, the value of the 1st as the upper end of an
+  estimate of the optimal value, and 10% of it (at least 1) less at
+  alternate solves, and a Solver that the wrong estimate has limited must
+  have solved again without it; `batches-tub/batch` sets it, and
+  `UCBlock/BSCfg.txt` has six more `ThermalUnitDPSolver`, by bounds and by
+  each scheme of `strAStarScheme` (`TUDPCfg-reuse.txt`), bounded by the
+  estimate, by the schedule of their last solve and by the costs of the
+  arcs that they keep from it (`intUseEstimate`, `intIncumbent`,
+  `intReuse`), and the estimate on in its `ThermalUnitExtDPSolver`
+
+- `UCBlock/BSPar-DP.txt` has a 5th Solver, the `LagrangianDualSolver` of
+  `LDCfg-DPe-est.txt`, whose thermal units are solved by the A* of
+  `ThermalUnitDPSolver` bounded by the estimate of the optimal value that
+  each `LagBFunction` gives it and by its last schedule
+  (`InnerBSCfg-DP-est.txt`, `TUBSCfg-DP-est.txt`); the batteries that run
+  it declare it a relaxation as the 2nd (`-R ,r,,r,r`)
+
 - with `-K`, `print_tree_stats()` gives, for a `BranchAndXSolver` whose
   own serial exploration keeps its tree, a line with the nodes of the
   frontier, those evaluated again and whether the incumbent of the last

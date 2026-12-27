@@ -1,0 +1,59 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - TUDPCfg-reuse.txt - - - - - - - - - - - - - -
+#
+# The ComputeConfig of a ThermalUnitDPSolver that searches its graph by A*
+# bounded by the estimate of the optimal value, by the schedule of its last
+# solve and by the best path on the costs of the arcs that it keeps from
+# that solve, which also raise the bounds of the arcs (intReuse), on 4
+# threads whatever the horizon, so that every scheme of strAStarScheme is
+# itself [see BSCfg.txt]: it must give the value and the schedule of the
+# full graph.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+ComputeConfig # exact type of the ComputeConfig object
+
+1  # f_diff == 1 ==> only the entries listed below are changed
+
+6  # number of integer parameters
+
+# now all the integer parameters
+intBoundPrune   2 # 0 full graph, 1 B&B in topological order, 2 A*
+intUseEstimate  1 # the estimate of the optimal value bounds the search
+intIncumbent    3 # the last schedule and the best path on the kept costs
+intReuse        1 # the costs of the arcs of the last solve are kept
+intMaxThread    4 # the threads of the parallel schemes
+intParMinN      1 # parallel on every horizon
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END TUDPCfg-reuse.txt - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
