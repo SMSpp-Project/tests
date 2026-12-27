@@ -151,12 +151,17 @@ reduces the scenarios to the `K` representatives a method picks, solves the
 reduced problem and reports its gap against the value the whole set gives:
 
     ./TSSB_scenred_test -i <tssb.nc4> -m <method> -r <K>
-                        -c <BlockSolverConfig>
+                        -c <BlockSolverConfig> [-s <reduction>]
 
 with `-m` one of `baseline`, `dupacova`, `bestfit` and `firstfit`, the
 heuristics of `ScenarioReductionSolver`, and `cssc`, i.e.,
-`CSSCScenarioReductionSolver`, which solves the scenario subproblems with
-the `:MILPSolver` of the `BlockSolverConfig`. Nothing in it knows of any
+`CSSCScenarioReductionSolver`, which the tester leaves to
+`DiscreteScenarioSet::init_representative_pool()` with the
+`BlockSolverConfig` of `-s` (by default `SRBSCfg-cssc.txt`, the one of this
+directory); the files that it names are looked for in the directory of `-c`, so
+that the scenario subproblems and the clustering MILP of CSSC are solved by
+the `:MILPSolver` of the `BSCfg-scenred.txt` of the suite that runs the
+tester. Nothing in it knows of any
 concrete Block, and writing such a file is the business of the Block of the
 second stage: it registers no test of its own and is run by the
 `batches-scenred` batteries of the `UCBlock` and
