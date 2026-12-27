@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- with `-K`, `print_tree_stats()` gives, for a `BranchAndXSolver` whose
+  own serial exploration keeps its tree, a line with the nodes of the
+  frontier, those evaluated again and whether the incumbent of the last
+  `compute()` has been kept
+
 - `AbstractBlock_BDS_test` solves a master whose optimal face is not a
   single point, by the two `BendersDecompositionSolver` in the MILP regime
   of `SMS++/AbstractBlock/BSPar-BDS-Gap.txt` (the ordinary and the unified

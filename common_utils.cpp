@@ -1660,8 +1660,14 @@ void print_tree_stats( [[maybe_unused]] Block * block ,
             << " leaves " << r.leaves << " seeds " << r.seeds
             << " excluded " << r.excluded
             << ( r.restarted ? " restarted" : "" ) << std::endl;
-  if( ! ( scheme && kept ) )
+  if( ! kept )
    continue;
+  if( ! scheme ) {
+   const auto & f = bx->get_frontier_counts();
+   std::cout << "    frontier " << f.frontier << " evaluated " << f.evaluated
+             << ( f.incumbent ? " incumbent kept" : "" ) << std::endl;
+   continue;
+   }
   std::cout << "    repair: events " << r.events << " merged " << r.merged
             << " closed " << r.closed << " corrected " << r.corrected
             << " lost " << r.lost << " reopened " << r.reopened
