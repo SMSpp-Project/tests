@@ -109,7 +109,10 @@ the `test` directory of the module itself.
 - [`ConvexMIQP`](MILPSolver/ConvexMIQP), the random convex MIQPs, with a
   positive definite or a singular Hessian, generated from a seed on which
   the `FASTQPAMILPSolver` is cross-checked against `GRBMILPSolver` and
-  `CPXMILPSolver`, together with the check of its optimality conditions.
+  `CPXMILPSolver`, together with the check of its optimality conditions,
+  and, on linear instances with equality rows, the feasibility pump of the
+  `MILPRelaxationSolver` inside the `BranchAndXSolver` on each back-end,
+  with the sources of its true solutions.
 
 - [`ObjectiveWeight`](MILPSolver/ObjectiveWeight), the weight of the
   `Objective` of a Block in the `:MILPSolver`: a random tree of

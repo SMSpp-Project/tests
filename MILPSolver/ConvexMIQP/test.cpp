@@ -34,7 +34,16 @@
  * the continuous ones, or Q = 0. With -r the instance is one that the
  * FASTQPAMILPSolver refuses, since it is singular on unbounded variables
  * that it cannot shift: each of them must then return kError, and the
- * other Solver are not run.
+ * other Solver are not run. With -P R the rows are integer knapsacks with
+ * a planted solution: their coefficients are integers uniform in
+ * [ 1 , R ] and their sides those of a random point x* (integer in the
+ * bounds of the integer variables, 0 on the continuous ones), so that the
+ * instance is feasible while the rounding of a solution of the relaxation
+ * seldom satisfies its equality rows.
+ *
+ * For each BranchAndXSolver, the nodes it has evaluated and the sources of
+ * its true solutions are printed [see print_incumbent_sources() in
+ * common_utils.h], the batteries checking them.
  *
  * \author Donato Meoli \n
  *         Dipartimento di Informatica \n
@@ -149,6 +158,8 @@ Index nker = 0;         // number of zero eigenvalues of Q (-k)
 int kwhere = 0;         // 0: kernel on the integer variables, 1: on all of
                         // them, 2: on the continuous ones, 3: Q = 0 (-K)
 bool refused = false;   // whether FASTQPAMILPSolver must refuse it (-r)
+int planted = 0;        // the rows integer, with a planted solution, of
+                        // coefficients in [ 1 , planted ], 0 = no (-P)
 long int seed = 0;      // seed of the random generator (-e)
 
 // the instance
@@ -258,6 +269,24 @@ static void generate( void )
    xlb[ j ] = -cbnd;
    xub[ j ] = cbnd;
    }
+
+ // the integer knapsacks with a planted solution x*: integer coefficients
+ // and the sides of x*, the ranged rows keeping their width
+ if( planted > 0 ) {
+  std::uniform_int_distribution< int > coef( 1 , planted );
+  vector< double > xs( n , 0 );
+  for( Index j = 0 ; j < n1 ; ++j )
+   xs[ j ] = std::uniform_int_distribution< int >(
+		  int( xlb[ j ] ) , int( xub[ j ] ) )( rg );
+  for( Index i = 0 ; i < m ; ++i ) {
+   double ax = 0;
+   for( Index j = 0 ; j < n ; ++j )
+    ax += ( A[ i ][ j ] = coef( rg ) ) * xs[ j ];
+   const double w = ( lhs[ i ] > -INF ) ? rhs[ i ] - lhs[ i ] : INF;
+   rhs[ i ] = ax;
+   lhs[ i ] = ( w < INF ) ? ax - w : -INF;
+   }
+  }
 
  // the infeasible instances
  if( infeas == 1 ) {  // a' x <= -1 and a' x >= 1
@@ -449,6 +478,9 @@ static bool process_specific_arg( int opt )
   case( 'r' ):
    refused = true;
    return( true );
+  case( 'P' ):
+   Str2Sthg( optarg , planted );
+   return( true );
   default:
    return( false );
   }
@@ -467,7 +499,7 @@ int main( int argc , char ** argv )
  // no BlockConfig is read here, so neither -B nor -F
  override_short_opt( 'B' );
  override_short_opt( 'F' );
- short_opts += "n:i:m:t:q:w:u:bo:xz:e:k:K:r";
+ short_opts += "n:i:m:t:q:w:u:bo:xz:e:k:K:rP:";
  const std::vector< option > my_opts = {
   { "nvar" , required_argument , nullptr , 'n' } ,
   { "intfrac" , required_argument , nullptr , 'i' } ,
@@ -483,7 +515,8 @@ int main( int argc , char ** argv )
   { "seed" , required_argument , nullptr , 'e' } ,
   { "kernel" , required_argument , nullptr , 'k' } ,
   { "kernelon" , required_argument , nullptr , 'K' } ,
-  { "refused" , no_argument , nullptr , 'r' }
+  { "refused" , no_argument , nullptr , 'r' } ,
+  { "planted" , required_argument , nullptr , 'P' }
   };
  long_opts.insert( std::prev( long_opts.end() ) , my_opts.begin() ,
 		   my_opts.end() );
@@ -508,13 +541,22 @@ int main( int argc , char ** argv )
    "  -K, --kernelon <w>              their eigenvectors on 0: the integer\n"
    "                                  variables, 1: all, 2: the continuous\n"
    "                                  ones; 3: Q = 0 [0]\n"
-   "  -r, --refused                   FASTQPAMILPSolver must refuse it\n";
+   "  -r, --refused                   FASTQPAMILPSolver must refuse it\n"
+   "  -P, --planted <R>               the rows integer, coefficients in\n"
+   "                                  [1, R], sides of a planted integer\n"
+   "                                  point, 0 for none [0]\n";
 
  process_args( argc , argv , process_specific_arg );
  require_solver_config();
 
  if( ( n < 2 ) || ( pint < 0 ) || ( pint > 1 ) ) {
   cerr << "error: n must be at least 2 and the fraction in [ 0 , 1 ]" << endl;
+  return( 1 );
+  }
+
+ if( ( planted < 0 ) || ( ( planted > 0 ) && ( pint > 0 ) &&
+			  ( ( ubnd <= 0 ) && ( ! binary ) ) ) ) {
+  cerr << "error: -P needs R >= 0 and bounded integer variables" << endl;
   return( 1 );
   }
 
@@ -640,6 +682,9 @@ int main( int argc , char ** argv )
   ++k;
   }
  cout << endl;
+
+ // the sources of the true solutions of each BranchAndXSolver
+ ok = print_incumbent_sources( block ) && ok;
 
  ok = ok && solutions_ok;
  if( ok )

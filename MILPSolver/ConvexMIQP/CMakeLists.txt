@@ -18,11 +18,14 @@ target_include_directories(MILPSolver_ConvexMIQP_test PRIVATE ../..)
 target_link_libraries(MILPSolver_ConvexMIQP_test PRIVATE SMS++::SMS++
                       SMS++::MILPSolver)
 
-# the BranchAndXSolver of BSPar.txt, whose relaxation is the
-# FASTQPARelaxationSolver, is left out of the battery when not in the build
+# the BranchAndXSolver of BSPar.txt and BSPar-MILP.txt are left out of the
+# batteries when not in the build; the sources of their true solutions are
+# printed [see print_incumbent_sources() in common_utils.h]
 if (TARGET SMS++::BranchAndXSolver)
     target_link_libraries(MILPSolver_ConvexMIQP_test PRIVATE
                           SMS++::BranchAndXSolver)
+    target_compile_definitions(MILPSolver_ConvexMIQP_test PRIVATE
+                               HAVE_BranchAndXSolver)
 endif ()
 
 smspp_install(MILPSolver_ConvexMIQP_test)

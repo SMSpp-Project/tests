@@ -9,6 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `MILPSolver/ConvexMIQP/BSPar-MILP.txt` and the batteries `batch-pump` and
+  `batch-pump-L` (the latter out of the CI): the `BranchAndXSolver` on the
+  `MILPRelaxationSolver` of `GRBMILPSolver`, `HiGHSMILPSolver`,
+  `CPXMILPSolver` and `SCIPMILPSolver` with no rounding, the rounding and
+  the feasibility pump (`intRoundRelaxation` 0, 1, 2, and 2 with
+  `intPumpFreq` 1, also with 4 threads), cross-checked on linear instances
+  with equality rows and on the integer knapsacks with a planted solution
+  of the new option `-P` of the tester, which prints the sources of the
+  true solutions of each `BranchAndXSolver` (`print_incumbent_sources()`
+  of `common_utils`, read by `sources_found()` and `sources_absent()` of
+  `batch_common.sh`); a sequential row with no rounding may have no true
+  solution of the rounding or the pump, one with the rounding none of the
+  pump, and the rounding and the pump of each back-end have to find one in
+  the battery.
+  `MILPCfg-GRB.txt` and `RelaxCfg-<B>.txt` hold what the rows of
+  `GRBMILPSolver`, and the relaxations of each back-end, had written in
+  `BSPar.txt` and in `InnerBSCfg-BX-GRB.txt` and `InnerBSCfg-BX-CPX.txt`
+
 - `BinaryKnapsackBlock/BSPar-reopt.txt` has two `SCIPMILPSolver` more,
   which keeps the search of SCIP from a solve to the next
   (`intReoptimize` 1, the default) and which solves from scratch

@@ -259,6 +259,50 @@ need_files() {
     done
 }
 
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# the sources of the true solutions of the BranchAndXSolver
+#
+# A tester that prints the lines of print_incumbent_sources() of
+# common_utils.h,
+#
+#   sources #k <inner> threads t nodes v found r u h taken r u h
+#
+# has them read by these two on its output file; the sources are named
+# relaxation, rounding and heuristic, and only the lines with one thread are
+# read, the counts of a parallel exploration depending on the order in which
+# its workers meet the solutions.
+
+# Usage: sources_found <output file> <regex> <source>
+# prints the true solutions of the source found by the BranchAndXSolver whose
+# <inner> matches the extended regex, summed over their lines
+sources_found() {
+    awk -v re="$2" -v src="$3" '
+        BEGIN { c = 11; if ( src == "relaxation" ) c = 9
+                if ( src == "rounding" ) c = 10 }
+        $1 == "sources" && $4 == "threads" && $5 == 1 && $3 ~ re { n += $c }
+        END { print n + 0 }' "$1"
+}
+
+# Usage: sources_absent <output file> <regex> <source>...
+# returns 1, naming the line, if a BranchAndXSolver whose <inner> matches the
+# extended regex has found a true solution of one of the sources
+sources_absent() {
+    local _out=$1 _re=$2 _src
+    shift 2
+    for _src in "$@"; do
+        local _line
+        _line=$( awk -v re="${_re}" -v src="${_src}" '
+            BEGIN { c = 11; if ( src == "relaxation" ) c = 9
+                    if ( src == "rounding" ) c = 10 }
+            $1 == "sources" && $4 == "threads" && $5 == 1 && $3 ~ re &&
+            $c > 0 { print; exit }' "${_out}" )
+        if [ -n "${_line}" ]; then
+            echo "a ${_src} source where there may be none:${_line}"
+            return 1
+        fi
+    done
+}
+
 run_test() {
     local _exe=$1
     shift

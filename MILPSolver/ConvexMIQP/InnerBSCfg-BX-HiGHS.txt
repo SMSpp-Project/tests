@@ -1,0 +1,33 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - InnerBSCfg-BX-HiGHS.txt - - - - - - - - - - - - - -
+#
+# The BlockSolverConfig of the relaxation of a BranchAndXSolver of
+# BSPar-MILP.txt: the HiGHSMILPSolver on the continuous relaxation [see
+# RelaxCfg-HiGHS.txt], which gives the bounds of the nodes, from the State
+# of their father, the branching Changes and, with the rounding of
+# its solution, the true solutions.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one: values are being set
+
+1  # number of (the names of) Solver in this BlockSolverConfig
+
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+HiGHSMILPSolver  # 1st: the relaxations of the nodes
+
+1  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# 1: the HiGHSMILPSolver of RelaxCfg-HiGHS.txt
+*RelaxCfg-HiGHS.txt
+
+# end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - END InnerBSCfg-BX-HiGHS.txt - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
