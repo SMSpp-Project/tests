@@ -1,0 +1,21 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - HQPBCfg-cuts-cover.txt  - - - - - - - - - - - - -
+#
+# The BlockConfig of the HQPBlock of the formulation F9 of
+# HQPForms-conic.txt: that of HQPBCfg-cuts-lift.txt with the cuts of the
+# terms of a violated row covering at least 90% of the excess of its terms
+# at each separation [see HQPBlock::generate_dynamic_constraints()].
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*HQPBCfg-cuts-lift.txt +
+
+1  # the number of slots that change
+
+dynamic_constraints  SimpleConfiguration<std::vector<double>>
+                     6 1e-6 1 0 0 1e-6 0.9
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - END HQPBCfg-cuts-cover.txt  - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

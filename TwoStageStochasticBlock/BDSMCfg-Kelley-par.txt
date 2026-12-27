@@ -5,7 +5,7 @@
 # convex regime of the BendersDecompositionSolver: the cutting-plane method
 # of Kelley of BDSMCfg-Kelley.txt run by a ParallelBundleSolver, which
 # evaluates all the subproblems of an iteration in up to 32 threads, in a
-# deterministic order.
+# deterministic order (KelleyCfg-par.txt).
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -24,43 +24,7 @@ ParallelBundleSolver  # name of Solver
 # now all the ComputeConfig
 # 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-*KelleyCfg.txt +
-
-1  # f_diff == 1 ==> only the entries listed below are changed
-
-2  # number of integer parameters
-
-# now all the integer parameters
-intMaxThread       32 # threads evaluating the components
-intParFrm           5 # all of them at each iteration, in a fixed order
-
-0  # number of double parameters
-
-# now all the double parameters
-# [none]
-
-0  # number of string parameters
-
-# now all the string parameters
-# [none]
-
-0  # number of vector-of-int parameters
-
-# now all the vector-of-int parameters
-# [none]
-
-0  # number of vector-of-double parameters
-
-# now all the vector-of-double parameters
-# [none]
-
-0  # number of vector-of-string parameters
-
-# now all the vector-of-string parameters
-# [none]
-
-# pointer to the "extra" Configuration
-*  # [none]
+*KelleyCfg-par.txt  # the ComputeConfig of the ParallelBundleSolver
 
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 

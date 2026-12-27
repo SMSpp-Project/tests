@@ -175,6 +175,42 @@ report_skipped() {
 }
 trap report_skipped EXIT
 
+# Usage: abs_path <path>
+# prints the path made absolute, relative to the current directory
+abs_path() {
+    printf '%s/%s\n' "$( cd "$( dirname "$1" )" && pwd )" "$( basename "$1" )"
+}
+
+# Usage: enter_work_dir <file>...
+# moves the battery into a temporary directory of its own, removed at the
+# end, so that what its tools write in the directory where they run (e.g.,
+# a file named by a configuration) lands neither in the suite nor in the
+# same file as another battery that ctest -j runs at once; if the battery
+# fails, the given files of the directory are printed first. The directory
+# where the battery was started is ${start}, and $mlf is made absolute:
+# every other name that the battery gives after this is to be made
+# absolute too, those of the configurations by the -c option of the tester
+enter_work_dir() {
+    start="${PWD}"
+    [ -n "${mlf}" ] && mlf="$( abs_path "${mlf}" )"
+    work="$( mktemp -d )" || exit 1
+    WORK_SHOW=( "$@" )
+    trap 'show_work_files $?; rm -rf "${work}"; report_skipped' EXIT
+    cd "${work}" || exit 1
+}
+
+# Usage: show_work_files <exit status>
+# prints the files of enter_work_dir that are there, if the status is not 0
+show_work_files() {
+    [ "$1" -ne 0 ] || return 0
+    local _f
+    for _f in "${WORK_SHOW[@]}"; do
+        [ -f "${work}/${_f}" ] || continue
+        echo "${_f}:"
+        cat "${work}/${_f}"
+    done
+}
+
 # Usage: run_logged <header> <exe> <args...>
 # the run of run_test and run_cmd, under the header given
 run_logged() {

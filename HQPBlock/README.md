@@ -87,6 +87,27 @@ each inner Solver and setting,
   working set violates enter it, rather than the warm start being
   rejected; left out as the 15th;
 
+- the 24th is the 19th with the equality rows of the levels solved and the
+  hard ones eliminated with the coordinates they fix (`intEqReduction`),
+  which must take fewer iterations than the 19th in the steps reached by
+  `Modification` (`-I`), and whose `x` is not checked either;
+
+- the 25th is DAQP in the first setting with each level of the leading run
+  of those that were zero at the previous `compute()` merged into the next
+  one (`intMergeZero` 1), which the steps reached by `Modification`
+  exercise; a merged level has the solution of the level it is merged
+  into, hence its `x` is not checked;
+
+- the 26th is DAQP in the first setting eliminating the equality rows also
+  when it starts from the previous working set
+  (`InnerBSCfg-daqp-eqred.txt`, with `intDAQPEqReduction` 1 in
+  `DAQPCfg-eqred.txt`);
+
+- the 27th is the 15th with the recursion split by the subsystems of the
+  dynamics (`InnerBSCfg-stage-split.txt`, with `intSplit` 1 in
+  `HQPStageCfg-split.txt`): the stages after the last one of a row coupling
+  two subsystems run a recursion for each of them; left out as the 15th;
+
 while the `HQPDistBlock`, where each hierarchy built by the tester is split
 among 3 owners of consecutive blocks of columns, is solved once for each
 formulation of `HQPDistForms.txt`, given with `-F`, a pair of a
@@ -163,7 +184,8 @@ and an empty one, an inequality task that cannot be satisfied at its level
 and one already satisfied (whose values are known), dependent rows, weights
 different from 1, hard rows (not in the `HQPDistBlock`, which does not
 split them), a small Model Predictive Control of two robots over four
-stages with its stage structure, a step of Model Predictive Control that
+stages with its stage structure (also with no row coupling the robots and
+with that row at the last stage), a step of Model Predictive Control that
 changes `b`, `d`,
 `A` (also out of the pattern of a row) and `C` of the same `HQPBlock`
 between two solves, checked also against a new `HQPBlock` solved from
@@ -236,7 +258,9 @@ The batteries are:
   interior point stalls on the last level of the conic hierarchy,
   `InnerBSCfg-mosek-cone.txt`) and Clarabel as inner
   Solvers, one for each level or one for all of them
-  (`HQPBSCfg-cone.txt`);
+  (`HQPBSCfg-cone.txt`), and the conic ones also with the cuts of the
+  terms covering 90% of the excess of a row (`HQPBCfg-cuts-cover.txt`)
+  and with the implied rows of the terms (`HQPBCfg-cuts-implied.txt`);
 
 - `batches/batch-radial`, the instances that HQPBlock distributes in
   `data/nc4` (some steps of a centralized Model Predictive Control of 8
@@ -269,10 +293,14 @@ The batteries are:
   the slacks of each level fixed 3% above their values
   (`dblSlackRelTol` in `HQPCfg-trots.txt`) and MOSEK
   (`InnerBSCfg-mosek-tol8.txt`) or Gurobi (`InnerBSCfg-gurobi.txt`) as
-  inner Solvers, one for each level or one for all of them, and the linear
-  hard rows lazy (`HQPBCfg-trots-lazy.txt`, those with a single nonzero
-  as bounds, the rows violated by more than `1e-4` entering the model,
-  the cuts of the nonlinear ones separated at `1e-7` relative to the
+  inner Solvers, one for each level or one for all of them, and with a
+  single one also Gurobi with the barrier after 10^5 iterations of the
+  simplex (`InnerBSCfg-gurobi-ipmfb.txt`) and the sparse backend of ProxQP
+  started from the previous solution (`InnerBSCfg-proxqp-sparse.txt`),
+  and the linear hard rows lazy (`HQPBCfg-trots-lazy.txt`, those with a
+  single nonzero as bounds, the rows violated by more than `1e-4`
+  entering the model, the cuts of the nonlinear ones separated at `1e-7`
+  relative to the
   scale of the row, at the boundary point and those of the sum-exp rows
   in the logarithmic form),
   with those of `HQPBSCfg-trots-lazy.txt`, whose inner Solvers (MOSEK, and
@@ -284,13 +312,20 @@ The batteries are:
   (`HQPBCfg-trots-cone.txt`, `HQPBSCfg-trots-cone.txt`), MOSEK there
   working on the primal form of the problem (`MOSEKCfg-trots-cone.txt`),
   on which the exponential cones of the sum-exp rows do not stall it, and
-  each level scaled by `intLevelScale 2`; all are compared with each
+  each level scaled by `intLevelScale 2`, and the lazy ones also with
+  the sum-exp and p-norm rows lifted, the cuts of their terms covering
+  90% of the excess (`HQPBCfg-trots-lift.txt`, `-lift-se.txt`,
+  `-lift-pn.txt` lifting only one kind), and with the implied rows of the
+  terms (`HQPBCfg-trots-impl.txt`); all are compared with each
   other, and
   the hard rows of the data are checked at the solution of each to `1e-3`
   (`HQPBCfg-trots.txt`); the weighted sum of the objectives of the
   case, of which the solution of TROTS is the optimum, is also converted
   (`trots2nc4.py --weighted`, which refuses it if it has nonlinear
   objectives) and solved by MOSEK and Gurobi
-  (`AbstractBSCfg-trots.txt`). A case takes hours and some 25 GB of
+  (`AbstractBSCfg-trots.txt`), and a case with LTCP rows is converted
+  with these in the logarithmic form too (`trots2nc4.py --ltcp-log`,
+  `<case>-log.nc4`, a case without them being skipped), solved by the
+  formulations of `HQPForms-trots.txt`. A case takes hours and some 25 GB of
   memory, hence the battery is run by hand and is not among the tests of
   the suite.

@@ -1,0 +1,35 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - SATBSCfg.txt  - - - - - - - - - - - - - - - -
+#
+# The BlockSolverConfig of the LagBFunctions of a LagrangianDualSolver over
+# the scenarios whose scenarios are SATBlock (BSPar-SAT-LD.txt): the
+# weighted MaxSAT of each, with the Lagrangian costs on its here-and-now
+# variables, solved by OLL on CaDiCaL, with the ComputeConfig of the SATBlock
+# suite, whose path is taken from the directory the tester runs in, i.e.,
+# this suite.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one
+
+1  # number of (the names of) Solver in this BlockSolverConfig
+
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+CaDiCaLSATSolver # 1st Solver: OLL with CaDiCaL
+
+1  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig
+
+# 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*../SATBlock/OLLCfg.txt
+
+# end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - END SATBSCfg.txt  - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

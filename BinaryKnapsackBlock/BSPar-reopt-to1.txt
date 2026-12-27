@@ -1,0 +1,42 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - BSPar-reopt-to1.txt - - - - - - - - - - - - - - -
+#
+# The differential BlockSolverConfig that -A of batches/batch-reopt-switch
+# applies to the Solver of BSPar-reopt.txt before every other re-solve: each
+# BranchAndXSolver, keeping its tree, goes to intReoptimize 1, the reference
+# is left as it is (see BSPar-reopt-to2.txt, which brings them back to 2)
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one: values are being set
+
+7  # number of (the names of) Solver in this BlockSolverConfig
+
+# now all the names of the Solver, none: those attached are kept - - - - - -
+*  # 1st: the exact reference
+*  # 2nd: a BranchAndXSolver
+*  # 3rd: a BranchAndXSolver
+*  # 4th: a BranchAndXSolver
+*  # 5th: a BranchAndXSolver
+*  # 6th: a BranchAndXSolver
+*  # 7th: a BranchAndXSolver
+
+7  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+*                  # 1: the reference, as it is
+*BX-reopt1Cfg.txt  # 2
+*BX-reopt1Cfg.txt  # 3
+*BX-reopt1Cfg.txt  # 4
+*BX-reopt1Cfg.txt  # 5
+*BX-reopt1Cfg.txt  # 6
+*BX-reopt1Cfg.txt  # 7
+
+# end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - END BSPar-reopt-to1.txt - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

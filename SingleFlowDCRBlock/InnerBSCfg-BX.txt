@@ -29,9 +29,12 @@ ComputeConfig # exact type of the ComputeConfig object
 2  # number of integer parameters
 
 # now all the integer parameters
-intWarmLambda 1             # reuse multipliers and critical paths across subproblems
-intMaxCuts 0       # positive max new Benders cuts per compute(), initial cut included
-# Reused cuts/copies do not count; bisections are unchanged. Omit for unlimited.
+# reuse multipliers and critical paths across subproblems
+intWarmLambda 1
+# positive: max new Benders cuts per compute(), initial cut included;
+# reused cuts/copies do not count, bisections are unchanged; omit for
+# unlimited
+intMaxCuts    0
 
 2  # number of double parameters
 

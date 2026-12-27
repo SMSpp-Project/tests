@@ -25,17 +25,20 @@ mlf="${3:-}"
 
 source "$(dirname "$0")/../batches/ref-pypsa"
 
-# the converted files, removed at the end whatever happens
-out=$(mktemp -d)
-trap 'rm -rf "$out"' EXIT
+# IB_test runs in a directory of its own, where the InvestmentFunction
+# writes the file that IFCfg.txt names and the converted files are written
+# [see enter_work_dir]
+[[ "$conv" == */* ]] && conv="$( abs_path "$conv" )"
+[[ "$exe" == */* ]] && exe="$( abs_path "$exe" )"
+enter_work_dir investment_candidates.txt
+cfg=( -c "${start}/" )
 
 # run all the instances - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 ran=0
 
-for what in ../../UCBlock/data/nc4/pypsa-data/ucblock/smspp_*ext*.nc \
-            ../../UCBlock/data/nc4/pypsa-data/ucblock/smspp_mod_*_ucblock.nc
-do
+uc="${start}/../../UCBlock/data/nc4/pypsa-data/ucblock"
+for what in "${uc}"/smspp_*ext*.nc "${uc}"/smspp_mod_*_ucblock.nc; do
 
     # skip if pattern did not match any file
     if [ ! -f "$what" ]; then
@@ -52,8 +55,9 @@ do
       exit 1
     fi
 
-    run_cmd "$conv" "$what" "$out/$base"
-    run_test "$exe" -B InnerBCfg.txt -S BSPar.txt -o "$ref" "$out/$base"
+    run_cmd "$conv" "$what" "$work/$base"
+    run_test "$exe" "${cfg[@]}" -B InnerBCfg.txt -S BSPar.txt -o "$ref" \
+             "$work/$base"
 
 done
 

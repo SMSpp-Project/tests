@@ -1,0 +1,18 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - SubBSPar-cut.txt  - - - - - - - - - - - - - - -
+#
+# The meta-BlockSolverConfig of SubBSPar.txt with the BinaryKnapsackBlock
+# solved as KnapBSCfg-cut.txt says [see LDCfg-cut.txt].
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*SubBSPar.txt +
+
+1  # the number of elements in the map changed
+
+BinaryKnapsackBlock  *KnapBSCfg-cut.txt
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END SubBSPar-cut.txt  - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

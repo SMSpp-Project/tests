@@ -9,6 +9,8 @@
 #        --k < list >           representative counts K, default "5 10"
 #        --methods < list >     reduction methods, default all of them
 #        --solver < file >      BlockSolverConfig, default BSCfg-scenred.txt
+#        --reduction < file >   BlockSolverConfig of cssc, default
+#                               TwoStageStochasticBlock/SRBSCfg-cssc.txt
 #        --seed < n >           random seed, default 1
 #        --variation < x >      demand variation, default 0.5
 #        --instance-dir < dir > where the CFL instances live
@@ -43,6 +45,8 @@ done
 IDIR="${IDIR:-$HERE/../../../CapacitatedFacilityLocationBlock/data/nc4/ORLib}"
 SDIR="${SDIR:-${TMPDIR:-/tmp}/cfl_scenarios}"
 CFGDIR="${CFGDIR:-${HERE}/..}"   # where the configurations live
+# the BlockSolverConfig of cssc, that of the suite of the tester
+REDCFG="${REDCFG:-${HERE}/../../TwoStageStochasticBlock/SRBSCfg-cssc.txt}"
 
 INSTANCES="cap102"
 N_VALUES="200"
@@ -62,6 +66,7 @@ while [[ $# -gt 0 ]]; do
         --k)            K_VALUES="$2";   shift 2 ;;
         --methods)      METHODS="$2";    shift 2 ;;
         --solver)       SOLVER="$2";     shift 2 ;;
+        --reduction)    REDCFG="$2";     shift 2 ;;
         --seed)         SEED="$2";       shift 2 ;;
         --variation)    VARIATION="$2";  shift 2 ;;
         --instance-dir) IDIR="$2";       shift 2 ;;
@@ -98,6 +103,7 @@ printf "\n%-8s %-5s %-4s %-10s %16s %16s %10s %15s %15s\n" \
     "RedTime(s)" "AlgoTime(s)"
 printf '%.0s=' {1..106}; printf "\n"
 
+FAILED=0
 for INST in $INSTANCES; do
     INSTANCE="$IDIR/${INST}.nc4"
 
@@ -113,7 +119,8 @@ for INST in $INSTANCES; do
         for K in $K_VALUES; do
             [ "$K" -ge "$N" ] && continue
             for M in $METHODS; do
-                OUT=$("$SOLVE" -i "$TSSB" -r "$K" -m "$M" -c "$SOLVER" 2>&1)
+                OUT=$("$SOLVE" -i "$TSSB" -r "$K" -m "$M" -c "$SOLVER" \
+                      -s "$REDCFG" 2>&1)
 
                 FULL=$(echo "$OUT" \
                     | grep -oP 'Full\s+\(N=[0-9]+\):\s*\K[0-9.eE+-]+' \
@@ -127,6 +134,12 @@ for INST in $INSTANCES; do
                       'Reduced \(K=[0-9]+\):[^(]*\(\K[0-9.]+(?=\s*ms\))' \
                     | head -1)
                 : ${FULL:=NA}; : ${RED:=NA}; : ${GAP:=NA}; : ${RTIME_MS:=NA}
+                # a run that gives no value has failed: the battery says so,
+                # with what the tester printed, rather than a row of NA
+                if [ "$FULL" = NA ] || [ "$RED" = NA ]; then
+                    FAILED=$(( FAILED + 1 ))
+                    echo "$OUT" | tail -5 >&2
+                fi
 
                 # RedTime_s/AlgoTime_s: the generic solver only reports one
                 # timing (the reduction step itself, in ms); kept in both
@@ -148,3 +161,5 @@ for INST in $INSTANCES; do
         done
     done
 done
+
+[ "$FAILED" -eq 0 ] || { echo "$FAILED runs gave no value"; exit 1; }

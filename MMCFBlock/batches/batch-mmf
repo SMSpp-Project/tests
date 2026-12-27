@@ -19,9 +19,11 @@ DATADIR=data-mmf
 
 MMCFMaxMin_test=${1:-./MMCFMaxMin_test}
 
+# each run is also checked level by level with the linear algorithm of
+# MMFCfg.txt (-k), which binds the inexact Newton method of the 10th Solver
 for what in ${DATADIR}/*.nc4; do
   run_test "$MMCFMaxMin_test" "$what" -S BSPar-MMF.txt -a "${what%.nc4}.rates" \
-           -g 1e-5
+           -g 1e-5 -k MMFCfg.txt
 done
 
 # the end - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

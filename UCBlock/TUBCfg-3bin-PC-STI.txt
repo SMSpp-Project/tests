@@ -1,0 +1,20 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - TUBCfg-3bin-PC-STI.txt  - - - - - - - - - - - - -
+#
+# The BlockConfig of a ThermalUnitBlock that selects the 3bin formulation
+# with Perspective Cuts and the start-up tiers by the start-up type
+# indicators instead of the matching variables (static_variables = 8388616
+# = 8 + SUTypes): TUBCfg-3bin-PC.txt with the formulation changed.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*TUBCfg-3bin-PC.txt +
+
+1  # the number of slots that change
+
+static_variables        SimpleConfiguration<int> 8388616
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - END TUBCfg-3bin-PC-STI.txt  - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

@@ -1,0 +1,36 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - NDOPar-Lvl-NoCopy.txt - - - - - - - - - - - -
+#
+# A txt description of a BlockSolverConfig for the Block possibly having a
+# "linear objective" and multiple sub-Block having a "C05 objective", some
+# of which being LagBFunction, solved by the tester for LagBFunction in the
+# battery batch-easy: the BundleSolver of BSCfg-Lvl.txt, with the level
+# stabilization and no copy of an inner Block (intDoEasy 1), so that an
+# easy component with no size Variable (size 0) is not scaled, the mass of
+# the lower model is fixed to 1 and the level master is a proximal one
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+0  # the BlockSolverConfig is not a "differential" one: values are being set
+
+1  # number of (the names of) Solver in this BlockSolverConfig
+
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+BundleSolver          # name of Solver
+
+1  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig
+# 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# level stabilization, no copy of an inner Block
+
+*BSCfg-Lvl.txt
+
+# end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - -  END NDOPar-Lvl-NoCopy.txt  - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

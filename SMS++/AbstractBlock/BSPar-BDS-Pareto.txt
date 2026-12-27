@@ -2,12 +2,13 @@
 # - - - - - - - - - - - - -  BSPar-BDS-Pareto.txt - - - - - - - - - - - - - -
 #
 # A txt description of a BlockSolverConfig for a Block having a single
-# BendersDecompositionSolver attached, in the MILP regime with the
-# Pareto-optimal cuts of Papadakos on: besides the cut the incumbent gives,
-# each round generates one at a core point, which is a point in the relative
-# interior of the master feasible set and moves towards the incumbent as the
-# loop proceeds. The subproblem is therefore solved twice per round, in the
-# hope that the stronger cuts pay for it.
+# BendersDecompositionSolver attached, in the convex regime with the
+# Pareto-optimal cuts of Papadakos on, the master being the cutting-plane
+# method of Kelley of BDSMCfg-Pareto.txt: besides the cut the incumbent
+# gives, each iteration generates one at a core point, which is a point in
+# the relative interior of the master feasible set and moves towards the
+# incumbent as the loop proceeds. The subproblem is therefore solved twice
+# per iteration, in the hope that the stronger cuts pay for it.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

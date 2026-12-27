@@ -222,6 +222,10 @@ The usage of the executable is the following:
                            1 owned, 2 given) [0]
        -X, --detach <0|1>  if the Solver of NDOBlock are detached and
                            re-attached before each compute() [0]
+       -P, --precise <0|1> if a Solver of NDOBlock must not answer
+                           kLowPrecision, its bounds bracket the
+                           optimum and no rounding residue is left in x
+                           or in a Lagrangian cost [0]
 
 Whether the `BundleSolver` treat the `LagBFunction` as easy components,
 and which of their dual values they keep, is `intDoEasy` in the
@@ -246,18 +250,29 @@ scale a copy of it that it has in its place, following the changes of the
 inner `Block`. Bit 3 (+8) has the master leave all the easy components
 unscaled.
 
+At each round the value of each `Solver` of NDOBlock is compared with that
+of the LP. With -v, and at any KO, the tester prints the line of the round,
+with the value of the LP as S0 and those of the `Solver` as S1, S2, ...,
+whose verdict is the first KO, and under it the line `verdicts:` with the
+value of the LP and the verdict of each `Solver`, numbered as there.
+
 A batch file `batches/batch` is provided that runs a largish (but
 typically terminating within half an hour) set of tests with different
 sizes and seeds of the random generator; all these passing is a good sign
 that no regressions have been done for the tested modules; its
 `NDOPar.txt` attaches two BundleSolver to the same Block, the proximal one
-and the trust-region one, which are checked in the same run.
+of `BSCfg.txt` and the trust-region one of `BSCfg-TR.txt`, which are
+checked in the same run; `BSCfg-Lvl.txt` and `BSCfg-DS.txt` are the level
+and doubly stabilized ones, the overrides of `BSCfg.txt` on which the
+other `NDOPar-*.txt` write how the easy components are treated.
 `batches/batch-easy` stresses the easy components, with the proximal
 stabilization, and with the level and doubly stabilized methods
 (`NDOPar-Lvl.txt`, `NDOPar-DS.txt`) and the three ways of scaling, the
 copies being asked for by these two and by `NDOPar-Mirror.txt`, also with
-the scaling left out by the master (`NDOPar-DS-NoSize.txt`). Both batteries
-also have rows with detach 1, with all the changes between two calls.
+the scaling left out by the master (`NDOPar-DS-NoSize.txt`) and the level
+master with an unscaled component (`NDOPar-Lvl-NoCopy.txt`, size 0), which
+is a proximal one and runs with precise 1. Both batteries also have rows
+with detach 1, with all the changes between two calls.
 
 A makefile is also provided that builds the executable including the
 BundleSolver module and all its dependencies, in particular MILPSolver

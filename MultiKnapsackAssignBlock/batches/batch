@@ -37,7 +37,7 @@ sizes="50 100"
 for n in $sizes; do
   for rm in r2-m4 r4-m8; do
     for c in u w s; do
-      run_test "$exe" -S "$par" -R ,r,r,,,r \
+      run_test "$exe" -S "$par" -R ,r,r,,,r,r,r,r \
                "${data}/mkap-n${n}-${rm}-${c}.txt" < /dev/null
     done
   done

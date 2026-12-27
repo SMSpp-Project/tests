@@ -1,0 +1,36 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - -  CUBSCfg-EDP.txt  - - - - - - - - - - - - - - -
+#
+# A txt description of a BlockSolverConfig for a ConversionUnitBlock
+# inner to a LagrangianDualSolver, solved exactly, with its integer
+# commitment, by the dynamic programming on the lengths of the runs of
+# ConversionUnitExtDPSolver, with the ComputeConfig of CUEDPCfg.txt (the
+# cost-to-go per label, the trimming domination, a cutoff and 3 schedules
+# of a run) [see CUBSCfg-DP.txt and InnerBSCfg-DP-CUE.txt]
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one
+
+1  # number of (the names of) Solver in this BlockSolverConfig
+
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+ConversionUnitExtDPSolver # name of Solver
+
+1  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig
+# 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# the cost-to-go per label, the trimming domination and 3 schedules
+
+*CUEDPCfg.txt
+
+# end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - -  END CUBSCfg-EDP.txt  - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

@@ -573,7 +573,9 @@ int main( int argc , char ** argv )
                     "                                    128 weights with "
                     "the Solver attached,\n"
                     "                                    256 the "
-                    "coefficients in a channel\n" );
+                    "coefficients in a channel,\n"
+                    "                                    512 the leaves "
+                    "under a Block of their own\n" );
  // no BlockConfig is read here, so neither -B nor -F
  override_short_opt( 'B' );
  override_short_opt( 'F' );
@@ -598,6 +600,7 @@ int main( int argc , char ** argv )
  build( wgt , false );
  build( twin , true );
 
+
  // the Solver on the two roots and on the first Block of the middle level
  const int mid = tdata[ 0 ].sons[ 0 ];
  std::vector< std::pair< Block * , Configuration * > > att;
@@ -617,6 +620,22 @@ int main( int argc , char ** argv )
    }
   att.emplace_back( b , bsc );
   }
+
+ // with 512 each leaf of the weighted tree has, as its father, a Block of
+ // its own out of the tree, the son of the father of the leaf, as the
+ // subproblem of a BendersBFunction has the latter: the leaf stays among
+ // the sub-Block of its father, and its weights are those of the path along
+ // the sub-Block, while its Modification go up through that Block, which
+ // has someone there as its father has; this is done once the Solver are
+ // attached, before they load the problem
+ std::vector< AbstractBlock * > foster;
+ if( wchg & 512 )
+  for( int b = 0 ; b < int( tdata.size() ) ; ++b )
+   if( tdata[ b ].sons.empty() ) {
+    foster.push_back( new AbstractBlock( wgt[ b ]->get_f_Block() ) );
+    foster.back()->anyone_there( true );
+    wgt[ b ]->set_f_Block( foster.back() );
+    }
 
  // a change of the weights is refused, and nothing changes, while a
  // Solver attached to an ancestor cannot handle it
@@ -671,6 +690,12 @@ int main( int argc , char ** argv )
  for( auto it = att.rbegin() ; it != att.rend() ; ++it ) {
   s_config_Block( it->first , it->second );
   delete it->second;
+  }
+ for( auto f : foster ) {
+  for( int b = 0 ; b < int( tdata.size() ) ; ++b )
+   if( wgt[ b ]->get_f_Block() == f )
+    wgt[ b ]->set_f_Block( f->get_f_Block() );
+  delete f;
   }
  delete wgt[ 0 ];
  delete twin[ 0 ];

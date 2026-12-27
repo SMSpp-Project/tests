@@ -101,6 +101,9 @@ int BlockCopySolver::compute( bool changedvars )
 {
  static const std::string fn = "BlockCopySolver::compute";
 
+ // the mutex is given back however compute() is left, an exception included
+ std::lock_guard< Solver > guard( *this );
+
  clear_copy();
  f_status = kError;
  if( ! f_Block )

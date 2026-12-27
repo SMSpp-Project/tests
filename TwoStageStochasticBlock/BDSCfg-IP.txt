@@ -2,9 +2,12 @@
 # - - - - - - - - - - - - - - - BDSCfg-IP.txt - - - - - - - - - - - - - - - -
 #
 # The ComputeConfig of the BendersDecompositionSolver of a
-# TwoStageStochasticBlock on its Benders form: a MILP master (BDSMCfg-
-# MILP.txt), one optimality cut per scenario, the subproblems solved as
-# linear programs by Gurobi (BDSSCfg.txt) in 4 threads.
+# TwoStageStochasticBlock on its Benders form, in the convex regime: the
+# master is solved by the cutting-plane method of Kelley run by a
+# ParallelBundleSolver (BDSMCfg-Kelley-par.txt), which keeps the integer
+# design integer and evaluates the subproblems of an iteration in up to 32
+# threads, one optimality cut per scenario, the subproblems being solved as
+# linear programs by Gurobi (BDSSCfg.txt).
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -18,7 +21,8 @@ ComputeConfig # exact type of the ComputeConfig object
 
 # now all the integer parameters
 int_BDSlv_Regime  0  # 0 = convex master, 1 = MILP master
-intMaxThread      4  # threads evaluating the subproblems of a round
+intMaxThread      4  # threads solving the subproblems in the recovery
+                     # [strRecoveryBSC], which BDSCfg-LD.txt sets
 int_BDSlv_Restore 1  # 0 = the reformulation stays, 1 = the Block is given
                      #     back as it was at the end of each compute(), which
                      #     is what lets the other Solver of this cross-check

@@ -32,6 +32,7 @@
 /*------------------------------ INCLUDES ----------------------------------*/
 /*--------------------------------------------------------------------------*/
 
+#include <algorithm>
 #include <cmath>
 #include <iostream>
 #include <random>
@@ -51,6 +52,7 @@ import smspp.bendersdecompositionsolver;
 #include "BendersDecompositionSolver.h"
 #include "BlockSolverConfig.h"
 #include "ColVariable.h"
+#include "FakeSolver.h"
 #include "FRealObjective.h"
 #include "FRowConstraint.h"
 #include "LinearFunction.h"
@@ -481,6 +483,66 @@ static AbstractBlock * build_sparse( unsigned seed , bool scaled ,
  }
 
 /*--------------------------------------------------------------------------*/
+
+/* An instance whose master has an optimal face of more than one point: one
+ * first-stage Variable z in [ 0 , 1 ] at no cost and one subproblem, whose
+ * value is v( z ) = K max{ 1 , 1 + d ( 3 - 10 z ) , 1 + d ( 10 z - 5 ) ,
+ * 8 - 30 z , 30 z - 16 } with d tiny, i.e., the epigraph s of rows of z and
+ * s. The cuts of the two pieces of slope d are where the value of the model
+ * changes by less than dblRelAcc and by more than dblCutTol, hence the loop
+ * has the optimum K to dblRelAcc some rounds before no cut is violated, and
+ * it has to stop there: v_lb gives that value. */
+
+static const double flat_K = 1e4;
+static const double flat_d = 1e-7;
+
+static AbstractBlock * build_flat( void )
+{
+ auto root = new AbstractBlock();
+ auto z = new std::vector< ColVariable >( 1 );
+ ( * z )[ 0 ].is_unitary( true );
+ ( * z )[ 0 ].is_positive( true );
+ root->add_static_variable( * z , "z" );
+
+ auto df = new LinearFunction();
+ df->add_variable( & ( * z )[ 0 ] , 0 );
+ auto robj = new FRealObjective( root , df );
+ robj->set_sense( Objective::eMin );
+ root->set_objective( robj );
+
+ auto sub = new AbstractBlock( root );
+ auto s = new std::vector< ColVariable >( 1 );
+ ( * s )[ 0 ].is_positive( true );
+ sub->add_static_variable( * s , "s" );
+
+ // the rows s + a z >= b, one per piece of v
+ const double K = flat_K , d = flat_d;
+ const double a[] = { 0 , 10 * K * d , - 10 * K * d , 30 * K , - 30 * K };
+ const double b[] = { K , K * ( 1 + 3 * d ) , K * ( 1 - 5 * d ) , 8 * K ,
+		      - 16 * K };
+ auto rows = new std::vector< FRowConstraint >( 5 );
+ for( int i = 0 ; i < 5 ; ++i ) {
+  auto f = new LinearFunction();
+  f->add_variable( & ( * s )[ 0 ] , 1 );
+  if( a[ i ] )
+   f->add_variable( & ( * z )[ 0 ] , a[ i ] );
+  ( * rows )[ i ].set_function( f );
+  ( * rows )[ i ].set_lhs( b[ i ] );
+  ( * rows )[ i ].set_rhs( Inf< double >() );
+  }
+ sub->add_static_constraint( * rows , "pieces" );
+
+ auto sf = new LinearFunction();
+ sf->add_variable( & ( * s )[ 0 ] , 1 );
+ auto sobj = new FRealObjective( sub , sf );
+ sobj->set_sense( Objective::eMin );
+ sub->set_objective( sobj );
+ root->add_nested_Block( sub );
+
+ return( root );
+ }
+
+/*--------------------------------------------------------------------------*/
 /*------------------------------ SOLVING -----------------------------------*/
 /*--------------------------------------------------------------------------*/
 
@@ -533,13 +595,15 @@ static double solve_from_config( AbstractBlock * block ,
 // as solve_from_config(), for a BlockSolverConfig that attaches more than
 // one Solver to the Block, i.e., a battery: each of them is computed in
 // turn, in the order of the BlockSolverConfig, and its lower bound, its
-// status and its number of cuts are pushed back in lb, status and cuts
+// status and its number of cuts (and of rounds, if iters is given) are
+// pushed back in lb, status and cuts (and iters)
 
 static void solve_all_from_config( AbstractBlock * block ,
 				   const std::string & fn ,
 				   std::vector< double > & lb ,
 				   std::vector< int > & status ,
-				   std::vector< long > & cuts )
+				   std::vector< long > & cuts ,
+				   std::vector< long > * iters = nullptr )
 {
  auto cfg = Configuration::deserialize( fn );
  auto bsc = dynamic_cast< BlockSolverConfig * >( cfg );
@@ -557,6 +621,8 @@ static void solve_all_from_config( AbstractBlock * block ,
    lb.push_back( solver->get_lb() );
    auto bds = dynamic_cast< BendersDecompositionSolver * >( solver );
    cuts.push_back( bds ? bds->get_num_cuts() : 0 );
+   if( iters )
+    iters->push_back( solver->get_elapsed_iterations() );
    }
   }
  catch( ... ) { give_back(); throw; }
@@ -598,19 +664,19 @@ int main( void )
  std::cout << "Benders(convex) status = " << st << "   lb = " << ben
            << std::endl;
 
- // ----- Benders, MILP regime ( multi-cut ), configured from file --------- #
+ // ----- Benders, Kelley master ( multi-cut ), from file ------------------ #
  auto root2 = build_structured();
  int st2;
  const double ben2 = solve_from_config( root2 , "BSPar-BDS-MILP.txt" , st2 );
- std::cout << "Benders(MILP,multi) status = " << st2 << "   lb = " << ben2
+ std::cout << "Benders(Kelley,multi) status = " << st2 << "   lb = " << ben2
            << std::endl;
 
- // ----- Benders, MILP regime ( single-cut ), configured from file -------- #
+ // ----- Benders, Kelley master ( single-cut ), from file ----------------- #
  auto root3 = build_structured();
  int st3;
  const double ben3 = solve_from_config( root3 , "BSPar-BDS-Single.txt" ,
 					st3 );
- std::cout << "Benders(MILP,single) status = " << st3 << "   lb = " << ben3
+ std::cout << "Benders(Kelley,single) status = " << st3 << "   lb = " << ben3
            << std::endl;
 
  // ----- multi-subproblem ( 2 scenarios ): >1 BendersBFunction ------------ #
@@ -630,10 +696,10 @@ int main( void )
  const double ben_s2 = solve_from_config( root_s2 ,
 					  "BSPar-BDS-Single.txt" , dummy );
  std::cout << "2-scenario: ref = " << ref2 << "   convex = " << ben_c2
-           << "   MILP-multi = " << ben_m2 << "   MILP-single = " << ben_s2
+           << "   Kelley-multi = " << ben_m2 << "   Kelley-single = " << ben_s2
            << std::endl;
 
- /* ----- how many cuts each variant of the MILP regime takes -------------- #
+ /* ----- how many cuts each variant of the Kelley master takes ------------ #
   *
   * The three of them describe the same problem and have to end at the same
   * value: what changes is how many cuts are needed to get there, which is the
@@ -661,7 +727,7 @@ int main( void )
    const double v_t = solve_from_config( root_t , "BSPar-BDS-Par.txt" ,
 					 st_t , & it_t , & ct_t );
    ok_t = ( v_t == v_m ) && ( it_t == it_m ) && ( ct_t == ct_m );
-   std::cout << "4-scenario MILP master, 4 threads: " << v_t << " ( " << it_t
+   std::cout << "4-scenario Kelley master, 4 threads: " << v_t << " ( " << it_t
              << " rounds , " << ct_t << " cuts )"
              << ( ok_t ? "   -> OK" : "   -> FAIL" ) << std::endl;
    delete root_t;
@@ -685,7 +751,7 @@ int main( void )
              << ( ok_v ? "   -> OK" : "   -> FAIL" ) << std::endl;
    }
 
- // ----- feasibility cuts: no-slack instance, MILP regime ----------------- #
+ // ----- feasibility cuts: no-slack instance, Kelley master --------------- #
  // without the slack the subproblem is infeasible for small y, so the solver
  // must generate Benders feasibility cuts out of the Farkas certificate of the
  // subproblem: whether there is one depends on how the subproblem Solver is
@@ -750,8 +816,8 @@ int main( void )
  // the root with an Objective of weight 3, as when the Block of the
  // BendersDecompositionSolver is a sub-Block: the master is the problem
  // times the weight and the value functions are in the scale of the
- // problem, hence the bound is the one of the problem, with the MILP master
- // and with its trust region, whose serious steps compare values of the
+ // problem, hence the bound is the one of the problem, with the master of
+ // Kelley and with its trust region, whose serious steps compare values of the
  // problem
  bool ok_rw = true;
  for( const char * cfg : { "BSPar-BDS-MILP.txt" , "BSPar-BDS-TR.txt" } ) {
@@ -798,7 +864,7 @@ int main( void )
   ok_ns = ( rel( ref_ns , ben_ns ) <= tol ) &&
           ( rel( ref_ns , ben_nn ) <= tol ) &&
           ( rel( ref_ns , ben_p1 ) <= tol );
-  std::cout << "Benders(MILP,feas-cuts,no-slack) = " << ben_ns
+  std::cout << "Benders(Kelley,feas-cuts,no-slack) = " << ben_ns
             << " ( " << ct_ns << " cuts )   normalized = " << ben_nn
             << " ( " << ct_nn << " cuts )   phase one = " << ben_p1
             << " ( " << ct_p1 << " cuts )   ref = " << ref_ns
@@ -981,7 +1047,7 @@ int main( void )
   delete mono4;
   }
  catch( const std::exception & e ) {
-  std::cout << "Benders(MILP,feas-cuts,no-slack): skipped, the subproblem "
+  std::cout << "Benders(Kelley,feas-cuts,no-slack): skipped, the subproblem "
                "Solver gives no certificate - " << e.what() << std::endl;
   }
 
@@ -1204,11 +1270,12 @@ int main( void )
 
  /* ----- Constraint of the first stage ----------------------------------- #
   *
-  * The rows of add_first_stage_rows() on y: in the MILP regime the master
-  * Solver reads them out of (B), in the convex one the BundleSolver hands
-  * them to its master problem, which has them as rows in the primal form
-  * and as multipliers in the dual one. The optimum has to be the one of the
-  * monolithic model, which the rows change. */
+  * The rows of add_first_stage_rows() on y: in the convex regime the
+  * BundleSolver hands them to its master problem, which has them as rows in
+  * the primal form (BSPar-BDS-Primal.txt, and the cutting-plane method of
+  * Kelley of BSPar-BDS-MILP.txt) and as multipliers in the dual one
+  * (BSPar-BDS.txt). The optimum has to be the one of the monolithic model,
+  * which the rows change. */
 
  bool ok_lc;
  { auto mono_lc = build_monolithic( true , 2 , false , true );
@@ -1235,7 +1302,7 @@ int main( void )
    std::cout << "first-stage rows: ref = " << ref_lc << " ( " << ref2
              << " without )   convex-primal = " << v_p << " ( " << it_p
              << " iterations )   convex-dual = " << v_d << " ( " << it_d
-             << " iterations )   MILP-multi = " << v_m
+             << " iterations )   Kelley-multi = " << v_m
              << ( ok_lc ? "   -> OK" : "   -> FAIL" ) << std::endl;
 
    delete root_d;
@@ -1260,17 +1327,208 @@ int main( void )
     const double v_xm = solve_from_config( root_xm , "BSPar-BDS-MILP.txt" ,
 					   st_xm , nullptr , & ct_xm );
     ok_xm = rel( ref_xm , v_xm ) <= tol;
-    std::cout << "Benders(MILP,feas-cuts,min-shipment) = " << v_xm
+    std::cout << "Benders(Kelley,feas-cuts,min-shipment) = " << v_xm
               << " ( " << ct_xm << " cuts )   ref = " << ref_xm
               << ( ok_xm ? "   -> OK" : "   -> FAIL" ) << std::endl;
     }
    catch( const std::exception & e ) {
-    std::cout << "Benders(MILP,feas-cuts,min-shipment) threw: " << e.what()
+    std::cout << "Benders(Kelley,feas-cuts,min-shipment) threw: " << e.what()
               << "   -> FAIL" << std::endl;
     }
    delete root_xm;
    delete mono_xm;
    }
+
+ /* ----- the Block of the Solver inside a larger one ---------------------- #
+  *
+  * In the MILP regime (B) is grafted into the master of the Solver, while it
+  * stays a sub-Block of its father: a Solver attached to the father has to be
+  * told of the changes of (B) as long as the master is there, and not of
+  * those of the master (the cuts), and again once the Solver has gone, when
+  * (B) is back under its father alone. */
+
+ bool ok_up = false;
+ { auto top = new AbstractBlock();
+   auto root_up = build_structured( false , 4 );
+   top->add_nested_Block( root_up );
+   FakeSolver fs;
+   top->register_Solver( & fs );
+
+   // whether a Modification is of root_up or of a Block below it
+   const auto of_root = [ root_up ]( const Modification * mod ,
+                                     auto && self ) -> bool {
+    if( auto gm = dynamic_cast< const GroupModification * >( mod ) ) {
+     for( const auto & sm : gm->sub_Modifications() )
+      if( ! self( sm.get() , self ) )
+       return( false );
+     return( true );
+     }
+    for( auto b = mod->get_Block() ; b ; b = b->get_f_Block() )
+     if( b == root_up )
+      return( true );
+    return( false );
+    };
+
+   // how many Modification fs has been told of since the last call, -1 if
+   // one of them is not of root_up
+   const auto heard = [ & fs , & of_root ]() -> int {
+    auto lck = fs.scoped_lock_Modification_list();
+    auto & mods = fs.get_Modification_list();
+    int n = 0;
+    for( const auto & mod : mods )
+     if( of_root( mod.get() , of_root ) )
+      ++n;
+     else
+      n = -1;
+    mods.clear();
+    return( n );
+    };
+
+   auto obj_up = static_cast< FRealObjective * >( root_up->get_objective() );
+   auto cost = static_cast< LinearFunction * >( obj_up->get_function() );
+
+   auto bsc = dynamic_cast< BlockSolverConfig * >(
+                Configuration::deserialize( "BSPar-BDS-Deepest.txt" ) );
+   bsc->apply( root_up );
+   auto slv = root_up->get_registered_solvers().front();
+   heard();
+   slv->compute( false );
+   const int h_cmp = heard();         // no cut of the master
+   cost->modify_coefficient( 0 , fixed_cost[ 0 ] + 1 );
+   const int h_att = heard();         // the change, with the master there
+   bsc->clear();
+   bsc->apply( root_up );
+   delete bsc;
+   heard();
+   cost->modify_coefficient( 0 , fixed_cost[ 0 ] );
+   const int h_off = heard();         // the change, the Solver gone
+
+   ok_up = ( h_cmp >= 0 ) && ( h_att > 0 ) && ( h_off > 0 );
+   std::cout << "Modification of (B) heard above it: compute() " << h_cmp
+             << " , attached " << h_att << " , detached " << h_off
+             << ( ok_up ? "   -> OK" : "   -> FAIL" ) << std::endl;
+
+   top->unregister_Solver( & fs );
+   delete top;
+   }
+
+ /* ----- (B) taken from the master by whoever holds it --------------------- #
+  *
+  * A Solver of the father of (B) may give (B) back to its own father in
+  * between two compute(), as LagrangianDualSolver does with its components:
+  * the master dismantled meanwhile, here by the Solver being detached, has
+  * to leave (B) where it is, rather than give it to the father (B) had when
+  * it was grafted. */
+
+ bool ok_mv = false;
+ { auto top = new AbstractBlock();
+   auto away = new AbstractBlock();
+   auto root_mv = build_structured( false , 4 );
+   top->add_nested_Block( root_mv );
+
+   auto bsc = dynamic_cast< BlockSolverConfig * >(
+                Configuration::deserialize( "BSPar-BDS-Deepest.txt" ) );
+   bsc->apply( root_mv );
+   const bool grafted = ( root_mv->get_f_Block() != top );
+   root_mv->set_f_Block( away );
+   bsc->clear();
+   bsc->apply( root_mv );
+   delete bsc;
+
+   ok_mv = grafted && ( root_mv->get_f_Block() == away );
+   std::cout << "(B) taken from the master before it is dismantled: "
+             << ( grafted ? "grafted" : "not grafted" ) << " , "
+             << ( root_mv->get_f_Block() == away ? "left where it is"
+                  : "moved" )
+             << ( ok_mv ? "   -> OK" : "   -> FAIL" ) << std::endl;
+
+   root_mv->set_f_Block( top );
+   delete away;
+   delete top;
+   }
+
+ /* The master of build_flat() has an optimal face of more than one point,
+  * and the cuts of the pieces of slope d change its value by less than
+  * dblRelAcc: the loop of the ordinary cuts has to stop at the round where
+  * the master value comes within dblRelAcc of the best upper bound (the
+  * third or the fourth), rather than going on until no cut is violated,
+  * which takes 6, and the z it gives back in the Block has to be one of
+  * value K. The loop of the unified cuts has an upper bound only from the
+  * rounds where their separation finds nothing, hence here it stops where
+  * no cut is violated, and only its value is checked. */
+
+ bool ok_gap = true;
+ {
+  auto root_g = build_flat();
+  std::vector< double > v_g;
+  std::vector< int > st_g;
+  std::vector< long > ct_g , it_g;
+  solve_all_from_config( root_g , "BSPar-BDS-Gap.txt" , v_g , st_g , ct_g ,
+			 & it_g );
+  for( std::size_t i = 0 ; i < v_g.size() ; ++i ) {
+   const bool ok_i = ( st_g[ i ] == Solver::kOK ) &&
+                     ( rel( flat_K , v_g[ i ] ) <= tol ) &&
+                     ( i || ( it_g[ i ] <= 4 ) );
+   ok_gap = ok_gap && ok_i;
+   std::cout << "flat master, " << ( i ? "unified" : "ordinary" )
+             << " cuts: status " << st_g[ i ] << "   lb = " << v_g[ i ]
+             << " ( " << it_g[ i ] << " rounds , " << ct_g[ i ]
+             << " cuts )   ref = " << flat_K
+             << ( ok_i ? "   -> OK" : "   -> FAIL" ) << std::endl;
+   }
+  ok_gap = ok_gap && ( v_g.size() == 2 );
+  delete root_g;
+
+  // the z the ordinary cuts leave in the Block, which is given back to it
+  auto root_z = build_flat();
+  int st_z;
+  solve_from_config( root_z , "BSPar-BDS-Gap.txt" , st_z );
+  const double z =
+   root_z->get_static_variable_v< ColVariable >( "z" )->front().get_value();
+  const double vz = flat_K * std::max( { 1.0 , 1 + flat_d * ( 3 - 10 * z ) ,
+					 1 + flat_d * ( 10 * z - 5 ) ,
+					 8 - 30 * z , 30 * z - 16 } );
+  const bool ok_z = ( rel( flat_K , vz ) <= tol );
+  ok_gap = ok_gap && ok_z;
+  std::cout << "flat master, solution: z = " << z << "   v( z ) = " << vz
+            << ( ok_z ? "   -> OK" : "   -> FAIL" ) << std::endl;
+  delete root_z;
+  }
+
+ /* The reformulation makes each subproblem the inner Block of its
+  * BendersBFunction, which changes its father: it has to be done under the
+  * lock of (B). Attached to a (B) that this thread holds on behalf of
+  * another owner, a Solver with all its parameters at their default, which
+  * keeps its reformulation and attaches no Solver to the subproblems (which
+  * would lock them), cannot lock it, and set_Block() has to refuse (B),
+  * leaving the father of the subproblems as it is and the Solver not
+  * registered. */
+
+ bool ok_lk = false;
+ {
+  auto root_l = build_structured( true , 2 );
+  const auto sub0 = root_l->get_nested_Block( 0 );
+  auto slv = Solver::new_Solver( "BendersDecompositionSolver" );
+  const int owner = 0;
+  bool refused = false , kept = false;
+  if( root_l->lock( & owner ) ) {
+   try {
+    root_l->register_Solver( slv );
+    }
+   catch( const std::runtime_error & ) { refused = true; }
+   kept = ( sub0->get_f_Block() == root_l );
+   ok_lk = refused && kept && root_l->get_registered_solvers().empty();
+   root_l->unlock( & owner );
+   }
+  if( ! refused )
+   root_l->unregister_Solver( slv );
+  std::cout << "(B) locked by another owner: the Block is "
+            << ( refused ? "refused" : "taken" ) << " , father "
+            << ( kept ? "kept" : "changed" )
+            << ( ok_lk ? "   -> OK" : "   -> FAIL" ) << std::endl;
+  delete slv;
+  delete root_l;
+  }
 
  // ----- compare ( optimality-cut cases, the supported ones ) ------------- #
  const double err = rel( ref , ben );
@@ -1279,8 +1537,8 @@ int main( void )
  const bool ok1 = ( err <= tol ) && ( err2 <= tol ) && ( err3 <= tol );
  std::cout << "1-scenario: monolithic = " << ref
            << "   convex = " << ben << " (err " << err << ")"
-           << "   MILP-multi = " << ben2 << " (err " << err2 << ")"
-           << "   MILP-single = " << ben3 << " (err " << err3 << ")"
+           << "   Kelley-multi = " << ben2 << " (err " << err2 << ")"
+           << "   Kelley-single = " << ben3 << " (err " << err3 << ")"
            << ( ok1 ? "   -> OK" : "   -> FAIL" ) << std::endl;
 
  const bool ok2 = ( rel( ref2 , ben_c2 ) <= tol )
@@ -1289,7 +1547,8 @@ int main( void )
  std::cout << "2-scenario: " << ( ok2 ? "-> OK" : "-> FAIL" ) << std::endl;
 
  const bool ok = ok1 && ok2 && ok_ns && ok_ng && ok_is && ok_k && ok_cw &&
-                ok_rw && ok_u && ok_r && ok_t && ok_lc && ok_xm;
+                ok_rw && ok_u && ok_r && ok_t && ok_lc && ok_xm && ok_up &&
+                ok_mv && ok_gap && ok_lk;
 
  delete root_s2;
  delete root_m2;

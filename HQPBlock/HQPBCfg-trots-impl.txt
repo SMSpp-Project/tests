@@ -1,0 +1,28 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - HQPBCfg-trots-impl.txt  - - - - - - - - - - - - -
+#
+# The BlockConfig of the HQPBlock of the formulation F6 of
+# HQPForms-trots.txt: that of HQPBCfg-trots-lazy.txt with the implied rows
+# of the terms of the sum-exp and p-norm hard rows, lazy (bit 64, the 1000
+# most violated at each separation, e.g., d_k >= 68.2 Gy for each voxel of
+# the LTCP constraint of Prostate_VMAT_107), and the cuts and the implied
+# rows inactive at 10 separations in a row removed [see
+# HQPBlock::generate_abstract_constraints() and
+# HQPBlock::generate_dynamic_constraints()]; the cuts stay in the space of
+# x. The implied rows cut off in a few passes the points far from the rows,
+# not the tail of the cuts near the optimum.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*HQPBCfg-trots-lazy.txt +
+
+2  # the number of slots that change
+
+static_constraints   SimpleConfiguration<std::pair<int,int>>  70 1000
+dynamic_constraints  SimpleConfiguration<std::vector<double>>
+                     5 1e-7 3 1 10 1e-4
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - END HQPBCfg-trots-impl.txt  - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

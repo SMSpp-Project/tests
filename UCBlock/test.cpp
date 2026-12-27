@@ -115,6 +115,12 @@
  * LDCfg.txt of the batches with a tighter threshold) the Lagrangian dual gives
  * that same optimum, whether the unit is replicated before the Solver is
  * attached or after; on S replicating the battery gives the expected optimum.
+ * On S, and on SC, which is S with a converter, the kappa of the battery, of
+ * its converter and of an IntermittentUnitBlock is changed after a first
+ * solve by the two LagrangianDualSolver of BSCfg-LD-copy.txt, one working
+ * on the sub-Block of the UCBlock and one on their copies, to which the
+ * change is forwarded: both must give the Lagrangian dual of the instance
+ * changed before they are attached.
  * Finally, an instance with inconsistent data must be refused by
  * UCBlock::deserialize() in five ways: two zones and no PollutantZones, a
  * PollutantRho of the wrong size, a TotalNumberPollutantZones that is not the
@@ -180,6 +186,7 @@
 #include <functional>
 #include <memory>
 #include <random>
+#include <tuple>
 
 #include "common_utils.h"
 
@@ -195,6 +202,7 @@ import smspp.ucblock;
 #include "ThermalUnitBlock.h"
 #include "HydroSystemUnitBlock.h"
 #include "BatteryUnitBlock.h"
+#include "IntermittentUnitBlock.h"
 #include "BlockSolverConfig.h"
 #include "CDASolver.h"
 #include "LinearFunction.h"
@@ -329,6 +337,7 @@ struct Instance {
  Index bad_tnpz = 0;           ///< added to TotalNumberPollutantZones
  bool bad_storages = false;    ///< NumberStorages one more than the units'
  bool bad_sigma = false;       ///< PollutantStorageRho over two storages
+ bool converter = false;       ///< the battery has a converter
  };
 
 /*--------------------------------------------------------------------------*/
@@ -486,6 +495,8 @@ static std::string write( const Instance & in , const std::string & name )
   scalar( "MaxStorage" , 100 );
   scalar( "InitialStorage" , 0 );
   scalar( "Cost" , 0 );
+  if( in.converter )
+   scalar( "ConverterMaxPower" , 100 );
   }
 
  return( path );
@@ -796,10 +807,11 @@ static int test( void )
   * the Lagrangian dual is its optimum, 3150 with 0.25 copies of the unit,
   * whether it is replicated before the Solver is attached or after. The
   * LagrangianDualSolver is that of BSCfg-LD-tight.txt, whose ComputeConfig
-  * LDCfg-tight.txt is the LDCfg.txt of the batches, next to which the test is run [see
-  * CMakeLists.txt], with a tighter threshold on the residual: the one of the
-  * batches stops the Bundle some 6% away from the optimum, at a value that
-  * does not change with the copies, and the check would not see it. */
+  * LDCfg-tight.txt is the LDCfg.txt of the batches, next to which the test
+  * is run [see CMakeLists.txt], with a tighter threshold on the residual:
+  * the one of the batches stops the Bundle some 6% away from the optimum,
+  * at a value that does not change with the copies, and the check would not
+  * see it. */
  {
   // the value of the Lagrangian dual of A2 with 0.25 copies of unit 1,
   // before the LagrangianDualSolver is attached or after
@@ -893,6 +905,107 @@ static int test( void )
   check( uc->is_feasible( false , & tol ) ,
          "is_feasible() at the optimum of the replicated battery" );
   release( uc );
+  }
+
+ /* S with a unit resized while the Lagrangian dual is attached, by the two
+  * LagrangianDualSolver of BSCfg-LD-copy.txt: the first works on the
+  * sub-Block of the UCBlock, the second on their R3 copies [see
+  * int_LDSlv_iBCopy], to which the change has to be forwarded [see
+  * UnitBlock::map_forward_Modification()]. The units resized are the
+  * battery (its kappa, and that of its converter on SC, which is S with a
+  * converter) and U0, the cheapest IntermittentUnitBlock. After a first
+  * solve, the value of each Solver must be that of the Lagrangian dual of
+  * the instance resized before the Solver is attached, and differ from
+  * that of the first solve. */
+ {
+  Instance SC = S;
+  SC.converter = true;
+  write( SC , "SC" );
+
+  using Resize = std::function< void( UCBlock * , double , ModParam ) >;
+
+  // the values of the Lagrangian dual of the instance in name, resized to
+  // k before the Solver are attached (after == false) or after a first
+  // solve, whose values are in first, by each of them in turn
+  const auto lagrangian = [ & ]( const std::string & name ,
+                                 const Resize & resize , double k ,
+                                 bool after , std::vector< double > & first ) {
+   std::vector< double > v;
+   auto bsc = dynamic_cast< BlockSolverConfig * >(
+			    Configuration::deserialize( "BSCfg-LD-copy.txt" ) );
+   if( ! bsc )
+    return( v );
+   auto uc = load( ( dir / ( name + ".nc4" ) ).string() );
+   if( ! after )
+    resize( uc , k , eNoMod );
+   bsc->apply( uc );
+   const auto value = [ & ]( Solver * solver ) {
+    const auto status = solver->compute( false );
+    return( ( ( status == Solver::kOK ) ||
+              ( status == Solver::kLowPrecision ) ) ?
+            solver->get_var_value() :
+            std::numeric_limits< double >::quiet_NaN() );
+    };
+   for( auto solver : uc->get_registered_solvers() ) {
+    if( after ) {
+     first.push_back( value( solver ) );
+     resize( uc , k , eNoBlck );
+     }
+    v.push_back( value( solver ) );
+    if( after )  // back to the size of the data for the next Solver
+     resize( uc , 1 , eNoBlck );
+    }
+   bsc->clear();
+   bsc->apply( uc );
+   delete bsc;
+   delete uc;
+   return( v );
+   };
+
+  const auto battery = []( UCBlock * uc ) {
+   return( static_cast< BatteryUnitBlock * >( uc->get_unit_block( 4 ) ) );
+   };
+
+  const std::vector< std::tuple< std::string , std::string , Resize > > cases =
+   { { "kappa of the battery" , "S" ,
+       [ & ]( UCBlock * uc , double k , ModParam p ) {
+        battery( uc )->set_kappa( k , p , p );
+        } } ,
+     { "kappa of the converter of the battery" , "SC" ,
+       [ & ]( UCBlock * uc , double k , ModParam p ) {
+        battery( uc )->set_converter_kappa( k , p , p );
+        } } ,
+     { "kappa of an IntermittentUnitBlock" , "S" ,
+       []( UCBlock * uc , double k , ModParam p ) {
+        static_cast< IntermittentUnitBlock * >( uc->get_unit_block( 0 )
+                                              )->set_kappa( k , p , p );
+        } } };
+
+  for( const auto & [ what , name , resize ] : cases ) {
+   std::vector< double > first , unused;
+   const auto before = lagrangian( name , resize , 0.1 , false , unused );
+   const auto after = lagrangian( name , resize , 0.1 , true , first );
+   std::cout << "  " << what << ": resized before";
+   for( auto x : before )
+    std::cout << " " << x;
+   std::cout << ", after";
+   for( auto x : after )
+    std::cout << " " << x;
+   std::cout << ", unresized";
+   for( auto x : first )
+    std::cout << " " << x;
+   std::cout << std::endl;
+
+   const auto same = [ & ]( double x ) {
+    return( std::abs( x - before[ 0 ] ) <= 1e-5 * std::abs( before[ 0 ] ) );
+    };
+   bool ok = ( before.size() == 2 ) && ( after.size() == 2 ) &&
+             ( first.size() == 2 ) && same( before[ 1 ] );
+   for( Index i = 0 ; ok && ( i < 2 ) ; ++i )
+    ok = same( after[ i ] ) && ( ! same( first[ i ] ) );
+   check( ok , what + " changed with a LagrangianDualSolver attached, on "
+                      "the sub-Block and on their copies" );
+   }
   }
 
  // refused instances- - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -1437,7 +1550,8 @@ static int test( void )
  check_dp( thermal , "ThermalUnitDPSolver" , "thermal, standard DP" );
  check_dp( thermal , "ThermalUnitExtDPSolver" , "thermal, extended DP" );
  check_dp( nuclear , "NuclearUnitExtDPSolver" , "nuclear, extended DP" );
- check_dp( nuclear , "NuclearUnitDPSolver" , "nuclear, DP over the intervals" );
+ check_dp( nuclear , "NuclearUnitDPSolver" ,
+           "nuclear, DP over the intervals" );
 
  std::filesystem::remove_all( dir );
 

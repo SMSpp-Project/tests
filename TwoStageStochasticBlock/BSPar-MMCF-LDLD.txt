@@ -9,9 +9,10 @@
 # recursive form of BSPar-MMCF-LDrec.txt.
 # Each Lagrangian dual runs against the MILP alone: a
 # LagrangianDualSolver that does not copy its components
-# (int_LDSlv_iBCopy 0) puts them under its LagBFunctions, and two of them on
-# overlapping trees of Block (the scenarios, or the knapsacks inside them)
-# take them from each other; the MMCFBlock cannot be copied yet
+# (int_LDSlv_iBCopy 0) puts them under its LagBFunctions, two of them hold
+# the same ones in turn but do not see as shared the components of one
+# inside those of the other (the knapsacks inside the scenarios), and the
+# MMCFBlock cannot be copied yet
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

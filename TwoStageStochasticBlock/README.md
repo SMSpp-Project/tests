@@ -151,23 +151,45 @@ reduces the scenarios to the `K` representatives a method picks, solves the
 reduced problem and reports its gap against the value the whole set gives:
 
     ./TSSB_scenred_test -i <tssb.nc4> -m <method> -r <K>
-                        -c <BlockSolverConfig>
+                        -c <BlockSolverConfig> [-s <reduction>]
 
 with `-m` one of `baseline`, `dupacova`, `bestfit` and `firstfit`, the
 heuristics of `ScenarioReductionSolver`, and `cssc`, i.e.,
-`CSSCScenarioReductionSolver`, which solves the scenario subproblems with
-the `:MILPSolver` of the `BlockSolverConfig`. Nothing in it knows of any
+`CSSCScenarioReductionSolver`, which the tester leaves to
+`DiscreteScenarioSet::init_representative_pool()` with the
+`BlockSolverConfig` of `-s` (by default `SRBSCfg-cssc.txt`, the one of this
+directory); the files that it names are looked for in the directory of `-c`, so
+that the scenario subproblems and the clustering MILP of CSSC are solved by
+the `:MILPSolver` of the `BSCfg-scenred.txt` of the suite that runs the
+tester. Nothing in it knows of any
 concrete Block, and writing such a file is the business of the Block of the
 second stage: it registers no test of its own and is run by the
 `batches-scenred` batteries of the `UCBlock` and
 `CapacitatedFacilityLocationBlock` suites, on the instances their
 generators write. It is built with `make scenred`.
 
+`batches/batch-sat` solves a stochastic weighted MaxSAT, i.e., a
+`TwoStageStochasticBlock` whose scenarios are the `SATBlock` of a WCNF
+instance of that module, written by `sat_stochastic_gen`: the scenarios
+change, through the methods `SATBlock` registers in the methods factory,
+the weights of the soft clauses (`SATBlock::chg_weights`), whether some
+groups of hard clauses are there (`SATBlock::chg_active`, one 0/1 datum
+per group that the `SimpleDataMapping` expands to its clauses) and the
+costs of the variables of the second stage (`SATBlock::chg_costs`). The
+here-and-now decisions are the first variables of the instance, and every
+hard clause with one of them becomes soft with a weight above what a
+scenario may pay otherwise, so that the recourse is complete; the batch
+checks the `:MILPSolver` on the deterministic equivalent against the
+Lagrangian dual over the scenarios, equal with no here-and-now variable
+and a lower bound otherwise.
+
 A makefile is also provided that builds the executable including the
 `TwoStageStochasticBlock`, `LagrangianDualSolver`, `BundleSolver`,
 `MILPSolver` modules and the core SMS++ library, together with the
-inner-Block module needed by the instances in `batches/` (currently
-`UCBlock`).
+inner-Block modules needed by the instances in `batches/` (`UCBlock`,
+`MMCFBlock`, `PlanningBlock` and `SATBlock` with its SAT solvers);
+`make generators` builds `mmcf_tssb_gen`, `planning_stochastic_gen` and
+`sat_stochastic_gen`.
 
 ## Configuration files
 
@@ -181,15 +203,16 @@ inner-Block module needed by the instances in `batches/` (currently
 - `BSPar-BDS-2S.txt` — the cross-check on the Benders form the tester
   assembles around an instance on file: a `:MILPSolver`, which reads
   the whole tree and is therefore solving the extensive form, and
-  `BendersDecompositionSolver` in its MILP regime, which is asked to
-  give the Block back at the end of each `compute()` so that the two
-  can stand on it together. `BSPar-BDS-2S-CVX.txt` is the same in the
-  convex regime, where the value functions enter the `Objective` of
-  the master and a bundle drives the loop: that is the regime for a
-  first stage that decides something, and it takes from 1.2 to 2.3
-  times less than the MILP one on the instances where the expansion
-  is built. It reads the master configuration from `BDSMCfg-INV.txt`,
-  which is `BDSMCfg.txt` with the initial value of t and the accuracy
+  `BendersDecompositionSolver` in its convex regime with the master
+  solved by the cutting-plane method of Kelley (`BDSMCfg-Kelley.txt`),
+  which is asked to give the Block back at the end of each `compute()`
+  so that the two can stand on it together. `BSPar-BDS-2S-CVX.txt` is
+  the same with a stabilized bundle driving the loop: that is the
+  setting for a first stage that decides something, and it took from
+  1.2 to 2.3 times less than the MILP regime on the instances where the
+  expansion is built. It reads the master configuration from
+  `BDSMCfg-INV.txt`, which is `BDSMCfg.txt` with the initial value of
+  t and the accuracy
   required at what the scale of those instances asks for: with the
   ones of `BDSMCfg.txt`, which are those of the small problem the
   Solver was written on, the bundle stops short of the optimum on
@@ -197,13 +220,15 @@ inner-Block module needed by the instances in `batches/` (currently
   instance whose design is integer, e.g., a number of modules: the
   Benders `Solver` keeps the design integer in its master, so the
   `:MILPSolver` solves the integer problem as well, and the
-  subproblems of a round are evaluated by 4 threads
-  (`intMaxThread`). The first `Solver` of all of them is that of
+  subproblems of an iteration are evaluated in up to 32 threads by the
+  `ParallelBundleSolver` of `BDSMCfg-Kelley-par.txt`. The first
+  `Solver` of all of them is that of
   `MILPCfg-2S.txt`, and the Benders one of `BSPar-BDS-2S-CVX.txt` that
   of `BDSCfg-2S-CVX.txt`. `BSPar-BDS-2S-par.txt` puts the two of
-  `BSPar-BDS-2S.txt` beside them, the subproblems of a round being
-  evaluated by 32 threads and the one with HiGHS stopping at a relative
-  gap of 1e-5.
+  `BSPar-BDS-2S.txt` beside them, both evaluating the subproblems of an
+  iteration in up to 32 threads (the master of `BDSMCfg-Kelley-par.txt`,
+  and that of `BDSMCfg-Kelley-par-HiGHS.txt` with HiGHS) and the one with
+  HiGHS stopping at a relative gap of 1e-5.
 - `BSPar-Inv.txt` — `BlockSolverConfig` of the ad hoc form, i.e., a
   bundle over the `InvestmentBlock`; `IBOCfg.txt` is the `OBlockConfig`
   of that Block, which reformulates its bounds and gives the
@@ -236,8 +261,10 @@ inner-Block module needed by the instances in `batches/` (currently
   linking constraints of the scenarios and those of the units within them
   at once, its components being the units of all the scenarios, weighted
   by the probability of their scenario, and those that are linear
-  programs easy (`intDoEasy=1`: with them hard, on the energy communities
-  the bundle does not reach the accuracy in 30 minutes). The three duals
+  programs easy (`intDoEasy=7`: with them hard, on the energy communities
+  the bundle does not reach the accuracy in 30 minutes; their duals, which
+  a `BendersBFunction` reads, are written by the `BundleSolver` as
+  `GetInnerVarSolConfig.txt` asks, by `int_InnerS_WVarSCfg`). The three duals
   give the same bound, which may be stronger than that of the continuous
   relaxation the `:MILPSolver` solves (`MILPCfg.txt`), in which case the
   latter is to be declared a relaxation (`-R r,,,`); on the energy
@@ -260,18 +287,28 @@ inner-Block module needed by the instances in `batches/` (currently
   components; `batch-pypsa-modular` runs it on the modular family with a
   continuous design.
 - `BDSCfg-IP.txt` — the ComputeConfig of the `BendersDecompositionSolver` of
-  `BSPar-BDS-2S-IP.txt` (MILP master, one cut per scenario, 4 threads), and
+  `BSPar-BDS-2S-IP.txt` (convex regime, the master of
+  `BDSMCfg-Kelley-par.txt`, one cut per scenario), and
   `BDSCfg-LD.txt` the same with the subproblems solved by the recursive
   `LagrangianDualSolver` (`BDSSCfg-LDrec.txt`) and a feasible solution
   recovered at the design of the master (`strRecoveryBSC`, each subproblem a
   MILP of `BSCfg1-IP.txt`), which `BSPar-BDS-2S-LD.txt` puts beside the
-  `:MILPSolver` on the Benders form; `BDSCfg-CVX-LD.txt` is the latter in
-  the convex regime (the master of `BDSMCfg-INV.txt`, the subproblems
-  solved by the dual of `BDSSCfg-LDrec-CVX.txt`, and the feasible
+  `:MILPSolver` on the Benders form; `BDSCfg-CVX-LD.txt` is the latter
+  with the master of `BDSMCfg-INV.txt`, the subproblems solved by the
+  dual of `BDSSCfg-LDrec-CVX.txt` (and the feasible
   solution recovered at the best point of the bundle), which
   `BSPar-BDS-2S-CVX-LD.txt` puts beside it in the same way, together with
   the same with the master of the cutting-plane method of Kelley
   (`BDSMCfg-Kelley.txt`).
+- `BSPar-SAT-LD.txt` — the `:MILPSolver` on the deterministic
+  equivalent (`MILPCfg-IP.txt`) and the `LagrangianDualSolver` over the
+  scenarios of `LDCfg-IP.txt`, whose components are `SATBlock` solved by
+  OLL on CaDiCaL (`SATBSCfg.txt`, with `OLLCfg.txt` of the `SATBlock`
+  suite). `LDCfg-IP.txt` is the dual over the scenarios with exact
+  components and no targets, which `BSPar-MMCF-LD.txt` uses with MILP
+  components (`InnerBSCfg-IP.txt`); a `SATBlock` cannot be copied, hence
+  its components are moved under the `LagBFunction` and a second dual
+  needs a `BlockSolverConfig` of its own.
 - `LPBSCfg-LD.txt` — the inner `LagrangianDualSolver` of that chain,
   whose components are the units of the scenario (`InnerBSCfg.txt`).
   `LPBSCfg-LD-noeasy.txt` is the same with `intDoEasy=0`, which the

@@ -3,7 +3,11 @@
 #
 # ComputeConfig of the PrimalProximalHeur of the AC instances over 24 hours
 # [see BSPar-AC-24h.txt]: that of PPHCfg-AC.txt with a time limit; what it
-# has found when it expires is a feasible solution all the same.
+# has found when it expires is a feasible solution all the same. The limit
+# counts the warm start too (the GRBMILPSolver of WSBSCfg-AC.txt on the
+# whole QCP), which on a loaded machine takes 193-341 s: with 300 s the
+# heuristic ended with no bound and the battery said KO, with 1800 s it
+# ends with one and c01 is OK(f) in some 2200 s (fenchel, loaded).
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -20,7 +24,7 @@
 1  # number of double parameters
 
 # now all the double parameters
-dblMaxTime  300 # time limit of the heuristic, in seconds
+dblMaxTime  1800  # time limit, in seconds, warm start included
 
 0  # number of string parameters
 

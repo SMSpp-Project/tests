@@ -2,7 +2,7 @@
 # - - - - - - - - - - - - - - - BSPar-MMF.txt - - - - - - - - - - - - - - - -
 #
 # A txt description of a BlockSolverConfig for a MMCFBlock whose max-min
-# fair rates are computed by nine MMCFMaxMinSolver: the linear and the
+# fair rates are computed by ten MMCFMaxMinSolver: the linear and the
 # binary and linear algorithm, with the Linear Programs solved by HiGHS and
 # by Gurobi (those of a build without Gurobi are skipped by the test), the
 # linear one by Gurobi with the barrier without crossover and by the
@@ -11,7 +11,9 @@
 # HiGHS from scratch, i.e., a new inner Solver for each Linear Program, and
 # the Newton method on the Lagrangian dual of the capacities, with the
 # slack copy solved by HiGHS and by the Lagrangian decomposition of
-# MMFLDBSCfg-cap.txt
+# MMFLDBSCfg-cap.txt, and the same with the pools that follow the deficits
+# of MMFLDBSCfg-cap-sides.txt, inexact steps and certificates
+# (MMFCfg-N10.txt)
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -20,7 +22,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one
 
-9  # number of (the names of) Solver in this BlockSolverConfig
+10 # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 MMCFMaxMinSolver      # linear, HiGHS
@@ -32,8 +34,11 @@ MMCFMaxMinSolver      # linear, Gurobi barrier
 MMCFMaxMinSolver      # linear, HiGHS from scratch
 MMCFMaxMinSolver      # Newton, HiGHS
 MMCFMaxMinSolver      # Newton, Lagrangian decomposition of the capacities
+MMCFMaxMinSolver      # Newton, Lagrangian decomposition with the pool
+                      # following the deficits, inexact steps and
+                      # certificates
 
-9  # number of ComputeConfig in this BlockSolverConfig
+10 # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig
 # 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -284,55 +289,20 @@ intScratch   1 # a new inner Solver for each Linear Program
 # 8th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # the Newton method on the Lagrangian dual of the capacities, HiGHS
 
-*MMFCfg.txt +
-
-1  # f_diff == 1 ==> only the entries listed below are changed
-
-1  # number of integer parameters
-
-# now all the integer parameters
-intSearch    2 # Newton, slack copy only
-
-0  # number of double parameters
-
-# now all the double parameters
-# [none]
-
-0  # number of string parameters
-
-# now all the string parameters
-# [none]
-
-0  # number of vector-of-int parameters
-
-# now all the vector-of-int parameters
-# [none]
-
-0  # number of vector-of-double parameters
-
-# now all the vector-of-double parameters
-# [none]
-
-0  # number of vector-of-string parameters
-
-# now all the vector-of-string parameters
-# [none]
-
-# pointer to the "extra" Configuration
-*  # [none]
+*MMFCfg-N.txt
 
 # 9th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # the Newton method on the Lagrangian dual of the capacities, Lagrangian
 # decomposition
 
-*MMFCfg.txt +
+*MMFCfg-N.txt +
 
 1  # f_diff == 1 ==> only the entries listed below are changed
 
-1  # number of integer parameters
+0  # number of integer parameters
 
 # now all the integer parameters
-intSearch    2 # Newton, slack copy only
+# [none]
 
 0  # number of double parameters
 
@@ -361,6 +331,13 @@ strInnerBSC  MMFLDBSCfg-cap.txt # capacities relaxed, bundle
 
 # pointer to the "extra" Configuration
 *  # [none]
+
+# 10th ComputeConfig  - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# the Newton method on the Lagrangian dual of the capacities, Lagrangian
+# decomposition with the pool following the deficits, inexact steps and
+# certificates
+
+*MMFCfg-N10.txt
 
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 

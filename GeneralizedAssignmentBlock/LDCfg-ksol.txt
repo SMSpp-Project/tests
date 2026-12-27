@@ -1,0 +1,54 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - LDCfg-ksol.txt  - - - - - - - - - - - - - - -
+#
+# The ComputeConfig of LDCfg.txt with the sub-Block solved as
+# SubBSPar-ksol.txt says, i.e., by the CoreDPBinaryKnapsackSolver with
+# intMaxSol 4, which reports up to 4 solutions, the optimal one and 3 more
+# packings met by the solve, each a linearization; the bundle fetches up to
+# 4 of them at each iteration (intBPar3).
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*LDCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+1  # number of integer parameters
+
+# now all the integer parameters
+intBPar3               4 # max n. of items to fetch from Fi() at each
+                         # iteration
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+str_LagBF_BSCfg    SubBSPar-ksol.txt  # the (meta) BlockSolverConfig
+                                      # of the sub-Block
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - END LDCfg-ksol.txt  - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

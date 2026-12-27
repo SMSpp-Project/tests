@@ -145,6 +145,10 @@ add_subdirectory(SMS++)
 
 add_subdirectory(MILPSolver)
 
+# the testers of BundleSolver that ask for BDMinQuadSolver, the master of
+# the bundle, which is not one of its dependencies
+add_subdirectory(BundleSolver)
+
 add_subdirectory(MCFBlock)
 
 add_subdirectory(BinaryKnapsackBlock)

@@ -44,10 +44,9 @@ using namespace SMSpp_di_unipi_it;
 /*--------------------------------------------------------------------------*/
 // one step of -K: one to three changes, each of the cost of a job for an
 // agent (c, by up to 20%) or of the capacity of an agent (b, from -5% to
-// +20%), rounded since the data are integer; the costs are the profits of
-// the BinaryKnapsackBlock of the agent and the capacity is its own, while
-// get_Costs() keeps those loaded, so that c is only for the Solver that
-// read the costs in the sub-Block
+// +20%), rounded since the data are integer, by chg_costs() and
+// chg_capacity(), which change them in the BinaryKnapsackBlock of the
+// agent too
 
 static std::string gab_step( Block * block , std::mt19937 & rg )
 {
@@ -71,16 +70,16 @@ static std::string gab_step( Block * block , std::mt19937 & rg )
  for( int h = nchg( rg ) ; h-- ; ) {
   const char c = kinds[ kind( rg ) ];
   const Index i = agent( rg );
-  const auto bkb = gab->get_knapsack( i );
   if( c == 'c' ) {
    const Index j = job( rg );
-   const double p = std::round( bkb->get_Profit( j ) * ( 1 + cf( rg ) ) );
-   bkb->chg_profits( Block::MF_dbl_sp( & p , 1 ) , Block::Range( j , j + 1 ) );
+   const double p = std::round( gab->get_Cost( i , j ) * ( 1 + cf( rg ) ) );
+   gab->chg_costs( i , Block::MF_dbl_sp( & p , 1 ) ,
+                   Block::Range( j , j + 1 ) );
    what << " c[" << i << "," << j << "]=" << p;
    }
   else {
-   const double b = std::round( bkb->get_Capacity() * ( 1 + bf( rg ) ) );
-   bkb->chg_capacity( b );
+   const double b = std::round( gab->get_Capacity( i ) * ( 1 + bf( rg ) ) );
+   gab->chg_capacity( i , b );
    what << " b[" << i << "]=" << b;
    }
   }

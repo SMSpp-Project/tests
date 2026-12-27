@@ -1,0 +1,52 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - CDPCfg-eps.txt  - - - - - - - - - - - - - - -
+#
+# A ComputeConfig for the CoreDPBinaryKnapsackSolver that may stop within
+# half the accuracy it is asked (dblDomAcc), the cuts of the enumeration
+# widened by it (intEpsDomination 0): its interval [ get_lb() , get_ub() ]
+# must contain the optimum and be within dblRelAcc of it.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*CDPCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+0  # number of integer parameters
+
+# now all the integer parameters
+# [none]
+
+2  # number of double parameters
+
+# now all the double parameters
+dblRelAcc 1e-3  # the accuracy asked
+dblDomAcc 0.5   # half of it spent by the cuts
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - END CDPCfg-eps.txt  - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

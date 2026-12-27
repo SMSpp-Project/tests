@@ -1,0 +1,50 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - NUBForm-rules-opt.txt - - - - - - - - - - - - - -
+#
+# The formulations of the BlockConfig of a NuclearUnitBlock that
+# batch-nuclear compares outside CI on the first unit of the first seed of
+# each family of the units with the operating rules, as read and through
+# the rounds of -k 1400 -b 2: the T formulation of the thermal unit with
+# Perspective Cuts, as the reference, and the options of the formulations
+# of the rules that NUBForm-rules.txt does not have, F2 with its rows on
+# the stability and on the longest modulation separated (F2-WC), F2 with
+# Perspective Cuts and the perspective cuts on the bands (F2-BP), the
+# coupled rows of the stability with F0, F3a and F2A (F0-CS, F3a-CS,
+# F2A-CS), F2 on the DP formulation written on the output of every run
+# (F2-DP-RU), the pt formulation with the caps of the runs (pt-RC) and F1
+# with the turn-on rows and the starts bounded from above (F1S). They all
+# describe the same set of schedules [see -F of TUDPS_test]. F2-DP-RU is
+# solved by the Solver of BSCfg-nuc-lim.txt, whose :MILPSolver stops at 300
+# seconds, since on the unit of e5 (495000 rows, 241000 columns) the dual
+# simplex of the continuous relaxation at the root stalls for hours: then
+# the optimum of the reference must lie between the bound and the value it
+# stops with.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+SimpleConfiguration<std::vector<Configuration*>>  # exact type
+
+9  # number of formulations
+
+# now all the formulations - - - - - - - - - - - - - - - - - - - - - - - - -
+*TUBCfg-T-PC.txt        # 1st formulation: T-PC
+*NUBCfg-T-F2-WC.txt     # 2nd formulation: F2, rows separated
+*NUBCfg-T-PC-F2-BP.txt  # 3rd formulation: T-PC, F2, cuts on the bands
+*NUBCfg-T-F0-CS.txt     # 4th formulation: F0, coupled stability
+*NUBCfg-T-F3a-CS.txt    # 5th formulation: F3a, coupled stability
+*NUBCfg-T-F2A-CS.txt    # 6th formulation: F2A, coupled stability
+
+# 7th formulation: F2 on DP, on every run
+SimpleConfiguration<std::pair<Configuration*,Configuration*>>
+*NUBCfg-DP-F2-RU.txt    # its BlockConfig
+*BSCfg-nuc-lim.txt      # its BlockSolverConfig
+
+*NUBCfg-pt-RC.txt       # 8th formulation: pt, caps of the runs
+*NUBCfg-T-F1S.txt       # 9th formulation: F1, turn-on rows
+
+# end of the formulations - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - END NUBForm-rules-opt.txt - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
