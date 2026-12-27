@@ -75,6 +75,20 @@ static std::string solver_name;
 /*--------------------------------------------------------------------------*/
 /*------------------------------ FUNCTIONS ---------------------------------*/
 /*--------------------------------------------------------------------------*/
+/// an AbstractBlock that deletes its Objective, which an AbstractBlock does
+/// not do with one given to it by set_objective() [see Block::set_objective()]
+
+class OwnBlock : public AbstractBlock {
+ public:
+ explicit OwnBlock( Block * father = nullptr ) : AbstractBlock( father ) {}
+ ~OwnBlock() override {
+  const auto obj = get_objective();
+  reset_objective();
+  delete obj;
+  }
+ };
+
+/*--------------------------------------------------------------------------*/
 /// tells the Block whose groups are groups that the container c of the
 /// last of them is its own, which it then deletes [see
 /// BaseGroup::set_storage_deleter()]
@@ -160,7 +174,7 @@ static void check( const std::string & what , double a , double b ,
 
 static AbstractBlock * build_toy( bool linear = false )
 {
- auto ab = new AbstractBlock();
+ auto ab = new OwnBlock();
  ab->set_name( std::string( "toy" ) );
 
  auto x = new std::vector< ColVariable >( 4 );
@@ -197,6 +211,7 @@ static AbstractBlock * build_toy( bool linear = false )
  it->set_lhs( - Inf< double >() , eNoMod );
  it->set_rhs( 1 , eNoMod );
  ab->add_dynamic_constraint( *rows , "rows" );
+ owned( ab->get_dynamic_constraint_groups() , rows );
 
  Function * of;
  if( linear )
@@ -211,7 +226,7 @@ static AbstractBlock * build_toy( bool linear = false )
  obj->set_sense( Objective::eMin , eNoMod );
  ab->set_objective( obj , eNoMod );
 
- auto in = new AbstractBlock( ab );
+ auto in = new OwnBlock( ab );
  in->set_name( std::string( "inner" ) );
 
  auto y = new std::vector< ColVariable >( 2 );
