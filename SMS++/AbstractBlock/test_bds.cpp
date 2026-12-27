@@ -87,6 +87,33 @@ static const double min_ship = 0.05;
 using array_type = boost::multi_array< ColVariable , 2 >;
 
 /*--------------------------------------------------------------------------*/
+/*-------------------------------- CLASSES ---------------------------------*/
+/*--------------------------------------------------------------------------*/
+/// an AbstractBlock that deletes its Objective, which an AbstractBlock does
+/// not do with one given to it by set_objective() [see Block::set_objective()]
+
+class OwnBlock : public AbstractBlock {
+ public:
+ explicit OwnBlock( Block * father = nullptr ) : AbstractBlock( father ) {}
+ ~OwnBlock() override {
+  const auto obj = get_objective();
+  reset_objective();
+  delete obj;
+  }
+ };
+
+/*--------------------------------------------------------------------------*/
+/// tells the Block whose groups are groups that the container c of the
+/// last of them is its own, which it then deletes [see
+/// BaseGroup::set_storage_deleter()]
+
+template< class C >
+static void owned( const Vec_Group & groups , C * c )
+{
+ groups.back()->set_storage_deleter( [ c ]( void ) { delete c; } );
+ }
+
+/*--------------------------------------------------------------------------*/
 /*--------------------------- BLOCK BUILDERS -------------------------------*/
 /*--------------------------------------------------------------------------*/
 
@@ -112,6 +139,7 @@ static void add_second_stage( AbstractBlock * block ,
    p->is_integer( true );
   }
  block->add_static_variable( * x , "x" + t );
+ owned( block->get_static_variable_groups() , x );
 
  if( x_min > 0 ) {
   auto lb = new std::vector< LBConstraint >( M * N );
@@ -120,6 +148,7 @@ static void add_second_stage( AbstractBlock * block ,
    ( * lb )[ k ].set_lhs( x_min , eNoMod );
    }
   block->add_static_constraint( * lb , "x_min" + t );
+  owned( block->get_static_constraint_groups() , lb );
   }
 
  std::vector< ColVariable > * sl = nullptr;
@@ -127,6 +156,7 @@ static void add_second_stage( AbstractBlock * block ,
   sl = new std::vector< ColVariable >( N );
   for( auto & v : * sl ) v.is_positive( true );
   block->add_static_variable( * sl , "s" + t );
+  owned( block->get_static_variable_groups() , sl );
   }
 
  auto dem = new std::vector< FRowConstraint >( N );
@@ -140,6 +170,7 @@ static void add_second_stage( AbstractBlock * block ,
   ( * dem )[ j ].set_both( 1 );
   }
  block->add_static_constraint( * dem , "demand" + t );
+ owned( block->get_static_constraint_groups() , dem );
 
  // the capacity Constraint couple the master y into the scenario
  auto cap = new std::vector< FRowConstraint >( M );
@@ -153,6 +184,7 @@ static void add_second_stage( AbstractBlock * block ,
   ( * cap )[ i ].set_rhs( 0 );
   }
  block->add_static_constraint( * cap , "capacity" + t );
+ owned( block->get_static_constraint_groups() , cap );
 
  for( int i = 0 ; i < M ; ++i )
   for( int j = 0 ; j < N ; ++j )
@@ -214,6 +246,7 @@ static void add_first_stage_rows( AbstractBlock * block ,
  rows->back().set_rhs( Inf< double >() );
 
  block->add_static_constraint( * rows , "first_stage" );
+ owned( block->get_static_constraint_groups() , rows );
  }
 
 /*--------------------------------------------------------------------------*/
@@ -230,9 +263,10 @@ static AbstractBlock * build_monolithic( bool with_slack = true ,
 					 double x_min = 0 ,
 					 bool x_int = false )
 {
- auto block = new AbstractBlock();
+ auto block = new OwnBlock();
  auto y = make_y( false , integer );
  block->add_static_variable( * y , "y" );
+ owned( block->get_static_variable_groups() , y );
  if( first_stage )
   add_first_stage_rows( block , y );
 
@@ -262,9 +296,10 @@ static AbstractBlock * build_structured( bool with_slack = true ,
 					 double x_min = 0 ,
 					 bool x_int = false )
 {
- auto root = new AbstractBlock();
+ auto root = new OwnBlock();
  auto y = make_y( true , integer );
  root->add_static_variable( * y , "y" );
+ owned( root->get_static_variable_groups() , y );
  if( first_stage )
   add_first_stage_rows( root , y );
 
@@ -276,7 +311,7 @@ static AbstractBlock * build_structured( bool with_slack = true ,
  root->set_objective( robj );
 
  for( int s = 0 ; s < nsub ; ++s ) {
-  auto sub = new AbstractBlock( root );
+  auto sub = new OwnBlock( root );
   auto sf = new LinearFunction();
   add_second_stage( sub , y , s , with_slack , sf , x_min , x_int );
   auto sobj = new FRealObjective( sub , sf );
@@ -301,9 +336,10 @@ static AbstractBlock * build_structured( bool with_slack = true ,
 
 static AbstractBlock * build_nested( int nsub = 1 , double sigma = 1 )
 {
- auto root = new AbstractBlock();
+ auto root = new OwnBlock();
  auto y = make_y( true , false );
  root->add_static_variable( * y , "y" );
+ owned( root->get_static_variable_groups() , y );
 
  auto df = new LinearFunction();
  for( int i = 0 ; i < M ; ++i )
@@ -314,18 +350,19 @@ static AbstractBlock * build_nested( int nsub = 1 , double sigma = 1 )
 
  for( int s = 0 ; s < nsub ; ++s ) {
   const std::string t = std::to_string( s );
-  auto sub = new AbstractBlock( root );
+  auto sub = new OwnBlock( root );
 
   // one sub-Block per first-stage Variable, carrying the second-stage
   // Variable it couples and their cost
   std::vector< std::vector< ColVariable > * > x( M );
 
   for( int i = 0 ; i < M ; ++i ) {
-   auto loc = new AbstractBlock( sub );
+   auto loc = new OwnBlock( sub );
    x[ i ] = new std::vector< ColVariable >( N );
    for( auto & v : * x[ i ] )
     v.is_positive( true );
    loc->add_static_variable( * x[ i ] , "x" + t + "_" + std::to_string( i ) );
+   owned( loc->get_static_variable_groups() , x[ i ] );
    if( sigma != 1 )
     loc->set_constraints_weight( sigma , eNoMod );
 
@@ -343,6 +380,7 @@ static AbstractBlock * build_nested( int nsub = 1 , double sigma = 1 )
   for( auto & v : * sl )
    v.is_positive( true );
   sub->add_static_variable( * sl , "s" + t );
+  owned( sub->get_static_variable_groups() , sl );
 
   auto dem = new std::vector< FRowConstraint >( N );
   for( int j = 0 ; j < N ; ++j ) {
@@ -354,6 +392,7 @@ static AbstractBlock * build_nested( int nsub = 1 , double sigma = 1 )
    ( * dem )[ j ].set_both( 1 );
    }
   sub->add_static_constraint( * dem , "demand" + t );
+  owned( sub->get_static_constraint_groups() , dem );
 
   auto cap = new std::vector< FRowConstraint >( M );
   for( int i = 0 ; i < M ; ++i ) {
@@ -366,6 +405,7 @@ static AbstractBlock * build_nested( int nsub = 1 , double sigma = 1 )
    ( * cap )[ i ].set_rhs( 0 );
    }
   sub->add_static_constraint( * cap , "capacity" + t );
+  owned( sub->get_static_constraint_groups() , cap );
 
   // the scenario itself only pays the slacks, the cost of the second stage
   // being in the Block it is made of
@@ -422,13 +462,14 @@ static AbstractBlock * build_sparse( unsigned seed , bool scaled ,
    k = std::pow( 10 , e( g ) );
   }
 
- auto root = new AbstractBlock();
+ auto root = new OwnBlock();
  auto y = new std::vector< ColVariable >( m );
  for( auto & yi : * y ) {
   yi.is_unitary( true );
   yi.is_positive( true );
   }
  root->add_static_variable( * y , "y" );
+ owned( root->get_static_variable_groups() , y );
  auto df = new LinearFunction();
  for( int i = 0 ; i < m ; ++i )
   df->add_variable( & ( * y )[ i ] , fc[ i ] );
@@ -437,12 +478,13 @@ static AbstractBlock * build_sparse( unsigned seed , bool scaled ,
  root->set_objective( robj );
 
  for( int s = 0 ; s < nsub ; ++s ) {
-  auto sub = new AbstractBlock( root );
+  auto sub = new OwnBlock( root );
   boost::array< array_type::index , 2 > shape = { m , n };
   auto x = new array_type( shape );
   for( auto q = x->data() ; q < x->data() + x->num_elements() ; ++q )
    q->is_positive( true );
   sub->add_static_variable( * x , "x" );
+  owned( sub->get_static_variable_groups() , x );
 
   auto dem = new std::vector< FRowConstraint >( n );
   for( int j = 0 ; j < n ; ++j ) {
@@ -454,6 +496,7 @@ static AbstractBlock * build_sparse( unsigned seed , bool scaled ,
    ( * dem )[ j ].set_both( dm[ s ][ j ] );
    }
   sub->add_static_constraint( * dem , "demand" );
+  owned( sub->get_static_constraint_groups() , dem );
 
   auto cap = new std::vector< FRowConstraint >( m );
   for( int i = 0 ; i < m ; ++i ) {
@@ -467,6 +510,7 @@ static AbstractBlock * build_sparse( unsigned seed , bool scaled ,
    ( * cap )[ i ].set_rhs( 0 );
    }
   sub->add_static_constraint( * cap , "capacity" );
+  owned( sub->get_static_constraint_groups() , cap );
 
   auto sf = new LinearFunction();
   for( int i = 0 ; i < m ; ++i )
@@ -498,11 +542,12 @@ static const double flat_d = 1e-7;
 
 static AbstractBlock * build_flat( void )
 {
- auto root = new AbstractBlock();
+ auto root = new OwnBlock();
  auto z = new std::vector< ColVariable >( 1 );
  ( * z )[ 0 ].is_unitary( true );
  ( * z )[ 0 ].is_positive( true );
  root->add_static_variable( * z , "z" );
+ owned( root->get_static_variable_groups() , z );
 
  auto df = new LinearFunction();
  df->add_variable( & ( * z )[ 0 ] , 0 );
@@ -510,10 +555,11 @@ static AbstractBlock * build_flat( void )
  robj->set_sense( Objective::eMin );
  root->set_objective( robj );
 
- auto sub = new AbstractBlock( root );
+ auto sub = new OwnBlock( root );
  auto s = new std::vector< ColVariable >( 1 );
  ( * s )[ 0 ].is_positive( true );
  sub->add_static_variable( * s , "s" );
+ owned( sub->get_static_variable_groups() , s );
 
  // the rows s + a z >= b, one per piece of v
  const double K = flat_K , d = flat_d;
@@ -531,6 +577,7 @@ static AbstractBlock * build_flat( void )
   ( * rows )[ i ].set_rhs( Inf< double >() );
   }
  sub->add_static_constraint( * rows , "pieces" );
+ owned( sub->get_static_constraint_groups() , rows );
 
  auto sf = new LinearFunction();
  sf->add_variable( & ( * s )[ 0 ] , 1 );
@@ -749,6 +796,9 @@ int main( void )
              << it_s << " rounds , " << ct_s << " cuts ) , Pareto = " << v_p
              << " ( " << it_p << " rounds , " << ct_p << " cuts )"
              << ( ok_v ? "   -> OK" : "   -> FAIL" ) << std::endl;
+   delete root_p;
+   delete root_s;
+   delete root_m;
    }
 
  // ----- feasibility cuts: no-slack instance, Kelley master --------------- #
@@ -1530,6 +1580,52 @@ int main( void )
   delete root_l;
   }
 
+ /* An exception in the middle of the reformulation leaves (B) as it was: the
+  * second subproblem has no sense, which build_BendersBFunction() refuses
+  * once the first one has been made the inner Block of its BendersBFunction
+  * and its rows have lost the x. set_Block() has to give the first one back
+  * its father and its x, and leave the Solver not registered and deletable;
+  * the terms of the rows of each subproblem are counted before and after. */
+
+ bool ok_th = false;
+ {
+  auto root_t = build_structured( true , 2 );
+  root_t->get_nested_Block( 1 )->get_objective()->set_sense(
+						 Objective::eUndef , eNoMod );
+  auto terms = [ & ]( void ) {
+   std::vector< Index > n;
+   for( Index k = 0 ; k < 2 ; ++k ) {
+    Index t = 0;
+    root_t->get_nested_Block( k )->for_each_constraint_group(
+     [ & t ]( const BaseGroup & group ) {
+      group.for_each_as< FRowConstraint >( [ & t ]( FRowConstraint & c ) {
+	t += c.get_function()->get_num_active_var(); } ); } );
+    n.push_back( t );
+    }
+   return( n );
+   };
+  const auto before = terms();
+  auto slv = Solver::new_Solver( "BendersDecompositionSolver" );
+  bool refused = false;
+  try {
+   root_t->register_Solver( slv );
+   }
+  catch( const std::invalid_argument & ) { refused = true; }
+  const bool kept = ( root_t->get_nested_Block( 0 )->get_f_Block() == root_t )
+	         && ( root_t->get_nested_Block( 1 )->get_f_Block() == root_t );
+  ok_th = refused && kept && ( terms() == before ) &&
+          root_t->get_registered_solvers().empty();
+  std::cout << "reformulation that throws: the Block is "
+            << ( refused ? "refused" : "taken" ) << " , fathers "
+            << ( kept ? "kept" : "changed" ) << " , rows "
+            << ( terms() == before ? "kept" : "changed" )
+            << ( ok_th ? "   -> OK" : "   -> FAIL" ) << std::endl;
+  if( ! refused )
+   root_t->unregister_Solver( slv );
+  delete slv;
+  delete root_t;
+  }
+
  // ----- compare ( optimality-cut cases, the supported ones ) ------------- #
  const double err = rel( ref , ben );
  const double err2 = rel( ref , ben2 );
@@ -1548,17 +1644,19 @@ int main( void )
 
  const bool ok = ok1 && ok2 && ok_ns && ok_ng && ok_is && ok_k && ok_cw &&
                 ok_rw && ok_u && ok_r && ok_t && ok_lc && ok_xm && ok_up &&
-                ok_mv && ok_gap && ok_lk;
+                ok_mv && ok_gap && ok_lk && ok_th;
 
  delete root_s2;
  delete root_m2;
  delete root_c2;
  delete mono2;
+ delete root_nn;
  delete root_ns;
  delete mono_ns;
  delete root3;
  delete root2;
  delete root;
+ mono->unregister_Solvers();  // the cleared BDSSCfg.txt was not applied
  delete mono;
 
  return( ok ? 0 : 1 );

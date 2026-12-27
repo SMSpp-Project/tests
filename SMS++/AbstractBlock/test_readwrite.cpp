@@ -975,6 +975,10 @@ int main( int argc , char **argv )
 
     // construct the second LP by simply reading the previous written model - -
     {
+    // the Block of the previous round goes, with its Solver
+    secondLPBlock->unregister_Solvers();
+    delete secondLPBlock;
+
     secondLPBlock = new AbstractBlock();
 
     #if TEST_FILE_TYPE == 1

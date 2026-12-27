@@ -1420,6 +1420,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- the testers of `CapacitatedFacilityLocationBlock`, `MILPSolver`
+  (`ConvexMIQP`, `ObjectiveWeight`), `SMS++` (`AbstractBlock`,
+  `BendersBFunction`, `BoxSolver`, `LagBFunction`, `PolyhedralFunction`,
+  `PolyhedralFunctionBlock`), `SVMBlock` and `TwoStageStochasticBlock`
+  delete the `Objective` and the containers of the `AbstractBlock` they
+  build, which an `AbstractBlock` does not delete, and
+  `AbstractBlock_readwrite_test` deletes the Block of each round
+
+- `AbstractBlock_BDS_test` checks that a `BendersDecompositionSolver`
+  whose reformulation throws leaves the Block as it was: the subproblems
+  with their fathers, the rows of the master untouched and no `Solver`
+  registered
+
 - `UCBlock/BSCfg-scenred.txt` gives the `:MILPSolver` 3600 seconds again,
   as the same file of the other suites does: 10 seconds, the time limit
   of a scenario of `UCScenarioGenerator` written there when the generator

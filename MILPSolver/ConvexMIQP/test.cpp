@@ -92,6 +92,33 @@ using off_diag_term = QuadFunction::off_diag_term;
 using v_off_diag_term = QuadFunction::v_off_diag_term;
 
 /*--------------------------------------------------------------------------*/
+/*-------------------------------- CLASSES ---------------------------------*/
+/*--------------------------------------------------------------------------*/
+/// an AbstractBlock that deletes its Objective, which an AbstractBlock does
+/// not do with one given to it by set_objective() [see Block::set_objective()]
+
+class OwnBlock : public AbstractBlock {
+ public:
+ explicit OwnBlock( Block * father = nullptr ) : AbstractBlock( father ) {}
+ ~OwnBlock() override {
+  const auto obj = get_objective();
+  reset_objective();
+  delete obj;
+  }
+ };
+
+/*--------------------------------------------------------------------------*/
+/// tells the Block whose groups are groups that the container c of the
+/// last of them is its own, which it then deletes [see
+/// BaseGroup::set_storage_deleter()]
+
+template< class C >
+static void owned( const Vec_Group & groups , C * c )
+{
+ groups.back()->set_storage_deleter( [ c ]( void ) { delete c; } );
+ }
+
+/*--------------------------------------------------------------------------*/
 /*------------------------------- CONSTANTS --------------------------------*/
 /*--------------------------------------------------------------------------*/
 
@@ -260,12 +287,13 @@ static void generate( void )
 
 static AbstractBlock * build( void )
 {
- auto AB = new AbstractBlock();
+ auto AB = new OwnBlock();
 
  auto x = new std::vector< ColVariable >( n );
  for( Index j = 0 ; j < n1 ; ++j )
   ( *x )[ j ].is_integer( true , eNoMod );
  AB->add_static_variable( *x , "x" );
+ owned( AB->get_static_variable_groups() , x );
 
  // the bounds, as BoxConstraint of the variables that have any
  Index nb = 0;
@@ -282,6 +310,7 @@ static AbstractBlock * build( void )
    ++bit;
    }
  AB->add_static_constraint( *box , "box" );
+ owned( AB->get_static_constraint_groups() , box );
 
  // the rows
  const Index mm = A.size();
@@ -297,6 +326,7 @@ static AbstractBlock * build( void )
   ( *rows )[ i ].set_rhs( rhs[ i ] , eNoMod );
   }
  AB->add_static_constraint( *rows , "rows" );
+ owned( AB->get_static_constraint_groups() , rows );
 
  // the Objective: x' Q x + c' x is sum_j Q_jj x_j^2 + c_j x_j plus
  // sum_{i < j} 2 Q_ij x_i x_j, negated if maximized
@@ -308,8 +338,8 @@ static AbstractBlock * build( void )
  v_off_diag_term nd;
  for( Index i = 0 ; i < n ; ++i )
   for( Index j = i + 1 ; j < n ; ++j )
-   if( Q[ i * n + j ] != 0 )
-    nd.push_back( off_diag_term( i , j , sgn * 2 * Q[ i * n + j ] ) );
+   if( Q[ i * n + j ] != 0 )  // QuadFunction takes the lower triangle
+    nd.push_back( off_diag_term( j , i , sgn * 2 * Q[ i * n + j ] ) );
 
  auto obj = new FRealObjective();
  obj->set_function( new QuadFunction( std::move( vt ) , std::move( nd ) ) );

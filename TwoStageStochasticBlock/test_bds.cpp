@@ -153,6 +153,33 @@ static Data read( const std::string & file )
  }
 
 /*--------------------------------------------------------------------------*/
+/*-------------------------------- CLASSES ---------------------------------*/
+/*--------------------------------------------------------------------------*/
+/// an AbstractBlock that deletes its Objective, which an AbstractBlock does
+/// not do with one given to it by set_objective() [see Block::set_objective()]
+
+class OwnBlock : public AbstractBlock {
+ public:
+ explicit OwnBlock( Block * father = nullptr ) : AbstractBlock( father ) {}
+ ~OwnBlock() override {
+  const auto obj = get_objective();
+  reset_objective();
+  delete obj;
+  }
+ };
+
+/*--------------------------------------------------------------------------*/
+/// tells the Block whose groups are groups that the container c of the
+/// last of them is its own, which it then deletes [see
+/// BaseGroup::set_storage_deleter()]
+
+template< class C >
+static void owned( const Vec_Group & groups , C * c )
+{
+ groups.back()->set_storage_deleter( [ c ]( void ) { delete c; } );
+ }
+
+/*--------------------------------------------------------------------------*/
 /*--------------------------- BLOCK BUILDERS -------------------------------*/
 /*--------------------------------------------------------------------------*/
 
@@ -183,6 +210,7 @@ static void add_design_bound( AbstractBlock * block , const Data & d ,
  ( * bnd )[ 0 ].set_lhs( 0 );
  ( * bnd )[ 0 ].set_rhs( d.ub - d.lb );
  block->add_static_constraint( * bnd , "design bound" );
+ owned( block->get_static_constraint_groups() , bnd );
  }
 
 /*--------------------------------------------------------------------------*/
@@ -201,10 +229,12 @@ static void add_scenario( AbstractBlock * block , const Data & d ,
  auto g = new std::vector< ColVariable >( T );
  for( auto & v : * g ) v.is_positive( true );
  block->add_static_variable( * g , "g" );
+ owned( block->get_static_variable_groups() , g );
 
  auto s = new std::vector< ColVariable >( T );
  for( auto & v : * s ) v.is_positive( true );
  block->add_static_variable( * s , "s" );
+ owned( block->get_static_variable_groups() , s );
 
  auto dem = new std::vector< FRowConstraint >( T );
  for( std::size_t t = 0 ; t < T ; ++t ) {
@@ -215,6 +245,7 @@ static void add_scenario( AbstractBlock * block , const Data & d ,
   ( * dem )[ t ].set_both( d.demand[ k ][ t ] );
   }
  block->add_static_constraint( * dem , "demand" );
+ owned( block->get_static_constraint_groups() , dem );
 
  auto cap = new std::vector< FRowConstraint >( T );
  for( std::size_t t = 0 ; t < T ; ++t ) {
@@ -226,6 +257,7 @@ static void add_scenario( AbstractBlock * block , const Data & d ,
   ( * cap )[ t ].set_rhs( d.unit_max[ t ] * d.lb );
   }
  block->add_static_constraint( * cap , "capacity" );
+ owned( block->get_static_constraint_groups() , cap );
 
  auto slk = new std::vector< FRowConstraint >( T );
  for( std::size_t t = 0 ; t < T ; ++t ) {
@@ -236,6 +268,7 @@ static void add_scenario( AbstractBlock * block , const Data & d ,
   ( * slk )[ t ].set_rhs( d.slack_max[ t ] );
   }
  block->add_static_constraint( * slk , "slack capacity" );
+ owned( block->get_static_constraint_groups() , slk );
 
  for( std::size_t t = 0 ; t < T ; ++t ) {
   obj->add_variable( & ( * g )[ t ] , d.weight[ k ] * d.unit_cost[ t ] );
@@ -249,9 +282,10 @@ static void add_scenario( AbstractBlock * block , const Data & d ,
 
 static AbstractBlock * build_monolithic( const Data & d )
 {
- auto block = new AbstractBlock();
+ auto block = new OwnBlock();
  auto x = make_x( d );
  block->add_static_variable( * x , "x" );
+ owned( block->get_static_variable_groups() , x );
  add_design_bound( block , d , x );
 
  auto f = new LinearFunction();
@@ -272,9 +306,10 @@ static AbstractBlock * build_monolithic( const Data & d )
 
 static AbstractBlock * build_structured( const Data & d )
 {
- auto root = new AbstractBlock();
+ auto root = new OwnBlock();
  auto x = make_x( d );
  root->add_static_variable( * x , "x" );
+ owned( root->get_static_variable_groups() , x );
  add_design_bound( root , d , x );
 
  auto df = new LinearFunction();
@@ -285,7 +320,7 @@ static AbstractBlock * build_structured( const Data & d )
  root->set_objective( robj );
 
  for( std::size_t k = 0 ; k < d.demand.size() ; ++k ) {
-  auto sub = new AbstractBlock( root );
+  auto sub = new OwnBlock( root );
   auto sf = new LinearFunction();
   add_scenario( sub , d , k , x , sf );
   auto sobj = new FRealObjective( sub , sf );

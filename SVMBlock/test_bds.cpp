@@ -80,6 +80,33 @@ using Subset = Block::Subset;
 using doubleVec = SVMBlock::doubleVec;
 
 /*--------------------------------------------------------------------------*/
+/*-------------------------------- CLASSES ---------------------------------*/
+/*--------------------------------------------------------------------------*/
+/// an AbstractBlock that deletes its Objective, which an AbstractBlock does
+/// not do with one given to it by set_objective() [see Block::set_objective()]
+
+class OwnBlock : public AbstractBlock {
+ public:
+ explicit OwnBlock( Block * father = nullptr ) : AbstractBlock( father ) {}
+ ~OwnBlock() override {
+  const auto obj = get_objective();
+  reset_objective();
+  delete obj;
+  }
+ };
+
+/*--------------------------------------------------------------------------*/
+/// tells the Block whose groups are groups that the container c of the
+/// last of them is its own, which it then deletes [see
+/// BaseGroup::set_storage_deleter()]
+
+template< class C >
+static void owned( const Vec_Group & groups , C * c )
+{
+ groups.back()->set_storage_deleter( [ c ]( void ) { delete c; } );
+ }
+
+/*--------------------------------------------------------------------------*/
 /*------------------------------ THE INSTANCE ------------------------------*/
 /*--------------------------------------------------------------------------*/
 
@@ -227,17 +254,19 @@ static AbstractBlock * build_benders_abstract( SVCBlock & ben , Index n ,
                                                Index m , const doubleVec & X ,
                                                const doubleVec & y , double C )
 {
- auto root = new AbstractBlock();
+ auto root = new OwnBlock();
 
  // the model: the weights and the bias, the latter not regularised
  auto w = new std::vector< ColVariable >( m );
  for( auto & wi : *w )
   wi.is_unitary( false , eNoMod );
  root->add_static_variable( *w , "w" );
+ owned( root->get_static_variable_groups() , w );
 
  auto b = new ColVariable();
  b->is_unitary( false , eNoMod );
  root->add_static_variable( *b , "b" );
+ owned( root->get_static_variable_groups() , b );
 
  // ( rho / 2 ) || w ||^2, the quadratic 0-th component of the sum-function;
  // the bias is in it with a zero coefficient, since the component has to
@@ -259,12 +288,13 @@ static AbstractBlock * build_benders_abstract( SVCBlock & ben , Index n ,
   const auto & smpl = ben.get_chunk( p );
   const Index np = smpl.size();
 
-  auto sub = new AbstractBlock( root );
+  auto sub = new OwnBlock( root );
 
   auto xi = new std::vector< ColVariable >( np );
   for( auto & xk : *xi )
    xk.is_positive( true , eNoMod );
   sub->add_static_variable( *xi , "xi" );
+  owned( sub->get_static_variable_groups() , xi );
 
   // y_k ( < w , x_k > + b ) + xi_k >= 1
   auto cons = new std::vector< FRowConstraint >( np );
@@ -281,6 +311,7 @@ static AbstractBlock * build_benders_abstract( SVCBlock & ben , Index n ,
    (*cons)[ k ].set_rhs( Inf< double >() , eNoMod );
    }
   sub->add_static_constraint( *cons , "margin" );
+  owned( sub->get_static_constraint_groups() , cons );
 
   // C sum_k xi_k, the share of the loss of this chunk
   auto lf = new LinearFunction();
