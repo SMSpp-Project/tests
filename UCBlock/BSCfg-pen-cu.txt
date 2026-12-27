@@ -1,0 +1,41 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - BSCfg-pen-cu.txt  - - - - - - - - - - - - - -
+#
+# BlockSolverConfig of the penalties of the single fixings (-k 65536 of
+# TUDPS_test, batch-penalties) of a ConversionUnitBlock of one module:
+# ConversionUnitExtDPSolver as the 1st Solver, whose optimum with each
+# commitment fixed is the reference, and the ConversionUnitDPSolver that
+# give them, exact on the whole graph (2nd) and lower bounds by the bounds
+# in topological order (3rd) [see CUDPCfg.txt and CUDPCfg-b1.txt].
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one
+
+3  # number of (the names of) Solver in this BlockSolverConfig
+
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+ConversionUnitExtDPSolver  # name of 1st Solver
+ConversionUnitDPSolver     # name of 2nd Solver
+ConversionUnitDPSolver     # name of 3rd Solver
+
+3  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig
+# 1st ComputeConfig, none: the defaults - - - - - - - - - - - - - - - - - -
+*  # [none]
+
+# 2nd ComputeConfig, the whole graph - - - - - - - - - - - - - - - - - - -
+*CUDPCfg.txt
+
+# 3rd ComputeConfig, by the bounds in topological order - - - - - - - - - -
+*CUDPCfg-b1.txt
+
+# end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END BSCfg-pen-cu.txt  - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

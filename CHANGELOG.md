@@ -121,6 +121,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `-A`, which now names the `:Solver` of `-S`, those that the build lacks,
   as it does for `-S` (`drop_missing_Solvers()`)
 
+- `TUDPS_test` takes the bit 65536 of `-k`: after each solve, the
+  penalties of the single fixings of each Solver that gives them
+  (`get_fixing_penalties()` of the dynamic programs of `UCBlock`) are
+  compared with the optimum of the 1st Solver with each Variable fixed to
+  0 and to 1 in turn, the exact ones within `-a` of the difference of the
+  two optima and the others not above it; the battery
+  `batches-tub/batch-penalties` runs it with `UCBlock/BSCfg-pen.txt` and
+  `UCBlock/BSCfg-pen-cu.txt`, and the 4th and 5th `ComputeConfig` of
+  `UCBlock/BSCfg.txt` are the new `TUDPCfg-b1.txt` and `TUDPCfg-b2.txt`
+
 - `TUDPS_test` takes the bit 32768 of `-k`: the Solver after the 1st are
   given, at each solve, the value of the 1st as the upper end of an
   estimate of the optimal value, and 10% of it (at least 1) less at
