@@ -58,7 +58,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `TUDPS_test` takes the bit 32768 of `-k`: the Solver after the 1st are
   given, at each solve, the value of the 1st as the upper end of an
   estimate of the optimal value, and 10% of it (at least 1) less at
-  alternate solves, and a Solver that the wrong estimate has limited must
+  alternate solves, and a dynamic program of the unit
+  (`ThermalUnitDPSolverBase`) that the wrong estimate has limited must
   have solved again without it; `batches-tub/batch` sets it, and
   `UCBlock/BSCfg.txt` has six more `ThermalUnitDPSolver`, by bounds and by
   each scheme of `strAStarScheme` (`TUDPCfg-reuse.txt`), bounded by the
@@ -1467,6 +1468,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `cmake/FindCPLEX.cmake`, the one of the core being used
 
 ### Fixed
+
+- `TUDPS_test -k 2048` prices also a `ThermalUnitBlock`, whose prices it
+  did not save and whose `change_prices()` read them out of bounds; its
+  Objective is given, as that of the other units, a term of coefficient
+  0 for each Variable that a `LagBFunction` prices and that it has not
+  (say, a reserve of cost 0), a Variable not in the Objective is taken to
+  cost 0 when the prices are saved, and `batches-tub/batch` sets the bit
+  2048
 
 - `UCBlock/batches/batch-acad-s` declares a relaxation, in CI, also the
   5th Solver of `BSPar-DP.txt`, the `LagrangianDualSolver` of

@@ -52,8 +52,9 @@
  * Solver after the 1st are given, at each solve, an estimate of the optimal
  * value [see ThinComputeInterface::set_value_estimate()] whose upper end is
  * the value of the 1st, right, and 10% of it (at least 1) less, wrong, at
- * alternate solves: the values must not change, and a Solver that the wrong
- * estimate has limited must have solved again without it. With -A the
+ * alternate solves: the values must not change, and a dynamic program of
+ * the unit [see ThermalUnitDPSolverBase] that the wrong estimate has
+ * limited must have solved again without it. With -A the
  * Solver after the 1st that close their gap must also agree with each other
  * within that relative tolerance.
  *
@@ -135,6 +136,8 @@ import smspp.ucblock;
 // nuclear DP solver (NuclearUnitExtDPSolver) is selected through the
 // BlockSolverConfig (BSCFG), not hard-wired here.
 #include "NuclearUnitBlock.h"
+
+#include "ThermalUnitDPSolverBase.h"
 
 #include "ConversionUnitBlock.h"
 
@@ -743,8 +746,10 @@ static bool SolveAll( const std::vector< std::string > & names ,
    const bool est = ( round_opts.wchg & 32768 ) && hs1st &&
                     std::isfinite( fo1st );
    const bool wrong = est && ( n_estimates % 2 );
-   const long lim0 = Slvr2->get_num_estimate_limits();
-   const long ret0 = Slvr2->get_num_estimate_retries();
+   // the counters of the estimate, which only the dynamic programs keep
+   const auto dp2 = dynamic_cast< ThermalUnitDPSolverBase * >( Slvr2 );
+   const long lim0 = dp2 ? dp2->get_num_estimate_limits() : 0;
+   const long ret0 = dp2 ? dp2->get_num_estimate_retries() : 0;
    if( est )
     Slvr2->set_value_estimate( -INF , wrong ?
                                fo1st - 0.1 * std::max( std::abs( fo1st ) ,
@@ -762,8 +767,8 @@ static bool SolveAll( const std::vector< std::string > & names ,
    if( rtrn2nd == Solver::kCutOff )
     hs2nd = Slvr2->has_var_solution();
    double fo2nd = hs2nd ? Slvr2->get_var_value() : -INF;
-   if( wrong && ( Slvr2->get_num_estimate_limits() > lim0 ) &&
-       ( Slvr2->get_num_estimate_retries() == ret0 ) ) {
+   if( wrong && dp2 && ( dp2->get_num_estimate_limits() > lim0 ) &&
+       ( dp2->get_num_estimate_retries() == ret0 ) ) {
     std::cerr << "Error: " << sname << " has not solved again without a"
 	      << " wrong estimate" << std::endl;
     return( false );
@@ -1168,8 +1173,8 @@ static void add_priced_terms( UnitBlock * ub )
 
 /*--------------------------------------------------------------------------*/
 
-// the data of a unit other than a ThermalUnitBlock that its changes start
-// from, the same in every copy
+// the data of a unit that its changes start from, the same in every copy
+// (those of a ThermalUnitBlock other than its prices are saved in main())
 
 static double price_scale = 1;     // the scale of the prices [see -k 2048]
 static std::vector< std::vector< double > > max_power0;  // of a
@@ -1180,18 +1185,19 @@ static std::vector< std::vector< double > > price_orig;  // the coefficients
 
 static void save_unit_data( void )
 {
- if( TUBlock )
-  return;
-
  // the largest cost of a priced Variable, or of any Variable if these cost
- // nothing, or 1
+ // nothing, or 1; a Variable that is not in the Objective costs 0
  auto f = unit_objective();
+ auto coef = [ f ]( ColVariable * x ) {
+  const auto i = f->is_active( x );
+  return( i < f->get_num_active_var() ? lin_coef( f , i ) : 0.0 );
+  };
  double sp = 0;
  double sa = 0;
  std::vector< int > kind;
  for( Index t = 0 ; t < time_horizon ; ++t )
   for( auto x : priced_vars( UBlock , t , kind ) )
-   sp = std::max( sp , std::abs( lin_coef( f , f->is_active( x ) ) ) );
+   sp = std::max( sp , std::abs( coef( x ) ) );
  for( Index i = 0 ; i < f->get_num_active_var() ; ++i )
   sa = std::max( sa , std::abs( lin_coef( f , i ) ) );
  price_scale = sp > 0 ? sp : ( sa > 0 ? sa : 1 );
@@ -1199,7 +1205,7 @@ static void save_unit_data( void )
  price_orig.resize( time_horizon );
  for( Index t = 0 ; t < time_horizon ; ++t )
   for( auto x : priced_vars( UBlock , t , kind ) )
-   price_orig[ t ].push_back( lin_coef( f , f->is_active( x ) ) );
+   price_orig[ t ].push_back( coef( x ) );
 
  if( auto cub = dynamic_cast< ConversionUnitBlock * >( UBlock ) ) {
   max_power0.resize( cub->get_number_generators() );
@@ -1310,6 +1316,11 @@ static UnitBlock * read_unit( Configuration * bconf ,
   }
 
  tub->generate_objective( nullptr );
+
+ // with -k 2048, the terms that a LagBFunction would price and that the
+ // Objective has not (say, a reserve of cost 0)
+ if( round_opts.wchg & 2048 )
+  add_priced_terms( tub );
 
  // check of the fixed Variable of the operating rules: with -x k, one
  // modulation Variable out of k is fixed to 0 and the one at the middle of
