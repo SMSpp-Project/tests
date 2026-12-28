@@ -76,6 +76,25 @@ for i in "gripper 4 5 7" "line 3 3 3"; do
            < /dev/null
 done
 
+# the tasks with conditional effects of the unit test: a robot that lights
+# the lamp where it presses a switch (lights, optimal cost 7) and three
+# colours rotated among three variables (rotate, optimal cost 3); the state
+# equation, with and without the labels combined, gives 2 on both, the
+# interesting patterns of at most two variables 5 and 3, the conditions of
+# the press joining the position and the lamps; the structures over a
+# horizon refuse these tasks
+for i in "lights 2 5" "rotate 2 3"; do
+  set -- $i
+  for c in S S-L; do
+    run_test "$exe" -S "$par" -B "BCfg-$c.txt" -r "$2" "${data}/$1.sas" \
+             < /dev/null
+  done
+  for c in G2 G2-L; do
+    run_test "$exe" -S "$par" -B "BCfg-$c.txt" -r "$3" "${data}/$1.sas" \
+             < /dev/null
+  done
+done
+
 # the integer relaxations with the visit rows, the cover and the landmark
 # rows, at most the optimal cost
 for i in "gripper 7" "line 3" "childsnack-p01 20" "logistics98-p32 20" \
@@ -96,6 +115,17 @@ done
 for i in "gripper 7" "line 3"; do
   set -- $i
   for c in S S-L S-V G2 G2-L G2-B T-LP; do
+    run_test "$exe" -S BSPar-PSS.txt -B "BCfg-$c.txt" -r "$2" \
+             "${data}/$1.sas" < /dev/null
+  done
+done
+
+# the same searches on the tasks with conditional effects, over the
+# structures with no time index, the cost partitionings of intPSSMaxSCP
+# over the projections alone
+for i in "lights 7" "rotate 3"; do
+  set -- $i
+  for c in S S-L G2 G2-L; do
     run_test "$exe" -S BSPar-PSS.txt -B "BCfg-$c.txt" -r "$2" \
              "${data}/$1.sas" < /dev/null
   done
