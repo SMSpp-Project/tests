@@ -265,6 +265,22 @@ same paths can be given as flags (`--generator --solve --instances --n --k
 (`GEN`, `SOLVE`, `IDIR`, `SDIR`, `CFGDIR`, `REDCFG`).
 
 
+## The Branch-and-Bound on the Lagrangian Dual against the MIP
+
+`BSPar-BX.txt` compares, on the academic instances (e.g., by
+`batches/batch-acad-s` with `REL=,`, since none of its `Solver` is a
+relaxation), the `BranchAndXSolver` whose nodes are solved by the Lagrangian
+Dual with the `:MILPSolver` that solves the whole MIP, at the same relative
+gap (`dblRelAcc` 1e-4, the `MIPGap` of Gurobi), the same time limit and one
+thread each (`BXLDCfg-DP-bench.txt`, `MILPCfg-bench.txt`); it is run by hand,
+being a measurement. The restricted MIPs of the primal recovery of every
+`LagrangianDualRelaxationSolver` of the suite run on one thread too
+(`RecoveryBSCfg.txt`), as Gurobi would otherwise take all the cores at every
+node. `BXLDCfg-DP-node.txt` is the same `BranchAndXSolver` whose bundle stops
+at a coarser violation of the relaxed constraints at the nodes, the root
+excluded (`dblNZEps` 1e-1, `ISCfg-LDRS-node.txt` given by `strNodeISCfg`).
+
+
 ## The benchmark of the machine-learning driven bundle
 
 `UCBlock_ML_bench` trains and measures `BundleSolverML`, the bundle solver

@@ -27,6 +27,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `GRBMILPSolver`, and the relaxations of each back-end, had written in
   `BSPar.txt` and in `InnerBSCfg-BX-GRB.txt` and `InnerBSCfg-BX-CPX.txt`
 
+- `UCBlock/BSPar-BX.txt` has two `BranchAndXSolver` more, whose
+  sub-Blocks are solved exactly, at the relative gap, the time limit and
+  the one thread of its `:MILPSolver` (`BXLDCfg-DP-bench.txt`), and the
+  same with the bundle stopped at a coarser violation at the nodes
+  (`BXLDCfg-DP-node.txt`, `strNodeISCfg` `ISCfg-LDRS-node.txt`)
+
 - `BinaryKnapsackBlock/BSPar-reopt.txt` has two `SCIPMILPSolver` more,
   which keeps the search of SCIP from a solve to the next
   (`intReoptimize` 1, the default) and which solves from scratch
@@ -1046,6 +1052,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- the `:MILPSolver` of `UCBlock/BSPar-BX.txt` stops at the relative gap
+  1e-4 or after 3600 seconds, on one thread (`MILPCfg-bench.txt`), as its
+  `BranchAndXSolver` of the benchmark, and the primal recovery of the
+  `LagrangianDualRelaxationSolver` of `UCBlock/LDRSCfg.txt` and
+  `LDRSCfg-DP.txt` solves its restricted MIPs on one thread
+  (`RecoveryBSCfg.txt`) instead of all the cores of the machine
+
 - `UCBlock/NUBForm-rules-opt.txt` solves its 7th formulation, F2 on the DP
   formulation written on the output of every run (`NUBCfg-DP-F2-RU.txt`),
   by the Solver of `BSCfg-nuc-lim.txt`, whose `:MILPSolver` stops at 300
@@ -1437,6 +1450,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `cmake/FindCPLEX.cmake`, the one of the core being used
 
 ### Fixed
+
+- `UCBlock/batches/batch-acad-s` declares a relaxation, in CI, also the
+  5th Solver of `BSPar-DP.txt`, the `LagrangianDualSolver` of
+  `LDCfg-DPe-est.txt` (`-R ,r,,r,r`), whose lower bound alone was taken as
+  a claimed optimum on the units of size 20 and 50
 
 - the testers of `CapacitatedFacilityLocationBlock`, `MILPSolver`
   (`ConvexMIQP`, `ObjectiveWeight`), `SMS++` (`AbstractBlock`,
