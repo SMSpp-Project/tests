@@ -13,7 +13,9 @@
 # data (PrimaryRho / SecondaryRho). The test enables the reserve variables via
 # set_reserve_vars(3) and checks the DP solver against the MILP solver, on
 # each unit twice: with the changes of the costs, and with the powers and
-# the reserves also priced through the Objective, which rewards the reserves.
+# the reserves also priced through the Objective, which rewards the reserves
+# (in the 3bin and T formulations, whose BlockConfig put the reserves in the
+# Objective).
 #
 # Families and sizes:
 #   L_B_C_26  TimeHorizon 216   151 units   (primary reserve)
@@ -35,7 +37,10 @@ wchg=135    # change fixed + linear + quadratic costs (+128: also regen the
 wchgp=2183  # the same, and price the powers and the reserves through the
             # Objective, as a LagBFunction does (+2048): the reserves are
             # rewarded, which the cost-to-go of the search by bounds of
-            # ThermalUnitDPSolver bounds by the band of the reserves
+            # ThermalUnitDPSolver bounds by the band of the reserves; the
+            # reserves are in the Objective by its Configuration, as a
+            # LagBFunction asks, in the 3bin and T formulations only
+            # [see TUBForm-PC-3bin-T-PRes.txt]
 rounds=10   # re-solves per instance (exercises the Modification path)
 nchg=10
 pchg=0.6
@@ -64,7 +69,7 @@ for fam in L_B_C_26 L_B_C_31 L_B_C_32 L_H_C_34; do
     run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k "$wchg" \
         -F "$forms" -n "$rounds" -m "$nchg" -q "$pchg"
     run_test "$TUDPS_test" "$f" -S "$par" -e "$seed" -k "$wchgp" \
-        -F "$forms" -n "$rounds" -m "$nchg" -q "$pchg"
+        -F TUBForm-PC-3bin-T-PRes.txt -n "$rounds" -m "$nchg" -q "$pchg"
   done
 done
 

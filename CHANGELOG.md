@@ -16,7 +16,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   run of each unit of `batches-tub/batch-reserve` with the powers and the
   reserves priced through the `Objective` (`-k 2183`), which rewards the
   reserves of these units, so that the band of W is built on units that
-  have reserves
+  have reserves; the run takes the formulations of
+  `TUBForm-PC-3bin-T-PRes.txt`, `TUBCfg-3bin-PC-PRes.txt` and
+  `TUBCfg-T-PC-PRes.txt`, whose Configuration of the `Objective` puts the
+  reserves there also with no cost, as a `LagBFunction` asks, without which
+  the dynamic programs refuse the terms that `-k 2048` adds
 
 - `BinaryKnapsackBlock`: the rows 41-43 of `BSPar.txt`, `BranchAndXSolver`
   keeping up to 4 solutions (`intMaxSol`) best-first with `dblRAccSol`
