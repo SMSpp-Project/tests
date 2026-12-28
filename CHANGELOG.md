@@ -1496,6 +1496,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `HQPBlock`: `batch-generated` holds the 36th `HQPSolver`, the Benders
+  decomposition with the master of the bundle, to 2e-2 on x rather than to
+  3e-3: x, unique, is free within the gap 1e-7 at which the bundle stops by
+  about sqrt( 2 delta / eps ), up to about 4e-2 on the last level of the
+  robots coupled at the last stage, where the point at which it stops moves
+  with the Gurobi of its master (3e-3 from x with Gurobi 14)
+
 - `SingleFlowDCRBlock`: `sndlib/nobel-eu_6` joins `socp-unstable.txt`,
   Gurobi 14 stopping on it with status 12 with the numerical focus 2 of
   `GRBCfg.txt` and with 3, where Gurobi 13 solves it with each setting, as
