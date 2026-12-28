@@ -24,16 +24,18 @@
 # rows as exponential, power and second-order cones (HQPBCfg-cone.txt),
 # with the HQPSolver of HQPBSCfg-cone.txt, whose inner Solvers take cones;
 # F9, F2 with the cuts of the terms of a row covering 90% of its excess
-# (HQPBCfg-cuts-cover.txt), and F10, F1 with the implied rows of the terms
-# (HQPBCfg-cuts-implied.txt), again with the HQPSolver of
-# HQPBSCfg-cuts.txt.
+# (HQPBCfg-cuts-cover.txt), F10, F1 with the implied rows of the terms
+# (HQPBCfg-cuts-implied.txt), and F11, F9 with three tangents of each
+# term, the aggregate of the terms below their mean share and the fraction
+# of the excess adaptive (HQPBCfg-cuts-pieces.txt), again with the
+# HQPSolver of HQPBSCfg-cuts.txt.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 SimpleConfiguration<std::vector<Configuration*>>  # exact type
 
-11  # number of formulations
+12  # number of formulations
 
 # now all the formulations - - - - - - - - - - - - - - - - - - - - - - - - -
 # F0: the cuts of Kelley at the default tolerance
@@ -100,6 +102,12 @@ SimpleConfiguration<std::pair<Configuration*,Configuration*>>
 SimpleConfiguration<std::pair<Configuration*,Configuration*>>
 
 *HQPBCfg-cuts-implied.txt     # its BlockConfig
+*HQPBSCfg-cuts.txt            # its BlockSolverConfig
+
+# F11: F9 with tangents, aggregate and the fraction adaptive
+SimpleConfiguration<std::pair<Configuration*,Configuration*>>
+
+*HQPBCfg-cuts-pieces.txt      # its BlockConfig
 *HQPBSCfg-cuts.txt            # its BlockSolverConfig
 
 # end of the formulations - - - - - - - - - - - - - - - - - - - - - - - - - -

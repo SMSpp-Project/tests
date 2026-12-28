@@ -140,6 +140,33 @@ using coeff_triple = DQuadFunction::coeff_triple;
 using v_coeff_triple = DQuadFunction::v_coeff_triple;
 
 /*--------------------------------------------------------------------------*/
+/*-------------------------------- CLASSES ---------------------------------*/
+/*--------------------------------------------------------------------------*/
+/// an AbstractBlock that deletes its Objective, which an AbstractBlock does
+/// not do with one given to it by set_objective() [see Block::set_objective()]
+
+class OwnBlock : public AbstractBlock {
+ public:
+ explicit OwnBlock( Block * father = nullptr ) : AbstractBlock( father ) {}
+ ~OwnBlock() override {
+  const auto obj = get_objective();
+  reset_objective();
+  delete obj;
+  }
+ };
+
+/*--------------------------------------------------------------------------*/
+/// tells the Block whose groups are groups that the container c of the
+/// last of them is its own, which it then deletes [see
+/// BaseGroup::set_storage_deleter()]
+
+template< class C >
+static void owned( const Vec_Group & groups , C * c )
+{
+ groups.back()->set_storage_deleter( [ c ]( void ) { delete c; } );
+ }
+
+/*--------------------------------------------------------------------------*/
 /*------------------------------- CONSTANTS --------------------------------*/
 /*--------------------------------------------------------------------------*/
 
@@ -236,13 +263,14 @@ static void set_lin( ColVariable & x , coeff_pair & p )
 
 static AbstractBlock * construct_son( void )
 {
- auto BoxBlock = new AbstractBlock();
+ auto BoxBlock = new OwnBlock();
 
  // construct the Variable
  auto x = new std::vector< ColVariable >( nvar );
 
  // set the Variable in the BoxBlock
  BoxBlock->add_static_variable( *x , "x" );
+ owned( BoxBlock->get_static_variable_groups() , x );
 
  // construct the OneVarConstraint
  auto box = new std::vector< BoxConstraint >( nvar );
@@ -253,6 +281,7 @@ static AbstractBlock * construct_son( void )
 
  // set the OneVarConstraint in the BoxBlock
  BoxBlock->add_static_constraint( *box , "box" );
+ owned( BoxBlock->get_static_constraint_groups() , box );
 
  // construct the Objective
  auto obj = new FRealObjective();
@@ -546,7 +575,7 @@ int main( int argc , char **argv )
   // ensure all original pointers go out of scope immediately after that
   // the construction has finished
 
-  TestBlock = new AbstractBlock();
+  TestBlock = new OwnBlock();
 
   // the weight of the root, which no Solver attached to it sees
   if( wchg & 128 )
@@ -592,13 +621,15 @@ int main( int argc , char **argv )
 
   // set the linking constraints in the TestBlock
   TestBlock->add_static_constraint( *link , "link" );
+  owned( TestBlock->get_static_constraint_groups() , link );
 
   // the linking constraints that are not there to begin with: the ones
   // the changes of wchg & 64 grow and shrink. A constraint that is born
   // after the Solver is attached is the case the Lagrangian dual has to
   // answer by giving every component one more multiplier
-  TestBlock->add_dynamic_constraint(
-                        *( new std::list< FRowConstraint >() ) , "dlink" );
+  auto dlink = new std::list< FRowConstraint >();
+  TestBlock->add_dynamic_constraint( *dlink , "dlink" );
+  owned( TestBlock->get_dynamic_constraint_groups() , dlink );
 
   //!! add an empty Objective; this should not be necessary, but
   //!! MILPSolver currently fails to properly set the sense if the

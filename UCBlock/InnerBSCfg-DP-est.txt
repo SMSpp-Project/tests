@@ -1,0 +1,20 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - InnerBSCfg-DP-est.txt - - - - - - - - - - - - -
+#
+# The "meta"-BlockSolverConfig of InnerBSCfg-DP.txt with the ThermalUnitBlock
+# solved by the dynamic programming Solver bounded by the estimate of the
+# optimal value and by its last schedule [see TUBSCfg-DP-est.txt]; it is
+# the value of str_LagBF_BSCfg in LDCfg-DPe-est.txt.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*InnerBSCfg-DP.txt +
+
+1  # the number of elements that change
+
+ThermalUnitBlock        *TUBSCfg-DP-est.txt
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - END InnerBSCfg-DP-est.txt - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

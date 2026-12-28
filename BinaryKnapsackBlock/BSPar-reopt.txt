@@ -15,7 +15,10 @@
 # extracted (lazy). The CoreDPBinaryKnapsackSolver follows them with all
 # the certificates of its reoptimization (intReopt = 5), alone and
 # reporting up to 4 solutions, those of the last solve that are still
-# feasible being priced again for the new data.
+# feasible being priced again for the new data. The last two are
+# SCIPMILPSolver keeping the search of SCIP (intReoptimize 1, the default,
+# see MILPCfg.txt) and solving from scratch (MILPCfg-reopt0.txt); a build
+# without SCIP solves without them.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -24,7 +27,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one: values are being set
 
-9  # number of (the names of) Solver in this BlockSolverConfig
+11  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 HiGHSMILPSolver                       # 1st: the exact reference optimum
@@ -44,8 +47,10 @@ BranchAndXSolver
 CoreDPBinaryKnapsackSolver            # 8th: core DP, intReopt 5
 # 9th: core DP, intReopt 5, 4 solutions
 CoreDPBinaryKnapsackSolver
+SCIPMILPSolver                        # 10th: SCIP, search kept
+SCIPMILPSolver                        # 11th: SCIP, from scratch
 
-9  # number of ComputeConfig in this BlockSolverConfig
+11  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
@@ -325,6 +330,12 @@ intMaxSol 4
 
 # pointer to the "extra" Configuration
 *  # [none]
+
+# 10: SCIP keeping its search, as by default
+*MILPCfg.txt
+
+# 11: SCIP solving each MIP from scratch
+*MILPCfg-reopt0.txt
 
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 

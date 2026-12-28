@@ -133,6 +133,33 @@ std::vector< AbstractBlock * > wgt , twin;
 ModParam par_w = eModBlck , par_t = eModBlck;
 
 /*--------------------------------------------------------------------------*/
+/*-------------------------------- CLASSES ---------------------------------*/
+/*--------------------------------------------------------------------------*/
+/// an AbstractBlock that deletes its Objective, which an AbstractBlock does
+/// not do with one given to it by set_objective() [see Block::set_objective()]
+
+class OwnBlock : public AbstractBlock {
+ public:
+ explicit OwnBlock( Block * father = nullptr ) : AbstractBlock( father ) {}
+ ~OwnBlock() override {
+  const auto obj = get_objective();
+  reset_objective();
+  delete obj;
+  }
+ };
+
+/*--------------------------------------------------------------------------*/
+/// tells the Block whose groups are groups that the container c of the
+/// last of them is its own, which it then deletes [see
+/// BaseGroup::set_storage_deleter()]
+
+template< class C >
+static void owned( const Vec_Group & groups , C * c )
+{
+ groups.back()->set_storage_deleter( [ c ]( void ) { delete c; } );
+ }
+
+/*--------------------------------------------------------------------------*/
 /*------------------------------ FUNCTIONS ---------------------------------*/
 /*--------------------------------------------------------------------------*/
 
@@ -255,14 +282,15 @@ static void build( std::vector< AbstractBlock * > & tree , bool is_twin )
  tree.assign( tdata.size() , nullptr );
  for( int b = 0 ; b < int( tdata.size() ) ; ++b ) {
   auto & d = tdata[ b ];
-  auto blk = ( d.father < 0 ) ? new AbstractBlock()
-                              : new AbstractBlock( tree[ d.father ] );
+  AbstractBlock * blk = ( d.father < 0 ) ? new OwnBlock()
+                                         : new OwnBlock( tree[ d.father ] );
   tree[ b ] = blk;
   if( d.father >= 0 )
    tree[ d.father ]->add_nested_Block( blk );
 
   auto x = new std::vector< ColVariable >( nvar );
   blk->add_static_variable( *x , "x" );
+  owned( blk->get_static_variable_groups() , x );
   auto box = new std::vector< BoxConstraint >( nvar );
   for( Index i = 0 ; i < nvar ; ++i ) {
    ( *box )[ i ].set_variable( & ( *x )[ i ] );
@@ -270,6 +298,7 @@ static void build( std::vector< AbstractBlock * > & tree , bool is_twin )
    ( *box )[ i ].set_rhs( d.ub[ i ] );
    }
   blk->add_static_constraint( *box , "box" );
+  owned( blk->get_static_constraint_groups() , box );
 
   const double s = is_twin ? d.path : 1;
   Function * f;
@@ -321,6 +350,7 @@ static void build( std::vector< AbstractBlock * > & tree , bool is_twin )
    ( *rows )[ r ].set_rhs( rd.rhs );
    }
   tree[ b ]->add_static_constraint( *rows , "rows" );
+  owned( tree[ b ]->get_static_constraint_groups() , rows );
   }
  }
 

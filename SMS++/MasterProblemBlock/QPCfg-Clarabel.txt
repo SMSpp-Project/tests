@@ -1,0 +1,52 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - QPCfg-Clarabel.txt  - - - - - - - - - - - - - -
+#
+# The ComputeConfig of the ClarabelMILPSolver of the master problems,
+# QPCfg.txt with its tolerances: its interior point stops at a gap of 1e-8,
+# and a step d of a gap eps is off by about sqrt( t eps ), hence 1e-10;
+# MPBCfg-Clarabel.txt and MPBCfg-Clarabel-MT.txt include it.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*QPCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+0  # number of integer parameters
+
+# now all the integer parameters
+# [none]
+
+2  # number of double parameters
+
+# now all the double parameters
+dblAbsAcc  1e-10  # absolute gap
+dblRelAcc  1e-10  # relative gap
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END QPCfg-Clarabel.txt  - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

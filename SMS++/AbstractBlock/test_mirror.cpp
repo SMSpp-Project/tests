@@ -75,6 +75,31 @@ static std::string solver_name;
 /*--------------------------------------------------------------------------*/
 /*------------------------------ FUNCTIONS ---------------------------------*/
 /*--------------------------------------------------------------------------*/
+/// an AbstractBlock that deletes its Objective, which an AbstractBlock does
+/// not do with one given to it by set_objective() [see Block::set_objective()]
+
+class OwnBlock : public AbstractBlock {
+ public:
+ explicit OwnBlock( Block * father = nullptr ) : AbstractBlock( father ) {}
+ ~OwnBlock() override {
+  const auto obj = get_objective();
+  reset_objective();
+  delete obj;
+  }
+ };
+
+/*--------------------------------------------------------------------------*/
+/// tells the Block whose groups are groups that the container c of the
+/// last of them is its own, which it then deletes [see
+/// BaseGroup::set_storage_deleter()]
+
+template< class C >
+static void owned( const Vec_Group & groups , C * c )
+{
+ groups.back()->set_storage_deleter( [ c ]( void ) { delete c; } );
+ }
+
+/*--------------------------------------------------------------------------*/
 
 static void check( const std::string & what , double a , double b ,
                    double eps );
@@ -149,13 +174,14 @@ static void check( const std::string & what , double a , double b ,
 
 static AbstractBlock * build_toy( bool linear = false )
 {
- auto ab = new AbstractBlock();
+ auto ab = new OwnBlock();
  ab->set_name( std::string( "toy" ) );
 
  auto x = new std::vector< ColVariable >( 4 );
  for( auto & var : *x )
   var.set_type( ColVariable::kContinuous , eNoMod );
  ab->add_static_variable( *x , "x" );
+ owned( ab->get_static_variable_groups() , x );
 
  auto bx = new std::vector< BoxConstraint >( 4 );
  for( Index i = 0 ; i < 4 ; ++i ) {
@@ -164,10 +190,12 @@ static AbstractBlock * build_toy( bool linear = false )
   (*bx)[ i ].set_rhs( 3 , eNoMod );
   }
  ab->add_static_constraint( *bx , "box" );
+ owned( ab->get_static_constraint_groups() , bx );
 
  auto nn = new std::vector< NNConstraint >( 1 );
  (*nn)[ 0 ].set_variable( & (*x)[ 0 ] , eNoMod );
  ab->add_static_constraint( *nn , "nonneg" );
+ owned( ab->get_static_constraint_groups() , nn );
 
  auto rows = new std::list< FRowConstraint >( 2 );
  auto it = rows->begin();
@@ -183,6 +211,7 @@ static AbstractBlock * build_toy( bool linear = false )
  it->set_lhs( - Inf< double >() , eNoMod );
  it->set_rhs( 1 , eNoMod );
  ab->add_dynamic_constraint( *rows , "rows" );
+ owned( ab->get_dynamic_constraint_groups() , rows );
 
  Function * of;
  if( linear )
@@ -197,13 +226,14 @@ static AbstractBlock * build_toy( bool linear = false )
  obj->set_sense( Objective::eMin , eNoMod );
  ab->set_objective( obj , eNoMod );
 
- auto in = new AbstractBlock( ab );
+ auto in = new OwnBlock( ab );
  in->set_name( std::string( "inner" ) );
 
  auto y = new std::vector< ColVariable >( 2 );
  for( auto & var : *y )
   var.set_type( ColVariable::kPosUnitary , eNoMod );
  in->add_static_variable( *y , "y" );
+ owned( in->get_static_variable_groups() , y );
 
  auto irows = new std::vector< FRowConstraint >( 1 );
  (*irows)[ 0 ].set_function( new LinearFunction(
@@ -212,6 +242,7 @@ static AbstractBlock * build_toy( bool linear = false )
  (*irows)[ 0 ].set_lhs( - Inf< double >() , eNoMod );
  (*irows)[ 0 ].set_rhs( 0 , eNoMod );
  in->add_static_constraint( *irows , "link" );
+ owned( in->get_static_constraint_groups() , irows );
 
  auto iof = new LinearFunction( { { & (*y)[ 0 ] , -2 } ,
                                   { & (*y)[ 1 ] , -3 } } );

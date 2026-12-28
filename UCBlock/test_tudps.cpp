@@ -48,7 +48,12 @@
  * ConversionUnitBlock (the fixed, start-up and shut-down ones) and of a
  * BatteryUnitBlock by the setter or, with 128, through the Objective (8192),
  * and the maximum power of a generator of a ConversionUnitBlock and the
- * kappa of a BatteryUnitBlock, raised by the setter (16384). With -A the
+ * kappa of a BatteryUnitBlock, raised by the setter (16384). With 32768 the
+ * Solver after the 1st are given, at each solve, an estimate of the optimal
+ * value [see ThinComputeInterface::set_value_estimate()] whose upper end is
+ * the value of the 1st, right, and 10% of it (at least 1) less, wrong, at
+ * alternate solves: the values must not change, and a Solver that the wrong
+ * estimate has limited must have solved again without it. With -A the
  * Solver after the 1st that close their gap must also agree with each other
  * within that relative tolerance.
  *
@@ -633,6 +638,8 @@ static void print_violations(
 // the 1st; @p names are what they are called in the report, the default
 // numbering if empty, and @p rd receives what the 1st one gave
 
+static unsigned n_estimates = 0;  // the solves of -k 32768 so far
+
 static bool SolveAll( const std::vector< std::string > & names ,
 		      Reading & rd )
 {
@@ -732,6 +739,16 @@ static bool SolveAll( const std::vector< std::string > & names ,
     UBlock->unregister_Solver( Slvr2 );
     UBlock->register_Solver( Slvr2 );  // push it to the back
    #endif
+   // the estimate of the optimal value, right or wrong [see -k 32768]
+   const bool est = ( round_opts.wchg & 32768 ) && hs1st &&
+                    std::isfinite( fo1st );
+   const bool wrong = est && ( n_estimates % 2 );
+   const long lim0 = Slvr2->get_num_estimate_limits();
+   const long ret0 = Slvr2->get_num_estimate_retries();
+   if( est )
+    Slvr2->set_value_estimate( -INF , wrong ?
+                               fo1st - 0.1 * std::max( std::abs( fo1st ) ,
+                                                       1.0 ) : fo1st );
    auto start2 = std::chrono::system_clock::now();
    int rtrn2nd = Slvr2->compute( false );
    auto end2 = std::chrono::system_clock::now();
@@ -745,6 +762,12 @@ static bool SolveAll( const std::vector< std::string > & names ,
    if( rtrn2nd == Solver::kCutOff )
     hs2nd = Slvr2->has_var_solution();
    double fo2nd = hs2nd ? Slvr2->get_var_value() : -INF;
+   if( wrong && ( Slvr2->get_num_estimate_limits() > lim0 ) &&
+       ( Slvr2->get_num_estimate_retries() == ret0 ) ) {
+    std::cerr << "Error: " << sname << " has not solved again without a"
+	      << " wrong estimate" << std::endl;
+    return( false );
+    }
    #if( ( LOG_LEVEL > 1 ) || ( CHECK_SOLUTIONS > 0 ) )
     if( hs2nd ) {
      if( ! Slvr2->has_var_solution() ) {
@@ -2549,6 +2572,7 @@ static bool SolveCopies( double ref =
 
  if( ! CrossCheck( rd ) )
   ok = false;
+ ++n_estimates;  // right and wrong at alternate solves [see -k 32768]
 
  if( ! std::isnan( ref ) )
   for( std::size_t k = 0 ; k < rd.size() ; ++k )
@@ -2604,7 +2628,10 @@ int main( int argc , char **argv )
   "                                    8192 costs of a conversion unit\n"
   "                                    or of a battery, 16384 maximum\n"
   "                                    power of a conversion unit or\n"
-  "                                    kappa of a battery\n" );
+  "                                    kappa of a battery; 32768 the\n"
+  "                                    other Solver given the value of\n"
+  "                                    the 1st as an estimate, right and\n"
+  "                                    wrong at alternate solves\n" );
  short_opts += "d:ua:fs:o:x:r:b:A:U:";
  const std::vector< option > my_opts = {
    { "sdcost"   , required_argument , nullptr , 'd' } ,

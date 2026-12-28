@@ -39,8 +39,13 @@ include $(BAXSLVSDR)/makefile-s
 
 # main module (linking phase) - - - - - - - - - - - - - - - - - - - - - - - -
 
+# common_utils with the BranchAndXSolver, which prints the sources of their
+# true solutions [see print_incumbent_sources() in common_utils.h], in an
+# object of the suite, that of the root of the suites being without it
+CMMNUBXOBJ = $(DIR)/common_utils.o
+
 # object files
-MOBJ =  $(SMS++OBJ) $(MILPSOBJ) $(BAXSLVOBJ) $(CMMNUOBJ)
+MOBJ =  $(SMS++OBJ) $(MILPSOBJ) $(BAXSLVOBJ) $(CMMNUBXOBJ)
 
 # libraries
 MLIB =  $(SMS++LIB) $(MILPSLIB) $(BAXSLVLIB)
@@ -65,5 +70,9 @@ MH =    $(SMS++H) $(MILPSH) $(BAXSLVH) $(CMMNUH)
 
 $(DIR)/test.o: $(DIR)/test.cpp $(MH)
 	$(CC) -c $(DIR)/test.cpp -o $@ $(MINC) $(SW)
+
+$(CMMNUBXOBJ): $(MH) $(TSTROOT)/common_utils.cpp
+	$(CC) -c $(TSTROOT)/common_utils.cpp -o $@ $(MINC) \
+	-DHAVE_BranchAndXSolver $(SW)
 
 ############################ End of makefile #################################

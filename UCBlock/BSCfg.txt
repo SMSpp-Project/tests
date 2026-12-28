@@ -9,7 +9,13 @@
 # differ in intBoundPrune: the full graph (0), the graph searched in
 # topological order skipping the nodes that the bound proves useless (1),
 # and the same in the order of the bound, i.e., A* (2), which must all give
-# the same schedule.
+# the same schedule. The 6th to the 11th are the 4th and the 5th (the
+# latter by each scheme of strAStarScheme [see TUDPCfg-reuse.txt]) bounded
+# also by the estimate of the optimal value that the tester gives with -k
+# 32768 (intUseEstimate 1, as in the EXT DP), by the schedule of their last
+# solve and by the best path on the costs of the arcs they keep from it
+# (intIncumbent 3), which also raise the bounds of the arcs (intReuse 1):
+# none of them may change the value.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -18,7 +24,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one
 
-5  # number of (the names of) Solver in this BlockSolverConfig
+11  # number of (the names of) Solver in this BlockSolverConfig
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 #CPXMILPSolver                  # name of 1st Solver
 GRBMILPSolver                   # name of 1st Solver
@@ -28,8 +34,14 @@ ThermalUnitExtDPSolver          # name of 2nd Solver
 ThermalUnitDPSolver             # name of 3rd Solver
 ThermalUnitDPSolver             # name of 4th Solver
 ThermalUnitDPSolver             # name of 5th Solver
+ThermalUnitDPSolver             # name of 6th Solver
+ThermalUnitDPSolver             # name of 7th Solver
+ThermalUnitDPSolver             # name of 8th Solver
+ThermalUnitDPSolver             # name of 9th Solver
+ThermalUnitDPSolver             # name of 10th Solver
+ThermalUnitDPSolver             # name of 11th Solver
 
-5  # number of ComputeConfig in this BlockSolverConfig
+11  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig
 # 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -92,10 +104,10 @@ ComputeConfig # exact type of the ComputeConfig object
 1  # f_diff == 0 ==> all non-provided parameters are set to the default value
    # f_diff == 1 ==> all non-provided parameters are not changed
 
-0  # number of integer parameters
+1  # number of integer parameters
 
 # now all the integer parameters
-# [none]
+intUseEstimate  1 # the estimate of the optimal value bounds the states
 
 0  # number of double parameters
 
@@ -248,7 +260,221 @@ intBoundPrune   2 # 0 full graph, 1 B&B in topological order, 2 A*
 # pointer to the "extra" Configuration
 *  # [none]
 
-# end of 5th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+# 6th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of ThermalUnitDPSolver, by bounds and incumbents
+
+ComputeConfig # exact type of the ComputeConfig object
+
+1  # f_diff == 0 ==> all non-provided parameters are set to the default value
+   # f_diff == 1 ==> all non-provided parameters are not changed
+
+4  # number of integer parameters
+
+# now all the integer parameters
+intBoundPrune   1 # 0 full graph, 1 B&B in topological order, 2 A*
+intUseEstimate  1 # the estimate of the optimal value bounds the search
+intIncumbent    3 # the last schedule and the best path on the kept costs
+intReuse        1 # the costs of the arcs of the last solve are kept
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 7th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of ThermalUnitDPSolver with incumbents, by
+# the batch A* [see TUDPCfg-reuse.txt]
+
+*TUDPCfg-reuse.txt
+
+# 8th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of ThermalUnitDPSolver with incumbents, by
+# A* one node at a time [see TUDPCfg-reuse.txt]
+
+*TUDPCfg-reuse.txt +
+
+1  # f_diff == 1 ==> only the entries listed below are changed
+
+0  # number of integer parameters
+
+# now all the integer parameters
+# [none]
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strAStarScheme  astar # A* one node at a time
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 9th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of ThermalUnitDPSolver with incumbents, by
+# the hash distributed A* [see TUDPCfg-reuse.txt]
+
+*TUDPCfg-reuse.txt +
+
+1  # f_diff == 1 ==> only the entries listed below are changed
+
+0  # number of integer parameters
+
+# now all the integer parameters
+# [none]
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strAStarScheme  hda   # the hash distributed A*
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 10th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of ThermalUnitDPSolver with incumbents, by
+# a farm [see TUDPCfg-reuse.txt]
+
+*TUDPCfg-reuse.txt +
+
+1  # f_diff == 1 ==> only the entries listed below are changed
+
+0  # number of integer parameters
+
+# now all the integer parameters
+# [none]
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strAStarScheme  farm  # a farm
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 11th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of ThermalUnitDPSolver with incumbents, by
+# the K-best-first search [see TUDPCfg-reuse.txt]
+
+*TUDPCfg-reuse.txt +
+
+1  # f_diff == 1 ==> only the entries listed below are changed
+
+0  # number of integer parameters
+
+# now all the integer parameters
+# [none]
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strAStarScheme  kbfs  # the K-best-first search
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# end of 11th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

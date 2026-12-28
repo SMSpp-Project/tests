@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+#
+# usage: batch-pump-L < exe file > < par file > < log file >
+#        < exe file > = path of the executable, default
+#                       MILPSolver_ConvexMIQP_test
+#        < par file > = BlockSolverConfig file, default BSPar-MILP.txt
+#        < log file > = name of log file, default no log
+#
+# The cases of batch-pump on larger instances, 30 to 60 variables and up to
+# 10 rows, five seeds each, with the checks of pump_battery.sh; it takes
+# longer than a run of the CI, which leaves it out [see CTEST_SKIP in the
+# .gitlab-ci.yml of the umbrella].
+
+# run from the test directory so the tester reads its config files
+here="$(cd "$(dirname "$0")" && pwd)"
+cd "$here/.." || exit 1
+
+# shared CLI/run helpers - - - - - - - - - - - - - - - - - - - - - - - - - -
+source "$here/../../../batch_common.sh"
+
+DEFAULT_EXE=./MILPSolver_ConvexMIQP_test
+DEFAULT_PAR=BSPar-MILP.txt
+parse_batch_args "$@"
+
+# the cases, one per line, each run with every seed
+cases=(
+  "-K 3 -n 30 -m 5 -q 5 -i 0.5 -u 3 -o 1"         # general integers
+  "-K 3 -n 40 -m 10 -q 5 -i 0.5 -b -o 1"          # binary ones
+  "-K 3 -n 30 -m 2 -q 2 -i 1 -u 3 -P 10"          # planted knapsack
+  "-K 3 -n 30 -m 2 -q 2 -i 1 -b -P 10"            # planted, binary
+  "-K 3 -n 60 -m 10 -q 5 -i 0.5 -u 10 -o 1 -P 5"  # planted, mixed
+  "-K 3 -n 40 -m 10 -t 1 -i 1 -b"                 # binary, rounding works
+  )
+seeds="0 1 2 3 4"
+
+source "$here/pump_battery.sh"
+
+# the end - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

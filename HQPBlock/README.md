@@ -259,8 +259,11 @@ The batteries are:
   `InnerBSCfg-mosek-cone.txt`) and Clarabel as inner
   Solvers, one for each level or one for all of them
   (`HQPBSCfg-cone.txt`), and the conic ones also with the cuts of the
-  terms covering 90% of the excess of a row (`HQPBCfg-cuts-cover.txt`)
-  and with the implied rows of the terms (`HQPBCfg-cuts-implied.txt`);
+  terms covering 90% of the excess of a row (`HQPBCfg-cuts-cover.txt`),
+  with the implied rows of the terms (`HQPBCfg-cuts-implied.txt`), and
+  with three tangents of each term, the terms below their mean share in
+  one aggregate cut and the fraction covered adaptive
+  (`HQPBCfg-cuts-pieces.txt`);
 
 - `batches/batch-radial`, the instances that HQPBlock distributes in
   `data/nc4` (some steps of a centralized Model Predictive Control of 8
@@ -315,8 +318,12 @@ The batteries are:
   each level scaled by `intLevelScale 2`, and the lazy ones also with
   the sum-exp and p-norm rows lifted, the cuts of their terms covering
   90% of the excess (`HQPBCfg-trots-lift.txt`, `-lift-se.txt`,
-  `-lift-pn.txt` lifting only one kind), and with the implied rows of the
-  terms (`HQPBCfg-trots-impl.txt`); all are compared with each
+  `-lift-pn.txt` lifting only one kind), the latter also with three
+  tangents of each term (`HQPBCfg-trots-tan.txt`), then with the terms
+  below their mean share in one aggregate cut (`HQPBCfg-trots-agg.txt`),
+  then with the fraction covered adaptive (`HQPBCfg-trots-adapt.txt`),
+  and with the implied rows of the terms (`HQPBCfg-trots-impl.txt`); all
+  are compared with each
   other, and
   the hard rows of the data are checked at the solution of each to `1e-3`
   (`HQPBCfg-trots.txt`); the weighted sum of the objectives of the

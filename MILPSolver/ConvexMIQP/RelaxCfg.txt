@@ -2,8 +2,9 @@
 # - - - - - - - - - - - - - - - RelaxCfg.txt  - - - - - - - - - - - - - - - -
 #
 # ComputeConfig of a :MILPSolver as the relaxation of the nodes of a
-# BranchAndXSolver [see InnerBSCfg-BX-GRB.txt and InnerBSCfg-BX-CPX.txt]:
-# that of the references [see MILPCfg.txt] on the continuous relaxation.
+# BranchAndXSolver [see InnerBSCfg-BX-*.txt]: that of the references [see
+# MILPCfg.txt] on the continuous relaxation, the base of RelaxCfg-GRB.txt,
+# RelaxCfg-CPX.txt and RelaxCfg-HiGHS.txt.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

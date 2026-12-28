@@ -13,7 +13,9 @@
 # BranchAndXSolver switched to 1 before every other re-solve and back to 2
 # before the others (-A, BSPar-reopt-to1.txt and BSPar-reopt-to2.txt): a
 # tree kept under 1 and bounded again under 2 must not shift a certificate
-# of a bound that its node has under older data.
+# of a bound that its node has under older data. The two SCIPMILPSolver
+# swap intReoptimize between 0 and 1 at the same steps, a search kept by
+# SCIP being given up and taken again.
 
 # run from the test directory so BinaryKnapsackBlock_test reads its config
 # files

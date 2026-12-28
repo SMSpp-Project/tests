@@ -184,6 +184,33 @@ using coeff_triple = DQuadFunction::coeff_triple;
 using v_coeff_triple = DQuadFunction::v_coeff_triple;
 
 /*--------------------------------------------------------------------------*/
+/*-------------------------------- CLASSES ---------------------------------*/
+/*--------------------------------------------------------------------------*/
+/// an AbstractBlock that deletes its Objective, which an AbstractBlock does
+/// not do with one given to it by set_objective() [see Block::set_objective()]
+
+class OwnBlock : public AbstractBlock {
+ public:
+ explicit OwnBlock( Block * father = nullptr ) : AbstractBlock( father ) {}
+ ~OwnBlock() override {
+  const auto obj = get_objective();
+  reset_objective();
+  delete obj;
+  }
+ };
+
+/*--------------------------------------------------------------------------*/
+/// tells the Block whose groups are groups that the container c of the
+/// last of them is its own, which it then deletes [see
+/// BaseGroup::set_storage_deleter()]
+
+template< class C >
+static void owned( const Vec_Group & groups , C * c )
+{
+ groups.back()->set_storage_deleter( [ c ]( void ) { delete c; } );
+ }
+
+/*--------------------------------------------------------------------------*/
 /*------------------------------- CONSTANTS --------------------------------*/
 /*--------------------------------------------------------------------------*/
 
@@ -343,7 +370,7 @@ static void set_lin( ColVariable & x , coeff_pair & p )
 
 static AbstractBlock * new_AB( Index lev = 0 )
 {
- auto AB = new AbstractBlock();
+ auto AB = new OwnBlock();
 
  // construct the Variable
  auto x = new std::vector< ColVariable >( nsvar );
@@ -362,8 +389,10 @@ static AbstractBlock * new_AB( Index lev = 0 )
 
  // set the Variable in the BoxBlock
  AB->add_static_variable( *x , "x" );
+ owned( AB->get_static_variable_groups() , x );
  #if DYNAMIC_VARS > 0
   AB->add_dynamic_variable( *xd , "xd" );
+  owned( AB->get_dynamic_variable_groups() , xd );
  #endif
 
  // construct the OneVarConstraint
@@ -384,8 +413,10 @@ static AbstractBlock * new_AB( Index lev = 0 )
 
  // set the OneVarConstraint in the AbstractBlock
  AB->add_static_constraint( *box , "box" );
+ owned( AB->get_static_constraint_groups() , box );
  #if DYNAMIC_VARS > 0
   AB->add_dynamic_constraint( *boxd , "boxd" );
+  owned( AB->get_dynamic_constraint_groups() , boxd );
  #endif
 
  // construct the Objective
