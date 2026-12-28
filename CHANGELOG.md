@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `BinaryKnapsackBlock`: the rows 41-43 of `BSPar.txt`, `BranchAndXSolver`
+  keeping up to 4 solutions (`intMaxSol`) best-first with `dblRAccSol`
+  1e-2, depth-first on 4 workers and by the scheme `shared` on 4 workers,
+  and the row 12 of `BSPar-reopt.txt`, best-first keeping its tree and up
+  to 4 solutions; `test.cpp` also checks that the solutions of
+  `new_var_solution()` are sorted by value and within `dblRAccSol` and
+  `dblAAccSol` of the bound when these are finite
+- `MILPSolver/ConvexMIQP`: the rows 24-25 of `BSPar-MILP.txt`, the r2f of
+  `BranchAndXSolver` on `HiGHSMILPSolver` and, with 4 threads, on
+  `CPXMILPSolver`, keeping up to 5 solutions, whose pool `test.cpp` checks
+  on the data of the instance (feasibility, value, order, accuracy, no
+  repetition, at most `intMaxSol`)
+
 - `SMS++/MasterProblemBlock`: the rows of `MPBCfg-HiGHS.txt`, the
   `HiGHSMILPSolver` by HiPO, its interior point, which the fallback of
   HiGHSMILPSolver to the active set completes on the masters that HiPO does

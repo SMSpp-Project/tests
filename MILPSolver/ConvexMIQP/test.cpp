@@ -642,27 +642,92 @@ int main( int argc , char ** argv )
    catch( std::exception & ) {
     }
 
-  if( s->has_var_solution() ) {
+  if( ! s->has_var_solution() )
+   return( reading );
+
+  // the solution written now, checked on the data of the instance, which
+  // is the h-th one of the Solver: x and its value, if they are right
+  const auto check = [ & ]( int h , vector< double > & x ,
+			    double & dec ) -> bool {
    s->get_var_solution();
    auto xv = block->get_static_variable_v< ColVariable >( "x" );
-   vector< double > x( n );
+   x.resize( n );
    for( Index j = 0 ; j < n ; ++j )
     x[ j ] = ( *xv )[ j ].get_value();
    double val;
    string where;
    const double viol = violation( x , val , where );
-   const double dec = s->get_var_value();
+   dec = s->get_var_value();
+   const string what = "Solver " + to_string( k ) + ( h ? ": its solution " +
+		       to_string( h ) : string( ": its solution" ) );
+   bool good = true;
    if( viol > FTOL ) {
-    cout << "Solver " << k << ": its solution violates " << where << " by "
-	 << viol << endl;
-    solutions_ok = false;
+    cout << what << " violates " << where << " by " << viol << endl;
+    good = false;
     }
    if( std::abs( val - dec ) > TOL * std::max( 1.0 , std::abs( val ) ) ) {
-    cout << "Solver " << k << ": its solution is worth " << val << ", not "
-	 << dec << endl;
-    solutions_ok = false;
+    cout << what << " is worth " << val << ", not " << dec << endl;
+    good = false;
     }
+   return( good );
+   };
+
+  vector< double > x;
+  double dec;
+  if( ! check( 0 , x , dec ) )
+   solutions_ok = false;
+
+  // the others of a BranchAndXSolver with intMaxSol > 1 [see
+  // Solver::new_var_solution()]: each one feasible and of the value given,
+  // which the bound on its side says too, not better than the one before
+  // it, within dblRAccSol and dblAAccSol of the bound on the other side
+  // when they are finite, different from those before it, and at most
+  // intMaxSol in all
+  const int ms = s->get_int_par( Solver::intMaxSol );
+  if( ( ms <= 1 ) || ( s->classname() != "BranchAndXSolver" ) )
+   return( reading );
+  const bool maxs = ( block->get_objective_sense() == Objective::eMax );
+  const double bound = maxs ? s->get_ub() : s->get_lb();
+  const double racc = s->get_dbl_par( Solver::dblRAccSol );
+  const double aacc = s->get_dbl_par( Solver::dblAAccSol );
+  vector< vector< double > > seen( 1 , x );
+  double previous = dec;
+  while( s->new_var_solution() ) {
+   const int h = int( seen.size() );
+   const string what = "Solver " + to_string( k ) + ": its solution " +
+		       to_string( h );
+   const double side = maxs ? s->get_lb() : s->get_ub();
+   bool good = check( h , x , dec );
+   const double tv = TOL * std::max( 1.0 , std::abs( dec ) );
+   const double gap = maxs ? bound - dec : dec - bound;
+   string err;
+   if( std::abs( side - dec ) > tv )
+    err = "has a bound " + to_string( side ) + " != its value";
+   else if( maxs ? dec > previous + tv : dec < previous - tv )
+    err = "is better than the one before it";
+   else if( std::isfinite( bound ) && std::isfinite( aacc ) &&
+	    ( gap > aacc + tv ) )
+    err = "is beyond dblAAccSol of the bound";
+   else if( std::isfinite( bound ) && std::isfinite( racc ) &&
+	    ( gap > racc * std::max( { std::abs( dec ) , std::abs( bound ) ,
+				       1.0 } ) + tv ) )
+    err = "is beyond dblRAccSol of the bound";
+   else if( std::find( seen.begin() , seen.end() , x ) != seen.end() )
+    err = "repeats one before";
+   else if( h >= ms )
+    err = "is beyond intMaxSol";
+   if( ! err.empty() ) {
+    cout << what << " " << err << endl;
+    good = false;
+    }
+   if( ! good ) {
+    solutions_ok = false;
+    break;
+    }
+   seen.push_back( x );
+   previous = dec;
    }
+  cout << "Solver " << k << ": " << seen.size() << " solutions" << endl;
 
   return( reading );
   };

@@ -71,9 +71,11 @@ only, hence an integer variable with no bound has no `BoxConstraint`.
 `BranchAndXSolver` of `BXCfg.txt`, with no rounding (`-r0`), the rounding
 (the default), the feasibility pump at the root (`-r2`) and at every node
 (`-r2f`), each a differential override of `RelaxCfg-<B>.txt` in
-`InnerBSCfg-BX-<B>-<v>.txt`, and last the `-r2f` of each back-end with 4
-threads; the header of the file lists the 23 rows, and new rows go at the
-end. The batteries are
+`InnerBSCfg-BX-<B>-<v>.txt`, then the `-r2f` of each back-end with 4
+threads, and last the `-r2f` of `HiGHSMILPSolver` and, with 4 threads, of
+`CPXMILPSolver` keeping up to 5 solutions (`intMaxSol`), each of which the
+test reads by `new_var_solution()` and checks on the data of the instance;
+the header of the file lists the 25 rows, and new rows go at the end. The batteries are
 
 - `batches/batch-paper`: both types of rows, the four fractions of integer
   variables of the paper, `n` in 10, 20, 30, `m` in 1, 5, 10 and three seeds

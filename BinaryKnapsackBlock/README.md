@@ -36,7 +36,11 @@ is there three more times: with 4 solutions
 `new_var_solution()` and checks to be feasible, of the value reported and not
 better than the first, and within a relative error of 1e-3, spent on the cuts
 ([CDPCfg-eps.txt](CDPCfg-eps.txt)) or half on an eps-dominance of the states
-([CDPCfg-epsdom.txt](CDPCfg-epsdom.txt)), held to that error.
+([CDPCfg-epsdom.txt](CDPCfg-epsdom.txt)), held to that error. The `BranchAndXSolver` is there three more times too,
+keeping up to 4 solutions (`intMaxSol`) best-first with `dblRAccSol`
+1e-2, depth-first on 4 workers and by the scheme `shared` on 4 workers,
+each of whose solutions the test also checks to be different from those
+before it and within `dblRAccSol` and `dblAAccSol` of the bound.
 [BSPar-mixed.txt](BSPar-mixed.txt) is the same for the instances that carry
 continuous items, where the `BranchAndXSolver` has nothing to branch on and is
 left out. [BSPar-fast.txt](BSPar-fast.txt) keeps one `:Solver` per family,

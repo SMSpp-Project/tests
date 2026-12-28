@@ -274,8 +274,10 @@ bool CrossCheckSolvers( void )
  // the other solutions of a Solver with intMaxSol > 1, which
  // new_var_solution() moves to: each one fits the capacity, is 0-1 on the
  // integer items, differs from those before it, has the value that
- // get_var_value() and the bound on its side say, and is not better than
- // the first one, which is optimal; there are at most intMaxSol in all
+ // get_var_value() and the bound on its side say, is not better than the
+ // one before it, the first being optimal, and is within dblRAccSol and
+ // dblAAccSol of the bound on the other side, when they are finite; there
+ // are at most intMaxSol in all
  const bool maxs = ( BKB->get_objective_sense() == Objective::eMax );
  const double C = BKB->get_Capacity();
  for( std::size_t k = 0 ; k < M ; ++k ) {
@@ -287,6 +289,11 @@ bool CrossCheckSolvers( void )
 
   const double first = Solvers[ k ]->get_var_value();
   const double tf = 1e-06 * max( abs( first ) , 1.0 );
+  const double bound = maxs ? Solvers[ k ]->get_ub()
+                            : Solvers[ k ]->get_lb();
+  const double racc = Solvers[ k ]->get_dbl_par( Solver::dblRAccSol );
+  const double aacc = Solvers[ k ]->get_dbl_par( Solver::dblAAccSol );
+  double previous = first;
   std::vector< std::vector< double > > seen;
   Solvers[ k ]->get_var_solution();
   seen.emplace_back( N );
@@ -322,6 +329,15 @@ bool CrossCheckSolvers( void )
           std::to_string( value );
    else if( maxs ? ( value > first + tf ) : ( value < first - tf ) )
     err = "is better than the first one";
+   else if( maxs ? ( value > previous + tv ) : ( value < previous - tv ) )
+    err = "is better than the one before it";
+   else if( std::isfinite( bound ) && std::isfinite( aacc ) &&
+            ( maxs ? bound - value : value - bound ) > aacc + tv )
+    err = "is beyond dblAAccSol of the bound";
+   else if( std::isfinite( bound ) && std::isfinite( racc ) &&
+            ( maxs ? bound - value : value - bound ) >
+            racc * max( { abs( value ) , abs( bound ) , 1.0 } ) + tv )
+    err = "is beyond dblRAccSol of the bound";
    else if( std::find( seen.begin() , seen.end() , x ) != seen.end() )
     err = "repeats one before";
    else if( int( seen.size() ) >= ms )
@@ -332,6 +348,7 @@ bool CrossCheckSolvers( void )
     return( false );
     }
    seen.push_back( std::move( x ) );
+   previous = value;
    }
   LOG( "Solver " << k << ": " << seen.size() << " solutions" << endl );
   }
