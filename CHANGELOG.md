@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `UCBlock`: the 12th and the 13th `Solver` of `BSCfg.txt`, the
+  `ThermalUnitDPSolver` of `TUDPCfg-reuse.txt` with 64 intervals of the
+  band of the reserves in its cost-to-go W at every horizon and with the
+  fixed tent at every horizon (`intWCtgIntervals` 64 and -1), and a second
+  run of each unit of `batches-tub/batch-reserve` with the powers and the
+  reserves priced through the `Objective` (`-k 2183`), which rewards the
+  reserves of these units, so that the band of W is built on units that
+  have reserves
+
 - `BinaryKnapsackBlock`: the rows 41-43 of `BSPar.txt`, `BranchAndXSolver`
   keeping up to 4 solutions (`intMaxSol`) best-first with `dblRAccSol`
   1e-2, depth-first on 4 workers and by the scheme `shared` on 4 workers,

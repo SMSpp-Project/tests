@@ -14,8 +14,11 @@
 # also by the estimate of the optimal value that the tester gives with -k
 # 32768 (intUseEstimate 1, as in the EXT DP), by the schedule of their last
 # solve and by the best path on the costs of the arcs they keep from it
-# (intIncumbent 3), which also raise the bounds of the arcs (intReuse 1):
-# none of them may change the value.
+# (intIncumbent 3), which also raise the bounds of the arcs (intReuse 1).
+# The 12th and the 13th are the 7th with 64 intervals of the band of the
+# reserves in the cost-to-go W at every horizon and with the fixed tent at
+# every horizon (intWCtgIntervals 64 and -1): none of them may change the
+# value.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -24,7 +27,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one
 
-11  # number of (the names of) Solver in this BlockSolverConfig
+13  # number of (the names of) Solver in this BlockSolverConfig
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 #CPXMILPSolver                  # name of 1st Solver
 GRBMILPSolver                   # name of 1st Solver
@@ -40,8 +43,10 @@ ThermalUnitDPSolver             # name of 8th Solver
 ThermalUnitDPSolver             # name of 9th Solver
 ThermalUnitDPSolver             # name of 10th Solver
 ThermalUnitDPSolver             # name of 11th Solver
+ThermalUnitDPSolver             # name of 12th Solver
+ThermalUnitDPSolver             # name of 13th Solver
 
-11  # number of ComputeConfig in this BlockSolverConfig
+13  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig
 # 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -474,7 +479,89 @@ strAStarScheme  kbfs  # the K-best-first search
 # pointer to the "extra" Configuration
 *  # [none]
 
-# end of 11th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+# 12th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of ThermalUnitDPSolver with incumbents, by
+# the batch A*, with 64 intervals of the band in W [see TUDPCfg-reuse.txt]
+
+*TUDPCfg-reuse.txt +
+
+1  # f_diff == 1 ==> only the entries listed below are changed
+
+1  # number of integer parameters
+
+# now all the integer parameters
+intWCtgIntervals 64 # the intervals of the band in W, at every horizon
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 13th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of ThermalUnitDPSolver with incumbents, by
+# the batch A*, with the fixed tent in W [see TUDPCfg-reuse.txt]
+
+*TUDPCfg-reuse.txt +
+
+1  # f_diff == 1 ==> only the entries listed below are changed
+
+1  # number of integer parameters
+
+# now all the integer parameters
+intWCtgIntervals -1 # the fixed tent in W, at every horizon
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# end of 13th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
