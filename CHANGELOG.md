@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `SMS++/MasterProblemBlock`: the rows of `MPBCfg-HiGHS.txt`, the
+  `HiGHSMILPSolver` by HiPO, its interior point, which the fallback of
+  HiGHSMILPSolver to the active set completes on the masters that HiPO does
+  not solve, and of `MPBCfg-Clarabel-MT.txt`, the `ClarabelMILPSolver` on 8
+  threads, both in `MPBSolvers.txt`; the ComputeConfig of Clarabel is
+  `QPCfg-Clarabel.txt`, which the two rows of Clarabel include.
+  `MPBCfg-PDHCG.txt` is for the new `PDHCGMILPSolver`, which is not in
+  `MPBSolvers.txt`, since it does not tell a master with no solution and
+  stops at its time limit (6 of the 56 cases of `batch-qp` without
+  cutoffs, the 50 others solved).
+
 - `MILPSolver/ConvexMIQP/BSPar-MILP.txt` and the batteries `batch-pump` and
   `batch-pump-L` (the latter out of the CI): the `BranchAndXSolver` on the
   `MILPRelaxationSolver` of `GRBMILPSolver`, `HiGHSMILPSolver`,

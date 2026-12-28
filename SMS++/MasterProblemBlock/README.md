@@ -15,19 +15,22 @@ comment says what it changes and why), and the `BDMinQuadSolver` of
 `MPBCfg-BDMQ.txt` of PolyhedralFunctionBlock; those that the build has not
 are left out, and a `Solver` that does not handle a master problem (e.g.,
 `BDMinQuadSolver` on the dual one) is reported as "n.a.". The image of the
-CI has all of them but `CPXMILPSolver` and `PERMONMILPSolver`, and the
-batteries of GitHub build without `MOSEKMILPSolver`. `HiGHSMILPSolver`,
-`SCIPMILPSolver`, `PIPSMILPSolver`, `QuadProgMILPSolver`, `QPMADMILPSolver`,
-`FASTQPAMILPSolver` and `PERMONMILPSolver` are not compared, since they fail
-on master problems that the others solve (steps off by 1e-4 and QPs not
-solved by the active set of HiGHS, the spatial branching of SCIP ending with
-an error of its LP, the factorization of PIPS-IPM++ failing, a finite step
-given by the regularized Hessian of quadprog and qpmad on an unbounded dual
-master, the degenerate dual of a dual master with hundreds of cuts, whose
-bounds are rows, that FASTQPA, meant for few rows, does not solve, while it
-solves the primal masters, a breakdown of SMALXE of PermonQP on primal
-masters of the level stabilization, whose Hessian is singular): the comment
-of `MPBSolvers.txt` gives the details.
+CI has all of them but `CPXMILPSolver`, `PERMONMILPSolver` and
+`PDHCGMILPSolver`, and the batteries of GitHub build without
+`MOSEKMILPSolver`. `HiGHSMILPSolver` is compared by HiPO, its interior
+point, and `ClarabelMILPSolver` also on 8 threads. `SCIPMILPSolver`,
+`PIPSMILPSolver`, `QuadProgMILPSolver`, `QPMADMILPSolver`,
+`FASTQPAMILPSolver`, `PERMONMILPSolver` and `PDHCGMILPSolver` are not
+compared, since they fail on master problems that the others solve (the
+spatial branching of SCIP ending with an error of its LP, the factorization
+of PIPS-IPM++ failing, a finite step given by the regularized Hessian of
+quadprog and qpmad on an unbounded dual master, the degenerate dual of a
+dual master with hundreds of cuts, whose bounds are rows, that FASTQPA,
+meant for few rows, does not solve, while it solves the primal masters, a
+breakdown of SMALXE of PermonQP on primal masters of the level
+stabilization, whose Hessian is singular, and the first-order method of
+PDHCG, which does not tell a master with no solution and stops at its time
+limit): the comment of `MPBSolvers.txt` gives the details.
 
 The usage of the executable is the following:
 

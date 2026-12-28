@@ -9,11 +9,6 @@
 # PolyhedralFunctionBlock; the tester leaves out those that the build does
 # not have. Seven :MILPSolver are not here, since they fail on master
 # problems that the others solve:
-# - HiGHSMILPSolver: its active set QP solver gives steps d off by 1e-4
-#   with values within 1e-9 (proximal and doubly stabilized masters),
-#   throws std::runtime_error on others, and ends the dual master of the
-#   level with an error status; qp_regularization_value 1e-11 rather than
-#   1e-7 fixes less than half of these;
 # - SCIPMILPSolver: it solves the QP by spatial branching, which on a dual
 #   doubly stabilized master went on for 415322 nodes and then stopped with
 #   an error of its LP (<-6>);
@@ -35,13 +30,18 @@
 # - PERMONMILPSolver: SMALXE ends with a breakdown (KSP_DIVERGED_BREAKDOWN)
 #   on 3 of the 8 primal master problems of the level stabilization, whose
 #   Hessian is singular; its MPBCfg-PERMON.txt solves the others
+# - PDHCGMILPSolver: a first-order method, it does not tell a master
+#   problem with no solution (the primal master of an empty level set,
+#   infeasible, and the dual one, unbounded), on which it stops at the time
+#   limit: in 6 of the 56 cases of batch-qp without cutoffs, with 60 seconds
+#   a solve; its MPBCfg-PDHCG.txt solves the other 50
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 SimpleConfiguration<std::vector<Configuration*>>  # exact type
 
-11  # number of BlockSolverConfig
+13  # number of BlockSolverConfig
 
 # now all the BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - -
 *../PolyhedralFunctionBlock/MPBCfg.txt        # GRBMILPSolver, the reference
@@ -50,6 +50,8 @@ SimpleConfiguration<std::vector<Configuration*>>  # exact type
 *MPBCfg-DAQP.txt                              # DAQPMILPSolver
 *MPBCfg-QPOASES.txt                           # QPOASESMILPSolver
 *MPBCfg-Clarabel.txt                          # ClarabelMILPSolver
+*MPBCfg-Clarabel-MT.txt                       # the same on 8 threads
+*MPBCfg-HiGHS.txt                             # HiGHSMILPSolver, by HiPO
 *MPBCfg-OSQP.txt                              # OSQPMILPSolver
 *MPBCfg-PIQP.txt                              # PIQPMILPSolver
 *MPBCfg-ProxQP.txt                            # ProxQPMILPSolver
