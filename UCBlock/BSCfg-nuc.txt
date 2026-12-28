@@ -21,7 +21,9 @@
 # between get_lb() and the value must contain the optimum, and
 # NuclearUnitExtDPSolver with the bound of the completion from more than 3
 # on-states (18th), and within the larger of the relative and of the
-# absolute accuracy asked (19th), whose interval must contain the optimum
+# absolute accuracy asked (19th), whose interval must contain the optimum,
+# and NuclearUnitDPSolver by the bounds with the multipliers of the rows of
+# the band and of the ramps in them (20th)
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -30,7 +32,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one
 
-19  # number of (the names of) Solver in this BlockSolverConfig
+20  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 #CPXMILPSolver         # name of 1st Solver
@@ -55,8 +57,9 @@ NuclearUnitExtDPSolver # name of 16th Solver
 NuclearUnitExtDPSolver # name of 17th Solver
 NuclearUnitExtDPSolver # name of 18th Solver
 NuclearUnitExtDPSolver # name of 19th Solver
+NuclearUnitDPSolver    # name of 20th Solver
 
-19  # number of ComputeConfig in this BlockSolverConfig
+20  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig
 # 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -164,7 +167,13 @@ NuclearUnitExtDPSolver # name of 19th Solver
 
 *NUEDPCfg-acc-rel.txt
 
-# end of 19th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - -
+# 20th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of NuclearUnitDPSolver, by the bounds with the
+# multipliers of the rows of the band and of the ramps
+
+*NUDPCfg-lag.txt
+
+# end of 20th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - -
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

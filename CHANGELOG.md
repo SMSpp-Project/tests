@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `UCBlock`: the 14th and the 15th `Solver` of `BSCfg.txt`, the 7th and
+  the 12th with the multipliers of the rows of the band and of the ramps
+  in the bounds of the search (`intBoundLag` 7), and the 20th of
+  `BSCfg-nuc.txt`, `NuclearUnitDPSolver` by the bounds with the same
+  multipliers (`NUDPCfg-lag.txt`), so that the batteries that use them
+  compare them with the others
+
 - `UCBlock`: the 12th and the 13th `Solver` of `BSCfg.txt`, the
   `ThermalUnitDPSolver` of `TUDPCfg-reuse.txt` with 64 intervals of the
   band of the reserves in its cost-to-go W at every horizon and with the

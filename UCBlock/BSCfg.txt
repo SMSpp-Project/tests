@@ -17,8 +17,9 @@
 # (intIncumbent 3), which also raise the bounds of the arcs (intReuse 1).
 # The 12th and the 13th are the 7th with 64 intervals of the band of the
 # reserves in the cost-to-go W at every horizon and with the fixed tent at
-# every horizon (intWCtgIntervals 64 and -1): none of them may change the
-# value.
+# every horizon (intWCtgIntervals 64 and -1), the 14th and the 15th the 7th
+# and the 12th with the multipliers of the rows of the band and of the ramps
+# in the bounds (intBoundLag 7): none of them may change the value.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -27,7 +28,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one
 
-13  # number of (the names of) Solver in this BlockSolverConfig
+15  # number of (the names of) Solver in this BlockSolverConfig
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 #CPXMILPSolver                  # name of 1st Solver
 GRBMILPSolver                   # name of 1st Solver
@@ -45,8 +46,10 @@ ThermalUnitDPSolver             # name of 10th Solver
 ThermalUnitDPSolver             # name of 11th Solver
 ThermalUnitDPSolver             # name of 12th Solver
 ThermalUnitDPSolver             # name of 13th Solver
+ThermalUnitDPSolver             # name of 14th Solver
+ThermalUnitDPSolver             # name of 15th Solver
 
-13  # number of ComputeConfig in this BlockSolverConfig
+15  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig
 # 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -561,7 +564,91 @@ intWCtgIntervals -1 # the fixed tent in W, at every horizon
 # pointer to the "extra" Configuration
 *  # [none]
 
-# end of 13th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+# 14th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of ThermalUnitDPSolver with incumbents, by
+# the batch A*, with the multipliers in the bounds [see TUDPCfg-reuse.txt]
+
+*TUDPCfg-reuse.txt +
+
+1  # f_diff == 1 ==> only the entries listed below are changed
+
+1  # number of integer parameters
+
+# now all the integer parameters
+intBoundLag      7  # the Lagrangian bounds of runs, W and stop
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 15th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of ThermalUnitDPSolver with incumbents, by
+# the batch A*, with the multipliers in the bounds and 64 intervals of the
+# band in W [see TUDPCfg-reuse.txt]
+
+*TUDPCfg-reuse.txt +
+
+1  # f_diff == 1 ==> only the entries listed below are changed
+
+2  # number of integer parameters
+
+# now all the integer parameters
+intWCtgIntervals 64 # the intervals of the band in W, at every horizon
+intBoundLag      7  # the Lagrangian bounds of runs, W and stop
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# end of 15th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
