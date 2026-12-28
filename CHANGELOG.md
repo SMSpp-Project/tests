@@ -1496,6 +1496,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `SingleFlowDCRBlock`: `sndlib/nobel-eu_6` joins `socp-unstable.txt`,
+  Gurobi 14 stopping on it with status 12 with the numerical focus 2 of
+  `GRBCfg.txt` and with 3, where Gurobi 13 solves it with each setting, as
+  CPLEX does in `batch-instances-cplex`; the README and the batteries count
+  107 instances there
+
 - `TUDPS_test -k 2048` prices also a `ThermalUnitBlock`, whose prices it
   did not save and whose `change_prices()` read them out of bounds; its
   Objective is given, as that of the other units, a term of coefficient
