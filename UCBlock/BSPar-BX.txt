@@ -3,7 +3,12 @@
 #
 # BlockSolverConfig that compares the BranchAndXSolver whose nodes are
 # solved by the Lagrangian Dual [see BXLDCfg.txt] with the :MILPSolver that
-# solves the MIP, stopped on time [see MILPCfg-MIP.txt].
+# solves the MIP [see MILPCfg-bench.txt] and with two BranchAndXSolver whose
+# sub-Blocks are solved exactly, as in BSPar-DP-BX.txt, at the gap, the
+# time limit and the threads of the :MILPSolver [see BXLDCfg-DP-bench.txt],
+# the second one stopping the Lagrangian Dual earlier at the nodes [see
+# BXLDCfg-DP-node.txt]. It is the comparison of the benchmark, run by hand,
+# e.g., by batches/batch-acad-s with REL=, (no Solver is a relaxation).
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -12,13 +17,15 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one
 
-2  # number of (the names of) Solver in this BlockSolverConfig
+4  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 BranchAndXSolver  # 1st: the Lagrangian Branch-and-Bound
-GRBMILPSolver     # 2nd: the MIP, stopped on time
+GRBMILPSolver     # 2nd: the MIP
+BranchAndXSolver  # 3rd: the same, the sub-Blocks solved exactly
+BranchAndXSolver  # 4th: the same, coarser at the nodes
 
-2  # number of ComputeConfig in this BlockSolverConfig
+4  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
@@ -26,7 +33,13 @@ GRBMILPSolver     # 2nd: the MIP, stopped on time
 *BXLDCfg.txt
 
 # 2: the MIP
-*MILPCfg-MIP.txt
+*MILPCfg-bench.txt
+
+# 3: the Branch-and-Bound of the benchmark
+*BXLDCfg-DP-bench.txt
+
+# 4: the same, coarser at the nodes
+*BXLDCfg-DP-node.txt
 
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 

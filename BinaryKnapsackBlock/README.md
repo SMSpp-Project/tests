@@ -71,7 +71,9 @@ The batteries are in [batches](batches), one per family of instances:
 
 - [batch](batches/batch) once more on [BSPar-reopt.txt](BSPar-reopt.txt),
   which ctest runs as `batch-reopt`: the same sweep re-solved by the
-  `:Solver` that keep what they can of the previous solve;
+  `:Solver` that keep what they can of the previous solve, among them
+  `SCIPMILPSolver` keeping the search of SCIP (`intReoptimize` 1) and
+  solving from scratch (0) when the build has it;
 
 - `grid`, a regression on [knapPI_grid.csv](knapPI_grid.csv): 30 changes
   of the data re-solved by the `CoreDPBinaryKnapsackSolver` from scratch and
@@ -83,9 +85,17 @@ The batteries are in [batches](batches), one per family of instances:
   [BSPar-reopt-to1.txt](BSPar-reopt-to1.txt) and
   [BSPar-reopt-to2.txt](BSPar-reopt-to2.txt) before each re-solve, so that
   every `BranchAndXSolver` keeps its tree while its `intReoptimize` goes
-  from 1 to 2 and back (`-A` takes a list of differential
-  `BlockSolverConfig` that name no `:Solver` and configure by position
-  those attached by `-S`);
+  from 1 to 2 and back, and the two `SCIPMILPSolver` swap their
+  `intReoptimize` between 0 and 1 (`-A` takes a list of differential
+  `BlockSolverConfig` that name the `:Solver` attached by `-S`, which keep
+  themselves and are configured by position, those that the build lacks
+  being left out of both);
+
+- [batch-reopt-restrict](batches/batch-reopt-restrict), the cross-check
+  of [BSPar-reopt.txt](BSPar-reopt.txt) on changes that never enlarge the
+  feasible region (the sense, the profits and the fixings of items), which
+  `SCIPMILPSolver` takes keeping the search of SCIP, the fixings piling up
+  from a re-solve to the next;
 
 - [batch-pisinger](batches/batch-pisinger), the curated Pisinger classes, each
   a single `.csv` carrying the published optimum, where the cross-check is

@@ -968,6 +968,24 @@ using ModSeqStep = std::function< std::string( Block * block ,
 
 void print_tree_stats( Block * block , BlockSolverConfig * bsc = nullptr );
 
+/// the sources of the true solutions of each BranchAndXSolver of @p block
+/** For each BranchAndXSolver among the Solver of @p block (those registered
+ *  by @p bsc, if given, in its order), one line
+ *
+ *      sources #k <inner> threads t nodes v found r u h taken r u h
+ *
+ *  with its position k, the name of the BlockSolverConfig of its relaxation
+ *  [see BranchAndXSolver::strNameOfBlockSolverConfigurationFile], its
+ *  intMaxThread, the nodes evaluated by its last compute() and, for the
+ *  solution of the relaxation, its rounding and a heuristic, the true
+ *  solutions found and those taken as the incumbent [see
+ *  BranchAndXSolver::get_incumbent_sources()]. Returns false if more
+ *  solutions of a source have been taken than found. Nothing, and true, in
+ *  a build without BranchAndXSolver. */
+
+bool print_incumbent_sources( Block * block ,
+                              BlockSolverConfig * bsc = nullptr );
+
 /*--------------------------------------------------------------------------*/
 /// the main of a tester that loads a Block out of a file and cross-checks
 /// its Solver

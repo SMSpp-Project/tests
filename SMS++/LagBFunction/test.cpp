@@ -321,6 +321,33 @@ using p_PF = PolyhedralFunction *;
 using p_LBF = LagBFunction *;
 
 /*--------------------------------------------------------------------------*/
+/*-------------------------------- CLASSES ---------------------------------*/
+/*--------------------------------------------------------------------------*/
+/// an AbstractBlock that deletes its Objective, which an AbstractBlock does
+/// not do with one given to it by set_objective() [see Block::set_objective()]
+
+class OwnBlock : public AbstractBlock {
+ public:
+ explicit OwnBlock( Block * father = nullptr ) : AbstractBlock( father ) {}
+ ~OwnBlock() override {
+  const auto obj = get_objective();
+  reset_objective();
+  delete obj;
+  }
+ };
+
+/*--------------------------------------------------------------------------*/
+/// tells the Block whose groups are groups that the container c of the
+/// last of them is its own, which it then deletes [see
+/// BaseGroup::set_storage_deleter()]
+
+template< class C >
+static void owned( const Vec_Group & groups , C * c )
+{
+ groups.back()->set_storage_deleter( [ c ]( void ) { delete c; } );
+ }
+
+/*--------------------------------------------------------------------------*/
 /*------------------------------- CONSTANTS --------------------------------*/
 /*--------------------------------------------------------------------------*/
 
@@ -422,7 +449,7 @@ bool PreciseNDO = false;   // if a Solver of NDOBlock must reach the
  * changes nothing; the rows that are there are rewritten, at any time, and
  * \p issueAMod says which Modification are issued. */
 
-class SizedTransportBlock : public AbstractBlock
+class SizedTransportBlock : public OwnBlock
 {
  public:
 
@@ -1355,10 +1382,10 @@ int main( int argc , char **argv )
  // choosing whether convex or concave: toss a(n unbiased, two-sided) coin
  convex = ( dis( rg ) < 0.5 );
 
- LPBlock = new AbstractBlock();
+ LPBlock = new OwnBlock();
  LPBlock->set_name( "LPBlock" );
 
- NDOBlock = new AbstractBlock();
+ NDOBlock = new OwnBlock();
  NDOBlock->set_name( "NDOBlock" );
 
  // immediately set the global conditional bound on NDOBlock
@@ -1385,8 +1412,10 @@ int main( int argc , char **argv )
 
   // now set the Variable in LPBlock
    LPBlock->add_static_variable( *xLP , "x" );
+   owned( LPBlock->get_static_variable_groups() , xLP );
   #if DYNAMIC_VARS > 0
    LPBlock->add_dynamic_variable( *xLPd , "d" );
+   owned( LPBlock->get_dynamic_variable_groups() , xLPd );
   #endif
 
    // construct the Variable in NDOBlock
@@ -1403,8 +1432,10 @@ int main( int argc , char **argv )
 
   // now set the Variable in NDOBlock
    NDOBlock->add_static_variable( *xNDO , "x" );
+   owned( NDOBlock->get_static_variable_groups() , xNDO );
   #if DYNAMIC_VARS > 0
    NDOBlock->add_dynamic_variable( *xNDOd , "x" );
+   owned( NDOBlock->get_dynamic_variable_groups() , xNDOd );
   #endif
 
   // construct the linear objective (in both)
@@ -1527,7 +1558,7 @@ int main( int argc , char **argv )
    #endif
 
    // construct the AbstractBlock for LP transportation - - - - - - - - - - -
-   auto TLPp = new AbstractBlock( LPBlock );
+   auto TLPp = new OwnBlock( LPBlock );
    TLPp->set_name( "LP-TB_" + std::to_string( p ) );
 
    // construct the (dual) variables ys and yd
@@ -1594,8 +1625,10 @@ int main( int argc , char **argv )
     // pass the (dual) variables w to the AbstractBlock
     #if DYNAMIC_w
      TLPp->add_dynamic_variable( *w , "w" );
+     owned( TLPp->get_dynamic_variable_groups() , w );
     #else
      TLPp->add_static_variable( *w , "w" );
+     owned( TLPp->get_static_variable_groups() , w );
     #endif
     }
    else
@@ -1619,10 +1652,13 @@ int main( int argc , char **argv )
 
    // pass the (dual) variables to the AbstractBlock
    TLPp->add_static_variable( *ys , "ys" );
+   owned( TLPp->get_static_variable_groups() , ys );
    TLPp->add_static_variable( *yd , "yd" );
+   owned( TLPp->get_static_variable_groups() , yd );
 
    // pass the (potential) constraints to the AbstractBlock
    TLPp->add_static_constraint( *pc , "pc" );
+   owned( TLPp->get_static_constraint_groups() , pc );
 
    // construct the (dual) objective
    auto dobj = new FRealObjective( TLPp ,
@@ -1641,7 +1677,7 @@ int main( int argc , char **argv )
    // the AbstractBlock just has a FRealObjective with a LagBFunction inside;
    // the inner Block of the LagBFunction is the transportation probem
    
-   auto TNDOp = new AbstractBlock( NDOBlock );
+   auto TNDOp = new OwnBlock( NDOBlock );
    TNDOp->set_name( "NDO-TB_" + std::to_string( p ) );
 
    // construct the inner Block for the LagBFunction, one that takes its
@@ -1649,7 +1685,7 @@ int main( int argc , char **argv )
    const bool own_size = HasEasy && ( SizeEasy == 1 );
    const bool row_caps = HasEasy && ( SizeEasy > 0 );
    p_AB IBNDOp = ( HasEasy && ( SizeEasy == 2 ) )
-                 ? new SizedTransportBlock() : new AbstractBlock();
+                 ? new SizedTransportBlock() : new OwnBlock();
    IBNDOp->set_name( "IB-NDO-TB_" + std::to_string( p ) );
 
    // the size Variable owned by the inner Block, if any, which the master
@@ -1676,6 +1712,7 @@ int main( int argc , char **argv )
 
    // pass the flow variables to the inner Block
    IBNDOp->add_static_variable( *f , "f" );
+   owned( IBNDOp->get_static_variable_groups() , f );
 
    // construct the source constraints
    auto sc = new std::vector< FRowConstraint >( nvar );
@@ -1700,6 +1737,7 @@ int main( int argc , char **argv )
 
    // pass the source constraints to the inner Block
    IBNDOp->add_static_constraint( *sc , "sc" );
+   owned( IBNDOp->get_static_constraint_groups() , sc );
 
    // construct the destination constraints
    auto dc = new std::vector< FRowConstraint >( nvar );
@@ -1724,6 +1762,7 @@ int main( int argc , char **argv )
 
    // pass the destination constraints to the inner Block
    IBNDOp->add_static_constraint( *dc , "dc" );
+   owned( IBNDOp->get_static_constraint_groups() , dc );
 
    if( nic ) {  // construct the finite capacity constraints (if any)
     if( row_caps ) {
@@ -1750,8 +1789,10 @@ int main( int argc , char **argv )
 
      #if DYNAMIC_bc
       IBNDOp->add_dynamic_constraint( *bc , "bc" );
+      owned( IBNDOp->get_dynamic_constraint_groups() , bc );
      #else
       IBNDOp->add_static_constraint( *bc , "bc" );
+      owned( IBNDOp->get_static_constraint_groups() , bc );
      #endif
      }
     else {
@@ -1771,8 +1812,10 @@ int main( int argc , char **argv )
 
      #if DYNAMIC_bc
       IBNDOp->add_dynamic_constraint( *bc , "bc" );
+      owned( IBNDOp->get_dynamic_constraint_groups() , bc );
      #else
       IBNDOp->add_static_constraint( *bc , "bc" );
+      owned( IBNDOp->get_static_constraint_groups() , bc );
      #endif
      }
     }
@@ -1890,7 +1933,9 @@ int main( int argc , char **argv )
      }
 
   LPBlock->add_dynamic_constraint( *LPbnd );
+  owned( LPBlock->get_dynamic_constraint_groups() , LPbnd );
   NDOBlock->add_dynamic_constraint( *NDObnd );
+  owned( NDOBlock->get_dynamic_constraint_groups() , NDObnd );
   }
  #endif
 

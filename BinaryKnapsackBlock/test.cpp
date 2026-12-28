@@ -340,7 +340,9 @@ bool CrossCheckSolvers( void )
  }
 
 /*--------------------------------------------------------------------------*/
-// -A: read the BlockSolverConfig of the comma-separated files of list
+// -A: read the BlockSolverConfig of the comma-separated files of list,
+// which name the Solver of -S: those that the build lacks are left out, as
+// they are of -S [see drop_missing_Solvers()], so that the positions match
 
 static void read_alternates( const std::string & list )
 {
@@ -352,6 +354,7 @@ static void read_alternates( const std::string & list )
    cerr << "Error: " << fn << " is not a BlockSolverConfig" << endl;
    exit( 1 );
    }
+  drop_missing_Solvers( c , fn );
   alternates.emplace_back( fn , c );
   }
  }
@@ -359,9 +362,9 @@ static void read_alternates( const std::string & list )
 /*--------------------------------------------------------------------------*/
 // before the k-th re-solve, k >= 1, the ( k - 1 ) mod n -th of the n
 // BlockSolverConfig of -A is applied to the Solver attached by -S, which
-// it configures by their position: it is differential and names no Solver,
-// so that each keeps what it has kept of the previous solves (say, the tree
-// of a BranchAndXSolver with intReoptimize)
+// it configures by their position: it is differential and names each with
+// the name it has, so that each is kept with what it has kept of the
+// previous solves (say, the tree of a BranchAndXSolver with intReoptimize)
 
 static void apply_alternate( Index k )
 {

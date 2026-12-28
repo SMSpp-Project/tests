@@ -1684,6 +1684,49 @@ void print_tree_stats( [[maybe_unused]] Block * block ,
  }
 
 /*--------------------------------------------------------------------------*/
+
+bool print_incumbent_sources( [[maybe_unused]] Block * block ,
+                              [[maybe_unused]] BlockSolverConfig * bsc )
+{
+ bool ok = true;
+#if defined( HAVE_BranchAndXSolver )
+ std::vector< Solver * > S;
+ if( bsc ) {
+  const auto & mine = bsc->get_Solvers( block );
+  S.assign( mine.begin() , mine.end() );
+  }
+ else {
+  const auto & reg = block->get_registered_solvers();
+  S.assign( reg.begin() , reg.end() );
+  }
+
+ for( std::size_t k = 0 ; k < S.size() ; ++k ) {
+  const auto bx = dynamic_cast< BranchAndXSolver * >( S[ k ] );
+  if( ! bx )
+   continue;
+  const auto is = bx->get_incumbent_sources();
+  const std::string & inner = bx->get_str_par(
+		     BranchAndXSolver::strNameOfBlockSolverConfigurationFile );
+  std::cout << "  sources #" << k << " " << ( inner.empty() ? "-" : inner )
+            << " threads " << bx->get_int_par( Solver::intMaxThread )
+            << " nodes " << bx->get_evaluated_nodes() << " found";
+  for( int s = RelaxationSolver::eRelaxationSolution ;
+       s < RelaxationSolver::eNumTrueSolutionSources ; ++s )
+   std::cout << " " << is.found[ s ];
+  std::cout << " taken";
+  for( int s = RelaxationSolver::eRelaxationSolution ;
+       s < RelaxationSolver::eNumTrueSolutionSources ; ++s ) {
+   std::cout << " " << is.taken[ s ];
+   if( is.taken[ s ] > is.found[ s ] )
+    ok = false;
+   }
+  std::cout << std::endl;
+  }
+#endif
+ return( ok );
+ }
+
+/*--------------------------------------------------------------------------*/
 // the main of a tester that loads a Block out of a file and cross-checks
 // its Solver
 

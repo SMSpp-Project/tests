@@ -233,6 +233,33 @@ const char * const logF = "log.bn";
 c_FunctionValue INF = SMSpp_di_unipi_it::Inf< FunctionValue >();
 
 /*--------------------------------------------------------------------------*/
+/*-------------------------------- CLASSES ---------------------------------*/
+/*--------------------------------------------------------------------------*/
+/// an AbstractBlock that deletes its Objective, which an AbstractBlock does
+/// not do with one given to it by set_objective() [see Block::set_objective()]
+
+class OwnBlock : public AbstractBlock {
+ public:
+ explicit OwnBlock( Block * father = nullptr ) : AbstractBlock( father ) {}
+ ~OwnBlock() override {
+  const auto obj = get_objective();
+  reset_objective();
+  delete obj;
+  }
+ };
+
+/*--------------------------------------------------------------------------*/
+/// tells the Block whose groups are groups that the container c of the
+/// last of them is its own, which it then deletes [see
+/// BaseGroup::set_storage_deleter()]
+
+template< class C >
+static void owned( const Vec_Group & groups , C * c )
+{
+ groups.back()->set_storage_deleter( [ c ]( void ) { delete c; } );
+ }
+
+/*--------------------------------------------------------------------------*/
 /*------------------------------- GLOBALS ----------------------------------*/
 /*--------------------------------------------------------------------------*/
 
@@ -1122,7 +1149,7 @@ int main( int argc , char **argv )
   // the construction has finished
 
   if( nf ) {
-   LPBlock = new AbstractBlock();
+   LPBlock = new OwnBlock();  // its Objective is made by ConstructObj()
    for( Index i = 0 ; i < std::abs( nf ) ; ++i )
     LPBlock->add_nested_Block( new PolyhedralFunctionBlock( LPBlock ) );
    }
@@ -1143,8 +1170,10 @@ int main( int argc , char **argv )
 
   // now set the Variable, Constraint and Objective in the AbstractBlock
   LPBlock->add_static_variable( *xLP , "x" );
+  owned( LPBlock->get_static_variable_groups() , xLP );
   #if DYNAMIC_VARS > 0
    LPBlock->add_dynamic_variable( *xLPd , "xd" );
+   owned( LPBlock->get_dynamic_variable_groups() , xLPd );
   #endif
 
   if( nf ) {
@@ -1252,6 +1281,7 @@ int main( int argc , char **argv )
      }
     lbc->set_function( new LinearFunction( std::move( vp ) ) );
     LPBlock->add_static_constraint( *lbc , "globalbound" );
+    owned( LPBlock->get_static_constraint_groups() , lbc );
     }
    else if( ( wchg & 64 ) && dual_mode ) {
     // in dual mode the global LB on the father Block is realised
@@ -1269,6 +1299,7 @@ int main( int argc , char **argv )
     l->set_value( 0 );
     l->is_fixed( true , eNoMod );
     LPBlock->add_static_variable( *l , "PolyF_global_lambda" );
+    owned( LPBlock->get_static_variable_groups() , l );
 
     auto fobj = new FRealObjective( LPBlock ,
                   new LinearFunction( { { l , 0.0 } } ) );
@@ -1394,7 +1425,7 @@ int main( int argc , char **argv )
   if( nf ) {
    // contruct the sub-Block (via R3 Block)
    NDOBlock = dynamic_cast< AbstractBlock * >(
-		    LPBlock->get_R3_Block( nullptr , new AbstractBlock() ) );
+		    LPBlock->get_R3_Block( nullptr , new OwnBlock() ) );
    }
   else
    NDOBlock = dynamic_cast< AbstractBlock * >( LPBlock->get_R3_Block() );
@@ -1415,8 +1446,10 @@ int main( int argc , char **argv )
 
   // now set the Variable, Constraint and Objective in the AbstractBlock
   NDOBlock->add_static_variable( *xNDO , "x" );
+  owned( NDOBlock->get_static_variable_groups() , xNDO );
   #if DYNAMIC_VARS > 0
    NDOBlock->add_dynamic_variable( *xNDOd , "xd" );
+   owned( NDOBlock->get_dynamic_variable_groups() , xNDOd );
   #endif
 
   if( nf ) {

@@ -85,8 +85,11 @@ if (TARGET SMS++::BinaryKnapsackBlock)
     # batch does not reach: mostly negative weights and profits, and small
     # instances re-solved many times.
     # batch-reopt-switch is the cross-check of the BranchAndXSolver that keep
-    # their tree, switched between intReoptimize 1 and 2 at each re-solve.
-    foreach (BATCH_NAME batch batch-mixed batch-negative batch-reopt-switch)
+    # their tree, switched between intReoptimize 1 and 2 at each re-solve,
+    # batch-reopt-restrict that of BSPar-reopt.txt under changes that never
+    # enlarge the feasible region (sense, profits, fixings).
+    foreach (BATCH_NAME batch batch-mixed batch-negative batch-reopt-switch
+                        batch-reopt-restrict)
         add_test(NAME BinaryKnapsackBlock_test/${BATCH_NAME}
                  COMMAND ${SMSpp_BASH}
                      "${CMAKE_CURRENT_SOURCE_DIR}/batches/${BATCH_NAME}"

@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+#
+# usage: batch-pump < exe file > < par file > < log file >
+#        < exe file > = path of the executable, default
+#                       MILPSolver_ConvexMIQP_test
+#        < par file > = BlockSolverConfig file, default BSPar-MILP.txt
+#        < log file > = name of log file, default no log
+#
+# The feasibility pump of the MILPRelaxationSolver inside the
+# BranchAndXSolver, on small linear instances (-K 3), three seeds each:
+# mixed integer ones with equality rows, whose rounding keeps the continuous
+# values of the relaxation and seldom satisfies them, with general and with
+# binary integer variables, pure integer equality knapsacks with a planted
+# solution (-P), binary knapsacks of type (b) where the rounding often
+# succeeds, and one with no integer solution (-z 2), where no row may
+# claim a solution. The continuous variables are bounded (-o), which
+# SCIPMILPSolver needs as a relaxation. The checks are those of
+# pump_battery.sh.
+
+# run from the test directory so the tester reads its config files
+here="$(cd "$(dirname "$0")" && pwd)"
+cd "$here/.." || exit 1
+
+# shared CLI/run helpers - - - - - - - - - - - - - - - - - - - - - - - - - -
+source "$here/../../../batch_common.sh"
+
+DEFAULT_EXE=./MILPSolver_ConvexMIQP_test
+DEFAULT_PAR=BSPar-MILP.txt
+parse_batch_args "$@"
+
+# the cases, one per line, each run with every seed
+cases=(
+  "-K 3 -n 10 -m 3 -q 3 -i 0.5 -u 3 -o 1"       # general integers
+  "-K 3 -n 15 -m 3 -q 3 -i 0.5 -b -o 1"         # binary ones
+  "-K 3 -n 10 -m 1 -q 1 -i 1 -u 3 -P 10"        # planted knapsack
+  "-K 3 -n 15 -m 2 -q 2 -i 1 -b -P 10"          # planted, binary
+  "-K 3 -n 12 -m 3 -q 2 -i 0.5 -u 5 -o 1 -P 5"  # planted, mixed
+  "-K 3 -n 15 -m 5 -t 1 -i 1 -b"                # binary, rounding works
+  "-K 3 -n 10 -m 3 -q 1 -i 0.5 -u 3 -o 1 -z 2"  # no integer solution
+  )
+seeds="0 1 2"
+
+source "$here/pump_battery.sh"
+
+# the end - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

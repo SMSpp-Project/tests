@@ -6,7 +6,7 @@
 # solved exactly by the dynamic programming Solver [see InnerBSCfg-DP.txt],
 # and the :MILPSolver solves the MIP rather than its continuous relaxation,
 # stopping on a time limit rather than on the gap [see MILPCfg-MIP.txt], so
-# that the four Solver speak about the same problem. It attaches:
+# that the Solver speak about the same problem. It attaches:
 #
 #   - :MILPSolver           the MIP, stopped on time: what it gives is a
 #                           valid pair of bounds, not a claimed optimum
@@ -29,6 +29,12 @@
 #                           relaxation, not one of this problem: a batch
 #                           declares it a relaxation and holds its lower
 #                           bound to correctness alone (-R ,r,,r -E ,,,inf)
+#   - LagrangianDualSolver  the 2nd, with the thermal units solved by the
+#                           dynamic programming Solver bounded by the
+#                           estimate of the optimal value that the
+#                           LagBFunction gives it [see LDCfg-DPe-est.txt]:
+#                           a relaxation as the 2nd, of the same bound
+#                           (-R ,r,,r,r)
 #
 # The point of solving the sub-problems exactly is that the proximal penalty
 # of the heuristic acts on the binary variables of the sub-problems: with
@@ -46,7 +52,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one
 
-4  # number of (the names of) Solver in this BlockSolverConfig
+5  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 #CPXMILPSolver        # name of 1st Solver
@@ -56,8 +62,9 @@ GRBMILPSolver         # name of 1st Solver
 LagrangianDualSolver  # name of 2nd Solver
 PrimalProximalHeur    # name of 3rd Solver
 LagrangianDualRelaxationSolver  # name of 4th Solver
+LagrangianDualSolver  # name of 5th Solver
 
-4  # number of ComputeConfig in this BlockSolverConfig
+5  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig
 # 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -75,6 +82,12 @@ LagrangianDualRelaxationSolver  # name of 4th Solver
 
 *PPHCfg-DP.txt
 *PPHCfg-DP.txt
+
+# 5th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# ComputeConfig of the LagrangianDualSolver with the estimates [see
+# LDCfg-DPe-est.txt]
+
+*LDCfg-DPe-est.txt
 
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 

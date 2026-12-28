@@ -4,7 +4,8 @@
 # Cross-check BlockSolverConfig for a convex MIQP: it attaches the
 # FASTQPAMILPSolver with its defaults and three variants of it, each a
 # differential override of FQCfg.txt, and two :MILPSolver as references
-# (MILPCfg.txt), which must all give the same optimum (see batches/):
+# (MILPCfg-GRB.txt, MILPCfg.txt), which must all give the same optimum (see
+# batches/):
 #
 #   - FASTQPAMILPSolver  its defaults
 #   - FASTQPAMILPSolver  no early pruning (intFQEarlyPrune 0)
@@ -12,6 +13,7 @@
 #   - FASTQPAMILPSolver  the bounds of the integer variables as rows
 #                        (intFQIntBoundsAsRows 1)
 #   - GRBMILPSolver      the reference, with no dual reduction
+#                        (MILPCfg-GRB.txt)
 #   - CPXMILPSolver      the reference
 #   - BranchAndXSolver   the tree of FASTQPAMILPSolver explored by the
 #                        BranchAndXSolver, whose relaxation is the
@@ -168,45 +170,8 @@ intFQIntBoundsAsRows  1  # bounds as rows
 # pointer to the "extra" Configuration
 * # [none]
 
-# 5: the reference, with no dual reduction in the presolve of GUROBI, which
-# otherwise answers that an instance with an infeasible relaxation is
-# "infeasible or unbounded", a status that GRBMILPSolver takes as unbounded
-*MILPCfg.txt +
-
-1  # f_diff == 1 ==> only the entries below are changed
-
-1  # number of integer parameters
-
-# now all the integer parameters
-DualReductions  0  # no dual reduction
-
-0  # number of double parameters
-
-# now all the double parameters
-# [none]
-
-0  # number of string parameters
-
-# now all the string parameters
-# [none]
-
-0  # number of vector-of-int parameters
-
-# now all the vector-of-int parameters
-# [none]
-
-0  # number of vector-of-double parameters
-
-# now all the vector-of-double parameters
-# [none]
-
-0  # number of vector-of-string parameters
-
-# now all the vector-of-string parameters
-# [none]
-
-# pointer to the "extra" Configuration
-* # [none]
+# 5: the reference, with no dual reduction [see MILPCfg-GRB.txt]
+*MILPCfg-GRB.txt
 
 # 6: the reference
 *MILPCfg.txt

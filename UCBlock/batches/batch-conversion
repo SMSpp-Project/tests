@@ -176,8 +176,8 @@ declare -A EPS_OF
 
 # The instances with ramps that can bind or a continuous design, which
 # ConversionUnitDPSolver and ConversionUnitExtDPSolver refuse with
-# std::logic_error (the unit test checks the refusals), have the four Solver
-# of BSPar-DP.txt.
+# std::logic_error (the unit test checks the refusals), have the Solver of
+# BSPar-DP.txt.
 
 declare -A PAR_OF
 
@@ -185,7 +185,7 @@ for base in chp_3n_3g_1cl_ramp chpx_3n_3g_1clext chpy_3n_3g_1clext_ramp \
             chpy_3n_3g_1clext_ramp_on; do
     for c in "" _carriers; do
         PAR_OF[$base$c.nc4]=BSPar-DP.txt
-        REL_OF[$base$c.nc4]=,r,,r
+        REL_OF[$base$c.nc4]=,r,,r,r
     done
 done
 

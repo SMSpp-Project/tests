@@ -9,6 +9,70 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `SMS++/MasterProblemBlock`: the rows of `MPBCfg-HiGHS.txt`, the
+  `HiGHSMILPSolver` by HiPO, its interior point, which the fallback of
+  HiGHSMILPSolver to the active set completes on the masters that HiPO does
+  not solve, and of `MPBCfg-Clarabel-MT.txt`, the `ClarabelMILPSolver` on 8
+  threads, both in `MPBSolvers.txt`; the ComputeConfig of Clarabel is
+  `QPCfg-Clarabel.txt`, which the two rows of Clarabel include.
+  `MPBCfg-PDHCG.txt` is for the new `PDHCGMILPSolver`, which is not in
+  `MPBSolvers.txt`, since it does not tell a master with no solution and
+  stops at its time limit (6 of the 56 cases of `batch-qp` without
+  cutoffs, the 50 others solved).
+
+- `MILPSolver/ConvexMIQP/BSPar-MILP.txt` and the batteries `batch-pump` and
+  `batch-pump-L` (the latter out of the CI): the `BranchAndXSolver` on the
+  `MILPRelaxationSolver` of `GRBMILPSolver`, `HiGHSMILPSolver`,
+  `CPXMILPSolver` and `SCIPMILPSolver` with no rounding, the rounding and
+  the feasibility pump (`intRoundRelaxation` 0, 1, 2, and 2 with
+  `intPumpFreq` 1, also with 4 threads), cross-checked on linear instances
+  with equality rows and on the integer knapsacks with a planted solution
+  of the new option `-P` of the tester, which prints the sources of the
+  true solutions of each `BranchAndXSolver` (`print_incumbent_sources()`
+  of `common_utils`, read by `sources_found()` and `sources_absent()` of
+  `batch_common.sh`); a sequential row with no rounding may have no true
+  solution of the rounding or the pump, one with the rounding none of the
+  pump, and the rounding and the pump of each back-end have to find one in
+  the battery.
+  `MILPCfg-GRB.txt` and `RelaxCfg-<B>.txt` hold what the rows of
+  `GRBMILPSolver`, and the relaxations of each back-end, had written in
+  `BSPar.txt` and in `InnerBSCfg-BX-GRB.txt` and `InnerBSCfg-BX-CPX.txt`
+
+- `UCBlock/BSPar-BX.txt` has two `BranchAndXSolver` more, whose
+  sub-Blocks are solved exactly, at the relative gap, the time limit and
+  the one thread of its `:MILPSolver` (`BXLDCfg-DP-bench.txt`), and the
+  same with the bundle stopped at a coarser violation at the nodes
+  (`BXLDCfg-DP-node.txt`, `strNodeISCfg` `ISCfg-LDRS-node.txt`)
+
+- `BinaryKnapsackBlock/BSPar-reopt.txt` has two `SCIPMILPSolver` more,
+  which keeps the search of SCIP from a solve to the next
+  (`intReoptimize` 1, the default) and which solves from scratch
+  (`MILPCfg-reopt0.txt`); `batch-reopt-switch` swaps their
+  `intReoptimize` between 0 and 1 (`MILPCfg-reopt1.txt`), the battery
+  `batch-reopt-restrict` changes only the sense, the profits and the
+  fixings of the items, which never enlarge the feasible region, and
+  `BinaryKnapsackBlock_test` leaves out of each `BlockSolverConfig` of
+  `-A`, which now names the `:Solver` of `-S`, those that the build lacks,
+  as it does for `-S` (`drop_missing_Solvers()`)
+
+- `TUDPS_test` takes the bit 32768 of `-k`: the Solver after the 1st are
+  given, at each solve, the value of the 1st as the upper end of an
+  estimate of the optimal value, and 10% of it (at least 1) less at
+  alternate solves, and a Solver that the wrong estimate has limited must
+  have solved again without it; `batches-tub/batch` sets it, and
+  `UCBlock/BSCfg.txt` has six more `ThermalUnitDPSolver`, by bounds and by
+  each scheme of `strAStarScheme` (`TUDPCfg-reuse.txt`), bounded by the
+  estimate, by the schedule of their last solve and by the costs of the
+  arcs that they keep from it (`intUseEstimate`, `intIncumbent`,
+  `intReuse`), and the estimate on in its `ThermalUnitExtDPSolver`
+
+- `UCBlock/BSPar-DP.txt` has a 5th Solver, the `LagrangianDualSolver` of
+  `LDCfg-DPe-est.txt`, whose thermal units are solved by the A* of
+  `ThermalUnitDPSolver` bounded by the estimate of the optimal value that
+  each `LagBFunction` gives it and by its last schedule
+  (`InnerBSCfg-DP-est.txt`, `TUBSCfg-DP-est.txt`); the batteries that run
+  it declare it a relaxation as the 2nd (`-R ,r,,r,r`)
+
 - with `-K`, `print_tree_stats()` gives, for a `BranchAndXSolver` whose
   own serial exploration keeps its tree, a line with the nodes of the
   frontier, those evaluated again and whether the incumbent of the last
@@ -216,6 +280,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   on the conic hierarchy (`HQPBCfg-cuts-cover.txt`,
   `HQPBCfg-cuts-implied.txt`), and the instance `<case>-log.nc4` of
   `batch-trots`, the LTCP rows in the logarithmic form
+- `HQPBlock`: the formulations F7 to F9 of `HQPForms-trots.txt`, F4 with
+  three tangents of each term cut (`HQPBCfg-trots-tan.txt`), then with the
+  terms below their mean share in one aggregate cut
+  (`HQPBCfg-trots-agg.txt`), then with the fraction of the excess covered
+  adaptive (`HQPBCfg-trots-adapt.txt`), and F11 of `HQPForms-conic.txt`
+  with the three on the conic hierarchy (`HQPBCfg-cuts-pieces.txt`)
 - `HQPBlock`: the 5th and the 6th `HQPSolver` of `HQPBSCfg-trots.txt`, with a
   single inner Solver for all the levels, Gurobi with the barrier after
   10^5 iterations of the simplex (`InnerBSCfg-gurobi-ipmfb.txt`,
@@ -999,6 +1069,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- the `:MILPSolver` of `UCBlock/BSPar-BX.txt` stops at the relative gap
+  1e-4 or after 3600 seconds, on one thread (`MILPCfg-bench.txt`), as its
+  `BranchAndXSolver` of the benchmark, and the primal recovery of the
+  `LagrangianDualRelaxationSolver` of `UCBlock/LDRSCfg.txt` and
+  `LDRSCfg-DP.txt` solves its restricted MIPs on one thread
+  (`RecoveryBSCfg.txt`) instead of all the cores of the machine
+
 - `UCBlock/NUBForm-rules-opt.txt` solves its 7th formulation, F2 on the DP
   formulation written on the output of every run (`NUBCfg-DP-F2-RU.txt`),
   by the Solver of `BSCfg-nuc-lim.txt`, whose `:MILPSolver` stops at 300
@@ -1390,6 +1467,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `cmake/FindCPLEX.cmake`, the one of the core being used
 
 ### Fixed
+
+- `UCBlock/batches/batch-acad-s` declares a relaxation, in CI, also the
+  5th Solver of `BSPar-DP.txt`, the `LagrangianDualSolver` of
+  `LDCfg-DPe-est.txt` (`-R ,r,,r,r`), whose lower bound alone was taken as
+  a claimed optimum on the units of size 20 and 50
+
+- the testers of `CapacitatedFacilityLocationBlock`, `MILPSolver`
+  (`ConvexMIQP`, `ObjectiveWeight`), `SMS++` (`AbstractBlock`,
+  `BendersBFunction`, `BoxSolver`, `LagBFunction`, `PolyhedralFunction`,
+  `PolyhedralFunctionBlock`), `SVMBlock` and `TwoStageStochasticBlock`
+  delete the `Objective` and the containers of the `AbstractBlock` they
+  build, which an `AbstractBlock` does not delete, and
+  `AbstractBlock_readwrite_test` deletes the Block of each round
+
+- `AbstractBlock_BDS_test` checks that a `BendersDecompositionSolver`
+  whose reformulation throws leaves the Block as it was: the subproblems
+  with their fathers, the rows of the master untouched and no `Solver`
+  registered
 
 - `UCBlock/BSCfg-scenred.txt` gives the `:MILPSolver` 3600 seconds again,
   as the same file of the other suites does: 10 seconds, the time limit
