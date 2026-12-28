@@ -7,7 +7,9 @@ Quadratic Program from a seed, builds it as an `AbstractBlock`
 `Solver` of a `BlockSolverConfig` and cross-checks them with `SolveAll()`;
 the solution that each of them writes in the `ColVariable` is then checked
 on the data, i.e., it has to satisfy the rows, the bounds and the
-integrality, and its value has to be the one the `Solver` declares. The
+integrality, and its value has to be the one the `Solver` declares, as
+each of the others that `new_var_solution()` gives with `intMaxSol` > 1,
+which must also be sorted, distinct and at most `intMaxSol`. The
 number of nodes of each `:MILPSolver` is printed after the cross-check.
 
 The instances are those of section 4 of "A Feasible Active Set Method with

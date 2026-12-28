@@ -20,7 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `BranchAndXSolver` on `HiGHSMILPSolver` and, with 4 threads, on
   `CPXMILPSolver`, keeping up to 5 solutions, whose pool `test.cpp` checks
   on the data of the instance (feasibility, value, order, accuracy, no
-  repetition, at most `intMaxSol`)
+  repetition, at most `intMaxSol`), as that of every other `Solver` with
+  `intMaxSol` > 1, `CPXMILPSolver` among them
 
 - `SMS++/MasterProblemBlock`: the rows of `MPBCfg-HiGHS.txt`, the
   `HiGHSMILPSolver` by HiPO, its interior point, which the fallback of

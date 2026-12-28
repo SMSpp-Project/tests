@@ -677,14 +677,14 @@ int main( int argc , char ** argv )
   if( ! check( 0 , x , dec ) )
    solutions_ok = false;
 
-  // the others of a BranchAndXSolver with intMaxSol > 1 [see
+  // the others of a Solver with intMaxSol > 1 [see
   // Solver::new_var_solution()]: each one feasible and of the value given,
   // which the bound on its side says too, not better than the one before
   // it, within dblRAccSol and dblAAccSol of the bound on the other side
   // when they are finite, different from those before it, and at most
   // intMaxSol in all
   const int ms = s->get_int_par( Solver::intMaxSol );
-  if( ( ms <= 1 ) || ( s->classname() != "BranchAndXSolver" ) )
+  if( ms <= 1 )
    return( reading );
   const bool maxs = ( block->get_objective_sense() == Objective::eMax );
   const double bound = maxs ? s->get_ub() : s->get_lb();
