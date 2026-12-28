@@ -87,19 +87,18 @@
  * region, whose d* need not be unique, v* and Delta* alone).
  *
  * With -i eps, every Solver but the first is given the improvement cutoff
- * eps [see MasterProblemBlock::set_improvement_cutoff()], i.e.,
- * dblLwCutOff = C - eps, C the value of the master at the centre with the
- * model at F_k( x_bar ); with -u eps, dblUpCutOff = C - eps, given to the
- * Solver directly. Both put the master problems in the raw form [see
- * MasterProblemBlock::set_v2_form()], where the cutoff of -i is set, and
- * compare get_ub() of each Solver with that of the first, both in the frame
- * of the Objective. A Solver that returns kCutOff is checked instead of
- * compared: get_ub() must reach dblLwCutOff, with the value of the d it
- * gives equal to get_ub() and below the cutoff, or get_lb() must reach
- * dblUpCutOff, with the optimum of the first Solver not below it, i.e.,
- * get_lb() a valid bound. With both, a Solver stopped at the upper cutoff
- * with no point gives kCutOff with no solution read, as with -u alone [see
- * MasterProblemBlock::solve_master()].
+ * eps, i.e., dblLwCutOff = C - eps, C the value of the master at the centre
+ * with the model at F_k( x_bar ), which is that of the function there plus
+ * MasterProblemBlock::get_objective_shift(); with -u eps, dblUpCutOff =
+ * C - eps, given to the Solver directly. Both put the master problems in the
+ * raw form [see MasterProblemBlock::set_v2_form()], and compare get_ub() of
+ * each Solver with that of the first, both in the frame of the Objective. A
+ * Solver that returns kCutOff is checked instead of compared: get_ub() must
+ * reach dblLwCutOff, with the value of the d it gives equal to get_ub() and
+ * below the cutoff, or get_lb() must reach dblUpCutOff, with the optimum of
+ * the first Solver not below it, i.e., get_lb() a valid bound. With both, a
+ * Solver stopped at the upper cutoff with no point gives kCutOff with no
+ * solution read, as with -u alone.
  *
  * The proximal parameter t, drawn at the start and at each change of t, is
  * uniform in [ 0.1 , 10.1 ], or log-uniform in [ tmin , tmax ] with -t and
@@ -233,6 +232,7 @@ struct Master
  Configuration * bsc;
  std::string name;
  bool na = false;  ///< true if its Solver does not handle the master
+ bool cut = false;  ///< true if its Solver is given the cutoff of -i
  int status = 0;
  double secs = 0;   ///< the time of its solves
  double value = 0;  ///< the value of the master problem at d
@@ -869,6 +869,55 @@ static std::string compare_forms( const Master & a , const Master & b )
  }
 
 /*--------------------------------------------------------------------------*/
+// solves the master problem of m and has the solution written in it: the
+// status is that of compute(), save that kError is returned if there is no
+// (feasible) solution where there should be one. With kCutOff there may be
+// none, if the Solver has been stopped by its bound
+
+static int solve_one( const Master & m )
+{
+ auto slv = m.mpb->get_registered_solvers().front();
+ const int rc = slv->compute();
+ if( ( rc != Solver::kOK ) && ( rc != Solver::kLowPrecision ) &&
+     ( rc != Solver::kCutOff ) )
+  return( rc );
+
+ if( ( ! slv->has_var_solution() ) || ( ! slv->is_var_feasible() ) )
+  return( rc == Solver::kCutOff ? rc : int( Solver::kError ) );
+
+ try {
+  slv->get_var_solution( nullptr );
+  if( m.mpb->needs_dual_solution() )
+   if( auto cda = dynamic_cast< CDASolver * >( slv ) )
+    cda->get_dual_solution( nullptr );
+  }
+ catch( const std::runtime_error & ) {
+  return( Solver::kError );
+  }
+
+ return( rc );
+ }
+
+/*--------------------------------------------------------------------------*/
+// the cutoff of -i of the master m, with C the sum of the F_k( x_bar ): the
+// value of the function at the centre less eps, in the frame of the
+// Objective, which is that of the function in the primal form alone; the
+// level master and the one with no stabilization have none
+
+static double improvement_cutoff( const Master & m , double C )
+{
+ if( std::isfinite( impr ) &&
+     ( ( stab == MasterProblemBlock::kProximal ) ||
+       ( stab == MasterProblemBlock::kTrustRegion ) ) ) {
+  const double shift = m.mpb->get_objective_shift();
+  if( ! std::isnan( shift ) )
+   return( dot( bvec , x_bar ) + C + shift - impr );
+  }
+
+ return( - Inf< double >() );
+ }
+
+/*--------------------------------------------------------------------------*/
 // solves all the master problems and compares them with the first one
 
 static bool solve( const std::string & what )
@@ -889,6 +938,9 @@ static bool solve( const std::string & what )
   if( ( &m != &masters[ 0 ] ) && std::isfinite( upcut ) )
    slv->set_par( Solver::dblUpCutOff , ( masters[ 0 ].status == Solver::kOK )
 		 ? C - upcut + off : Inf< double >() );
+  // the lower one, which moves with the centre and the stabilization
+  if( m.cut )
+   slv->set_par( Solver::dblLwCutOff , improvement_cutoff( m , C ) );
   try {
    // the phases of a :MILPSolver before the solve
    auto milp = dynamic_cast< MILPSolver * >( slv );
@@ -896,7 +948,7 @@ static bool solve( const std::string & what )
    for( int k = 0 ; milp && ( k < MILPSolver::e_last_phase ) ; ++k )
     ph[ k ] = milp->get_phase_time( MILPSolver::phase_type( k ) );
    const auto start = std::chrono::steady_clock::now();
-   m.status = m.mpb->solve_master();
+   m.status = solve_one( m );
    m.secs += std::chrono::duration< double >(
 			    std::chrono::steady_clock::now() - start ).count();
    for( int k = 0 ; milp && ( k < MILPSolver::e_last_phase ) ; ++k )
@@ -1025,7 +1077,7 @@ static bool solve( const std::string & what )
  // with no cuts at all and the proximal term alone, the step is known in
  // closed form: with the global lower bound the model is that bound alone
  // and d = 0, otherwise the stabilization alone gives the projection of
- // - t b on the box [see MasterProblemBlock::solve_master()]
+ // - t b on the box
  if( cuts.empty() && ( stab == MasterProblemBlock::kProximal ) &&
      ( ! lbmode ) )
   for( const auto & m : masters ) {
@@ -1284,10 +1336,10 @@ int main( int argc , char ** argv )
    delete mpb;  // no Solver of this build
    continue;
    }
-  if( ! masters.empty() )
-   mpb->set_improvement_cutoff( impr );
+  const bool cut = ( ! masters.empty() ) && std::isfinite( impr );
   masters.push_back(
     { mpb , bsc , mpb->get_registered_solvers().front()->classname() } );
+  masters.back().cut = cut;
   // the same Solver on the lazy reference, right after the first one
   const bool first = ( masters.size() == 1 );
   if( first && dualmode && ( xref > 0 ) ) {

@@ -1104,6 +1104,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `SMS++/MasterProblemBlock`: each master problem is solved by calling
+  `compute()` of its `Solver` directly and having it write the solution,
+  rather than by `MasterProblemBlock::solve_master()`, so that each change
+  is checked to leave the abstract representation up to date by itself; the
+  cutoff of `-i` is computed from `MasterProblemBlock::get_objective_shift()`
+
 - the `:MILPSolver` of `UCBlock/BSPar-BX.txt` stops at the relative gap
   1e-4 or after 3600 seconds, on one thread (`MILPCfg-bench.txt`), as its
   `BranchAndXSolver` of the benchmark, and the primal recovery of the
