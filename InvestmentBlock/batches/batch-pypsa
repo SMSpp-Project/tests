@@ -92,6 +92,16 @@ do
 
 done
 
+# none of those instances has a unit sized by copies, whose copy has a
+# Solver of its own [see UnitBCfg.txt]: the one of investmentblock_solver
+# that has, with the inner Block solved both ways
+bus="${start}/../../tools/investmentblock_solver/examples"
+bus="${bus}/InvestmentBlockBus.nc4"
+if [ -n "${ld_bcfg}" ] && [ -f "$bus" ]; then
+    run_test "$exe" "${cfg[@]}" -F InnerBForm-LD.txt -S "$spar" \
+             -o 3.6317975361e+04 "$bus"
+fi
+
 # a batch that has found no instance at all has tested nothing, and saying so
 # is the only way to tell it apart from one where everything went well
 if [ "$ran" -eq 0 ]; then

@@ -1240,7 +1240,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - the `ComputeConfig` of the `InvestmentFunction` of `InvestmentBlock`
   (`IFCfg.txt`, `IFCfg-GRB.txt`, `IFCfg-LD.txt`) gives the UCBlock of its
-  inner `Block` the `BlockConfig` of `UnitBCfg.txt` (`-GRB`, `-LD`), whose
+  inner `Block` the `BlockConfig` of `UnitBCfg.txt` (`-GRB`), whose
   extra Configuration is the `BlockSolverConfig` of the copy of a unit with
   no copies, the same as that of the inner `Block`, which the
   `InvestmentFunction` no longer gives it by itself
@@ -1532,6 +1532,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `cmake/FindCPLEX.cmake`, the one of the core being used
 
 ### Fixed
+
+- `InvestmentBlock`: `IFCfg-LD.txt` gives the copy of a unit the Solver of
+  `UnitBCfg.txt`, the `LagrangianDualSolver` of `UnitBCfg-LD.txt`, removed,
+  refusing it; `batch-pypsa` solves `InvestmentBlockBus.nc4` of `tools`
 
 - `HQPBlock`: `batch-generated` holds the 36th `HQPSolver`, the Benders
   decomposition with the master of the bundle, to 2e-2 on x rather than to
