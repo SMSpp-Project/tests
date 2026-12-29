@@ -4,9 +4,12 @@
 # BlockSolverConfig of the penalties of the single fixings (-k 65536 of
 # TUDPS_test, batch-penalties): ThermalUnitExtDPSolver as the 1st Solver,
 # whose optimum with each commitment fixed is the reference, and the
-# ThermalUnitDPSolver that give them, exact on the full graph (2nd), lower
-# bounds by the bounds in topological order (3rd), best first (4th) and best
-# first with the incumbents and the costs kept of TUDPCfg-reuse.txt (5th).
+# ThermalUnitDPSolver that write the reduced costs of the commitment, exact
+# on the full graph (2nd), lower bounds by the bounds in topological order
+# (3rd), best first (4th), best first with the incumbents and the costs kept
+# of TUDPCfg-reuse.txt (5th), and the same with the multipliers of
+# intBoundLag (6th), also with 64 intervals of the band in W (7th) and with
+# no W (8th).
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -15,7 +18,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one
 
-5  # number of (the names of) Solver in this BlockSolverConfig
+8  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 ThermalUnitExtDPSolver # name of 1st Solver
@@ -23,8 +26,11 @@ ThermalUnitDPSolver    # name of 2nd Solver
 ThermalUnitDPSolver    # name of 3rd Solver
 ThermalUnitDPSolver    # name of 4th Solver
 ThermalUnitDPSolver    # name of 5th Solver
+ThermalUnitDPSolver    # name of 6th Solver
+ThermalUnitDPSolver    # name of 7th Solver
+ThermalUnitDPSolver    # name of 8th Solver
 
-5  # number of ComputeConfig in this BlockSolverConfig
+8  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig
 # 1st ComputeConfig, none: the defaults - - - - - - - - - - - - - - - - - -
@@ -41,6 +47,15 @@ ThermalUnitDPSolver    # name of 5th Solver
 
 # 5th ComputeConfig, best first with the incumbents and the costs kept - -
 *TUDPCfg-reuse.txt
+
+# 6th ComputeConfig, the 5th with the multipliers in the bounds - - - - - -
+*TUDPCfg-lag.txt
+
+# 7th ComputeConfig, the 6th with 64 intervals of the band in W - - - - - -
+*TUDPCfg-lag-wctg64.txt
+
+# 8th ComputeConfig, the 6th with no W- - - - - - - - - - - - - - - - - - -
+*TUDPCfg-lag-nowctg.txt
 
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 

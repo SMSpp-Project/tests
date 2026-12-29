@@ -223,12 +223,16 @@ agree with each other within `-A`.
 [`batches-tub/batch-penalties`](batches-tub/batch-penalties) runs
 `TUDPS_test` with the bit 65536 of `-k`: the penalties of the single fixings
 of the dynamic programs (by how much the optimum rises if a commitment is
-fixed to 0 or to 1) are compared with the optimum of the 1st `:Solver` of
-`BSCfg-pen.txt`, `ThermalUnitExtDPSolver`, with each commitment fixed in
-turn, those of `ThermalUnitDPSolver` on the whole graph as equal and those
-of its searches by the bounds as lower bounds, on the academic units, with
-and without the start-up tiers, and on those of plan4res with the reserves;
-`BSCfg-pen-cu.txt` does the same for `ConversionUnitDPSolver`.
+fixed to 0 or to 1), read from the reduced costs that `get_var_solution()`
+writes in the `ZOConstraint` of the commitment (`TUBCfg-T-ZO.txt`,
+`TUBCfg-T-PC-PRes-ZO.txt`), are compared with the optimum of the 1st
+`:Solver` of `BSCfg-pen.txt`, `ThermalUnitExtDPSolver`, with each commitment
+fixed in turn, those of `ThermalUnitDPSolver` on the whole graph as equal
+and those of its searches by the bounds, also with `intBoundLag` and
+`intWCtgIntervals`, as lower bounds, on the academic units, with and
+without the start-up tiers, and on those of plan4res with the reserves;
+`BSCfg-pen-cu.txt` does the same for `ConversionUnitDPSolver`, which writes
+them in the bounds of the commitment of a `ConversionUnitBlock`.
 
 ## The scenarios of a unit commitment, and their reduction
 

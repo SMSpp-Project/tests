@@ -1,0 +1,20 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - TUBCfg-T-PC-PRes-ZO.txt - - - - - - - - - - - - - -
+#
+# The BlockConfig of TUBCfg-T-PC-PRes.txt that also asks for the
+# ZOConstraint of the binary Variable (static_constraints = 1), in whose
+# duals the dynamic programs write the reduced costs of the commitment,
+# which -k 65536 of TUDPS_test reads [see batch-penalties].
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*TUBCfg-T-PC-PRes.txt +
+
+1  # the number of slots that change
+
+static_constraints      SimpleConfiguration<int> 1
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - END TUBCfg-T-PC-PRes-ZO.txt - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

@@ -4,19 +4,22 @@
 #        < exe file > = path of the executable file, default ./TUDPS_test
 #
 # compares the penalties of the single fixings of the dynamic programs, i.e.,
-# by how much the optimum rises if a commitment is fixed to 0 or to 1, with
-# the optimum of the 1st Solver on the unit with each commitment fixed in
-# turn (-k 65536): exact those of ThermalUnitDPSolver on the whole graph,
-# lower bounds those of its searches by the bounds (BSCfg-pen.txt), on the
-# 1UC academic units of 24 and 96 instants, also with the start-up tiers of
-# data/gen_startup_tiers.py of UCBlock, and on those of plan4res with the
-# reserves; then those of ConversionUnitDPSolver (BSCfg-pen-cu.txt) on the
-# conversion units of one module, and BatteryUnitDPSolver, which has no
-# binary Variable and gives none (BSCfg-bu.txt). The rounds change the
-# costs of a thermal unit (1 + 2 + 4) or the prices of the others (2048),
-# and fix or free the commitment (4096), so that the penalties are also
-# read after the Modification and with some commitments fixed, which must
-# have no entry
+# by how much the optimum rises if a commitment is fixed to 0 or to 1, read
+# from the reduced costs that get_var_solution() writes in the ZOConstraint
+# of the commitment (TUBCfg-T-ZO.txt, TUBCfg-T-PC-PRes-ZO.txt) or in the
+# bounds of a ConversionUnitBlock, with the optimum of the 1st Solver on the
+# unit with each commitment fixed in turn (-k 65536): exact those of
+# ThermalUnitDPSolver on the whole graph, lower bounds those of its searches
+# by the bounds, also with intBoundLag and intWCtgIntervals (BSCfg-pen.txt),
+# on the 1UC academic units of 24 and 96 instants, also with the start-up
+# tiers of data/gen_startup_tiers.py of UCBlock, and on those of plan4res
+# with the reserves in the Objective; then those of ConversionUnitDPSolver
+# (BSCfg-pen-cu.txt) on the conversion units of one module, and
+# BatteryUnitDPSolver, which has no commitment and writes none
+# (BSCfg-bu.txt). The rounds change the prices through the Objective, as a
+# LagBFunction does (2048), and fix or free the commitment (4096), so that
+# the penalties are also read after the Modification and with some
+# commitments fixed, which must have 0
 
 # shared CLI/run helpers - - - - - - - - - - - - - - - - - - - - - - - - - -
 source "$(dirname "$0")/../../batch_common.sh"
@@ -29,8 +32,7 @@ TUDPS_test=${1:-./TUDPS_test}
 par=BSCfg-pen.txt
 
 seed=0
-wchg=$(( 65536 + 4096 + 7 ))
-wchgu=$(( 65536 + 4096 + 2048 ))
+wchg=$(( 65536 + 4096 + 2048 ))
 rounds=5
 nchg=10
 pchg=0.6
@@ -42,7 +44,7 @@ for i in 24 96; do
   for j in 1 12 23; do
     for h in 1 50 100; do
       run_test "$TUDPS_test" "${SRCDIR}/${i}/S${j}ramp${h}_${i}.nc4" \
-               -S "$par" -B TUBCfg-T.txt -e "$seed" -k "$wchg" \
+               -S "$par" -B TUBCfg-T-ZO.txt -e "$seed" -k "$wchg" \
                -n "$rounds" -m "$nchg" -q "$pchg" $tol
     done
   done
@@ -58,7 +60,7 @@ python3 ../../UCBlock/data/gen_startup_tiers.py "${SRCDIR}" "${TIERDIR}" ||
 k=0
 for f in "${TIERDIR}"/24/*.nc4; do
   (( k++ % 4 )) && continue
-  run_test "$TUDPS_test" "$f" -S "$par" -B TUBCfg-T.txt -e "$seed" \
+  run_test "$TUDPS_test" "$f" -S "$par" -B TUBCfg-T-ZO.txt -e "$seed" \
            -k "$wchg" -n "$rounds" -m "$nchg" -q "$pchg" $tol
 done
 
@@ -67,8 +69,8 @@ for fam in L_B_C_26 L_H_C_34; do
   k=0
   for f in "${TUBDIR}"/${fam}_*.nc4; do
     (( k++ % ( 4 * every ) )) && continue
-    run_test "$TUDPS_test" "$f" -S "$par" -B TUBCfg-T-PC.txt -e "$seed" \
-             -k "$wchg" -n "$rounds" -m "$nchg" -q "$pchg" $tol
+    run_test "$TUDPS_test" "$f" -S "$par" -B TUBCfg-T-PC-PRes-ZO.txt \
+             -e "$seed" -k "$wchg" -n "$rounds" -m "$nchg" -q "$pchg" $tol
   done
 done
 
@@ -79,10 +81,10 @@ for what in "${NCDIR}"/conversion/chp_*.nc4; do
     *_ramp*) continue ;;
   esac
   run_test "$TUDPS_test" "$what" -U "ConversionUnitBlock,0" \
-           -S BSCfg-pen-cu.txt -e "$seed" -k "$wchgu" -n "$rounds" \
+           -S BSCfg-pen-cu.txt -e "$seed" -k "$wchg" -n "$rounds" \
            -m "$nchg" -q "$pchg" -a 1e-6
 done
 need_files "${NCDIR}/carriers/carriers_h2.nc4"
 run_test "$TUDPS_test" "${NCDIR}/carriers/carriers_h2.nc4" \
-         -U "BatteryUnitBlock,0" -S BSCfg-bu.txt -e "$seed" -k "$wchgu" \
+         -U "BatteryUnitBlock,0" -S BSCfg-bu.txt -e "$seed" -k "$wchg" \
          -n "$rounds" -m "$nchg" -q "$pchg" -a 1e-6

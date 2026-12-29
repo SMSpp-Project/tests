@@ -5,8 +5,10 @@
 # TUDPS_test, batch-penalties) of a ConversionUnitBlock of one module:
 # ConversionUnitExtDPSolver as the 1st Solver, whose optimum with each
 # commitment fixed is the reference, and the ConversionUnitDPSolver that
-# give them, exact on the whole graph (2nd) and lower bounds by the bounds
-# in topological order (3rd) [see CUDPCfg.txt and CUDPCfg-b1.txt].
+# write the reduced costs of the commitment, exact on the whole graph (2nd)
+# and lower bounds by the bounds in topological order (3rd), also with the
+# multipliers of intBoundLag (4th) and with no W (5th) [see CUDPCfg.txt,
+# CUDPCfg-b1.txt, CUDPCfg-b1-lag.txt and CUDPCfg-b1-lag-nowctg.txt].
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -15,14 +17,16 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one
 
-3  # number of (the names of) Solver in this BlockSolverConfig
+5  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 ConversionUnitExtDPSolver  # name of 1st Solver
 ConversionUnitDPSolver     # name of 2nd Solver
 ConversionUnitDPSolver     # name of 3rd Solver
+ConversionUnitDPSolver     # name of 4th Solver
+ConversionUnitDPSolver     # name of 5th Solver
 
-3  # number of ComputeConfig in this BlockSolverConfig
+5  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig
 # 1st ComputeConfig, none: the defaults - - - - - - - - - - - - - - - - - -
@@ -33,6 +37,12 @@ ConversionUnitDPSolver     # name of 3rd Solver
 
 # 3rd ComputeConfig, by the bounds in topological order - - - - - - - - - -
 *CUDPCfg-b1.txt
+
+# 4th ComputeConfig, the 3rd with the multipliers in the bounds - - - - - -
+*CUDPCfg-b1-lag.txt
+
+# 5th ComputeConfig, the 4th with no W- - - - - - - - - - - - - - - - - - -
+*CUDPCfg-b1-lag-nowctg.txt
 
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 

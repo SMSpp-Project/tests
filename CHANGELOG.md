@@ -122,13 +122,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   as it does for `-S` (`drop_missing_Solvers()`)
 
 - `TUDPS_test` takes the bit 65536 of `-k`: after each solve, the
-  penalties of the single fixings of each Solver that gives them
-  (`get_fixing_penalties()` of the dynamic programs of `UCBlock`) are
-  compared with the optimum of the 1st Solver with each Variable fixed to
-  0 and to 1 in turn, the exact ones within `-a` of the difference of the
-  two optima and the others not above it; the battery
-  `batches-tub/batch-penalties` runs it with `UCBlock/BSCfg-pen.txt` and
-  `UCBlock/BSCfg-pen-cu.txt`, and the 4th and 5th `ComputeConfig` of
+  reduced costs of the commitment that each Solver writes by
+  `get_var_solution()` in the `OneVarConstraint` of the unit give the
+  penalties of the single fixings, which are compared with the optimum of
+  the 1st Solver with each commitment fixed to 0 and to 1 in turn, those
+  of a `ThermalUnitDPSolver` or `ConversionUnitDPSolver` with
+  `intBoundPrune` 0 within `-a` of the difference of the two optima and
+  the others not above it, a commitment fixed having 0; the battery
+  `batches-tub/batch-penalties` runs it with `UCBlock/BSCfg-pen.txt`, which
+  also has `intBoundLag` and `intWCtgIntervals`, and
+  `UCBlock/BSCfg-pen-cu.txt`, the prices of the `Objective` changing
+  (2048), with the `ZOConstraint` of the new `UCBlock/TUBCfg-T-ZO.txt` and
+  `UCBlock/TUBCfg-T-PC-PRes-ZO.txt`; the 4th and 5th `ComputeConfig` of
   `UCBlock/BSCfg.txt` are the new `TUDPCfg-b1.txt` and `TUDPCfg-b2.txt`
 
 - `TUDPS_test` takes the bit 32768 of `-k`: the Solver after the 1st are

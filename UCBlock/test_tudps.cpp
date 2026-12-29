@@ -54,12 +54,16 @@
  * the value of the 1st, right, and 10% of it (at least 1) less, wrong, at
  * alternate solves: the values must not change, and a dynamic program of
  * the unit [see ThermalUnitDPSolverBase] that the wrong estimate has
- * limited must have solved again without it. With 65536,
- * after each solve, the penalties of the single fixings of each Solver that
- * gives them [see ThermalUnitDPSolver::get_fixing_penalties()] are compared
- * with the optimum of the 1st Solver with each Variable fixed to 0 and to 1
- * in turn: the exact ones must be the difference of the two optima within
- * the tolerance of -a, the others not above it. With -A the
+ * limited must have solved again without it. With 65536, after each
+ * solve, the reduced costs of the commitment that each Solver writes in
+ * the OneVarConstraint of the unit by get_var_solution() [see
+ * ThermalUnitDPSolver::get_var_solution()], which the BlockConfig of -B
+ * asks for, give the penalties of the single fixings, which are compared
+ * with the optimum of the 1st Solver with each commitment fixed to 0 and to
+ * 1 in turn: those of a ThermalUnitDPSolver or ConversionUnitDPSolver with
+ * intBoundPrune 0 and no cutoff must be the difference of the two optima
+ * within the tolerance of -a, the others not above it, and a commitment
+ * fixed must have 0. With -A the
  * Solver after the 1st that close their gap must also agree with each other
  * within that relative tolerance.
  *
@@ -126,8 +130,6 @@
 
 #include <map>
 
-#include <tuple>
-
 // the SMS++ classes from the C++20 modules if SMSPP_TESTS_IMPORT is defined
 // [see SMSpp_TESTS_IMPORT in CMakeLists.txt of the tests], else from the
 // headers
@@ -150,8 +152,6 @@ import smspp.ucblock;
 #include "ConversionUnitBlock.h"
 
 #include "ThermalUnitDPSolver.h"
-
-#include "BatteryUnitDPSolver.h"
 
 #include "ConversionUnitDPSolver.h"
 
@@ -657,26 +657,38 @@ static void print_violations(
 
 static unsigned n_estimates = 0;  // the solves of -k 32768 so far
 
-// -k 65536: the penalties of the single fixings that a Solver gives, as a
-// list of ( Variable , penalty of 0 , penalty of 1 ), and whether they are
-// exact; false if it gives none
+// -k 65536: the OneVarConstraint of the binary ColVariable x in which a
+// Solver writes its reduced cost, the first one active on x whose interval
+// contains [ 0 , 1 ] [see ThermalUnitDPSolverBase::write_reduced_cost()],
+// nullptr if there is none
 
-using Penalties = std::vector< std::tuple< ColVariable * , double ,
-                                           double > >;
-
-static bool get_penalties( Solver * slv , Penalties & pen , bool & exact )
+static OneVarConstraint * rc_place( ColVariable & x )
 {
- if( auto d = dynamic_cast< ThermalUnitDPSolver * >( slv ) )
-  return( d->get_fixing_penalties( pen , exact ) );
- if( auto d = dynamic_cast< BatteryUnitDPSolver * >( slv ) )
-  return( d->get_fixing_penalties( pen , exact ) );
- if( auto d = dynamic_cast< ConversionUnitDPSolver * >( slv ) )
-  return( d->get_fixing_penalties( pen , exact ) );
- return( false );
+ for( Block::Index i = 0 ; i < x.get_num_active() ; ++i )
+  if( auto c = dynamic_cast< OneVarConstraint * >( x.get_active( i ) ) )
+   if( ( c->get_lhs() <= 0 ) && ( c->get_rhs() >= 1 ) )
+    return( c );
+ return( nullptr );
  }
 
-// the entries of -k 65536 compared, those wrong, and the Solver that gave
-// none, over the whole run
+// -k 65536: whether the reduced costs of the Solver are exact by its
+// configuration, i.e., a dynamic program on the full graph with no cutoff
+// [see ThermalUnitDPSolver::get_var_solution()]
+
+static bool rc_exact( Solver * slv )
+{
+ if( ( ! dynamic_cast< ThermalUnitDPSolver * >( slv ) ) &&
+     ( ! dynamic_cast< ConversionUnitDPSolver * >( slv ) ) )
+  return( false );
+ const auto bp = slv->int_par_str2idx( "intBoundPrune" );
+ const auto co = slv->int_par_str2idx( "intUseCutOff" );
+ return( ( bp < slv->get_num_int_par() ) && ( slv->get_int_par( bp ) == 0 ) &&
+         ( ( co >= slv->get_num_int_par() ) ||
+           ( slv->get_int_par( co ) == 0 ) ) );
+ }
+
+// the entries of -k 65536 compared, those wrong, and the solves of a Solver
+// that wrote only 0, over the whole run
 
 static unsigned long n_pen_checked = 0;
 static unsigned long n_pen_wrong = 0;
@@ -684,44 +696,65 @@ static unsigned long n_pen_none = 0;
 
 /*--------------------------------------------------------------------------*/
 
-// -k 65536: the penalties of each Solver of the unit UBlock that gives them,
-// read before anything changes, are compared with the optimum of the 1st
-// Solver @p ref , whose value is @p zs , on the unit with the Variable fixed
-// to 0 and to 1 and then freed again: exact ones within the relative
-// tolerance of the comparison of the optima (-a) of the difference of the two
-// optima, the others not above it; a Variable that is fixed must have no
-// entry, and of the two exact penalties of a Variable the least is 0
+// -k 65536: the reduced costs of the commitment that each Solver of the unit
+// UBlock writes by get_var_solution(), read before anything changes, with
+// the duals set to 0 before, give the penalties p^1 = max{ 0 , rc } and
+// p^0 = max{ 0 , - rc }, which are compared with the optimum of the 1st
+// Solver @p ref , whose value is @p zs , on the unit with the commitment
+// fixed to 0 and to 1 and then freed again: exact ones [see rc_exact()]
+// within the relative tolerance of the comparison of the optima (-a) of the
+// difference of the two optima, the others not above it; a commitment that
+// is fixed must have 0, and a Solver that writes only 0 is counted apart
 
 static bool check_penalties( Solver * ref , double zs ,
                              const std::vector< Solver * > & others )
 {
+ // the commitment of the unit that has a place for its reduced cost
+ std::vector< std::pair< ColVariable * , OneVarConstraint * > > vars;
+ std::vector< std::string > names;
+ for( Index g = 0 ; g < UBlock->get_number_generators() ; ++g )
+  if( auto u = UBlock->get_commitment( g ) )
+   for( Index t = 0 ; t < time_horizon ; ++t )
+    if( auto c = rc_place( u[ t ] ) ) {
+     vars.emplace_back( u + t , c );
+     names.push_back( "u[ " + std::to_string( t ) + " ]" );
+     }
+ if( vars.empty() )
+  return( true );
+
  std::vector< Solver * > all = { ref };
  all.insert( all.end() , others.begin() , others.end() );
  struct Got {
   std::size_t s;
   bool exact;
-  Penalties pen;
+  std::vector< double > rc;
   };
  std::vector< Got > got;
- std::vector< ColVariable * > vars;
  for( std::size_t s = 0 ; s < all.size() ; ++s ) {
-  Got g{ s , false , {} };
-  if( ! get_penalties( all[ s ] , g.pen , g.exact ) ) {
+  if( ! all[ s ]->has_var_solution() )
+   continue;
+  for( auto & [ v , c ] : vars )
+   c->set_dual( 0 );
+  all[ s ]->get_var_solution();
+  Got g{ s , rc_exact( all[ s ] ) , {} };
+  bool any = false;
+  for( auto & [ v , c ] : vars ) {
+   g.rc.push_back( - c->get_dual() );
+   any |= ( g.rc.back() != 0 );
+   }
+  if( ! any ) {
    ++n_pen_none;
    continue;
    }
-  for( const auto & e : g.pen )
-   if( std::find( vars.begin() , vars.end() , std::get< 0 >( e ) ) ==
-       vars.end() )
-    vars.push_back( std::get< 0 >( e ) );
   got.push_back( std::move( g ) );
   }
  if( got.empty() )
   return( true );
 
- // the optimum of the 1st Solver with each Variable fixed, +INF if none
- std::map< ColVariable * , std::array< double , 2 > > z;
- for( auto v : vars ) {
+ // the optimum of the 1st Solver with each commitment fixed, +INF if none
+ std::vector< std::array< double , 2 > > z( vars.size() );
+ for( std::size_t i = 0 ; i < vars.size() ; ++i ) {
+  ColVariable * v = vars[ i ].first;
   if( v->is_fixed() )
    continue;
   const double val = v->get_value();
@@ -729,7 +762,7 @@ static bool check_penalties( Solver * ref , double zs ,
    v->set_value( x );
    v->is_fixed( true , eModBlck );
    const int st = ref->compute( false );
-   z[ v ][ x ] = ( st == Solver::kOK ) ? double( ref->get_var_value() )
+   z[ i ][ x ] = ( st == Solver::kOK ) ? double( ref->get_var_value() )
                  : ( st == Solver::kInfeasible ) ? INF
                  : std::numeric_limits< double >::quiet_NaN();
    v->is_fixed( false , eModBlck );
@@ -737,35 +770,24 @@ static bool check_penalties( Solver * ref , double zs ,
   v->set_value( val );
   }
 
- auto name = [ & ]( ColVariable * v ) {
-  for( Index g = 0 ; g < UBlock->get_number_generators() ; ++g )
-   if( auto u = UBlock->get_commitment( g ) )
-    if( ( v >= u ) && ( v < u + time_horizon ) )
-     return( "u[ " + std::to_string( v - u ) + " ]" );
-  return( std::string( "a binary of the unit" ) );
-  };
-
  const double tol = cmp_tol * std::max( 1.0 , std::abs( zs ) );
  bool ok = true;
  for( const auto & g : got )
-  for( const auto & [ v , p0 , p1 ] : g.pen ) {
+  for( std::size_t i = 0 ; i < vars.size() ; ++i ) {
    const std::string who = "Error: Solver" + std::to_string( g.s + 1 ) +
-                           ", penalties of " + name( v );
-   if( v->is_fixed() ) {
-    std::cerr << who << ": the Variable is fixed" << std::endl;
-    ++n_pen_wrong;
-    ok = false;
+                           ", reduced cost of " + names[ i ];
+   const double rc = g.rc[ i ];
+   if( vars[ i ].first->is_fixed() ) {
+    if( rc != 0 ) {
+     std::cerr << who << ": " << rc << " on a fixed Variable" << std::endl;
+     ++n_pen_wrong;
+     ok = false;
+     }
     continue;
     }
-   if( g.exact && ( std::min( p0 , p1 ) > tol ) ) {
-    std::cerr << who << ": " << p0 << " and " << p1 << ", none 0"
-              << std::endl;
-    ++n_pen_wrong;
-    ok = false;
-    }
-   const double p[ 2 ] = { p0 , p1 };
+   const double p[ 2 ] = { std::max( 0.0 , - rc ) , std::max( 0.0 , rc ) };
    for( int x = 0 ; x < 2 ; ++x ) {
-    const double zx = z[ v ][ x ];
+    const double zx = z[ i ][ x ];
     if( std::isnan( zx ) )
      continue;
     const double want = zx < INF ? std::max( zx - zs , 0.0 ) : INF;
@@ -773,9 +795,8 @@ static bool check_penalties( Solver * ref , double zs ,
     if( ! ( want < INF ) )
      good = ( ! g.exact ) || ( ! ( p[ x ] < INF ) );
     else
-     good = ( p[ x ] >= -tol ) &&
-            ( g.exact ? ( std::abs( p[ x ] - want ) <= tol )
-                      : ( p[ x ] <= want + tol ) );
+     good = g.exact ? ( std::abs( p[ x ] - want ) <= tol )
+                    : ( p[ x ] <= want + tol );
     ++n_pen_checked;
     if( ! good ) {
      std::cerr.setf( std::ios::scientific , std::ios::floatfield );
@@ -2799,10 +2820,10 @@ int main( int argc , char **argv )
   "                                    other Solver given the value of\n"
   "                                    the 1st as an estimate, right and\n"
   "                                    wrong at alternate solves;\n"
-  "                                    65536 the penalties of the single\n"
-  "                                    fixings of each Solver that gives\n"
-  "                                    them, against the 1st Solver with\n"
-  "                                    each Variable fixed (-a)\n" );
+  "                                    65536 the reduced costs of the\n"
+  "                                    commitment each Solver writes,\n"
+  "                                    against the 1st Solver with each\n"
+  "                                    commitment fixed (-a)\n" );
  short_opts += "d:ua:fs:o:x:r:b:A:U:";
  const std::vector< option > my_opts = {
    { "sdcost"   , required_argument , nullptr , 'd' } ,
@@ -3118,7 +3139,7 @@ int main( int argc , char **argv )
  if( wchg & 65536 )
   std::cout << "penalties of the single fixings: " << n_pen_checked
 	    << " compared, " << n_pen_wrong << " wrong, " << n_pen_none
-	    << " solves of a Solver that gave none" << std::endl;
+	    << " solves of a Solver that wrote only 0" << std::endl;
 
  if( AllPassed && ( formulations.size() > 1 ) ) {
   std::cout << "formulations";
