@@ -1,11 +1,14 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - BSCfg-strict.txt  - - - - - - - - - - - - - - -
 #
-# BlockSolverConfig of the strict battery: the same Solver as BSCfg.txt, a
-# :MILPSolver as the 1st (reference) Solver and the dynamic programmes as
-# the others, with the relative gap of the MILP set to 1e-9 instead of the
-# 1e-4 of GUROBI, so that the optima can be compared at 1e-6 [see
-# batch-strict].
+# BlockSolverConfig of the strict battery: the first five Solver of
+# BSCfg.txt, a :MILPSolver as the 1st (reference) Solver and the dynamic
+# programmes as the others, and its 14th to 17th, ThermalUnitDPSolver by the
+# batch A* with the multipliers of the rows of the band and of the ramps in
+# the bounds, also with 64 intervals of the band in W, and with no W, also
+# with the multipliers, as the 6th to the 9th, with the relative gap of the
+# MILP set to 1e-9 instead of the 1e-4 of GUROBI, so that the optima can be
+# compared at 1e-6 [see batch-strict].
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -14,7 +17,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one
 
-5  # number of (the names of) Solver in this BlockSolverConfig
+9  # number of (the names of) Solver in this BlockSolverConfig
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 #CPXMILPSolver                  # name of 1st Solver
 GRBMILPSolver                   # name of 1st Solver
@@ -24,8 +27,12 @@ ThermalUnitExtDPSolver          # name of 2nd Solver
 ThermalUnitDPSolver             # name of 3rd Solver
 ThermalUnitDPSolver             # name of 4th Solver
 ThermalUnitDPSolver             # name of 5th Solver
+ThermalUnitDPSolver             # name of 6th Solver
+ThermalUnitDPSolver             # name of 7th Solver
+ThermalUnitDPSolver             # name of 8th Solver
+ThermalUnitDPSolver             # name of 9th Solver
 
-5  # number of ComputeConfig in this BlockSolverConfig
+9  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig
 # 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -247,7 +254,32 @@ intBoundPrune   2 # 0 full graph, 1 B&B in topological order, 2 A*
 # pointer to the "extra" Configuration
 *  # [none]
 
-# end of 5th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+# 6th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of ThermalUnitDPSolver with incumbents, by the
+# batch A*, with the multipliers in the bounds
+
+*TUDPCfg-lag.txt
+
+# 7th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of ThermalUnitDPSolver with incumbents, by the
+# batch A*, with the multipliers in the bounds and 64 intervals of the band
+# in W
+
+*TUDPCfg-lag-wctg64.txt
+
+# 8th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of ThermalUnitDPSolver with incumbents, by the
+# batch A*, with no W
+
+*TUDPCfg-nowctg.txt
+
+# 9th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of ThermalUnitDPSolver with incumbents, by the
+# batch A*, with the multipliers in the bounds and no W
+
+*TUDPCfg-lag-nowctg.txt
+
+# end of 9th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

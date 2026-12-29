@@ -4,10 +4,12 @@
 # BlockSolverConfig of the strict battery for a NuclearUnitBlock: the first
 # five Solver of BSCfg-nuc.txt, a :MILPSolver as the 1st (reference) Solver,
 # NuclearUnitExtDPSolver as the 2nd and NuclearUnitDPSolver, serial, on 4
-# threads and by the bounds, as the 3rd, the 4th and the 5th, with the
-# tolerances of GUROBI of BSCfg.txt and the relative gap of the MILP set to
-# 1e-9 instead of 1e-4, so that the optima can be compared at 1e-6 [see
-# batch-strict].
+# threads and by the bounds, as the 3rd, the 4th and the 5th, and its 20th
+# and 21st, NuclearUnitDPSolver by the bounds with the multipliers of the
+# rows of the band and of the ramps in them and with no W, as the 6th and
+# the 7th, with the tolerances of GUROBI of BSCfg.txt and the relative gap
+# of the MILP set to 1e-9 instead of 1e-4, so that the optima can be
+# compared at 1e-6 [see batch-strict].
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -16,7 +18,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one
 
-5  # number of (the names of) Solver in this BlockSolverConfig
+7  # number of (the names of) Solver in this BlockSolverConfig
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 #CPXMILPSolver                  # name of 1st Solver
 GRBMILPSolver                   # name of 1st Solver
@@ -26,8 +28,10 @@ NuclearUnitExtDPSolver          # name of 2nd Solver
 NuclearUnitDPSolver             # name of 3rd Solver
 NuclearUnitDPSolver             # name of 4th Solver
 NuclearUnitDPSolver             # name of 5th Solver
+NuclearUnitDPSolver             # name of 6th Solver
+NuclearUnitDPSolver             # name of 7th Solver
 
-5  # number of ComputeConfig in this BlockSolverConfig
+7  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig
 # 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -134,7 +138,18 @@ ComputeConfig # exact type of the ComputeConfig object
 
 *NUDPCfg-bnd.txt
 
-# end of 5th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+# 6th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of NuclearUnitDPSolver, by the bounds with the
+# multipliers of the rows of the band and of the ramps
+
+*NUDPCfg-lag.txt
+
+# 7th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of NuclearUnitDPSolver, by the bounds with no W
+
+*NUDPCfg-nowctg.txt
+
+# end of 7th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

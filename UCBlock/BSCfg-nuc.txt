@@ -23,7 +23,7 @@
 # on-states (18th), and within the larger of the relative and of the
 # absolute accuracy asked (19th), whose interval must contain the optimum,
 # and NuclearUnitDPSolver by the bounds with the multipliers of the rows of
-# the band and of the ramps in them (20th)
+# the band and of the ramps in them (20th) and with no W (21st)
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -32,7 +32,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one
 
-20  # number of (the names of) Solver in this BlockSolverConfig
+21  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 #CPXMILPSolver         # name of 1st Solver
@@ -58,8 +58,9 @@ NuclearUnitExtDPSolver # name of 17th Solver
 NuclearUnitExtDPSolver # name of 18th Solver
 NuclearUnitExtDPSolver # name of 19th Solver
 NuclearUnitDPSolver    # name of 20th Solver
+NuclearUnitDPSolver    # name of 21st Solver
 
-20  # number of ComputeConfig in this BlockSolverConfig
+21  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig
 # 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -173,7 +174,12 @@ NuclearUnitDPSolver    # name of 20th Solver
 
 *NUDPCfg-lag.txt
 
-# end of 20th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - -
+# 21st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of NuclearUnitDPSolver, by the bounds with no W
+
+*NUDPCfg-nowctg.txt
+
+# end of 21st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - -
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

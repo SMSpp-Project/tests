@@ -13,10 +13,11 @@
 # to 1e-9 (TUBForm-strict.txt), which must give the same optimum. The
 # instances are the plan4res units with reserves, the single-bus ones
 # without reserves and the academic ones, which carry the ramps and the
-# limits of the start-up and of the shut-down; then the nuclear units,
-# NuclearUnitExtDPSolver and NuclearUnitDPSolver (serial, on 4 threads and
-# by the bounds) against the MILP with the operating rules
-# (BSCfg-nuc-strict.txt).
+# limits of the start-up and of the shut-down; the searches by bounds also
+# with the multipliers of intBoundLag and with no cost-to-go W. Then the
+# nuclear units, NuclearUnitExtDPSolver and NuclearUnitDPSolver (serial, on
+# 4 threads and by the bounds, also with the multipliers and with no W)
+# against the MILP with the operating rules (BSCfg-nuc-strict.txt).
 
 # shared CLI/run helpers - - - - - - - - - - - - - - - - - - - - - - - - - -
 source "$(dirname "$0")/../../batch_common.sh"

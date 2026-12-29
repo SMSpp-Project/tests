@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `UCBlock`: the 16th and the 17th `Solver` of `BSCfg.txt`, the 7th and
+  the 14th with no cost-to-go W (`intWCtgIntervals` -2), and the 21st of
+  `BSCfg-nuc.txt`, `NuclearUnitDPSolver` by the bounds with no W
+  (`NUDPCfg-nowctg.txt`); `BSCfg-strict.txt` and `BSCfg-nuc-strict.txt`
+  of `batches-tub/batch-strict` attach those with the multipliers of
+  `intBoundLag` and with no W as well, so that the strict battery also
+  checks them. The 14th and the 15th of `BSCfg.txt` are now the
+  `ComputeConfig` `TUDPCfg-lag.txt` and `TUDPCfg-lag-wctg64.txt`, which
+  the strict battery shares
+
 - `UCBlock`: the 14th and the 15th `Solver` of `BSCfg.txt`, the 7th and
   the 12th with the multipliers of the rows of the band and of the ramps
   in the bounds of the search (`intBoundLag` 7), and the 20th of
