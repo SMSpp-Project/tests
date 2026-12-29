@@ -5,13 +5,13 @@
 # functions on the integer version of a model, with a time limit lower
 # than that of SCIP, so that adding MOSEK keeps the integer batteries
 # within the time of a CI job, and with the outer approximation of the
-# conic relaxations: with the nonlinear ones and few threads, MOSEK 11 and
-# 12 declare optimal a worse solution of QPLib_10056, which the dual form
-# of the interior point avoids in MOSEK 11 but not in MOSEK 12; the
-# threads are four, since with one per core the memory of the branch and
-# bound grows with them, up to 119 GB of address space and 45 GB resident
-# on QPLib_10005 with 384, and the outcome does not depend on the cores of
-# the machine; LPPar_CL_I.txt includes it.
+# conic relaxations: with the nonlinear ones and few threads, MOSEK
+# declares optimal a worse solution of QPLib_10056, also with the dual
+# form of the interior point; the threads are four, since with one per
+# core the memory of the branch and bound grows with them, up to 119 GB of
+# address space and 45 GB resident on QPLib_10005 with 384, and the
+# outcome does not depend on the cores of the machine; LPPar_CL_I.txt
+# includes it.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
