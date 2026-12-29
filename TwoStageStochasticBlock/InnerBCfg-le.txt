@@ -1,0 +1,21 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - InnerBCfg-le.txt  - - - - - - - - - - - - - - -
+#
+# The "meta"-BlockConfig of InnerBCfg.txt with the TwoStageStochasticBlock
+# and the MultiStageStochasticBlock declared of monotone recourse [see
+# TSSBCfg-le.txt], whose Benders forms then couple the copies to their
+# master by u - z <= 0: InnerBCfg.txt with the two lines added.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*InnerBCfg.txt +
+
+2  # the number of elements that change
+
+TwoStageStochasticBlock   *TSSBCfg-le.txt
+MultiStageStochasticBlock *TSSBCfg-le.txt
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END InnerBCfg-le.txt  - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

@@ -224,11 +224,21 @@ inner-Block modules needed by the instances in `batches/` (`UCBlock`,
   `ParallelBundleSolver` of `BDSMCfg-Kelley-par.txt`. The first
   `Solver` of all of them is that of
   `MILPCfg-2S.txt`, and the Benders one of `BSPar-BDS-2S-CVX.txt` that
-  of `BDSCfg-2S-CVX.txt`. `BSPar-BDS-2S-par.txt` puts the two of
+  of `BDSCfg-2S-CVX.txt`, whose feasibility cuts are those of the phase
+  one: the coupling u - z = 0 of the Benders form makes some scenarios of
+  the `_demand_invest` instance infeasible at some masters, and the Farkas
+  ray of `GRBMILPSolver` there is not one `BendersBFunction` can use.
+  `BSPar-BDS-2S-par.txt` puts the two of
   `BSPar-BDS-2S.txt` beside them, both evaluating the subproblems of an
   iteration in up to 32 threads (the master of `BDSMCfg-Kelley-par.txt`,
   and that of `BDSMCfg-Kelley-par-HiGHS.txt` with HiGHS) and the one with
   HiGHS stopping at a relative gap of 1e-5.
+- `InnerBCfg-le.txt` — `InnerBCfg.txt` with the
+  `TwoStageStochasticBlock` and the `MultiStageStochasticBlock` declared
+  of monotone recourse (`TSSBCfg-le.txt`, bit 1 of their static
+  constraints), so that their Benders forms couple the copies to their
+  master by u - z <= 0 instead of u - z = 0; the nested Benders forms of
+  `batch-planning` of the suite `MultiStageStochasticBlock` use it.
 - `BSPar-Inv.txt` — `BlockSolverConfig` of the ad hoc form, i.e., a
   bundle over the `InvestmentBlock`; `IBOCfg.txt` is the `OBlockConfig`
   of that Block, which reformulates its bounds and gives the

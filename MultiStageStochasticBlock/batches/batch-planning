@@ -21,6 +21,11 @@
 # and by a BendersDecompositionSolver whose subproblems are solved by
 # another one, over three stages (BSPar-NBDS.txt) and over four, -L 2,2
 # -K 3,5, with one per level (BSPar-NBDS-4.txt): their values must agree.
+# The form couples the copies to their master by u - z <= 0
+# (InnerBCfg-le.txt of the suite TwoStageStochasticBlock), whose optimum on
+# this task is that of the problem: with u - z = 0 the inner Benders
+# decompositions, in the convex regime with a BundleSolver master, give the
+# outer one cuts with which it stops far below the optimum.
 
 source "$( dirname "$0" )/../../batch_common.sh"   # verbose_opt
 
@@ -59,7 +64,7 @@ nested() {
   "$gen" -i "$data/gripper.sas" -o "$tmp/$name.nc4" $args > /dev/null ||
     return 1
   echo "== gripper ($args, $par, nested Benders form)"
-  "$exe" $(verbose_opt) -b -c ../TwoStageStochasticBlock/ -B InnerBCfg.txt \
+  "$exe" $(verbose_opt) -b -c ../TwoStageStochasticBlock/ -B InnerBCfg-le.txt \
          -S "$par" "$tmp/$name.nc4" || fail=1
   }
 design="-m c -n 2 -k 1 -T 8 -d 2 -g 20 -s 4"

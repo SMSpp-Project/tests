@@ -3,9 +3,9 @@
 #
 # The ComputeConfig of the BendersDecompositionSolver of
 # BSPar-BDS-2S-CVX.txt: the convex regime, the master being solved by the
-# bundle of BDSMCfg-INV.txt, and the Block given back as it was at the end
-# of each compute(), so that the other Solver of the cross-check find the
-# problem
+# bundle of BDSMCfg-INV.txt, the feasibility cuts of the phase one, and the
+# Block given back as it was at the end of each compute(), so that the
+# other Solver of the cross-check find the problem
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -15,10 +15,15 @@ ComputeConfig # exact type of the ComputeConfig object
 0  # f_diff == 0 ==> all non-provided parameters are set to the default value
    # f_diff == 1 ==> all non-provided parameters are not changed
 
-2  # number of integer parameters
+3  # number of integer parameters
 
 # now all the integer parameters
 int_BDSlv_Regime  0  # 0 = convex master, 1 = MILP master
+int_BDSlv_FeasCut 3  # the feasibility cut of the phase one: with the
+                     #     coupling u - z = 0 the scenarios of
+                     #     *_demand_invest are infeasible at some masters,
+                     #     and the Farkas ray of the GRBMILPSolver of the
+                     #     subproblems is not one BendersBFunction can use
 int_BDSlv_Restore 1  # 0 = the reformulation stays, 1 = the Block is given
                      #     back as it was at the end of each compute(), which
                      #     is what lets the other Solver of this cross-check

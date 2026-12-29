@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `TwoStageStochasticBlock`: `InnerBCfg-le.txt` and `TSSBCfg-le.txt`,
+  which declare the recourse of the `TwoStageStochasticBlock` and of the
+  `MultiStageStochasticBlock` monotone, so that their Benders forms couple
+  the copies to their master by u - z <= 0
+
 - `UCBlock`: the 16th and the 17th `Solver` of `BSCfg.txt`, the 7th and
   the 14th with no cost-to-go W (`intWCtgIntervals` -2), and the 21st of
   `BSCfg-nuc.txt`, `NuclearUnitDPSolver` by the bounds with no W
@@ -1113,6 +1118,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   as `batch-box-NOSHIFT`
 
 ### Changed
+
+- the Benders forms couple the copies to their master by u - z = 0 by
+  default: `batch-planning` of `MultiStageStochasticBlock` solves its
+  nested forms with u - z <= 0 (`InnerBCfg-le.txt`), as before, since
+  with u - z = 0 the nested convex regime stops far below the optimum;
+  `BDSCfg-2S-CVX.txt` takes the feasibility cuts of the phase one
+  (`int_BDSlv_FeasCut` 3), since with u - z = 0 the scenarios of
+  `_demand_invest` of `batch-pypsa-invest` are infeasible at some masters
+  and the Farkas ray of `GRBMILPSolver` there is not usable
 
 - `SMS++/MasterProblemBlock`: each master problem is solved by calling
   `compute()` of its `Solver` directly and having it write the solution,
