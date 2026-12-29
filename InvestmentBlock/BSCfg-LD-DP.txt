@@ -5,7 +5,9 @@
 # Lagrangian dual of LDCfg.txt of UCBlock, with the components of
 # InnerBSCfg-DP.txt evaluated last at the multipliers it returns, where the
 # duals that make the slope of a cut belong. The threshold on the residual is
-# such that the value has the accuracy batch-pypsa asks for.
+# such that the value has the accuracy batch-pypsa asks for: with the 1e-2 of
+# BSCfg-LD.txt the value is wrong, and with the two parameters below changed
+# there as well the run is several times slower than from LDCfg.txt.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
