@@ -102,6 +102,16 @@ if [ -n "${ld_bcfg}" ] && [ -f "$bus" ]; then
              -o 3.6317975361e+04 "$bus"
 fi
 
+# with no copies of its unit, where the Bundle starts, the inner Block of this
+# instance is empty, and ThermalUnitDPSolver has no duals: only the dual
+# direction of the LagrangianDualSolver gives a cut. Its value is that of the
+# convex hull of the unit, hence it is not compared with the linear program
+one="${start}/../../tools/investmentblock_solver/examples/instance-1"
+if [ -n "${ld_bcfg}" ] && [ -f "${one}/InvestmentBlock-noLB.nc4" ]; then
+    run_test "$exe" "${cfg[@]}" -p "${one}/" -B InnerBCfg-LD-DP.txt \
+             -S "$spar" -o 1.9663639e+06 InvestmentBlock-noLB.nc4
+fi
+
 # a batch that has found no instance at all has tested nothing, and saying so
 # is the only way to tell it apart from one where everything went well
 if [ "$ran" -eq 0 ]; then

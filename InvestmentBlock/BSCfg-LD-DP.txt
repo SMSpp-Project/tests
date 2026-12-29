@@ -1,0 +1,65 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - BSCfg-LD-DP.txt - - - - - - - - - - - - - - -
+#
+# The BlockSolverConfig of the inner Block of an InvestmentFunction: the
+# Lagrangian dual of LDCfg.txt of UCBlock, with the components of
+# InnerBSCfg-DP.txt evaluated last at the multipliers it returns, where the
+# duals that make the slope of a cut belong. The threshold on the residual is
+# such that the value has the accuracy batch-pypsa asks for.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one
+
+1  # number of (the names of) Solver in this BlockSolverConfig
+
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+LagrangianDualSolver  # name of 1st Solver
+
+1  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig
+*../UCBlock/LDCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+2  # number of integer parameters
+
+# now all the integer parameters
+intMaxThread  1  # one thread, as the rest of the battery
+intFrcLstSS   1  # the components evaluated last at the returned point
+
+1  # number of double parameters
+
+# now all the double parameters
+dblNZEps  1e-6  # threshold to declare 0 the || residual ||
+
+1  # number of string parameters
+
+# now all the string parameters
+str_LagBF_BSCfg  InnerBSCfg-DP.txt  # BlockSolverConfig of the components
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - END BSCfg-LD-DP.txt - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

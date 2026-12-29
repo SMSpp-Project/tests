@@ -1,0 +1,19 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - InnerBCfg-LD-DP.txt - - - - - - - - - - - - - -
+#
+# The "meta"-BlockConfig of InnerBCfg-LD.txt with the thermal units solved by
+# a ThermalUnitDPSolver (IBOCfg-LD-DP.txt).
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*InnerBCfg.txt +
+
+2  # the number of elements that change
+
+InvestmentBlock         *IBOCfg-LD-DP.txt
+AbstractBlock           *IBOCfg-LD-DP.txt
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END InnerBCfg-LD-DP.txt - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

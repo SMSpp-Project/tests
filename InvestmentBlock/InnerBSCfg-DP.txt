@@ -1,0 +1,20 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - InnerBSCfg-DP.txt - - - - - - - - - - - - - - -
+#
+# The "meta"-BlockSolverConfig of the components of the Lagrangian dual of
+# BSCfg-LD-DP.txt: the thermal units have a ThermalUnitDPSolver, which has no
+# duals, the others the Solver of BSCfg.txt.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+SimpleConfiguration<std::map<std::string,Configuration*>>
+
+2  # the number of elements in the map
+
+ThermalUnitBlock  *../UCBlock/TUBSCfg-DP.txt
+*                 *BSCfg.txt
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END InnerBSCfg-DP.txt - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

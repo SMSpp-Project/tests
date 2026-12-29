@@ -744,6 +744,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   combinations (`HQPBCfg-cuts-turbo.txt`, `HQPBCfg-cuts-lift-init.txt`), so
   that `batch-qcqp` checks that they give the same levels
 
+- `InvestmentBlock`: `batch-pypsa` starts from an infeasible design with the
+  thermal units of the Lagrangian dual solved by DP (`InnerBCfg-LD-DP.txt`)
+
 - `InvestmentBlock/batches-sddp/batch-pypsa` trains the cuts of the
   `SDDPBlock`s with more stages a third time, with the
   `LagrangianDualSolver` of the `UCBlock` of a stage in the forward pass too
