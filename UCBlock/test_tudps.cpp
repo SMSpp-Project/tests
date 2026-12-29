@@ -719,8 +719,17 @@ static bool check_penalties( Solver * ref , double zs ,
      vars.emplace_back( u + t , c );
      names.push_back( "u[ " + std::to_string( t ) + " ]" );
      }
- if( vars.empty() )
+ if( vars.empty() ) {
+  // a unit with a commitment must have the places that -B asks for
+  for( Index g = 0 ; g < UBlock->get_number_generators() ; ++g )
+   if( UBlock->get_commitment( g ) ) {
+    std::cerr << "Error: the commitment has no OneVarConstraint for the "
+              << "reduced costs [see -B]" << std::endl;
+    ++n_pen_wrong;
+    return( false );
+    }
   return( true );
+  }
 
  std::vector< Solver * > all = { ref };
  all.insert( all.end() , others.begin() , others.end() );
