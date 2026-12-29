@@ -13,8 +13,8 @@ The other `Solver` are the `:MILPSolver` that solve a convex QP, each by an
 `MPBCfg-<backend>.txt` of this directory (an override of `QPCfg.txt`, whose
 comment says what it changes and why), and the `BDMinQuadSolver` of
 `MPBCfg-BDMQ.txt` of PolyhedralFunctionBlock; those that the build has not
-are left out, and a `Solver` that does not handle a master problem (e.g.,
-`BDMinQuadSolver` on the dual one) is reported as "n.a.". The image of the
+are left out, and a `Solver` that does not handle a master problem is
+reported as "n.a.". The image of the
 CI has all of them but `CPXMILPSolver`, `PERMONMILPSolver` and
 `PDHCGMILPSolver`, and the batteries of GitHub build without
 `MOSEKMILPSolver`. `HiGHSMILPSolver` is compared by HiPO, its interior
