@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `UCBlock`: the 18th to the 22nd `Solver` of `BSCfg.txt`, and the 10th
+  to the 14th of `BSCfg-strict.txt`, `ThermalUnitExtDPSolver` with 64
+  intervals of the band in its cost-to-go W (`TUEDPCfg-wctg64.txt`), with
+  the intervals of the rule of `ThermalUnitDPSolver`
+  (`TUEDPCfg-wctg0rule.txt`), with the multipliers of the rows of the band
+  and of the ramps in the bound of its states (`TUEDPCfg-lag.txt`), also
+  with no W (`TUEDPCfg-lag-nowctg.txt`), and with the bound of the
+  completion by the roles of the instants (`TUEDPCfg-roles.txt`)
+
 - `TwoStageStochasticBlock`: `InnerBCfg-le.txt` and `TSSBCfg-le.txt`,
   which declare the recourse of the `TwoStageStochasticBlock` and of the
   `MultiStageStochasticBlock` monotone, so that their Benders forms couple

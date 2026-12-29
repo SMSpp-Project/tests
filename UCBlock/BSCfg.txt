@@ -20,7 +20,12 @@
 # every horizon (intWCtgIntervals 64 and -1), the 14th and the 15th the 7th
 # and the 12th with the multipliers of the rows of the band and of the ramps
 # in the bounds (intBoundLag 7), the 16th and the 17th the 7th and the 14th
-# with no W (intWCtgIntervals -2): none of them may change the value.
+# with no W (intWCtgIntervals -2). The 18th to the 22nd are
+# ThermalUnitExtDPSolver with 64 intervals of the band in its cost-to-go W
+# and with the intervals of the rule of ThermalUnitDPSolver (intWCtgIntervals
+# 64 and 0), with the multipliers in the bound of its states (intBoundLag 7),
+# also with no W, and with the bound of the completion by the roles of the
+# instants (intCBRoles 1): none of them may change the value.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -29,7 +34,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one
 
-17  # number of (the names of) Solver in this BlockSolverConfig
+22  # number of (the names of) Solver in this BlockSolverConfig
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 #CPXMILPSolver                  # name of 1st Solver
 GRBMILPSolver                   # name of 1st Solver
@@ -51,8 +56,13 @@ ThermalUnitDPSolver             # name of 14th Solver
 ThermalUnitDPSolver             # name of 15th Solver
 ThermalUnitDPSolver             # name of 16th Solver
 ThermalUnitDPSolver             # name of 17th Solver
+ThermalUnitExtDPSolver          # name of 18th Solver
+ThermalUnitExtDPSolver          # name of 19th Solver
+ThermalUnitExtDPSolver          # name of 20th Solver
+ThermalUnitExtDPSolver          # name of 21st Solver
+ThermalUnitExtDPSolver          # name of 22nd Solver
 
-17  # number of ComputeConfig in this BlockSolverConfig
+22  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig
 # 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -592,7 +602,37 @@ intWCtgIntervals -1 # the fixed tent in W, at every horizon
 
 *TUDPCfg-lag-nowctg.txt
 
-# end of 17th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+# 18th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of ThermalUnitExtDPSolver with 64 intervals of
+# the band in W
+
+*TUEDPCfg-wctg64.txt
+
+# 19th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of ThermalUnitExtDPSolver with the intervals of
+# the band in W by the rule of ThermalUnitDPSolver
+
+*TUEDPCfg-wctg0rule.txt
+
+# 20th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of ThermalUnitExtDPSolver with the multipliers in
+# the bound of its states
+
+*TUEDPCfg-lag.txt
+
+# 21st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of ThermalUnitExtDPSolver with the multipliers in
+# the bound of its states and no W
+
+*TUEDPCfg-lag-nowctg.txt
+
+# 22nd ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of ThermalUnitExtDPSolver with the bound of the
+# completion by the roles of the instants
+
+*TUEDPCfg-roles.txt
+
+# end of 22nd ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - -
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
