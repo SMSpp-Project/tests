@@ -10,9 +10,12 @@
 # ThermalUnitExtDPSolver with 64 intervals of the band in W and with the
 # intervals of the rule of ThermalUnitDPSolver, with the multipliers in the
 # bound of its states, also with no W, and with the bound of the completion
-# by the roles of the instants, as the 10th to the 14th, with the relative
-# gap of the MILP set to 1e-9 instead of the 1e-4 of GUROBI, so that the
-# optima can be compared at 1e-6 [see batch-strict].
+# by the roles of the instants, as the 10th to the 14th, and its 23rd and
+# 25th, ThermalUnitDPSolver by A* one node at a time with the domination of
+# the sweeps of different on nodes, with incumbents and without, as the 15th
+# and the 16th, with the relative gap of the MILP set to 1e-9 instead of the
+# 1e-4 of GUROBI, so that the optima can be compared at 1e-6 [see
+# batch-strict].
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -21,7 +24,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one
 
-14  # number of (the names of) Solver in this BlockSolverConfig
+16  # number of (the names of) Solver in this BlockSolverConfig
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 #CPXMILPSolver                  # name of 1st Solver
 GRBMILPSolver                   # name of 1st Solver
@@ -40,8 +43,10 @@ ThermalUnitExtDPSolver          # name of 11th Solver
 ThermalUnitExtDPSolver          # name of 12th Solver
 ThermalUnitExtDPSolver          # name of 13th Solver
 ThermalUnitExtDPSolver          # name of 14th Solver
+ThermalUnitDPSolver             # name of 15th Solver
+ThermalUnitDPSolver             # name of 16th Solver
 
-14  # number of ComputeConfig in this BlockSolverConfig
+16  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig
 # 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -318,7 +323,19 @@ intBoundPrune   2 # 0 full graph, 1 B&B in topological order, 2 A*
 
 *TUEDPCfg-roles.txt
 
-# end of 14th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - -
+# 15th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of ThermalUnitDPSolver with incumbents, by A*
+# one node at a time, with the domination of the sweeps
+
+*TUDPCfg-sdom.txt
+
+# 16th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of ThermalUnitDPSolver by A* one node at a
+# time, with the domination of the sweeps
+
+*TUDPCfg-sdom-noinc.txt
+
+# end of 16th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - -
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

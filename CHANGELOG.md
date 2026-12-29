@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `UCBlock`: the 23rd to the 25th `Solver` of `BSCfg.txt`, the 8th and
+  the 4th with incumbents and the 5th with the domination of the sweeps of
+  different on nodes of `ThermalUnitDPSolver` (`intSweepDom` 1,
+  `TUDPCfg-sdom.txt`, `TUDPCfg-sdom-b1.txt`, `TUDPCfg-sdom-noinc.txt`),
+  of which `BSCfg-strict.txt` takes the 23rd and the 25th as its 15th and
+  16th; `batches-tub/batch` also runs a few units with the commitment
+  fixed and freed at random (`-k` 4096)
+
 - `UCBlock`: the 18th to the 22nd `Solver` of `BSCfg.txt`, and the 10th
   to the 14th of `BSCfg-strict.txt`, `ThermalUnitExtDPSolver` with 64
   intervals of the band in its cost-to-go W (`TUEDPCfg-wctg64.txt`), with

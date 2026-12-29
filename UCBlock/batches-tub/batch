@@ -57,6 +57,18 @@ for i in 24 96; do
   done
 done
 
+# a few of the same units with the commitment also fixed and freed at random
+# (+4096), which ends the runs of the on nodes at the first instant fixed off,
+# where the domination of the sweeps of intSweepDom takes no state
+for i in 24 96; do
+  for j in 1 16; do
+    for h in 1 50; do
+      run_test "$TUDPS_test" ${DATADIR}/${i}/S${j}ramp${h}_${i}.nc4 -S "$par" \
+          -e 0 -k "$(( wchg + 4096 ))" -F TUBForm-PC-3bin-T.txt -n "$iter"
+    done
+  done
+done
+
 # the same units, decomposed by Frank-Wolfe - - - - - - - - - - - - - - - - -
 # K copies of a unit become the sub-Block of a father whose Objective couples
 # them, each unit being solved by its dynamic programme as the Linear
