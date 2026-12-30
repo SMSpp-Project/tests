@@ -40,8 +40,10 @@ The usage of the executable is the following:
        -M, --ncut <n>      initial cuts of each component [5]
        -V, --pvert <p>     probability that a cut is vertical [0]
        -L, --lb <0|1>      a lower bound on each component [0]
-       -s, --stab <n>      0 proximal, 1 level, 2 doubly stabilized,
-                           4 trust region, as intMPStbl of BundleSolver [0]
+       -s, --stab <n>      0 proximal, 1 level, 2 doubly stabilized, 3
+                           none, 4 trust region, as intMPStbl of
+                           BundleSolver; 3 wants the master problem to be
+                           bounded by -x 2, or -g 1, or -L 1 with -b 0 [0]
        -l, --level <0|1>   the same as -s 0 and -s 2
        -x, --box <0|1|2>   box on no, half, all the variables [0]
        -b, --linear <0|1>  a linear part [0]
@@ -83,7 +85,10 @@ default 0, 1e-3, 1 and 100) given as `-i`, as `-u` and as both, by the
 cutoff of a linear master problem with no point (1728 cases more), and the
 primal master problems with `-p 1` and a linear part, with each
 stabilization, with and without the lower bounds of the components, the
-global one and the box (128 cases more).
+global one and the box (128 cases more); last, the primal and the dual
+master problems with no stabilization, bounded by the box on all the
+variables, which `BDMinQuadSolver` needs with no quadratic term (64 cases
+more).
 `batch-qp`, also in the CI, compares
 all the backends of `MPBSolvers.txt` on a smaller sweep: the four
 stabilizations on the primal and on the dual master problems of one

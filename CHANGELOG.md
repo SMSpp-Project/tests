@@ -366,6 +366,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   of the repair heuristic, in `InnerBSCfg-LD-rec.txt` and
   `RepairBSCfg-imp.txt`), as the 12th Solver of `BSPar.txt`
 
+- `MasterProblemBlock_test` takes `-s 3`, the master problem with no
+  stabilization, when the data bound it (the box on all the variables, the
+  global lower bound, or the lower bounds on the components and no linear
+  part); `batch` runs it on the primal and on the dual master problems with
+  the box (`none`, default 1)
+
 - `MasterProblemBlock_test` takes `-p 1`, a copy of the first master
   problem in the other form, and checks for each master problem solved the
   identities of its step scale t~ (`get_step_scale()`): d* = - t~ z*,

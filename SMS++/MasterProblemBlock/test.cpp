@@ -13,8 +13,13 @@
  * with -d. Its stabilization is that of -s, numbered as intMPStbl of
  * BundleSolver: 0 the proximal term || d ||^2 / 2 t, 1 the level, i.e., the
  * projection min || d ||^2 / 2 on the level set of the model, 2 both of
- * them (the doubly stabilized master), 4 the trust region || d ||_inf <= t
- * (a linear master); -l 1 is the same as -s 2.
+ * them (the doubly stabilized master), 3 none (the linear cutting-plane
+ * master), 4 the trust region || d ||_inf <= t (a linear master); -l 1 is
+ * the same as -s 2. With none the master can be unbounded, hence it is only
+ * taken when the data bound it: with the box on all the variables (-x 2),
+ * with the global lower bound (-g 1), or with the lower bounds on the
+ * components (-L 1) and no linear part. A Solver may want the box all the
+ * same: without it BDMinQuadSolver gives kError, which is then a failure.
  * The cuts are those that a bundle method would give: at the stability
  * centre x_bar each diagonal cut is below the value F_k( x_bar ), i.e., it
  * has a nonnegative linearization error, and each vertical row holds. With
@@ -35,14 +40,15 @@
  * data, which d is also checked to satisfy (the vertical rows, the box, the
  * level and the trust region); the master of the first Solver is also
  * checked to have the vertical rows of the data, in each component and in
- * all [see MasterProblemBlock::get_vertical_count()]. The trust region
- * gives a linear master, whose optimal d need not be unique: there only
- * the value is compared; the value of the level master is || d ||^2 / 2,
- * which is off by about | d | times the error on d: there only d is
- * compared. A master that the first Solver finds infeasible or unbounded
- * (an empty level set, in the primal or in the dual form) is matched by
- * the same status, or by kStopIter or an error of a Solver that cannot
- * tell (e.g., HPIPMMILPSolver), which is reported as such.
+ * all [see MasterProblemBlock::get_vertical_count()]. The trust region and
+ * no stabilization give a linear master, whose optimal d need not be
+ * unique: there only the value is compared; the value of the level master
+ * is || d ||^2 / 2, which is off by about | d | times the error on d:
+ * there only d is compared. A master that the first Solver finds
+ * infeasible or unbounded (an empty level set, in the primal or in the dual
+ * form) is matched by the same status, or by kStopIter or an error of a
+ * Solver that cannot tell (e.g., HPIPMMILPSolver), which is reported as
+ * such.
  * A Solver that throws std::invalid_argument on the master problem, i.e.,
  * that does not handle it, is reported as "n.a." and left out from then
  * on. Then, for a number of rounds, the master problems are changed in the
@@ -81,10 +87,11 @@
  *   0 \leq \Delta^* = \hat{e} + D^*_{\tilde{t}}( \hat{g} ) \leq - v^*
  * \f]
  * under the quadratic stabilizations, and - v* = Delta* = Sigma* +
- * D*_t( z* ) under the trust region, whose d* is not a multiple of z*; and
- * between the two forms of the first Solver v*, Sigma*, || z* ||^2, the
- * mass of the rows and the step scale must be the same (under the trust
- * region, whose d* need not be unique, v* and Delta* alone).
+ * D*_t( z* ) under the trust region, whose d* is not a multiple of z*, and
+ * with no stabilization, where z* = 0; and between the two forms of the
+ * first Solver v*, Sigma*, || z* ||^2, the mass of the rows and the step
+ * scale must be the same (if the master is linear, so that d* need not be
+ * unique, v* and Delta* alone).
  *
  * With -i eps, every Solver but the first is given the improvement cutoff
  * eps, i.e., dblLwCutOff = C - eps, C the value of the master at the centre
@@ -222,6 +229,16 @@ static double lev = Inf< double >();  ///< the level
 static bool lev_empty = false;        ///< true if the level set is empty
 static double GLB = -Inf< double >();  ///< the global lower bound
 static std::vector< bool > fict;      ///< the fictitious bounds on
+
+/*--------------------------------------------------------------------------*/
+// true if the master has no quadratic term: the trust region, and no
+// stabilization at all, which is the trust region with an infinite radius
+
+static bool linear_master( void )
+{
+ return( ( stab == MasterProblemBlock::kTrustRegion ) ||
+	 ( stab == MasterProblemBlock::kNone ) );
+ }
 
 /*--------------------------------------------------------------------------*/
 // one MasterProblemBlock for each BlockSolverConfig
@@ -671,6 +688,7 @@ static double value_of( const std::vector< double > & d , double & viol )
  switch( stab ) {
   case( MasterProblemBlock::kLevel ):
    return( dd / 2 );
+  case( MasterProblemBlock::kNone ):
   case( MasterProblemBlock::kTrustRegion ):
    return( v );
   default:
@@ -746,7 +764,7 @@ static bool check_cutoff( const Master & m , double C , double off )
 // what a master problem solved to optimality gives to a bundle method: v*,
 // Sigma*, || z* ||^2, the mass of the rows, the step scale t~ and Delta* =
 // Sigma* + D*( z* ), at t~ under the quadratic stabilizations and at t
-// under the trust region [see MasterProblemBlock::get_step_scale()]; false
+// if the master is linear [see MasterProblemBlock::get_step_scale()]; false
 // if the master gives no aggregate (a pure level one with no mass on the
 // level row, a component with no diagonal row)
 
@@ -757,7 +775,7 @@ struct Quantities
 
 static bool quantities( MasterProblemBlock * mpb , Quantities & q )
 {
- const bool tr = ( stab == MasterProblemBlock::kTrustRegion );
+ const bool tr = linear_master();
  try {
   if( mpb->uses_pure_level_aggregation() && ( ! mpb->aggregate_is_valid() ) )
    return( false );
@@ -805,7 +823,7 @@ static std::string check_vertical_count( const Master & m )
 /*--------------------------------------------------------------------------*/
 // the identities of the proximal master with the step scale t~ of -p: d* =
 // - t~ z* and - v* = Sigma* + 2 D*_{t~}( z* ) under the quadratic
-// stabilizations, - v* = Sigma* + D*_t( z* ) under the trust region, and
+// stabilizations, - v* = Sigma* + D*_t( z* ) if the master is linear, and
 // 0 <= Delta* <= - v*; what does not hold, empty if all of them do
 
 static std::string check_step( const Master & m )
@@ -813,7 +831,7 @@ static std::string check_step( const Master & m )
  Quantities q;
  if( ! quantities( m.mpb , q ) )
   return( "" );
- const bool tr = ( stab == MasterProblemBlock::kTrustRegion );
+ const bool tr = linear_master();
  std::string why;
  if( ! tr ) {
   const auto z = m.mpb->get_z_vector();
@@ -841,7 +859,7 @@ static std::string check_step( const Master & m )
 
 /*--------------------------------------------------------------------------*/
 // the quantities of the two forms of the first Solver of -p, v* and Delta*
-// alone under the trust region, whose d* need not be unique; what differs,
+// alone if the master is linear, as d* need not be unique; what differs,
 // empty if nothing does
 
 static std::string compare_forms( const Master & a , const Master & b )
@@ -849,7 +867,7 @@ static std::string compare_forms( const Master & a , const Master & b )
  Quantities qa , qb;
  if( ( ! quantities( a.mpb , qa ) ) || ( ! quantities( b.mpb , qb ) ) )
   return( "" );
- const bool tr = ( stab == MasterProblemBlock::kTrustRegion );
+ const bool tr = linear_master();
  std::string why;
  auto cmp = [ & ]( const char * what , double x , double y ) {
   if( std::abs( x - y ) > vtol * std::max( { 1.0 , std::abs( qa.v ) ,
@@ -1055,9 +1073,9 @@ static bool solve( const std::string & what )
     dn = std::max( dn , std::abs( ref.d[ j ] ) );
     }
    // d = - t z*, and z* is as accurate as the Solver: the error on d is
-   // measured against t as well, as for the closed form below; the linear
-   // master of the trust region may have many optimal d
-   if( stab != MasterProblemBlock::kTrustRegion )
+   // measured against t as well, as for the closed form below; a linear
+   // master may have many optimal d
+   if( ! linear_master() )
     same = same && ( dd <= dtol * std::max( { 1.0 , dn , t } ) );
    if( ! same )
     cout << " (|d - d_ref| = " << dd << ")";
@@ -1235,9 +1253,9 @@ int main( int argc , char ** argv )
 	 "vertical [0]\n"
 	 "  -L, --lb <0|1>                  a lower bound on each "
 	 "component [0]\n"
-	 "  -s, --stab <0|1|2|4>            proximal, level, doubly "
+	 "  -s, --stab <0|1|2|3|4>          proximal, level, doubly "
 	 "stabilized,\n"
-	 "                                  trust region [0]\n"
+	 "                                  none, trust region [0]\n"
 	 "  -l, --level <0|1>               the same as -s 0 and -s 2\n"
 	 "  -x, --box <0|1|2>               box on no, half, all the "
 	 "variables [0]\n"
@@ -1275,8 +1293,14 @@ int main( int argc , char ** argv )
   cout << "error: nvar and ncmp must be positive, ncut nonnegative" << endl;
   return( 1 );
   }
- if( ( stab < 0 ) || ( stab > 4 ) || ( stab == MasterProblemBlock::kNone ) ) {
-  cout << "error: the stabilization must be 0, 1, 2 or 4" << endl;
+ if( ( stab < 0 ) || ( stab > 4 ) ) {
+  cout << "error: the stabilization must be between 0 and 4" << endl;
+  return( 1 );
+  }
+ // with no stabilization the data alone must bound the master
+ if( ( stab == MasterProblemBlock::kNone ) && ( boxmode != 2 ) &&
+     ( ! glbmode ) && ( ( ! lbmode ) || linpart ) ) {
+  cout << "error: -s 3 wants -x 2, or -g 1, or -L 1 with -b 0" << endl;
   return( 1 );
   }
  level = ( stab == MasterProblemBlock::kLevel ) ||
