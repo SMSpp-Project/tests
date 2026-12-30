@@ -218,6 +218,20 @@ powers and of the reserves in the `Objective`, and the fixings, the costs
 and the size of the unit; the dynamic programs that close their gap must
 agree with each other within `-A`.
 
+## The validation run of the paper
+
+[`batches-tub/run-validation`](batches-tub/run-validation) is the run that
+backs the validation claim of the TUDPS paper: it runs `batch`,
+`batch-reserve`, `batch-singlebus-tpc`, `batch-nuclear` and `batch-strict`
+in one go and says for each whether it passed and after how many
+invocations. Since these five are tests of their own, it is not a test of
+`ctest`, and it is launched by hand from this directory,
+
+    batches-tub/run-validation [ <path of TUDPS_test> ]
+
+with `TUDPS_test` of this directory by default and the output of each
+battery in `./validation`, or in `$OUT_DIR` if it is set.
+
 ## The scenarios of a unit commitment, and their reduction
 
 `UCScenarioGenerator` reads a unit commitment instance and writes a set of

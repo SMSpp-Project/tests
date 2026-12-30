@@ -1562,6 +1562,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `UCBlock`: `batches-tub/run-validation`, the run of the TUDPS paper,
+  is no longer a test of `ctest`: it only re-runs `batch`, `batch-reserve`,
+  `batch-singlebus-tpc`, `batch-nuclear` and `batch-strict`, which are tests
+  of their own, so that a whole `ctest` ran them twice and the run went out
+  of its time; the `README.md` says how it is launched by hand
 - `MMCFBlock`: `MMCFMaxMin_test` asks a Solver with the archive of
   certificates and a cutoff to have moved some entries of the global pools
   of its `LagrangianDualSolver` only if they follow the sides

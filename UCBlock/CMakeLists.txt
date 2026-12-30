@@ -175,6 +175,9 @@ if (TARGET SMS++::UCBlock)
     # decomposition of a father of K copies of the unit with the tester above,
     # which is why each of them is given both.
     file(GLOB TUB_BATCH_FILES "${CMAKE_CURRENT_SOURCE_DIR}/batches-tub/*")
+    # run-validation is the run of the TUDPS paper, launched by hand: it only
+    # re-runs five of the batteries above, which are tests of their own
+    list(FILTER TUB_BATCH_FILES EXCLUDE REGEX "/run-validation$")
     foreach (BATCH_FILE ${TUB_BATCH_FILES})
         string(REPLACE "${CMAKE_CURRENT_SOURCE_DIR}/" "" BATCH_NAME
                ${BATCH_FILE})
