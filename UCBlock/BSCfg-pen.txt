@@ -9,7 +9,8 @@
 # (3rd), best first (4th), best first with the incumbents and the costs kept
 # of TUDPCfg-reuse.txt (5th), and the same with the multipliers of
 # intBoundLag (6th), also with 64 intervals of the band in W (7th) and with
-# no W (8th).
+# no W (8th), and the 5th with the domination of the sweeps of intSweepDom,
+# best first (9th) and in topological order (10th).
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -18,7 +19,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one
 
-8  # number of (the names of) Solver in this BlockSolverConfig
+10  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 ThermalUnitExtDPSolver # name of 1st Solver
@@ -29,8 +30,10 @@ ThermalUnitDPSolver    # name of 5th Solver
 ThermalUnitDPSolver    # name of 6th Solver
 ThermalUnitDPSolver    # name of 7th Solver
 ThermalUnitDPSolver    # name of 8th Solver
+ThermalUnitDPSolver    # name of 9th Solver
+ThermalUnitDPSolver    # name of 10th Solver
 
-8  # number of ComputeConfig in this BlockSolverConfig
+10  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig
 # 1st ComputeConfig, none: the defaults - - - - - - - - - - - - - - - - - -
@@ -56,6 +59,12 @@ ThermalUnitDPSolver    # name of 8th Solver
 
 # 8th ComputeConfig, the 6th with no W- - - - - - - - - - - - - - - - - - -
 *TUDPCfg-lag-nowctg.txt
+
+# 9th ComputeConfig, the 5th with the domination of the sweeps- - - - - - -
+*TUDPCfg-sdom.txt
+
+# 10th ComputeConfig, the 9th in topological order- - - - - - - - - - - - -
+*TUDPCfg-sdom-b1.txt
 
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 

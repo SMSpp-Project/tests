@@ -228,11 +228,11 @@ writes in the `ZOConstraint` of the commitment (`TUBCfg-T-ZO.txt`,
 `TUBCfg-T-PC-PRes-ZO.txt`), are compared with the optimum of the 1st
 `:Solver` of `BSCfg-pen.txt`, `ThermalUnitExtDPSolver`, with each commitment
 fixed in turn, those of `ThermalUnitDPSolver` on the whole graph as equal
-and those of its searches by the bounds, also with `intBoundLag` and
-`intWCtgIntervals`, as lower bounds, on the academic units, with and
-without the start-up tiers, and on those of plan4res with the reserves;
-`BSCfg-pen-cu.txt` does the same for `ConversionUnitDPSolver`, which writes
-them in the bounds of the commitment of a `ConversionUnitBlock`.
+and those of its searches by the bounds, also with `intBoundLag`,
+`intWCtgIntervals` and `intSweepDom`, as lower bounds, on the academic
+units, with and without the start-up tiers, and on those of plan4res with
+the reserves; `BSCfg-pen-cu.txt` does the same for `ConversionUnitDPSolver`,
+which writes them in the bounds of the commitment of a `ConversionUnitBlock`.
 
 ## The scenarios of a unit commitment, and their reduction
 

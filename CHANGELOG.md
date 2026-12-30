@@ -130,7 +130,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `intBoundPrune` 0 within `-a` of the difference of the two optima and
   the others not above it, a commitment fixed having 0; the battery
   `batches-tub/batch-penalties` runs it with `UCBlock/BSCfg-pen.txt`, which
-  also has `intBoundLag` and `intWCtgIntervals`, and
+  also has `intBoundLag`, `intWCtgIntervals` and `intSweepDom`, and
   `UCBlock/BSCfg-pen-cu.txt`, the prices of the `Objective` changing
   (2048), with the `ZOConstraint` of the new `UCBlock/TUBCfg-T-ZO.txt` and
   `UCBlock/TUBCfg-T-PC-PRes-ZO.txt`; the 4th and 5th `ComputeConfig` of
