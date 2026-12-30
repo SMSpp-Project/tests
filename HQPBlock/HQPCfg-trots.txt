@@ -1,12 +1,14 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - HQPCfg-trots.txt  - - - - - - - - - - - - - - -
 #
-# The ComputeConfig of the HQPSolver of HQPBSCfg-trots.txt: that of
-# HQPCfg.txt with the slacks of the inequality rows of each level fixed
-# 1e-3 above their values at its solution (dblSlackTol), as the
-# relaxation of the objectives already met of the lexicographic method of
-# TROTS; with less, the interior point of the next levels stalls on a
-# feasible set with almost no interior.
+# The ComputeConfig of the HQPSolver of HQPBSCfg-trots.txt and
+# HQPBSCfg-trots-lazy.txt: that of HQPCfg.txt with the slacks of the
+# inequality rows of each level fixed 3% above their values at its
+# solution (dblSlackRelTol), as the relaxation of the objectives already
+# optimised in the lexicographic planning of radiotherapy; an absolute
+# tolerance (dblSlackTol) is out of scale on levels whose values range
+# from 0 to 5e4, and none leaves the next levels with no interior, on
+# which the interior point methods stall.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -23,7 +25,7 @@
 1  # number of double parameters
 
 # now all the double parameters
-dblSlackTol  1e-3  # the slacks fixed 1e-3 above their values
+dblSlackRelTol  0.03  # the slacks fixed 3% above their values
 
 0  # number of string parameters
 

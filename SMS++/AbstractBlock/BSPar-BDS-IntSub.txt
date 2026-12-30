@@ -1,0 +1,127 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - -  BSPar-BDS-IntSub.txt - - - - - - - - - - - - - -
+#
+# A txt description of a BlockSolverConfig for a Block having two
+# BendersDecompositionSolver attached, one in the convex regime and one in
+# the MILP regime, whose subproblems are mixed-integer and are solved as such
+# (BDSMCfg-MILP.txt), hence give no dual solution: with the complicating
+# Variable binary, the optimality cut is then that of the integer L-shaped
+# method of Laporte and Louveaux, which needs the lower bound of the value
+# functions (dblSubLB), and the feasibility cut the combinatorial (no-good)
+# one. In the convex regime the master Solver is the cutting-plane method of
+# Kelley keeping the Variable integer (BDSMCfg-Kelley.txt), the cuts being
+# valid at the binary points only. Both give the Block back at the end of
+# each compute(), so that each of them finds it as it was.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+0  # the BlockSolverConfig is not a "differential" one
+
+2  # number of (the names of) Solver in this BlockSolverConfig
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+BendersDecompositionSolver # name of 1st Solver, the convex regime
+BendersDecompositionSolver # name of 2nd Solver, the MILP regime
+
+2  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig
+# 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+ComputeConfig # exact type of the ComputeConfig object
+
+0  # f_diff == 0 ==> all non-provided parameters are set to the default value
+   # f_diff == 1 ==> all non-provided parameters are not changed
+
+3  # number of integer parameters
+
+# now all the integer parameters
+int_BDSlv_Regime  0  # 0 = convex master, 1 = MILP master
+int_BDSlv_FeasCut 2  # 0 = always feasible, 1 = Farkas, 2 = combinatorial
+int_BDSlv_Restore 1  # 0 = the reformulation stays, 1 = the Block is given
+                     #     back after each compute()
+
+1  # number of double parameters
+
+# now all the double parameters
+dblSubLB  0  # the value functions are nonnegative, the lower bound of the
+             # cut of the integer L-shaped method
+
+2  # number of string parameters
+
+# now all the string parameters
+str_Bsub_BSCfg  BDSMCfg-MILP.txt   # BlockSolverConfig of the subproblems
+str_Mstr_BSCfg  BDSMCfg-Kelley.txt # BlockSolverConfig of the master
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# end of 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+# 2nd ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+ComputeConfig # exact type of the ComputeConfig object
+
+0  # f_diff == 0 ==> all non-provided parameters are set to the default value
+   # f_diff == 1 ==> all non-provided parameters are not changed
+
+3  # number of integer parameters
+
+# now all the integer parameters
+int_BDSlv_Regime  1  # 0 = convex master, 1 = MILP master
+int_BDSlv_FeasCut 2  # 0 = always feasible, 1 = Farkas, 2 = combinatorial
+int_BDSlv_Restore 1  # 0 = the reformulation stays, 1 = the Block is given
+                     #     back after each compute()
+
+1  # number of double parameters
+
+# now all the double parameters
+dblSubLB  0  # the value functions are nonnegative, the lower bound of the
+             # cut of the integer L-shaped method
+
+2  # number of string parameters
+
+# now all the string parameters
+str_Bsub_BSCfg  BDSMCfg-MILP.txt  # BlockSolverConfig of the subproblems
+str_Mstr_BSCfg  BDSMCfg-MILP.txt  # BlockSolverConfig of the master
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# end of 2nd ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+# end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - -  END BSPar-BDS-IntSub.txt - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

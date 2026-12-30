@@ -1,0 +1,21 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - -  TUBCfg-3bin-PC-PRes.txt  - - - - - - - - - - - - -
+#
+# The BlockConfig of a ThermalUnitBlock that selects the 3bin formulation
+# with Perspective Cuts and puts the primary and the secondary spinning
+# reserves in the Objective also with no cost (objective = 3), so that a
+# LagBFunction, or -k 2048 of TUDPS_test, may price them: TUBCfg-3bin-PC.txt
+# with the Configuration of the Objective changed.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*TUBCfg-3bin-PC.txt +
+
+1  # the number of slots that change
+
+objective               SimpleConfiguration<int> 3
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - -  END TUBCfg-3bin-PC-PRes.txt  - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

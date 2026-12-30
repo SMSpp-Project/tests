@@ -40,7 +40,8 @@
  * - a small Model Predictive Control with its stage structure [see
  *   HQPBlock::StageData]: two robots, four stages, the dynamics, the limits
  *   and the smoothness of the inputs, a row between the robots and their
- *   goals.
+ *   goals; the same with the row on one robot only, and with the row at
+ *   the last stage.
  *
  * With -Q quad or -Q conic, a hierarchy whose hard rows are quadratic or
  * conic [see HQPBlock::HardRows], active at the solution of each level,
@@ -79,8 +80,11 @@
  * HQPBlock in it is solved, and the values of its levels (\f$ \| v_p \|^2 /
  * 2 + \| w_p \|^2 / 2 \f$) are compared with those at the solution of each
  * level that the file carries (group HQPReference, written by the code that
- * generated the instance) and with the reference with the regularization
- * of the file on the step and on the slacks; x is printed but not checked,
+ * generated the instance, which may be suboptimal: a solution
+ * lexicographically better than it, i.e., with the values equal up to the
+ * first level where they differ and lower there, is reported as such and
+ * accepted) and with the reference with the regularization of the file on
+ * the step and on the slacks; x is printed but not checked,
  * since with a small regularization it is fixed only to about the square
  * root of the accuracy of each solve; if the reference runs out of
  * iterations (its active-set method has no rule against cycling, which the
@@ -105,6 +109,12 @@
  * the group HQPPoint (variable X), a point given by some other code (e.g.,
  * by tools/trots2nc4.py of HQPBlock), the values of the levels of each
  * HQPSolver must not be lexicographically larger than those at that point.
+ * With -F, such a file is loaded into an HQPBlock once for each
+ * formulation, configured by its BlockConfig (e.g., with the linear hard
+ * rows lazy, see HQPBlock::generate_abstract_constraints()) and solved by
+ * the HQPSolver of its BlockSolverConfig, all of them compared as said,
+ * and the hard rows of the data are also checked at the solution of each
+ * one [see HQPBlock::is_feasible()], with the tolerance of the BlockConfig.
  * A file whose Block is not an HQPBlock, e.g., the weighted sum of the
  * objectives of a case of TROTS as a Linear Program (tools/trots2nc4.py
  * --weighted), is solved by the Solver of the BlockSolverConfig of its
@@ -487,12 +497,17 @@ static Instance weighted_instance( void )
 // smoothness |u_k - u_{k-1}| <= 0.3 (rows of stage k on u_{k-1}), 3 the
 // first coordinate of robot 0 at least 0.5 above that of robot 1 at stage
 // 2 (a row on s_2 only, of stage 1), 4 the goals at every stage, beyond
-// what the limits allow at the first stages
+// what the limits allow at the first stages. With couple 0 the row of
+// level 3 is on robot 0 alone, its first coordinate at least 0.5 at stage
+// 2, so that no row couples the robots; with couple 2 it is at stage N (a
+// row of stage N - 1), so that one does at the last stage
 
-static Instance stage_instance( void )
+static Instance stage_instance( int couple = 1 )
 {
  Instance in;
- in.name = "stages";
+ in.name = couple == 1 ? "stages" :
+	   couple ? "stages, robots coupled at the last stage" :
+	   "stages, robots not coupled";
  const int R = 2 , N = 4 , nu = 2 , ns = 2;
  in.n = R * N * ( nu + ns );
  in.eps = 1e-3;
@@ -542,8 +557,10 @@ static Instance stage_instance( void )
       }
      }
     }
- C3( 0 , scol( 1 , 2 , 0 ) ) = 1;
- C3( 0 , scol( 0 , 2 , 0 ) ) = -1;
+ const int kc = couple == 2 ? N : 2;
+ if( couple )
+  C3( 0 , scol( 1 , kc , 0 ) ) = 1;
+ C3( 0 , scol( 0 , kc , 0 ) ) = -1;
  Vec d2 = Vec::Constant( 2 * m , 0.3 );
  add_level( in , A0 , b0 , Mat( 0 , in.n ) , Vec( 0 ) );
  add_level( in , Mat( 0 , in.n ) , Vec( 0 ) , C1 , Vec::Ones( 2 * m ) );
@@ -605,20 +622,27 @@ static std::vector< HQPSolver * > working( const std::vector< HQPSolver * > &
    form_count[ form ] = std::max( form_count[ form ] , sl.size() );
    }
  for( std::size_t k = 0 ; k < sl.size() ; ++k ) {
+  if( ! sl[ k ] )
+   continue;
   position[ sl[ k ] ] = first + k;
   if( auto hb = level_block( sl[ k ] ) )
    hb->get_x_values( own_x[ sl[ k ] ] );
   else
    own_x.erase( sl[ k ] );
   }
- for( auto s : sl )
-  if( s->get_inner_Solver() )
+ // a class derived from HQPSolver (e.g., HQPDAQPSolver) has no inner
+ // Solver of its own
+ for( auto s : sl ) {
+  if( ! s )
+   continue;
+  if( s->get_inner_Solver() || ( s->classname() != "HQPSolver" ) )
    res.push_back( s );
   else
    if( report )
     std::cout << "[" << label( s ) << "]: no inner Solver of "
               << s->get_str_par( HQPSolver::strInnerBSC )
               << " in this build, skipped" << std::endl;
+  }
  usable = std::max( usable , int( res.size() ) );
  return( res );
  }
@@ -858,6 +882,8 @@ static int generated( void )
  cases.push_back( dependent_instance() );
  cases.push_back( weighted_instance() );
  cases.push_back( stage_instance() );
+ cases.push_back( stage_instance( 0 ) );
+ cases.push_back( stage_instance( 2 ) );
 
  // the hard rows, which an HQPDistBlock does not split
  std::vector< Instance > central = cases;
@@ -962,6 +988,34 @@ static RefSolution file_solution( const std::string & file ,
  }
 
 /*--------------------------------------------------------------------------*/
+// compares the levels solved by s with the solution of each level that the
+// file carries, which the code that generated it computed and which may be
+// suboptimal: as compare(), but if the first level where the values differ
+// by more than vtol (relative) has a lower value, s is lexicographically
+// better than the file, which is reported and is not an error; returns the
+// number of errors
+
+static int compare_file( const std::string & what , HQPSolver * s ,
+                         const RefSolution & fsol , double vtol )
+{
+ const std::size_t P = fsol.value.size();
+ if( std::size_t( s->get_num_solved_levels() ) == P ) {
+  std::size_t p = 0;
+  while( ( p < P ) &&
+         ( rel( s->get_level_value( p ) , fsol.value[ p ] ) <= vtol ) )
+   ++p;
+  if( ( p < P ) && ( s->get_level_value( p ) < fsol.value[ p ] ) ) {
+   std::cout << what << " [" << label( s ) << "]: the levels agree up to "
+             << p << ", where " << s->get_level_value( p ) << " < "
+             << fsol.value[ p ] << ", lexicographically better than the "
+             << "file -> OK" << std::endl;
+   return( 0 );
+   }
+  }
+ return( compare( what , s , fsol , vtol , 1e100 ) );
+ }
+
+/*--------------------------------------------------------------------------*/
 // solves with all the HQPSolver and compares; returns the number of errors
 
 static int check_file( const std::string & what ,
@@ -984,7 +1038,7 @@ static int check_file( const std::string & what ,
    }
   // the tolerance on x is infinite: it is printed, not checked
   const double vtol = vtol_of( s , VTOL );
-  errors += compare( what + " vs file" , s , fsol , vtol , 1e100 );
+  errors += compare_file( what + " vs file" , s , fsol , vtol );
   if( ref.ok )
    errors += compare( what + " vs reference" , s , ref , vtol , 1e100 );
   }
@@ -1222,6 +1276,89 @@ static HQPBlock * read_block( const std::string & file )
  }
 
 /*--------------------------------------------------------------------------*/
+// the instance of filename, with no HQPReference, in an HQPBlock for each
+// formulation of -F (block, already read, being that of the first one),
+// configured by its BlockConfig and solved by the HQPSolver of its
+// BlockSolverConfig, all compared with each other and with the point of the
+// file, if any, and the hard rows of the data checked at the solution of
+// each HQPSolver [see HQPBlock::is_feasible()]; returns the number of errors
+
+static int file_formulations( const std::string & nm , HQPBlock * block )
+{
+ auto fv = get_formulations();
+ std::vector< std::unique_ptr< HQPBlock > > blocks;
+ blocks.emplace_back( block );
+ std::vector< Configuration * > bscs;
+ std::vector< HQPSolver * > all;
+ std::size_t first = 0;  // the position of the first HQPSolver of k
+ int errors = 0;
+ for( std::size_t k = 0 ; k < fv.configs.size() ; ++k ) {
+  if( k ) {
+   auto b = read_block( filename );
+   if( ! b ) {
+    std::cout << nm << ": cannot read the HQPBlock -> KO" << std::endl;
+    ++errors;
+    break;
+    }
+   blocks.emplace_back( b );
+   }
+  auto & bk = *blocks.back();
+  b_config_Block( & bk , fv.configs[ k ] , fconf_file );
+  bscs.push_back( solver_config_of( fv , k ) );
+  const auto sl = attach( bk , bscs.back() , fconf_file );
+  for( auto s : working( sl , true , first ) )
+   all.push_back( s );
+  first += sl.size();
+  }
+
+ // the hard rows at the x of the last level of s, and the lazy ones that
+ // have entered the model so far, if any
+ const auto feasible = [ & ]( HQPSolver * s ) -> int {
+  const auto hb = static_cast< HQPBlock * >( s->get_Block() );
+  const bool ok = hb->is_feasible();
+  if( hb->has_lazy_hard() )
+   std::cout << nm << " [" << label( s ) << "]: "
+             << hb->get_lazy_rows().size() << " of the "
+             << hb->get_hard_rows().d.size() << " lazy hard rows in the "
+             << "model" << std::endl;
+  std::cout << nm << " [" << label( s ) << "]: the hard rows at its "
+            << "solution";
+  if( ! ok ) {
+   // the largest violation of a linear hard inequality row
+   std::vector< double > x;
+   hb->get_x_values( x );
+   const auto & hr = hb->get_hard_rows();
+   const Vec cx = hr.C * Eigen::Map< const Vec >( x.data() , x.size() );
+   double mv = 0;
+   for( Eigen::Index h = 0 ; h < cx.size() ; ++h )
+    mv = std::max( mv , cx[ h ] - hr.d[ h ] );
+   std::cout << ", largest violation of a linear one " << mv;
+   if( hb->has_lazy_hard() ) {
+    double mi = 0;  // that of the lazy ones in the model
+    for( auto & r : hb->get_lazy_rows() ) {
+     auto & rr = const_cast< FRowConstraint & >( r );
+     rr.compute();
+     mi = std::max( mi , rr.abs_viol() );
+     }
+    std::cout << " (" << mi << " of one in the model)";
+    }
+   }
+  std::cout << ( ok ? " -> OK" : " -> KO" ) << std::endl;
+  return( ok ? 0 : 1 );
+  };
+ if( ! errors )
+  errors = check_peers( nm , all , file_point( filename , *block ) ,
+                        feasible );
+
+ for( auto & b : blocks )
+  b->unregister_Solvers( true );
+ for( auto c : bscs )
+  delete c;
+ delete fv.owner;
+ return( errors );
+ }
+
+/*--------------------------------------------------------------------------*/
 // the instance of filename, and its step from the previous one if given
 
 static int from_file( void )
@@ -1243,6 +1380,8 @@ static int from_file( void )
  if( ! has_reference( filename ) ) {
   if( ! previous.empty() )
    std::cout << nm << ": no HQPReference, -P ignored" << std::endl;
+  if( ! fconf_file.empty() )
+   return( file_formulations( nm , block ) );
   errors = check_peers( nm , working( attach( *block , sconf_file ) , true ) ,
                         file_point( filename , *block ) );
   block->unregister_Solvers( true );

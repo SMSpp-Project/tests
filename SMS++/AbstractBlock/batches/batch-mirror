@@ -7,13 +7,15 @@
 # runs the tester once per :MILPSolver that is in the build: the copy has to
 # be the same problem as the original whichever solves the two
 
+source "$(dirname "$0")/../../../batch_common.sh"   # verbose_opt
+
 exe=${1:-./AbstractBlock_mirror_test}
 
 rc=0
 for solver in CPXMILPSolver GRBMILPSolver SCIPMILPSolver HiGHSMILPSolver; do
   echo "=== $solver"
-  if ! "$exe" "$solver" ; then
-    if "$exe" "$solver" 2>&1 | grep -q "factory" ; then
+  if ! "$exe" $(verbose_opt) "$solver" ; then
+    if "$exe" $(verbose_opt) "$solver" 2>&1 | grep -q "factory" ; then
       echo "    not in the build, skipped"
     else
       rc=1

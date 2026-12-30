@@ -1,0 +1,22 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - SDDPBCfg.txt  - - - - - - - - - - - - - - - -
+#
+# The BlockConfig of the stages of the SDDPBlock of a multistage planning
+# task (planning_sddp_gen), given to sddp_solver with -B: the future cost in
+# its linearized representation, and the PlanningBlock of each stage with
+# all its Variable continuous, i.e., each stage is a linear program and the
+# cuts are those of Benders [see batches/batch-sddp].
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+SimpleConfiguration<std::map<std::string,Configuration*>>
+
+2  # the number of elements in the map
+
+PolyhedralFunctionBlock *PFBCfg.txt     # linearized representation
+PlanningBlock           *PBCfg-LP.txt    # the continuous relaxation
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - END SDDPBCfg.txt  - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

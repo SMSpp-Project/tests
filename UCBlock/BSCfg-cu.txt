@@ -1,0 +1,54 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - BSCfg-cu.txt  - - - - - - - - - - - - - - - -
+#
+# BlockSolverConfig that attaches to a single ConversionUnitBlock the
+# :MILPSolver as the 1st (reference) Solver, the ConversionUnitExtDPSolver
+# of CUEDPCfg.txt (2nd), with no bound (3rd) and within the relative
+# accuracy asked (4th), and the ConversionUnitDPSolver on the whole graph
+# with the pool (5th) and by the bounds in topological order (6th), by A*
+# (7th), by the batch A* (8th), by the hash distributed A* (9th), by the
+# farm (10th) and by the K-best-first search (11th), so that TUDPS_test
+# compares them with each other and with the MILP.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one
+
+11  # number of (the names of) Solver in this BlockSolverConfig
+
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+GRBMILPSolver              # name of 1st Solver
+ConversionUnitExtDPSolver  # name of 2nd Solver
+ConversionUnitExtDPSolver  # name of 3rd Solver
+ConversionUnitExtDPSolver  # name of 4th Solver
+ConversionUnitDPSolver     # name of 5th Solver
+ConversionUnitDPSolver     # name of 6th Solver
+ConversionUnitDPSolver     # name of 7th Solver
+ConversionUnitDPSolver     # name of 8th Solver
+ConversionUnitDPSolver     # name of 9th Solver
+ConversionUnitDPSolver     # name of 10th Solver
+ConversionUnitDPSolver     # name of 11th Solver
+
+11  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig
+*MILPCfg-unit.txt     # 1st
+*CUEDPCfg.txt         # 2nd
+*CUEDPCfg-vanilla.txt # 3rd
+*CUEDPCfg-eps.txt     # 4th
+*CUDPCfg.txt          # 5th
+*CUDPCfg-b1.txt       # 6th
+*CUDPCfg-astar.txt    # 7th
+*CUDPCfg-batch.txt    # 8th
+*CUDPCfg-hda.txt      # 9th
+*CUDPCfg-farm.txt     # 10th
+*CUDPCfg-kbfs.txt     # 11th
+
+# end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - END BSCfg-cu.txt  - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

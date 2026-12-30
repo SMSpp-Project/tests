@@ -1,0 +1,199 @@
+#!/usr/bin/env bash
+#
+# usage: batch-sddp < gen exe > < sddp exe > < log file >
+#        < gen exe >  = path of planning_sddp_gen, default ./planning_sddp_gen
+#        < sddp exe > = path of sddp_solver, default ./sddp_solver
+#        < log file > = name of log file, default no log
+#
+# SDDP on the planning tasks of the unit test of PlanningBlock, written as
+# SDDPBlocks by planning_sddp_gen: the horizon is split into stages, each a
+# PlanningBlock with a future cost on its final state, the one-hot
+# encoding of the values of the variables, which the next stage takes as
+# its initial state. First, every stage is a linear program (SDDPBCfg.txt)
+# solved by HiGHS (StageBSCfg.txt), and the cuts are those of Benders:
+# deterministic, the SDDPBlock has the value of the continuous relaxation
+# of the task over the whole horizon, which the same tool gives on a single
+# stage as long as the horizon, on the gripper over 14 steps and on the
+# line over 6, split in 2 to 5 stages; with 5 scenarios of the costs of the
+# operators, each a multiplier in [ 0.5 , 1.5 ] drawn at each stage but the
+# first, the lower bound of the gripper over 3 stages of 3, 3 and 8 steps
+# must be the one given here, which CPLEX in place of HiGHS gives as well.
+# Then SDDiP (planning_sddp_gen -c, SDDPBCfg-SDDiP.txt and
+# SDDPSCfg-SDDiP.txt): every stage is the integer program, in the forward
+# pass, and the Lagrangian dual of the copy of its state, which gives the
+# cuts; the goal is soft (-g), with a penalty above the cost of any plan,
+# so that every stage has a solution from any state. Deterministic, the
+# lower bound must be the cost of the optimal plan, 7 on the gripper and 3
+# on the line, however the horizon is split; with the 5 scenarios over two
+# stages of 7 steps (SDDPSCfg-SDDiP-5.txt), it must be the mean of the
+# costs of the policy on the 5 scenarios (sddp_solver -s, SDDPSCfg-sim.txt),
+# since the first stage is known. The cuts are written both in netCDF and
+# in CSV (BellmanValuesOUT.nc4 and .csv): the simulations of the scenarios
+# of both stochastic tasks must give the same costs with the cuts of
+# either file. They take about a minute, hence they all run in CI too.
+
+# shared CLI/run helpers - - - - - - - - - - - - - - - - - - - - - - - - - -
+source "$(dirname "$0")/../../batch_common.sh"
+
+genexe="${1:-./planning_sddp_gen}"
+sddpexe="${2:-./sddp_solver}"
+mlf="${3:-}"
+
+# the absolute paths of the executables, since the tools are run in the
+# directory where the instances are written, and of the suite, where the
+# configurations are
+for _v in genexe sddpexe; do
+    _p="${!_v}"
+    [[ "${_p}" == */* ]] && printf -v "${_v}" '%s' "$( cd "$( dirname \
+        "${_p}" )" && pwd )/$( basename "${_p}" )"
+done
+suite="$( cd "$( dirname "$0" )/.." && pwd )"
+data="$( cd "${suite}/../../PlanningBlock/test" && pwd )"
+
+# relative tolerance on the values compared
+EPS="${EPS:-1e-6}"
+
+# one thread: StOpt would run the simulations of a pass in parallel, and
+# each HiGHS would start its own pool of threads
+export OMP_NUM_THREADS="${OMP_NUM_THREADS:-1}"
+
+# the instances, the outputs of the tools and their logs are written in a
+# directory of their own, removed at the end
+work="$( mktemp -d )"
+trap 'rm -rf "${work}"; report_skipped' EXIT
+cd "${work}" || exit 1
+
+# output - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+say() {
+    if [ -z "${mlf}" ]; then
+        printf "%b\n" "$*"
+    else
+        printf "%b\n" "$*" >> "${mlf}"
+    fi
+}
+
+# writes the SDDPBlock of a task and trains the cuts on it with the
+# BlockConfig ${BCFG} and the BlockSolverConfig ${SCFG}, its output in the
+# given log; prints the lower bound of the trainer, and fails if it does not
+# declare the solution optimal
+BCFG=SDDPBCfg.txt
+SCFG=SDDPSCfg.txt
+lower_bound() {
+    local _log=$1 _task=$2
+    shift 2
+    "${genexe}" -i "${data}/${_task}.sas" -o "${_log}.nc4" "$@" \
+        > "${_log}.gen" 2>&1 || { cat "${_log}.gen"; exit 1; }
+    rm -rf "${_log}.out" && mkdir "${_log}.out"
+    if ! "${sddpexe}" -c "${suite}/" -B "${BCFG}" -S "${SCFG}" \
+         -d "${_log}.out" "${_log}.nc4" > "${_log}.log" 2>&1 ||
+       ! grep -q "^Optimal solution found" "${_log}.log"; then
+        cat "${_log}.log" >&2
+        exit 1
+    fi
+    sed -n 's/^Backward value: *//p' "${_log}.log"
+}
+
+# simulates the policy of the cuts of the SDDPBlock trained by lower_bound
+# under the given log, read from the file of the given format (nc4 or csv),
+# on scenario i; prints its cost
+simulate() {
+    local _log=$1 _fmt=$2 _i=$3
+    local _out="${_log}.sim_${_fmt}_${_i}"
+    rm -rf "${_out}" && mkdir "${_out}"
+    if ! "${sddpexe}" -s -i "${_i}" -c "${suite}/" -B "${BCFG}" \
+         -S SDDPSCfg-sim.txt -l "${_log}.out/BellmanValuesOUT.${_fmt}" \
+         -d "${_out}" "${_log}.nc4" > "${_out}.log" 2>&1; then
+        cat "${_out}.log" >&2
+        exit 1
+    fi
+    sed -n 's/^Upper bound: *//p' "${_out}.log"
+}
+
+# the costs of the policy on the n scenarios, with the cuts of the netCDF
+# file and with those of the CSV one, which must be the same; prints their
+# mean
+policy_cost() {
+    local _log=$1 _n=$2 _name=$3 _sum=0 _i _a _b
+    for (( _i = 0 ; _i < _n ; ++_i )); do
+        _a=$( simulate "${_log}" nc4 "${_i}" ) || exit 1
+        _b=$( simulate "${_log}" csv "${_i}" ) || exit 1
+        check "${_name}, scenario ${_i}, the cuts in CSV" "${_b}" "${_a}" \
+            >&2 || exit 1
+        _sum=$( awk -v s="${_sum}" -v u="${_a}" \
+                    'BEGIN { printf "%.17g", s + u }' )
+    done
+    awk -v s="${_sum}" -v n="${_n}" 'BEGIN { printf "%.17g", s / n }'
+}
+
+# the name of a split of the horizon: S stages of H steps, the last of l
+split_name() {
+    if [ "$1" = 1 ]; then
+        printf 'one stage of %s steps' "$3"
+    else
+        printf '%s stages of %s steps, the last of %s' "$1" "$2" "$3"
+    fi
+}
+
+# checks that a value agrees with its reference within EPS
+check() {
+    local _name=$1 _val=$2 _ref=$3
+    if awk -v v="${_val}" -v r="${_ref}" -v e="${EPS}" 'BEGIN {
+           d = v - r; if( d < 0 ) d = -d; m = ( r < 0 ) ? -r : r;
+           if( m < 1 ) m = 1; exit( ( d <= e * m ) ? 0 : 1 ) }'; then
+        say "${GREEN}[${_name}]: ${_val} = ${_ref}${NC}"
+    else
+        say "${RED}[${_name}]: ${_val} != ${_ref}${NC}"
+        exit 1
+    fi
+}
+
+# the deterministic tasks: the stages against one stage as long - - - - - -
+
+for i in "gripper 14 3:3:8 2:7:7 5:2:6" "line 6 2:2:4 3:1:4"; do
+    set -- $i
+    task=$1
+    ref=$( lower_bound "${task}" "${task}" -S 1 -l "$2" ) || exit 1
+    shift 2
+    for s in "$@"; do
+        IFS=: read -r S H l <<< "${s}"
+        val=$( lower_bound "${task}_${S}" "${task}" -S "${S}" -H "${H}" \
+                           -l "${l}" ) || exit 1
+        check "${task}, $( split_name "${S}" "${H}" "${l}" )" \
+              "${val}" "${ref}"
+    done
+done
+
+# the costs at random - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+val=$( lower_bound gripper_s gripper -S 3 -H 3 -l 8 -n 5 -v 0.5 -s 7 ) ||
+    exit 1
+check "gripper, 3 stages, 5 scenarios of the costs" "${val}" 3.17417894476094
+policy_cost gripper_s 5 "gripper, 3 stages" > /dev/null || exit 1
+
+# SDDiP, deterministic: the cost of the optimal plan - - - - - - - - - - - -
+
+BCFG=SDDPBCfg-SDDiP.txt
+SCFG=SDDPSCfg-SDDiP.txt
+for i in "gripper 7 15 1:1:14 3:3:8 4:3:5 5:2:6" "line 3 19 1:1:6 3:1:4"; do
+    set -- $i
+    task=$1 ref=$2 pen=$3
+    shift 3
+    for s in "$@"; do
+        IFS=: read -r S H l <<< "${s}"
+        val=$( lower_bound "${task}_i${S}" "${task}" -S "${S}" -H "${H}" \
+                           -l "${l}" -c -g "${pen}" ) || exit 1
+        check "${task}, SDDiP, $( split_name "${S}" "${H}" "${l}" )" \
+              "${val}" "${ref}"
+    done
+done
+
+# SDDiP, the costs at random: the expected cost of the policy - - - - - - -
+
+SCFG=SDDPSCfg-SDDiP-5.txt
+val=$( lower_bound gripper_is gripper -S 2 -H 7 -l 7 -n 5 -v 0.5 -s 7 -c \
+                   -g 22 ) || exit 1
+pol=$( policy_cost gripper_is 5 "gripper, SDDiP, 2 stages" ) || exit 1
+check "gripper, SDDiP, 2 stages, 5 scenarios, the policy" "${val}" "${pol}"
+
+# the end - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

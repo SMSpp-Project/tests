@@ -4,7 +4,10 @@
 # A txt description of a BlockSolverConfig for the master problem of the
 # Benders decomposition in the MILP regime: a single :MILPSolver that solves
 # the master (with the epigraph Variable and the dynamically added Benders
-# cuts) at each round of the cut loop.
+# cuts) at each round of the cut loop. As it solves a mixed-integer problem
+# as such, it is also the Solver of the monolithic model with integer
+# Variable, and of the mixed-integer subproblems, which give no dual
+# solution (BSPar-BDS-IntSub.txt).
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

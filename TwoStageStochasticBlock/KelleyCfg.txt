@@ -31,9 +31,11 @@ intBPar3          1 # max n. of items to fetch from Fi() at each iteration
 intBPar4          1 # min n. of items to fetch from Fi() at each iteration
 intIntVars        1 # the integer Variable are kept integer
 
-1  # number of double parameters
+2  # number of double parameters
 
 # now all the double parameters
+dblMinNrEvls     -1 # every component at each iteration, as every
+                    # subproblem in a round of the MILP regime
 dblRelAcc      1e-8 # relative accuracy required to solution, i.e., the
                     # gap between the centre and the master
 

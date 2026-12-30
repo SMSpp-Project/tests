@@ -32,12 +32,15 @@ ComputeConfig # exact type of the ComputeConfig object
 1  # f_diff == 0 ==> all non-provided parameters are set to the default value
    # f_diff == 1 ==> all non-provided parameters are not changed
 
-3  # number of integer parameters
+4  # number of integer parameters
 
 # now all the integer parameters
 intLogVerb      0 # LogVerb, log verbosity of the MILPSolver
 intRelaxIntVars 1 # nonzero if the continuous relaxation is solved
 intCutSepPar    7 # separate user cuts + lazy constraints
+intMaxThread    1 # one thread: the Solver above may solve many of these
+                  # Blocks in parallel (SDDPSolver its stages), and HiGHS
+                  # left to its default starts half the cores in each
 
 # All specific CPLEX parameter (uncomment based on Solver)
 #CPXPARAM_Preprocessing_Presolve  0   # 0 = off, 1 = on (default)

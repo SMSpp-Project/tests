@@ -1,0 +1,948 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - BSPar-MILP.txt  - - - - - - - - - - - - - - - -
+#
+# Cross-check BlockSolverConfig of the feasibility pump of the
+# MILPRelaxationSolver inside the BranchAndXSolver, on linear instances
+# (-K 3): three :MILPSolver as references, then, for each of GRBMILPSolver,
+# HiGHSMILPSolver, CPXMILPSolver and SCIPMILPSolver as the relaxation of the
+# nodes, four BranchAndXSolver of BXCfg.txt that differ in the
+# intRoundRelaxation of the BlockSolverConfig of their relaxation,
+# InnerBSCfg-BX-<B>.txt (r1) or InnerBSCfg-BX-<B>-<v>.txt:
+#
+#   - r0   no rounding (intRoundRelaxation 0)
+#   - r1   the rounding, the default
+#   - r2   the rounding, then the pump at the root (intRoundRelaxation 2)
+#   - r2f  the same, the pump at every depth (intPumpFreq 1)
+#
+# then the r2f of each of them with 4 threads (intMaxThread 4), and last
+# two r2f keeping up to 5 solutions (intMaxSol 5). The rows are, in this
+# order:
+#
+#    1- 3  GRBMILPSolver (MILPCfg-GRB.txt), CPXMILPSolver and
+#          HiGHSMILPSolver (MILPCfg.txt), the references
+#    4- 7  BranchAndXSolver on GRBMILPSolver, r0 r1 r2 r2f
+#    8-11  BranchAndXSolver on HiGHSMILPSolver, r0 r1 r2 r2f
+#   12-15  BranchAndXSolver on CPXMILPSolver, r0 r1 r2 r2f
+#   16-19  BranchAndXSolver on SCIPMILPSolver, r0 r1 r2 r2f
+#   20-23  BranchAndXSolver r2f with 4 threads on GRBMILPSolver,
+#          HiGHSMILPSolver, CPXMILPSolver and SCIPMILPSolver
+#   24-25  BranchAndXSolver r2f keeping up to 5 solutions (intMaxSol) on
+#          HiGHSMILPSolver, and with 4 threads on CPXMILPSolver, all of
+#          which test.cpp checks on the data of the instance
+#
+# A Solver that is not in the build is left out [see
+# drop_missing_Solvers() in common_utils.cpp].
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one: values are being set
+
+25  # number of (the names of) Solver in this BlockSolverConfig
+
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+GRBMILPSolver     # 1st: the reference
+CPXMILPSolver     # 2nd: the reference
+HiGHSMILPSolver   # 3rd: the reference
+BranchAndXSolver  # 4th: on GRBMILPSolver, r0
+BranchAndXSolver  # 5th: on GRBMILPSolver, r1
+BranchAndXSolver  # 6th: on GRBMILPSolver, r2
+BranchAndXSolver  # 7th: on GRBMILPSolver, r2f
+BranchAndXSolver  # 8th: on HiGHSMILPSolver, r0
+BranchAndXSolver  # 9th: on HiGHSMILPSolver, r1
+BranchAndXSolver  # 10th: on HiGHSMILPSolver, r2
+BranchAndXSolver  # 11th: on HiGHSMILPSolver, r2f
+BranchAndXSolver  # 12th: on CPXMILPSolver, r0
+BranchAndXSolver  # 13th: on CPXMILPSolver, r1
+BranchAndXSolver  # 14th: on CPXMILPSolver, r2
+BranchAndXSolver  # 15th: on CPXMILPSolver, r2f
+BranchAndXSolver  # 16th: on SCIPMILPSolver, r0
+BranchAndXSolver  # 17th: on SCIPMILPSolver, r1
+BranchAndXSolver  # 18th: on SCIPMILPSolver, r2
+BranchAndXSolver  # 19th: on SCIPMILPSolver, r2f
+BranchAndXSolver  # 20th: on GRBMILPSolver, r2f, 4 threads
+BranchAndXSolver  # 21st: on HiGHSMILPSolver, r2f, 4 threads
+BranchAndXSolver  # 22nd: on CPXMILPSolver, r2f, 4 threads
+BranchAndXSolver  # 23rd: on SCIPMILPSolver, r2f, 4 threads
+BranchAndXSolver  # 24th: on HiGHSMILPSolver, r2f, 5 solutions
+BranchAndXSolver  # 25th: on CPXMILPSolver, r2f, 4 threads, 5 solutions
+
+25  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# 1: the reference, with no dual reduction
+*MILPCfg-GRB.txt
+
+# 2: the reference
+*MILPCfg.txt
+
+# 3: the reference
+*MILPCfg.txt
+
+# 4: the BranchAndXSolver on the GRBMILPSolver, no rounding [see
+# InnerBSCfg-BX-GRB-r0.txt]
+*BXCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+0  # number of integer parameters
+
+# now all the integer parameters
+# [none]
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strNameOfBlockSolverConfigurationFile InnerBSCfg-BX-GRB-r0.txt
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+* # [none]
+
+# 5: the BranchAndXSolver on the GRBMILPSolver, the rounding [see
+# InnerBSCfg-BX-GRB.txt]
+*BXCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+0  # number of integer parameters
+
+# now all the integer parameters
+# [none]
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strNameOfBlockSolverConfigurationFile InnerBSCfg-BX-GRB.txt
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+* # [none]
+
+# 6: the BranchAndXSolver on the GRBMILPSolver, the pump at the root [see
+# InnerBSCfg-BX-GRB-r2.txt]
+*BXCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+0  # number of integer parameters
+
+# now all the integer parameters
+# [none]
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strNameOfBlockSolverConfigurationFile InnerBSCfg-BX-GRB-r2.txt
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+* # [none]
+
+# 7: the BranchAndXSolver on the GRBMILPSolver, the pump at every node [see
+# InnerBSCfg-BX-GRB-r2f.txt]
+*BXCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+0  # number of integer parameters
+
+# now all the integer parameters
+# [none]
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strNameOfBlockSolverConfigurationFile InnerBSCfg-BX-GRB-r2f.txt
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+* # [none]
+
+# 8: the BranchAndXSolver on the HiGHSMILPSolver, no rounding [see
+# InnerBSCfg-BX-HiGHS-r0.txt]
+*BXCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+0  # number of integer parameters
+
+# now all the integer parameters
+# [none]
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strNameOfBlockSolverConfigurationFile InnerBSCfg-BX-HiGHS-r0.txt
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+* # [none]
+
+# 9: the BranchAndXSolver on the HiGHSMILPSolver, the rounding [see
+# InnerBSCfg-BX-HiGHS.txt]
+*BXCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+0  # number of integer parameters
+
+# now all the integer parameters
+# [none]
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strNameOfBlockSolverConfigurationFile InnerBSCfg-BX-HiGHS.txt
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+* # [none]
+
+# 10: the BranchAndXSolver on the HiGHSMILPSolver, the pump at the root [see
+# InnerBSCfg-BX-HiGHS-r2.txt]
+*BXCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+0  # number of integer parameters
+
+# now all the integer parameters
+# [none]
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strNameOfBlockSolverConfigurationFile InnerBSCfg-BX-HiGHS-r2.txt
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+* # [none]
+
+# 11: the BranchAndXSolver on the HiGHSMILPSolver, the pump at every node
+# [see InnerBSCfg-BX-HiGHS-r2f.txt]
+*BXCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+0  # number of integer parameters
+
+# now all the integer parameters
+# [none]
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strNameOfBlockSolverConfigurationFile InnerBSCfg-BX-HiGHS-r2f.txt
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+* # [none]
+
+# 12: the BranchAndXSolver on the CPXMILPSolver, no rounding [see
+# InnerBSCfg-BX-CPX-r0.txt]
+*BXCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+0  # number of integer parameters
+
+# now all the integer parameters
+# [none]
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strNameOfBlockSolverConfigurationFile InnerBSCfg-BX-CPX-r0.txt
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+* # [none]
+
+# 13: the BranchAndXSolver on the CPXMILPSolver, the rounding [see
+# InnerBSCfg-BX-CPX.txt]
+*BXCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+0  # number of integer parameters
+
+# now all the integer parameters
+# [none]
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strNameOfBlockSolverConfigurationFile InnerBSCfg-BX-CPX.txt
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+* # [none]
+
+# 14: the BranchAndXSolver on the CPXMILPSolver, the pump at the root [see
+# InnerBSCfg-BX-CPX-r2.txt]
+*BXCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+0  # number of integer parameters
+
+# now all the integer parameters
+# [none]
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strNameOfBlockSolverConfigurationFile InnerBSCfg-BX-CPX-r2.txt
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+* # [none]
+
+# 15: the BranchAndXSolver on the CPXMILPSolver, the pump at every node [see
+# InnerBSCfg-BX-CPX-r2f.txt]
+*BXCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+0  # number of integer parameters
+
+# now all the integer parameters
+# [none]
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strNameOfBlockSolverConfigurationFile InnerBSCfg-BX-CPX-r2f.txt
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+* # [none]
+
+# 16: the BranchAndXSolver on the SCIPMILPSolver, no rounding [see
+# InnerBSCfg-BX-SCIP-r0.txt]
+*BXCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+0  # number of integer parameters
+
+# now all the integer parameters
+# [none]
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strNameOfBlockSolverConfigurationFile InnerBSCfg-BX-SCIP-r0.txt
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+* # [none]
+
+# 17: the BranchAndXSolver on the SCIPMILPSolver, the rounding [see
+# InnerBSCfg-BX-SCIP.txt]
+*BXCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+0  # number of integer parameters
+
+# now all the integer parameters
+# [none]
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strNameOfBlockSolverConfigurationFile InnerBSCfg-BX-SCIP.txt
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+* # [none]
+
+# 18: the BranchAndXSolver on the SCIPMILPSolver, the pump at the root [see
+# InnerBSCfg-BX-SCIP-r2.txt]
+*BXCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+0  # number of integer parameters
+
+# now all the integer parameters
+# [none]
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strNameOfBlockSolverConfigurationFile InnerBSCfg-BX-SCIP-r2.txt
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+* # [none]
+
+# 19: the BranchAndXSolver on the SCIPMILPSolver, the pump at every node [see
+# InnerBSCfg-BX-SCIP-r2f.txt]
+*BXCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+0  # number of integer parameters
+
+# now all the integer parameters
+# [none]
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strNameOfBlockSolverConfigurationFile InnerBSCfg-BX-SCIP-r2f.txt
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+* # [none]
+
+# 20: the BranchAndXSolver on the GRBMILPSolver, the pump at every node, with
+# 4 threads [see InnerBSCfg-BX-GRB-r2f.txt]
+*BXCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+1  # number of integer parameters
+
+# now all the integer parameters
+intMaxThread  4  # 4 threads
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strNameOfBlockSolverConfigurationFile InnerBSCfg-BX-GRB-r2f.txt
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+* # [none]
+
+# 21: the BranchAndXSolver on the HiGHSMILPSolver, the pump at every node,
+# with 4 threads [see InnerBSCfg-BX-HiGHS-r2f.txt]
+*BXCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+1  # number of integer parameters
+
+# now all the integer parameters
+intMaxThread  4  # 4 threads
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strNameOfBlockSolverConfigurationFile InnerBSCfg-BX-HiGHS-r2f.txt
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+* # [none]
+
+# 22: the BranchAndXSolver on the CPXMILPSolver, the pump at every node, with
+# 4 threads [see InnerBSCfg-BX-CPX-r2f.txt]
+*BXCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+1  # number of integer parameters
+
+# now all the integer parameters
+intMaxThread  4  # 4 threads
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strNameOfBlockSolverConfigurationFile InnerBSCfg-BX-CPX-r2f.txt
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+* # [none]
+
+# 23: the BranchAndXSolver on the SCIPMILPSolver, the pump at every node,
+# with 4 threads [see InnerBSCfg-BX-SCIP-r2f.txt]
+*BXCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+1  # number of integer parameters
+
+# now all the integer parameters
+intMaxThread  4  # 4 threads
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strNameOfBlockSolverConfigurationFile InnerBSCfg-BX-SCIP-r2f.txt
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+* # [none]
+
+# 24: the BranchAndXSolver on the HiGHSMILPSolver, the pump at every
+# depth, keeping up to 5 solutions (intMaxSol)
+*BXCfg.txt +
+
+1  # f_diff == 1
+
+1  # number of integer parameters
+
+# now all the integer parameters
+intMaxSol 5
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strNameOfBlockSolverConfigurationFile InnerBSCfg-BX-HiGHS-r2f.txt
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 25: the BranchAndXSolver on the CPXMILPSolver, the pump at every depth,
+# 4 threads, keeping up to 5 solutions (intMaxSol)
+*BXCfg.txt +
+
+1  # f_diff == 1
+
+2  # number of integer parameters
+
+# now all the integer parameters
+intMaxThread 4
+intMaxSol    5
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strNameOfBlockSolverConfigurationFile InnerBSCfg-BX-CPX-r2f.txt
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# end of BlockSolverConfig- - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END BSPar-MILP.txt  - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

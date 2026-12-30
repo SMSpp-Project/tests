@@ -493,6 +493,13 @@ int main( int argc , char **argv )
   "                                    4 modify rows, 8 modify constants,\n"
   "                                    16 change global lower/upper bound\n"
   );
+ // the configurations are fixed files, and the checks take no
+ // tolerance nor relaxation: no -B, -F, -S, -E or -R
+ override_short_opt( 'B' );
+ override_short_opt( 'F' );
+ override_short_opt( 'S' );
+ override_short_opt( 'E' );
+ override_short_opt( 'R' );
  short_opts += "N:d:";
  const std::vector< option > my_opts = {
    { "nvar" , required_argument , nullptr , 'N' } ,
@@ -968,6 +975,10 @@ int main( int argc , char **argv )
 
     // construct the second LP by simply reading the previous written model - -
     {
+    // the Block of the previous round goes, with its Solver
+    secondLPBlock->unregister_Solvers();
+    delete secondLPBlock;
+
     secondLPBlock = new AbstractBlock();
 
     #if TEST_FILE_TYPE == 1

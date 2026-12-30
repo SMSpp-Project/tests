@@ -37,9 +37,12 @@ if (TARGET SMS++::GeneralizedAssignmentBlock)
         target_link_libraries(GeneralizedAssignmentBlock_test
                               PRIVATE SMS++::SubGradSolver)
     endif ()
+    # the trees of its BranchAndXSolver are reported by -K
     if (TARGET SMS++::BranchAndXSolver)
         target_link_libraries(GeneralizedAssignmentBlock_test
                               PRIVATE SMS++::BranchAndXSolver)
+        target_compile_definitions(GeneralizedAssignmentBlock_test
+                                   PRIVATE HAVE_BranchAndXSolver)
     endif ()
 
     smspp_install(GeneralizedAssignmentBlock_test)
@@ -59,6 +62,12 @@ if (TARGET SMS++::GeneralizedAssignmentBlock)
     add_batch_test(GeneralizedAssignmentBlock_test batches/batch)
     set_tests_properties(GeneralizedAssignmentBlock_test/batches/batch
                          PROPERTIES FIXTURES_REQUIRED gab_txt_extracted)
+    # the whole battery takes about 3.5 hours, more than the default of
+    # ctest; in CI it runs on the small instances [see batches/batch]
+    if (NOT DEFINED ENV{CI})
+        set_tests_properties(GeneralizedAssignmentBlock_test/batches/batch
+                             PROPERTIES TIMEOUT 18000)
+    endif ()
 
 endif ()
 

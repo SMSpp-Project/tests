@@ -1,0 +1,52 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - CUEDPCfg-eps.txt  - - - - - - - - - - - - - - -
+#
+# The ComputeConfig of the ConversionUnitExtDPSolver of CUEDPCfg.txt whose
+# domination makes the error of the relative accuracy asked, which also
+# replaces the value functions by majorants with fewer pieces: the interval
+# between its get_lb() and its value must contain the optimum.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*CUEDPCfg.txt +
+
+1  # f_diff == 1 ==> only the entries listed below are changed
+
+1  # number of integer parameters
+
+# now all the integer parameters
+intDomPieces         1 # the error also cuts pieces
+
+2  # number of double parameters
+
+# now all the double parameters
+dblDomAcc            1 # the error is the accuracy asked
+dblRelAcc         1e-6 # the relative accuracy asked
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END CUEDPCfg-eps.txt  - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

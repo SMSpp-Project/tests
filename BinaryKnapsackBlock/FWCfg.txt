@@ -21,7 +21,7 @@ intLineSearch   0       # auto, i.e., exact: the father is a
                         # [D]QuadFunction and the cost of a child is
                         # linear in the step
 intMaxIter      100000  # safety cap on the iterations
-intAlgorithm    1       # 0 vanilla, 1 Away-step, 2 Blended Pairwise
+intAlgorithm    1       # 0 vanilla, 1 Away-step, 2 pairwise
 intMaxAtoms     50      # 0 unbounded; else the cap on the active set
 intMaxThread    1       # number of parallel oracle threads
 intCvxComb      1       # eObjCvxComb: the Dantzig-Wolfe bound, i.e., the

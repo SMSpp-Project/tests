@@ -1,0 +1,50 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - -  BSPar-PYPSA-BUDP.txt - - - - - - - - - - - -
+#
+# A txt description of a BlockSolverConfig for the UCBlock translated from a
+# PyPSA network that compares the Lagrangian Dual whose BatteryUnitBlock
+# are solved by dynamic programming [see LDCfg-BUDP.txt] with the one whose
+# inner Block are all solved as LP [see LDCfg-PYPSA.txt], and both with the
+# :MILPSolver. The dynamic programming refuses a unit with a design
+# variable, i.e., the extendable batteries, on which the 3rd Solver fails:
+# REL=,r,r EPS=,, batches/batch-pypsa <exe> BSPar-PYPSA-BUDP.txt passes the
+# instances without them and stops at the first one with them.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one
+
+3  # number of (the names of) Solver in this BlockSolverConfig
+
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+GRBMILPSolver         # name of 1st Solver
+LagrangianDualSolver  # name of 2nd Solver
+LagrangianDualSolver  # name of 3rd Solver
+
+3  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig
+# 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# ComputeConfig of the :MILPSolver
+
+*MILPCfg.txt
+
+# 2nd ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# the Lagrangian Dual with the inner Block solved as LP
+
+*LDCfg-PYPSA.txt
+
+# 3rd ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# the Lagrangian Dual with the BatteryUnitBlock solved by dynamic
+# programming
+
+*LDCfg-BUDP.txt
+
+# end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - -  END BSPar-PYPSA-BUDP.txt - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

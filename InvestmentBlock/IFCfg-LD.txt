@@ -3,7 +3,10 @@
 #
 # The ComputeConfig of the InvestmentFunction of IFCfg.txt, whose inner
 # Block is solved by the recursive Lagrangian dual of BSCfg-LD.txt instead
-# of the linear program of BSCfg.txt: only the extra Configuration changes.
+# of the linear program of BSCfg.txt: only the extra Configuration changes,
+# and the copy of a unit keeps the Solver of UnitBCfg.txt, since a
+# LagrangianDualSolver refuses the Block that holds the copy, whose
+# Objective is not empty.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -46,9 +49,10 @@
 # pointer to the "extra" Configuration
 SimpleConfiguration<std::map<std::string,Configuration*>>
 
-1  # the number of elements in the map
+2  # the number of elements in the map
 
 BlockSolverConfig  *BSCfg-LD.txt
+UnitBlockConfig    *UnitBCfg.txt
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - END IFCfg-LD.txt  - - - - - - - - - - - - - -

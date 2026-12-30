@@ -13,6 +13,11 @@
 #     re-solving with all its reoptimization (intReopt 3: the previous
 #     solution as the incumbent, and returned with no solve when the changes
 #     or a bound show that it is still optimal)
+#   - CoreDPBinaryKnapsackSolver again, reporting up to 4 solutions
+#     (CDPCfg-ksol.txt), whose others test.cpp checks, and stopping within
+#     the accuracy asked, with the cuts widened (CDPCfg-eps.txt) and with
+#     the eps-dominance of the merge (CDPCfg-epsdom.txt): their interval
+#     must contain the optimum
 #   - RECORDBinaryKnapsackSolver, which hands the core to RECORD under the
 #     same reoptimization; a build without RECORD leaves it out of the run,
 #     which says so [see Solver::has_Solver()]
@@ -30,9 +35,15 @@
 #     the tree and re-seeds from its fenced frontier at each re-solve: same
 #     optimum after every runtime Modification, also when driven by the
 #     incremental greedy relaxation, whose local reductions depend on the
-#     data of the Block and must not survive a change of it.
+#     data of the Block and must not survive a change of it, and when each
+#     node of the frontier is first bounded again by shifting its bound
+#     (intReoptimize = 2), with the eager and with the lazy protocol.
+#   - BranchAndXSolver keeping up to 4 solutions (intMaxSol), whose others
+#     test.cpp checks: best-first, the others within 1e-2 of the bound
+#     (dblRAccSol), depth-first on 4 workers, and by the scheme on 4 workers
+#     sharing one queue.
 #   - BranchAndXSolver with the tree explored by the branch-and-bound of
-#     PBeFS (intTreeExplorer), by the scheme that strPBeFSScheme names:
+#     the schemes (intTreeExplorer), by the scheme that strBnXScheme names:
 #     best-first sequential, best-first on 4 workers sharing one queue,
 #     depth-first on 4 workers with a queue each, best-first on 4 workers by
 #     synchronous rounds, by the SelfSplit of a sampling of the tree, by
@@ -60,7 +71,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one: values are being set
 
-35  # number of (the names of) Solver in this BlockSolverConfig
+43  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 HiGHSMILPSolver                       # 1st: the exact reference optimum
@@ -87,46 +98,58 @@ BranchAndXSolver
 # 14th: BX best-first, reoptimization on, incremental inner
 BranchAndXSolver
 RECORDBinaryKnapsackSolver            # 15th: RECORD, same as the 3rd
-BranchAndXSolver                      # 16th: BX best-first, PBeFS
-# 17th: BX best-first, PBeFS, 4 workers, one queue
+BranchAndXSolver                      # 16th: BX best-first, scheme
+# 17th: BX best-first, scheme, 4 workers, one queue
 BranchAndXSolver
-# 18th: BX depth-first, PBeFS, 4 workers, a queue each
+# 18th: BX depth-first, scheme, 4 workers, a queue each
 BranchAndXSolver
-# 19th: BX best-first, PBeFS, 4 workers, synchronous rounds
+# 19th: BX best-first, scheme, 4 workers, synchronous rounds
 BranchAndXSolver
-# 20th: BX best-first, PBeFS, 4 workers, SelfSplit
+# 20th: BX best-first, scheme, 4 workers, SelfSplit
 BranchAndXSolver
-# 21st: BX best-first, PBeFS, 4 workers, work stealing
+# 21st: BX best-first, scheme, 4 workers, work stealing
 BranchAndXSolver
-# 22nd: BX best-first, PBeFS, 4 workers, MultiQueue
+# 22nd: BX best-first, scheme, 4 workers, MultiQueue
 BranchAndXSolver
-# 23rd: BX, PBeFS, 4 workers, depth-bounded skeleton
+# 23rd: BX, scheme, 4 workers, depth-bounded skeleton
 BranchAndXSolver
-# 24th: BX, PBeFS, 4 workers, budget skeleton
+# 24th: BX, scheme, 4 workers, budget skeleton
 BranchAndXSolver
-# 25th: BX, PBeFS, 4 workers, stack-stealing skeleton
+# 25th: BX, scheme, 4 workers, stack-stealing skeleton
 BranchAndXSolver
-# 26th: BX, PBeFS, 4 workers, skeleton ordered by discrepancy
+# 26th: BX, scheme, 4 workers, skeleton ordered by discrepancy
 BranchAndXSolver
-# 27th: BX, PBeFS, 4 workers, one queue, after a race
+# 27th: BX, scheme, 4 workers, one queue, after a race
 BranchAndXSolver
-# 28th: BX, PBeFS, 16 workers, one queue, incremental inner
+# 28th: BX, scheme, 16 workers, one queue, incremental inner
 BranchAndXSolver
-# 29th: BX, PBeFS, 16 workers, a queue each, incremental inner
+# 29th: BX, scheme, 16 workers, a queue each, incremental inner
 BranchAndXSolver
-# 30th: BX, PBeFS, 16 workers, work stealing, incremental inner
+# 30th: BX, scheme, 16 workers, work stealing, incremental inner
 BranchAndXSolver
-# 31st: BX, PBeFS, 16 workers, MultiQueue, incremental inner
+# 31st: BX, scheme, 16 workers, MultiQueue, incremental inner
 BranchAndXSolver
-# 32nd: BX, PBeFS, 16 workers, depth-bounded skeleton, incremental inner
+# 32nd: BX, scheme, 16 workers, depth-bounded skeleton, incremental inner
 BranchAndXSolver
-# 33rd: BX, PBeFS, 16 workers, budget skeleton, incremental inner
+# 33rd: BX, scheme, 16 workers, budget skeleton, incremental inner
 BranchAndXSolver
-# 34th: BX, PBeFS, 16 workers, stack-stealing skeleton, incremental inner
+# 34th: BX, scheme, 16 workers, stack-stealing skeleton, incremental inner
 BranchAndXSolver
 DPBinaryKnapsackSolver                # 35th: the 2nd, pruned by bounds
+BranchAndXSolver                      # 36th: BX best-first, shifted bounds
+# 37th: BX best-first, shifted bounds, lazy
+BranchAndXSolver
+CoreDPBinaryKnapsackSolver            # 38th: core DP, 4 solutions
+CoreDPBinaryKnapsackSolver            # 39th: core DP, within the accuracy
+# 40th: core DP, within the accuracy, eps-dominance
+CoreDPBinaryKnapsackSolver
+# 41st: BX best-first, 4 solutions within 1e-2 of the bound
+BranchAndXSolver
+BranchAndXSolver                      # 42nd: BX depth-first parallel, 4 sol.
+# 43rd: BX best-first, scheme, 4 workers, one queue, 4 solutions
+BranchAndXSolver
 
-35  # number of ComputeConfig in this BlockSolverConfig
+43  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
@@ -495,7 +518,7 @@ strNameOfBlockSolverConfigurationFile InnerBSCfg-incr.txt
 # 15th: RECORD under the same reoptimization of the 3rd
 *CDPCfg-reopt3.txt
 
-# 16: BranchAndXSolver, best-first, the tree explored by PBeFS
+# 16: BranchAndXSolver, best-first, the tree explored by a scheme
 *BX-baseCfg.txt +
 
 1  # f_diff == 1
@@ -510,7 +533,7 @@ intTreeExplorer 1
 1  # number of string parameters
 
 # now all the string parameters
-strPBeFSScheme sequential
+strBnXScheme sequential
 
 0  # number of vector-of-int parameters
 
@@ -530,7 +553,7 @@ strPBeFSScheme sequential
 # pointer to the "extra" Configuration
 * # [none]
 
-# 17: BranchAndXSolver, best-first, PBeFS on 4 workers, one queue
+# 17: BranchAndXSolver, best-first, scheme on 4 workers, one queue
 *BX-baseCfg.txt +
 
 1  # f_diff == 1
@@ -546,7 +569,7 @@ intMaxThread    4
 1  # number of string parameters
 
 # now all the string parameters
-strPBeFSScheme shared
+strBnXScheme shared
 
 0  # number of vector-of-int parameters
 
@@ -566,7 +589,7 @@ strPBeFSScheme shared
 # pointer to the "extra" Configuration
 * # [none]
 
-# 18: BranchAndXSolver, depth-first, PBeFS on 4 workers, a queue each
+# 18: BranchAndXSolver, depth-first, scheme on 4 workers, a queue each
 *BX-baseCfg.txt +
 
 1  # f_diff == 1
@@ -583,7 +606,7 @@ intMaxThread    4
 1  # number of string parameters
 
 # now all the string parameters
-strPBeFSScheme distributed
+strBnXScheme distributed
 
 0  # number of vector-of-int parameters
 
@@ -603,7 +626,7 @@ strPBeFSScheme distributed
 # pointer to the "extra" Configuration
 * # [none]
 
-# 19: BranchAndXSolver, best-first, PBeFS on 4 workers by synchronous rounds
+# 19: BranchAndXSolver, best-first, scheme on 4 workers by synchronous rounds
 *BX-baseCfg.txt +
 
 1  # f_diff == 1
@@ -619,7 +642,7 @@ intMaxThread    4
 1  # number of string parameters
 
 # now all the string parameters
-strPBeFSScheme deterministic
+strBnXScheme deterministic
 
 0  # number of vector-of-int parameters
 
@@ -639,7 +662,7 @@ strPBeFSScheme deterministic
 # pointer to the "extra" Configuration
 * # [none]
 
-# 20: BranchAndXSolver, best-first, PBeFS on 4 workers by the SelfSplit
+# 20: BranchAndXSolver, best-first, scheme on 4 workers by the SelfSplit
 *BX-baseCfg.txt +
 
 1  # f_diff == 1
@@ -655,7 +678,7 @@ intMaxThread    4
 1  # number of string parameters
 
 # now all the string parameters
-strPBeFSScheme selfsplit
+strBnXScheme selfsplit
 
 0  # number of vector-of-int parameters
 
@@ -675,7 +698,7 @@ strPBeFSScheme selfsplit
 # pointer to the "extra" Configuration
 * # [none]
 
-# 21: BranchAndXSolver, best-first, PBeFS on 4 workers by work stealing
+# 21: BranchAndXSolver, best-first, scheme on 4 workers by work stealing
 *BX-baseCfg.txt +
 
 1  # f_diff == 1
@@ -691,7 +714,7 @@ intMaxThread    4
 1  # number of string parameters
 
 # now all the string parameters
-strPBeFSScheme stealing
+strBnXScheme stealing
 
 0  # number of vector-of-int parameters
 
@@ -711,7 +734,7 @@ strPBeFSScheme stealing
 # pointer to the "extra" Configuration
 * # [none]
 
-# 22: BranchAndXSolver, best-first, PBeFS on 4 workers by a MultiQueue
+# 22: BranchAndXSolver, best-first, scheme on 4 workers by a MultiQueue
 *BX-baseCfg.txt +
 
 1  # f_diff == 1
@@ -727,7 +750,7 @@ intMaxThread    4
 1  # number of string parameters
 
 # now all the string parameters
-strPBeFSScheme multiqueue
+strBnXScheme multiqueue
 
 0  # number of vector-of-int parameters
 
@@ -747,7 +770,7 @@ strPBeFSScheme multiqueue
 # pointer to the "extra" Configuration
 * # [none]
 
-# 23: BranchAndXSolver, PBeFS on 4 workers, spawning above a depth
+# 23: BranchAndXSolver, scheme on 4 workers, spawning above a depth
 *BX-baseCfg.txt +
 
 1  # f_diff == 1
@@ -763,7 +786,7 @@ intMaxThread    4
 1  # number of string parameters
 
 # now all the string parameters
-strPBeFSScheme depthbounded
+strBnXScheme depthbounded
 
 0  # number of vector-of-int parameters
 
@@ -783,7 +806,7 @@ strPBeFSScheme depthbounded
 # pointer to the "extra" Configuration
 * # [none]
 
-# 24: BranchAndXSolver, PBeFS on 4 workers, spawning after a budget
+# 24: BranchAndXSolver, scheme on 4 workers, spawning after a budget
 *BX-baseCfg.txt +
 
 1  # f_diff == 1
@@ -799,7 +822,7 @@ intMaxThread    4
 1  # number of string parameters
 
 # now all the string parameters
-strPBeFSScheme budget
+strBnXScheme budget
 
 0  # number of vector-of-int parameters
 
@@ -819,7 +842,7 @@ strPBeFSScheme budget
 # pointer to the "extra" Configuration
 * # [none]
 
-# 25: BranchAndXSolver, PBeFS on 4 workers, stealing from the stacks
+# 25: BranchAndXSolver, scheme on 4 workers, stealing from the stacks
 *BX-baseCfg.txt +
 
 1  # f_diff == 1
@@ -835,7 +858,7 @@ intMaxThread    4
 1  # number of string parameters
 
 # now all the string parameters
-strPBeFSScheme stackstealing
+strBnXScheme stackstealing
 
 0  # number of vector-of-int parameters
 
@@ -855,7 +878,7 @@ strPBeFSScheme stackstealing
 # pointer to the "extra" Configuration
 * # [none]
 
-# 26: BranchAndXSolver, PBeFS on 4 workers, ordered by discrepancy
+# 26: BranchAndXSolver, scheme on 4 workers, ordered by discrepancy
 *BX-baseCfg.txt +
 
 1  # f_diff == 1
@@ -871,7 +894,7 @@ intMaxThread    4
 1  # number of string parameters
 
 # now all the string parameters
-strPBeFSScheme ordered
+strBnXScheme ordered
 
 0  # number of vector-of-int parameters
 
@@ -891,7 +914,7 @@ strPBeFSScheme ordered
 # pointer to the "extra" Configuration
 * # [none]
 
-# 27: BranchAndXSolver, PBeFS on 4 workers, one queue, after a race of 4
+# 27: BranchAndXSolver, scheme on 4 workers, one queue, after a race of 4
 # strategies on the root, the racers 2-4 with the incremental greedy
 *BX-baseCfg.txt +
 
@@ -902,19 +925,19 @@ strPBeFSScheme ordered
 # now all the integer parameters
 intTreeExplorer   1
 intMaxThread      4
-intPBeFSRaceNodes 20  # nodes of each racer
+intBnXRaceNodes   20  # nodes of each racer
 
 0  # number of double parameters
 
 1  # number of string parameters
 
 # now all the string parameters
-strPBeFSScheme shared
+strBnXScheme shared
 
 1  # number of vector-of-int parameters
 
 # now all the vector-of-int parameters
-vintPBeFSRace 4 2 0 3 4  # BestFS, DFS, BestFSDive, BestEstimate
+vintBnXRace   4 2 0 3 4  # BestFS, DFS, BestFSDive, BestEstimate
 
 0  # number of vector-of-double parameters
 
@@ -930,7 +953,7 @@ vstrWorkerBlockSolverConfigurationFile 3 InnerBSCfg-incr.txt
 # pointer to the "extra" Configuration
 * # [none]
 
-# 28: BranchAndXSolver, PBeFS on 16 workers, one queue, driven
+# 28: BranchAndXSolver, scheme on 16 workers, one queue, driven
 # by the incremental greedy relaxation, whose state a node carries to any
 # worker
 *BX-baseCfg.txt +
@@ -949,7 +972,7 @@ intMaxThread    16
 
 # now all the string parameters
 strNameOfBlockSolverConfigurationFile InnerBSCfg-incr.txt
-strPBeFSScheme shared
+strBnXScheme shared
 
 0  # number of vector-of-int parameters
 
@@ -969,7 +992,7 @@ strPBeFSScheme shared
 # pointer to the "extra" Configuration
 * # [none]
 
-# 29: BranchAndXSolver, PBeFS on 16 workers, a queue each, driven
+# 29: BranchAndXSolver, scheme on 16 workers, a queue each, driven
 # by the incremental greedy relaxation, whose state a node carries to any
 # worker
 *BX-baseCfg.txt +
@@ -988,7 +1011,7 @@ intMaxThread    16
 
 # now all the string parameters
 strNameOfBlockSolverConfigurationFile InnerBSCfg-incr.txt
-strPBeFSScheme distributed
+strBnXScheme distributed
 
 0  # number of vector-of-int parameters
 
@@ -1008,7 +1031,7 @@ strPBeFSScheme distributed
 # pointer to the "extra" Configuration
 * # [none]
 
-# 30: BranchAndXSolver, PBeFS on 16 workers, work stealing, driven
+# 30: BranchAndXSolver, scheme on 16 workers, work stealing, driven
 # by the incremental greedy relaxation, whose state a node carries to any
 # worker
 *BX-baseCfg.txt +
@@ -1027,7 +1050,7 @@ intMaxThread    16
 
 # now all the string parameters
 strNameOfBlockSolverConfigurationFile InnerBSCfg-incr.txt
-strPBeFSScheme stealing
+strBnXScheme stealing
 
 0  # number of vector-of-int parameters
 
@@ -1047,7 +1070,7 @@ strPBeFSScheme stealing
 # pointer to the "extra" Configuration
 * # [none]
 
-# 31: BranchAndXSolver, PBeFS on 16 workers, MultiQueue, driven
+# 31: BranchAndXSolver, scheme on 16 workers, MultiQueue, driven
 # by the incremental greedy relaxation, whose state a node carries to any
 # worker
 *BX-baseCfg.txt +
@@ -1066,7 +1089,7 @@ intMaxThread    16
 
 # now all the string parameters
 strNameOfBlockSolverConfigurationFile InnerBSCfg-incr.txt
-strPBeFSScheme multiqueue
+strBnXScheme multiqueue
 
 0  # number of vector-of-int parameters
 
@@ -1086,7 +1109,7 @@ strPBeFSScheme multiqueue
 # pointer to the "extra" Configuration
 * # [none]
 
-# 32: BranchAndXSolver, PBeFS on 16 workers, depth-bounded skeleton, driven
+# 32: BranchAndXSolver, scheme on 16 workers, depth-bounded skeleton, driven
 # by the incremental greedy relaxation, whose state a node carries to any
 # worker
 *BX-baseCfg.txt +
@@ -1105,7 +1128,7 @@ intMaxThread    16
 
 # now all the string parameters
 strNameOfBlockSolverConfigurationFile InnerBSCfg-incr.txt
-strPBeFSScheme depthbounded
+strBnXScheme depthbounded
 
 0  # number of vector-of-int parameters
 
@@ -1125,7 +1148,7 @@ strPBeFSScheme depthbounded
 # pointer to the "extra" Configuration
 * # [none]
 
-# 33: BranchAndXSolver, PBeFS on 16 workers, budget skeleton, driven
+# 33: BranchAndXSolver, scheme on 16 workers, budget skeleton, driven
 # by the incremental greedy relaxation, whose state a node carries to any
 # worker
 *BX-baseCfg.txt +
@@ -1144,7 +1167,7 @@ intMaxThread    16
 
 # now all the string parameters
 strNameOfBlockSolverConfigurationFile InnerBSCfg-incr.txt
-strPBeFSScheme budget
+strBnXScheme budget
 
 0  # number of vector-of-int parameters
 
@@ -1164,7 +1187,7 @@ strPBeFSScheme budget
 # pointer to the "extra" Configuration
 * # [none]
 
-# 34: BranchAndXSolver, PBeFS on 16 workers, stack-stealing skeleton, driven
+# 34: BranchAndXSolver, scheme on 16 workers, stack-stealing skeleton, driven
 # by the incremental greedy relaxation, whose state a node carries to any
 # worker
 *BX-baseCfg.txt +
@@ -1183,7 +1206,7 @@ intMaxThread    16
 
 # now all the string parameters
 strNameOfBlockSolverConfigurationFile InnerBSCfg-incr.txt
-strPBeFSScheme stackstealing
+strBnXScheme stackstealing
 
 0  # number of vector-of-int parameters
 
@@ -1205,6 +1228,213 @@ strPBeFSScheme stackstealing
 
 # 35th: the full-table DP pruned by bounds
 *DPCfg-bnd.txt
+
+# 36: BranchAndXSolver, best-first with the tree retained, its frontier
+# bounded again by shifting
+*BX-baseCfg.txt +
+
+1  # f_diff == 1
+
+1  # number of integer parameters
+
+# now all the integer parameters
+intReoptimize 2
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 37: BranchAndXSolver, best-first with the tree retained, its frontier
+# bounded again by shifting, the lazy protocol
+*BX-baseCfg.txt +
+
+1  # f_diff == 1
+
+2  # number of integer parameters
+
+# now all the integer parameters
+intReoptimize       2
+intBoundingProtocol 1
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 38th-40th: the core DP with 4 solutions, and within the accuracy asked
+*CDPCfg-ksol.txt
+*CDPCfg-eps.txt
+*CDPCfg-epsdom.txt
+
+# 41-43: BranchAndXSolver keeping up to 4 solutions (intMaxSol), which
+# test.cpp checks, best-first within 1e-2 of the bound, depth-first on 4
+# workers and by the scheme on 4 workers sharing one queue
+
+# 41: BranchAndXSolver, best-first, 4 solutions within 1e-2 of the bound
+*BX-baseCfg.txt +
+
+1  # f_diff == 1
+
+1  # number of integer parameters
+
+# now all the integer parameters
+intMaxSol 4
+
+1  # number of double parameters
+
+# now all the double parameters
+dblRAccSol 1e-2
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 42: BranchAndXSolver, depth-first parallel (4 workers), 4 solutions
+*BX-baseCfg.txt +
+
+1  # f_diff == 1
+
+3  # number of integer parameters
+
+# now all the integer parameters
+intSolveMethod 0
+intMaxThread   4
+intMaxSol      4
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 43: BranchAndXSolver, best-first, scheme on 4 workers, one queue, 4
+# solutions
+*BX-baseCfg.txt +
+
+1  # f_diff == 1
+
+3  # number of integer parameters
+
+# now all the integer parameters
+intTreeExplorer 1
+intMaxThread    4
+intMaxSol       4
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strBnXScheme shared
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
 
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 

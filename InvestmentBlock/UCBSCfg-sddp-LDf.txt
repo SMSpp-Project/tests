@@ -1,0 +1,30 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - UCBSCfg-sddp-LDf.txt  - - - - - - - - - - - - -
+#
+# The BlockSolverConfig of the UCBlock of a stage in SDDPSCfg-sddp-LDf.txt:
+# the LagrangianDualSolver of LDCfg-sddp.txt alone, in both passes. In the
+# forward pass the value of a stage is the upper bound of the dual [see
+# BendersBFunction::get_value()], which it has only once its convexified
+# solution is feasible, hence the negative dbltStar of LDCfg-sddp.txt, and
+# not the positive one of UCBSCfg-sddp-LD.txt, which may stop the Bundle
+# before and leave the bound at +INF.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one
+
+1  # number of (the names of) Solver in this BlockSolverConfig
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+LagrangianDualSolver  # name of 1st Solver (both passes)
+
+1  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig
+*LDCfg-sddp.txt
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END UCBSCfg-sddp-LDf.txt  - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

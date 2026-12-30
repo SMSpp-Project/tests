@@ -1,0 +1,38 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - HQPBCfg-trots-lazy.txt  - - - - - - - - - - - - -
+#
+# The BlockConfig of the HQPBlock of the formulation F1 of
+# HQPForms-trots.txt: that of HQPBCfg-trots.txt with the linear hard
+# inequality rows lazy, the 1000 most violated by more than 1e-4 entering
+# the model at each separation, and those with a single nonzero (x >= 0,
+# t >= 0) as bounds, always in it [see
+# HQPBlock::generate_abstract_constraints() and
+# HQPBlock::generate_dynamic_constraints()]; 1e-4 is far below the 1e-3
+# of the check of the hard rows at the solution, while less is of the
+# order of the accuracy of the interior point methods, which then add a
+# few rows at a time for ever. The cuts of the nonlinear hard rows (the
+# epigraphs of the sum-exp and p-norm objectives, whose right-hand side is
+# 0) are separated at 1e-7 relative to the scale of the row, which
+# 1e-4 would leave to a value of a level of 1e-4 (e.g., the LTCP of
+# Head-and-Neck_05) an error of the order of the value itself. The cuts
+# are taken at the boundary point and those of the sum-exp rows in the
+# logarithmic form (the bits 1 and 2 of the method): at the point itself
+# and in the exponential form, the tangent of an LTCP row far from its
+# right-hand side moves it by little at each pass, and level 0 of
+# Prostate_VMAT_107 and Prostate_VMAT_305 did not end in 999 passes,
+# while with both bits all their 11 levels do.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*HQPBCfg-trots.txt +
+
+2  # the number of slots that change
+
+static_constraints  SimpleConfiguration<std::pair<int,int>>  6 1000
+dynamic_constraints  SimpleConfiguration<std::vector<double>>
+                     5 1e-7 3 1 0 1e-4
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - END HQPBCfg-trots-lazy.txt  - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

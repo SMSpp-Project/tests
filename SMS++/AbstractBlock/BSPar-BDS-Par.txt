@@ -2,11 +2,12 @@
 # - - - - - - - - - - - - - - BSPar-BDS-Par.txt - - - - - - - - - - - - - - -
 #
 # A txt description of a BlockSolverConfig for a Block having a single
-# BendersDecompositionSolver attached, in the MILP regime: the master is
-# solved by a :MILPSolver with Benders cuts added as lazy constraints, while
-# each subproblem and the master are configured via the referenced files; it
-# is BSPar-BDS-MILP.txt with the subproblems of a round evaluated by four
-# threads, which has to give the same rounds and cuts.
+# BendersDecompositionSolver attached, in the convex regime: the master is
+# solved by the cutting-plane method of Kelley run by a ParallelBundleSolver
+# (BDSMCfg-Par.txt), while each subproblem and the master are configured via
+# the referenced files; it is BSPar-BDS-MILP.txt with the subproblems of an
+# iteration evaluated by 4 threads, which has to give the same iterations
+# and cuts.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -29,22 +30,22 @@ ComputeConfig # exact type of the ComputeConfig object
 0  # f_diff == 0 ==> all non-provided parameters are set to the default value
    # f_diff == 1 ==> all non-provided parameters are not changed
 
-2  # number of integer parameters
+1  # number of integer parameters
 
 # now all the integer parameters
-int_BDSlv_Regime     1  # 0 = convex master, 1 = MILP master
-intMaxThread         4  # threads evaluating the subproblems of a round
+int_BDSlv_Regime     0  # 0 = convex master, 1 = MILP master
 
-0  # number of double parameters
+1  # number of double parameters
 
 # now all the double parameters
-# [none]
+dblSubLB  0  # the value functions are nonnegative, which keeps the first
+             # master bounded when its point has no subproblem feasible
 
 2  # number of string parameters
 
 # now all the string parameters
 str_Bsub_BSCfg  BDSSCfg.txt       # BlockSolverConfig of the subproblems
-str_Mstr_BSCfg  BDSMCfg-MILP.txt  # BlockSolverConfig of the master
+str_Mstr_BSCfg  BDSMCfg-Par.txt   # BlockSolverConfig of the master
 
 0  # number of vector-of-int parameters
 

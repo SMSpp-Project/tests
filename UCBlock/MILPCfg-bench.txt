@@ -1,0 +1,52 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - MILPCfg-bench.txt - - - - - - - - - - - - - - -
+#
+# ComputeConfig of the :MILPSolver of MILPCfg-MIP.txt in the comparison with
+# the BranchAndXSolver of BXLDCfg-DP-bench.txt [see BSPar-BX.txt]: the same
+# relative gap and the same time limit, and one thread, as the
+# BranchAndXSolver and the :MILPSolver of its primal recovery have.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*MILPCfg-MIP.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+1  # number of integer parameters
+
+# now all the integer parameters
+intMaxThread 1     # one thread
+
+2  # number of double parameters
+
+# now all the double parameters
+dblMaxTime   3600  # seconds, as BXLDCfg-DP-bench.txt
+dblRelAcc    1e-4  # relative gap (MIPGap), as BXLDCfg-DP-bench.txt
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END MILPCfg-bench.txt - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

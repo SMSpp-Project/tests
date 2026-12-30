@@ -321,6 +321,33 @@ using p_PF = PolyhedralFunction *;
 using p_LBF = LagBFunction *;
 
 /*--------------------------------------------------------------------------*/
+/*-------------------------------- CLASSES ---------------------------------*/
+/*--------------------------------------------------------------------------*/
+/// an AbstractBlock that deletes its Objective, which an AbstractBlock does
+/// not do with one given to it by set_objective() [see Block::set_objective()]
+
+class OwnBlock : public AbstractBlock {
+ public:
+ explicit OwnBlock( Block * father = nullptr ) : AbstractBlock( father ) {}
+ ~OwnBlock() override {
+  const auto obj = get_objective();
+  reset_objective();
+  delete obj;
+  }
+ };
+
+/*--------------------------------------------------------------------------*/
+/// tells the Block whose groups are groups that the container c of the
+/// last of them is its own, which it then deletes [see
+/// BaseGroup::set_storage_deleter()]
+
+template< class C >
+static void owned( const Vec_Group & groups , C * c )
+{
+ groups.back()->set_storage_deleter( [ c ]( void ) { delete c; } );
+ }
+
+/*--------------------------------------------------------------------------*/
 /*------------------------------- CONSTANTS --------------------------------*/
 /*--------------------------------------------------------------------------*/
 
@@ -365,6 +392,10 @@ int SizeEasy = 0;          // how an easy transportation problem is sized
 
 bool DetachNDO = false;    // if the Solver of NDOBlock are detached and
                            // re-attached to it before each compute()
+
+bool PreciseNDO = false;   // if a Solver of NDOBlock must reach the
+                           // accuracy, bracket the optimum with its bounds
+                           // and leave no rounding residue
 
 /* The last command line parameter, size, says how the inner Block of an easy
  * LagBFunction carries the size Variable that the dual master problem of
@@ -418,7 +449,7 @@ bool DetachNDO = false;    // if the Solver of NDOBlock are detached and
  * changes nothing; the rows that are there are rewritten, at any time, and
  * \p issueAMod says which Modification are issued. */
 
-class SizedTransportBlock : public AbstractBlock
+class SizedTransportBlock : public OwnBlock
 {
  public:
 
@@ -985,6 +1016,46 @@ static bool NDO_improves_along_LP_ray( Solver * slvrLP )
 
 /*--------------------------------------------------------------------------*/
 
+/// the values that only a rounding can have made nonzero
+/** Counts (i) the Variable x of NDOBlock whose value is not 0 but within
+ * 1e-13 of it, i.e., a multiplier that the master problem put on its bound
+ * 0 and that the sum of the centre and the step has left at a rounding off
+ * it, and (ii) the Lagrangian costs that a LagBFunction has written in the
+ * Objective of its inner Block that are not 0 but below 1e-13 in absolute
+ * value, i.e., the residue of a cancellation. Neither is a value that the
+ * random data of the tester give. */
+
+static Index rounding_residues( void )
+{
+ const double tiny = 1e-13;
+ Index count = 0;
+ auto NDOx = NDOBlock->get_static_variable_v< ColVariable >( "x" );
+ for( Index i = 0 ; i < nvar ; ++i ) {
+  const double v = (*NDOx)[ i ].get_value();
+  if( ( v != 0 ) && ( std::abs( v ) <= tiny ) )
+   ++count;
+  }
+ for( Index b = 0 ; b < NDOBlock->get_number_nested_Blocks() ; ++b ) {
+  auto obj = dynamic_cast< FRealObjective * >(
+                      NDOBlock->get_nested_Block( b )->get_objective() );
+  auto lbf = obj ? dynamic_cast< LagBFunction * >( obj->get_function() )
+                 : nullptr;
+  if( ! lbf )
+   continue;
+  auto iobj = dynamic_cast< FRealObjective * >(
+                                  lbf->get_inner_block()->get_objective() );
+  auto ilf = iobj ? dynamic_cast< LinearFunction * >( iobj->get_function() )
+                  : nullptr;
+  if( ilf )
+   for( const auto & el : ilf->get_v_var() )
+    if( ( el.second != 0 ) && ( std::abs( el.second ) <= tiny ) )
+     ++count;
+  }
+ return( count );
+ }
+
+/*--------------------------------------------------------------------------*/
+
 static bool SolveEach( void )
 {
  // LPBlock with one Solver and NDOBlock with as many as its BlockSolverConfig
@@ -1040,6 +1111,7 @@ static bool SolveEach( void )
   // stopped at it; then the per-instance line of common_utils
   bool ok = true;
   std::string verdict;
+  std::vector< std::string > each;  // the verdict of each Solver
   bool dbl_bound = false;
   const auto slvrs = NDOBlock->get_registered_solvers();  // a copy
   for( auto slvrNDO : slvrs ) {
@@ -1060,12 +1132,28 @@ static bool SolveEach( void )
 
    std::string v = "KO";
 
+   /* With PreciseNDO the Solver of NDOBlock is asked for an exact answer: a
+    * kLowPrecision one is a KO, and so is an optimal one whose bounds leave
+    * out the value of the LP, i.e., whose declared gap is not a true one, or
+    * one that leaves a rounding residue in x or in a Lagrangian cost [see
+    * rounding_residues()]. */
+   const double tolB = 2e-7 * max( double( 1 ) , abs( foLP ) );
+   const bool false_gap = hsLP && ( rtrnNDO == Solver::kOK ) &&
+                          ( ( slvrNDO->get_lb() > foLP + tolB ) ||
+                            ( slvrNDO->get_ub() < foLP - tolB ) );
+   const Index residues = PreciseNDO ? rounding_residues() : 0;
+   if( residues )
+    cout << residues << " rounding residues" << endl;
+   const bool imprecise = PreciseNDO &&
+                          ( ( rtrnNDO == Solver::kLowPrecision ) ||
+                            false_gap || residues );
+
    const double gap = declared_gap( slvrLP , rtrnLP ) +
                       declared_gap( slvrNDO , rtrnNDO );
    const double tol = 2e-7 * max( double( 1 ) , abs( max( foLP , foNDO ) ) )
                       + gap;
 
-   if( hsLP && hsNDO && ( abs( foLP - foNDO ) <= tol ) )
+   if( hsLP && hsNDO && ( abs( foLP - foNDO ) <= tol ) && ( ! imprecise ) )
     v = ( gap > 0 ) ? "OK(f~)" : "OK(f)";
 
    if( ( v == "KO" ) && hsLP && ( rtrnNDO == Solver::kUnbounded ) ) {
@@ -1100,6 +1188,8 @@ static bool SolveEach( void )
      v = "OK(u~)";
     }
 
+   each.push_back( v );
+
    // the verdict of the line is the first KO, or that of the last Solver
    if( v == "KO" )
     ok = false;
@@ -1117,6 +1207,16 @@ static bool SolveEach( void )
 
   print_instance_line( times , values ,
                        std::numeric_limits< double >::quiet_NaN() , verdict );
+
+  // when that line is printed, the value of the LP and the verdict of each
+  // Solver, numbered as there, since the line only gives the first KO
+  if( ( verbosity_level >= 1 ) || ( ! ok ) ) {
+   cout << "  verdicts: LP = " << values[ 0 ];
+   for( std::size_t k = 0 ; k < each.size() ; ++k )
+    cout << "  S" << k + 1 << " = " << each[ k ];
+   cout << endl;
+   }
+
   return( ok );
   }
  catch( exception &e ) {
@@ -1168,14 +1268,15 @@ int main( int argc , char **argv )
   "                                    variables, bit 8 delete variables)\n"
  #endif
   );
- short_opts += "N:f:t:d:z:X:";
+ short_opts += "N:f:t:d:z:X:P:";
  const std::vector< option > my_opts = {
    { "nvar" , required_argument , nullptr , 'N' } ,
    { "nf" , required_argument , nullptr , 'f' } ,
    { "nt" , required_argument , nullptr , 't' } ,
    { "dens" , required_argument , nullptr , 'd' } ,
    { "size" , required_argument , nullptr , 'z' } ,
-   { "detach" , required_argument , nullptr , 'X' } };
+   { "detach" , required_argument , nullptr , 'X' } ,
+   { "precise" , required_argument , nullptr , 'P' } };
  long_opts.insert( std::prev( long_opts.end() ) ,
                    my_opts.begin() , my_opts.end() );
  help +=
@@ -1190,6 +1291,10 @@ int main( int argc , char **argv )
   "                                  2 given [0]\n"
   "  -X, --detach <0|1>              if the Solver of NDOBlock are\n"
   "                                  detached and re-attached [0]\n"
+  "  -P, --precise <0|1>             if a Solver of NDOBlock must not\n"
+  "                                  answer kLowPrecision, its bounds\n"
+  "                                  bracket the optimum and it leaves\n"
+  "                                  no rounding residue [0]\n"
 ;
 
  // the instance is generated, so no input file is needed
@@ -1205,6 +1310,7 @@ int main( int argc , char **argv )
     case( 'd' ): Str2Sthg( optarg , dens ); return( true );
     case( 'z' ): Str2Sthg( optarg , SizeEasy ); return( true );
     case( 'X' ): Str2Sthg( optarg , DetachNDO ); return( true );
+    case( 'P' ): Str2Sthg( optarg , PreciseNDO ); return( true );
     default: return( false );
     }
    } );
@@ -1276,10 +1382,10 @@ int main( int argc , char **argv )
  // choosing whether convex or concave: toss a(n unbiased, two-sided) coin
  convex = ( dis( rg ) < 0.5 );
 
- LPBlock = new AbstractBlock();
+ LPBlock = new OwnBlock();
  LPBlock->set_name( "LPBlock" );
 
- NDOBlock = new AbstractBlock();
+ NDOBlock = new OwnBlock();
  NDOBlock->set_name( "NDOBlock" );
 
  // immediately set the global conditional bound on NDOBlock
@@ -1306,8 +1412,10 @@ int main( int argc , char **argv )
 
   // now set the Variable in LPBlock
    LPBlock->add_static_variable( *xLP , "x" );
+   owned( LPBlock->get_static_variable_groups() , xLP );
   #if DYNAMIC_VARS > 0
    LPBlock->add_dynamic_variable( *xLPd , "d" );
+   owned( LPBlock->get_dynamic_variable_groups() , xLPd );
   #endif
 
    // construct the Variable in NDOBlock
@@ -1324,8 +1432,10 @@ int main( int argc , char **argv )
 
   // now set the Variable in NDOBlock
    NDOBlock->add_static_variable( *xNDO , "x" );
+   owned( NDOBlock->get_static_variable_groups() , xNDO );
   #if DYNAMIC_VARS > 0
    NDOBlock->add_dynamic_variable( *xNDOd , "x" );
+   owned( NDOBlock->get_dynamic_variable_groups() , xNDOd );
   #endif
 
   // construct the linear objective (in both)
@@ -1448,7 +1558,7 @@ int main( int argc , char **argv )
    #endif
 
    // construct the AbstractBlock for LP transportation - - - - - - - - - - -
-   auto TLPp = new AbstractBlock( LPBlock );
+   auto TLPp = new OwnBlock( LPBlock );
    TLPp->set_name( "LP-TB_" + std::to_string( p ) );
 
    // construct the (dual) variables ys and yd
@@ -1515,8 +1625,10 @@ int main( int argc , char **argv )
     // pass the (dual) variables w to the AbstractBlock
     #if DYNAMIC_w
      TLPp->add_dynamic_variable( *w , "w" );
+     owned( TLPp->get_dynamic_variable_groups() , w );
     #else
      TLPp->add_static_variable( *w , "w" );
+     owned( TLPp->get_static_variable_groups() , w );
     #endif
     }
    else
@@ -1540,10 +1652,13 @@ int main( int argc , char **argv )
 
    // pass the (dual) variables to the AbstractBlock
    TLPp->add_static_variable( *ys , "ys" );
+   owned( TLPp->get_static_variable_groups() , ys );
    TLPp->add_static_variable( *yd , "yd" );
+   owned( TLPp->get_static_variable_groups() , yd );
 
    // pass the (potential) constraints to the AbstractBlock
    TLPp->add_static_constraint( *pc , "pc" );
+   owned( TLPp->get_static_constraint_groups() , pc );
 
    // construct the (dual) objective
    auto dobj = new FRealObjective( TLPp ,
@@ -1562,7 +1677,7 @@ int main( int argc , char **argv )
    // the AbstractBlock just has a FRealObjective with a LagBFunction inside;
    // the inner Block of the LagBFunction is the transportation probem
    
-   auto TNDOp = new AbstractBlock( NDOBlock );
+   auto TNDOp = new OwnBlock( NDOBlock );
    TNDOp->set_name( "NDO-TB_" + std::to_string( p ) );
 
    // construct the inner Block for the LagBFunction, one that takes its
@@ -1570,7 +1685,7 @@ int main( int argc , char **argv )
    const bool own_size = HasEasy && ( SizeEasy == 1 );
    const bool row_caps = HasEasy && ( SizeEasy > 0 );
    p_AB IBNDOp = ( HasEasy && ( SizeEasy == 2 ) )
-                 ? new SizedTransportBlock() : new AbstractBlock();
+                 ? new SizedTransportBlock() : new OwnBlock();
    IBNDOp->set_name( "IB-NDO-TB_" + std::to_string( p ) );
 
    // the size Variable owned by the inner Block, if any, which the master
@@ -1597,6 +1712,7 @@ int main( int argc , char **argv )
 
    // pass the flow variables to the inner Block
    IBNDOp->add_static_variable( *f , "f" );
+   owned( IBNDOp->get_static_variable_groups() , f );
 
    // construct the source constraints
    auto sc = new std::vector< FRowConstraint >( nvar );
@@ -1621,6 +1737,7 @@ int main( int argc , char **argv )
 
    // pass the source constraints to the inner Block
    IBNDOp->add_static_constraint( *sc , "sc" );
+   owned( IBNDOp->get_static_constraint_groups() , sc );
 
    // construct the destination constraints
    auto dc = new std::vector< FRowConstraint >( nvar );
@@ -1645,6 +1762,7 @@ int main( int argc , char **argv )
 
    // pass the destination constraints to the inner Block
    IBNDOp->add_static_constraint( *dc , "dc" );
+   owned( IBNDOp->get_static_constraint_groups() , dc );
 
    if( nic ) {  // construct the finite capacity constraints (if any)
     if( row_caps ) {
@@ -1671,8 +1789,10 @@ int main( int argc , char **argv )
 
      #if DYNAMIC_bc
       IBNDOp->add_dynamic_constraint( *bc , "bc" );
+      owned( IBNDOp->get_dynamic_constraint_groups() , bc );
      #else
       IBNDOp->add_static_constraint( *bc , "bc" );
+      owned( IBNDOp->get_static_constraint_groups() , bc );
      #endif
      }
     else {
@@ -1692,8 +1812,10 @@ int main( int argc , char **argv )
 
      #if DYNAMIC_bc
       IBNDOp->add_dynamic_constraint( *bc , "bc" );
+      owned( IBNDOp->get_dynamic_constraint_groups() , bc );
      #else
       IBNDOp->add_static_constraint( *bc , "bc" );
+      owned( IBNDOp->get_static_constraint_groups() , bc );
      #endif
      }
     }
@@ -1811,7 +1933,9 @@ int main( int argc , char **argv )
      }
 
   LPBlock->add_dynamic_constraint( *LPbnd );
+  owned( LPBlock->get_dynamic_constraint_groups() , LPbnd );
   NDOBlock->add_dynamic_constraint( *NDObnd );
+  owned( NDOBlock->get_dynamic_constraint_groups() , NDObnd );
   }
  #endif
 

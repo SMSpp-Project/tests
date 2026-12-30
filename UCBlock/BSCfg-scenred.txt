@@ -2,7 +2,10 @@
 # - - - - - - - - - - - - - - - BSCfg-scenred.txt - - - - - - - - - - - - - -
 #
 # A txt description of a BlockSolverConfig that solves a Block with a
-# :MILPSolver.
+# :MILPSolver, within the time limit dblMaxTime: TSSB_scenred_test solves
+# with it the whole and the reduced problems of batches-scenred, and
+# UCScenarioGenerator each scenario when it validates them (with
+# --solver-config, a file with a lower dblMaxTime bounds that).
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

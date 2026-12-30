@@ -1,0 +1,64 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - -  LDRSCfg-ND.txt - - - - - - - - - - - - - - -
+#
+# ComputeConfig of the LagrangianDualRelaxationSolver that solves the nodes
+# of the BranchAndXSolver of BXCfg-ND.txt: the LagrangianDualSolver of
+# LDCfg.txt, with the MMCFBlock decomposed in turn [see intRecursive], i.e.,
+# one knapsack per arc solved by the Solver of LPBSCfg-K-DP.txt, the
+# heuristic at every node, with the MILP of BSPar-ND.txt as its primal
+# recovery, and branching by fixing the design variables in the knapsacks
+# (the flows, being continuous, are never branched upon).
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*LDCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+10  # number of integer parameters
+
+# now all the integer parameters
+int_InnerS_WVarSCfg    0  # use first Configuration in the "cache"
+int_LDSlv_iBCopy       0  # the knapsacks are not copied
+intPushCostToOwner     0  # the value of intPushCostToOwner for the LagBF
+intRecursive           1  # the MMCFBlock decomposed: one knapsack per arc
+intMaxThread           1  # one thread
+intLogVerb             0  # no log of the bundle
+intMaxIter            10  # iterations of the heuristic itself
+intApplyStrategy       1  # branch by fixing in the sub-Blocks
+intHeurFreq            1  # the heuristic at every node
+intFrcLstSS            1  # the components at the returned multipliers
+
+1  # number of double parameters
+
+# now all the double parameters
+dblMaxTime            10  # seconds for the whole heuristic
+
+2  # number of string parameters
+
+# now all the string parameters
+str_LagBF_BSCfg   LPBSCfg-K-DP.txt  # one knapsack per arc
+strRecoveryBSC    BSPar-ND.txt      # the MILP of the primal recovery
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - -  END LDRSCfg-ND.txt - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

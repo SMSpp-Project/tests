@@ -36,9 +36,10 @@ REL="${REL:-,r}"
 # the LagrangianDualRelaxationSolver of the BlockSolverConfig (the 4th
 # Solver) is a relaxation: its upper bound is the other side of the
 # relaxation, not of this problem, so it is declared one in REL, and only
-# its lower bound is held, to correctness alone [see BSPar-DP.txt]
-EPS="${EPS:-,,,inf}"   # with BSPar-DP.txt, whose 4th Solver it is
-REL4="${REL4:-,r,,r}"  # the same
+# its lower bound is held, to correctness alone, and so is the 5th, a
+# LagrangianDualSolver as the 2nd [see BSPar-DP.txt]
+EPS="${EPS:-,,,inf}"     # with BSPar-DP.txt, whose 4th Solver it is
+REL4="${REL4:-,r,,r,r}"  # the same, and the 5th
 
 parse_batch_args "$@"
 

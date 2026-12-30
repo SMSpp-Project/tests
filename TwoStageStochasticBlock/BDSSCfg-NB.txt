@@ -1,0 +1,40 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - -  BDSSCfg-NB.txt - - - - - - - - - - - - - - - -
+#
+# The BlockSolverConfig of a subproblem of a nested Benders form that is a
+# Benders form in turn: the BendersDecompositionSolver of BDSCfg-MMCF.txt,
+# which keeps its reformulation after compute(), so that the Solver above
+# reads the dual solution of its master, i.e., its cut.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+0  # the BlockSolverConfig is not a "differential" one
+
+1  # number of (the names of) Solver in this BlockSolverConfig
+
+BendersDecompositionSolver # the inner Benders
+
+1  # number of ComputeConfig in this BlockSolverConfig
+
+*BDSCfg-MMCF.txt +
+1  # f_diff == 1 ==> only the entries listed below are changed
+
+1  # number of integer parameters
+
+int_BDSlv_Restore  0  # the reformulation is kept
+
+0  # number of double parameters
+
+0  # number of string parameters
+
+0  # number of vector-of-int parameters
+0  # number of vector-of-double parameters
+0  # number of vector-of-string parameters
+*  # [none]
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - -  END BDSSCfg-NB.txt - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

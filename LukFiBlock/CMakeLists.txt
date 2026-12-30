@@ -27,6 +27,12 @@ if (TARGET SMS++::LukFiBlock)
     endif ()
 
     smspp_install(LukFi_test)
+
+    # the BundleSolver on the convex functions of known optimal value, whose
+    # master problem is solved by the GRBMILPSolver of MPBCfg.txt
+    if (TARGET SMS++::BundleSolver)
+        add_batch_test(LukFi_test batches/batch)
+    endif ()
 endif ()
 
 # Tag this directory's tests with their per-module CI labels

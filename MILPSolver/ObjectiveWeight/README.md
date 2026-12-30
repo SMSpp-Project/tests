@@ -4,19 +4,19 @@ The weights of a Block in the `:MILPSolver`: that of the `Objective` [see
 `Block::set_objective_weight()`], the factor by which a `Solver` attached to
 an ancestor of the Block multiplies its `Objective`, the product of the
 weights along the path from the Block up to the ancestor, the latter
-excluded, and that of the Variable [see `Block::set_variable_weight()`], the
-factor by which it multiplies the coefficients of the `ColVariable` of the
-Block in the rows of an ancestor.
+excluded, and the constraints weight [see `Block::set_constraints_weight()`],
+the factor by which it multiplies the coefficients of the `ColVariable` of
+the Block in the rows of an ancestor.
 
-`MILPSolver_ObjectiveWeight_test` builds a random tree of `AbstractBlock`
-three levels deep twice out of the same data: once with a random weight on
-the `Objective` and one on the Variable of each Block, the root comprised,
-and once, the twin, with no weight, with the coefficients and the constant
-of each `Objective` already multiplied by the weights along the path up to
-the root, and with the coefficient of a `ColVariable` of a son in a row of
-its father already multiplied by the weight of the Variable of the son. The `Solver`
-of the `BlockSolverConfig` given with `-S` are attached to both roots and to
-the first Block of the middle level of both trees, and each weighted Block is
+`MILPSolver_ObjectiveWeight_test` builds a random tree of `AbstractBlock` three
+levels deep twice out of the same data: once with a random weight on the
+`Objective` and a random constraints weight of each Block, the root comprised,
+and once, the twin, with no weight, with the coefficients and the constant of
+each `Objective` already multiplied by the weights along the path up to the
+root, and with the coefficient of a `ColVariable` of a son in a row of its
+father already multiplied by the constraints weight of the son. The `Solver` of
+the `BlockSolverConfig` given with `-S` are attached to both roots and to the
+first Block of the middle level of both trees, and each weighted Block is
 checked against its twin: at the root the two have the same optimal value, at
 the middle level that of the twin is that of the weighted Block times its own
 weight, which a `Solver` attached to it does not see. Then, for a number of
@@ -38,13 +38,16 @@ leaf) while the `Solver` are attached, which they have to handle [see
 `Solver::handles_weight_change()`], 256 the changes of the coefficients of
 a round issued in a channel of each root, so that the `Solver` attached to
 it take them as one `GroupModification`; with 16 the first leaf has a convex
-`QuadFunction`, with 32 all the `Objective` are linear. With `-v` the changes
-are printed. A change of the weights is also checked to be refused, with
-nothing changed, while a `Solver` that cannot handle it is attached to an
-ancestor.
+`QuadFunction`, with 32 all the `Objective` are linear; with 512 each leaf of
+the weighted tree has, as its father, a `Block` of its own out of the tree,
+the son of the father of the leaf, as the subproblem of a `BendersBFunction`
+has the latter, so that its weights are those along the sub-`Block`. With
+`-v` the changes are printed. A change of the weights is also checked to be
+refused, with nothing changed, while a `Solver` that cannot handle it is
+attached to an ancestor.
 
 [batches/batch-weight](batches/batch-weight) runs it on 27 trees of
-different sizes and seeds in each of five settings: the `Objective` partly
+different sizes and seeds in each of seven settings: the `Objective` partly
 quadratic with every change (`-k 207`), in a channel too (`-k 463`), and
 with the `QuadFunction` (`-k 223`), with the `Solver` of `BSPar.txt`
 (`GRBMILPSolver`, `CPXMILPSolver`, `SCIPMILPSolver`, `MOSEKMILPSolver`,
@@ -52,4 +55,6 @@ with the `QuadFunction` (`-k 223`), with the `Solver` of `BSPar.txt`
 (`-k 491`), with those of `BSPar-LP.txt`, which adds `HiGHSMILPSolver`:
 the active set QP solver of HiGHS (up to 1.15.1 at least)
 calls unbounded some of these convex QPs, whose variables are all bounded.
+The last two settings are `-k 207` and `-k 235` with the leaves under a
+`Block` of their own (`-k 719`, `-k 747`).
 A `Solver` that the build has not is left out.

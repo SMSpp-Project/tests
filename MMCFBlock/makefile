@@ -55,7 +55,16 @@ include $(libMMCFSDR)/lib/makefile-c
 MOBJ =  $(MMCFOBJ) $(MILPSOBJ) $(libMMCFOBJ) $(SMS++OBJ)
 
 # libraries
-MLIB =  $(SMS++LIB) $(MILPSLIB) $(MMCFLIB) $(libMMCFLIB)
+MLIB =  $(SMS++LIB) $(MILPSLIB) $(MMCFLIB)
+
+# the objects of the modules as their shared libraries, with the classes
+# that wrap an external library in their plugins, as the makefile-c of a
+# module has them [see SMSppSOlib in lib/makefile-shared of SMS++]
+$(eval $(call SMSppSOlib,M))
+
+# the libraries of MMCFClass, CPLEX comprised, which MMCFCplex links: they
+# are added after the plugins have taken CPLEX out of $(MLIB)
+MLIB := $(MLIB) $(libMMCFLIB)
 
 # MMCF_test needs CPLEX, its reference solver being MMCFCplex, as with CMake
 ifneq ($(MMXOBJ),)

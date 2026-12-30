@@ -48,8 +48,17 @@ MOBJ =  $(CMMNUOBJ) $(MILPSOBJ) $(UCBckOBJ) $(SMS++OBJ)
 # libraries
 MLIB =  $(SMS++LIB) $(UCBckLIB) $(MILPSLIB)
 
+# the objects of the modules as their shared libraries, with the classes
+# that wrap an external library in their plugins, as the makefile-c of a
+# module has them [see SMSppSOlib in lib/makefile-shared of SMS++]
+$(eval $(call SMSppSOlib,M))
+
 $(DIR)/$(NAME): $(DIR)/test.o $(MOBJ)
 	$(CC) -o $(DIR)/$(NAME) $+ $(MLIB) $(SW)
+
+# the unit test of cross_check(), which needs SMS++ only
+$(DIR)/cross_check_test: $(DIR)/cross_check_test.o $(CMMNUOBJ) $(SMS++OBJ)
+	$(CC) -o $@ $+ $(SMS++LIB) $(SW)
 
 # dependencies: every .o from its .cpp + every recursively included .h- - - -
 
@@ -64,5 +73,8 @@ MH =    $(SMS++H) $(UCBckH) $(MILPSH) $(CMMNUH)
 
 $(DIR)/test.o: $(DIR)/test.cpp $(MH)
 	$(CC) -c $(DIR)/test.cpp -o $@ $(MINC) $(SW)
+
+$(DIR)/cross_check_test.o: $(DIR)/cross_check_test.cpp $(MH)
+	$(CC) -c $(DIR)/cross_check_test.cpp -o $@ $(MINC) $(SW)
 
 ############################ End of makefile #################################

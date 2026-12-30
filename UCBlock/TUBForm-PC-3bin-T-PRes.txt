@@ -1,0 +1,26 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - TUBForm-PC-3bin-T-PRes.txt  - - - - - - - - - - - - -
+#
+# The formulations of TUBForm-PC-3bin-T.txt with the spinning reserves in
+# the Objective also with no cost [see TUBCfg-*-PRes.txt], which the units
+# whose reserves -k 2048 of TUDPS_test prices need.
+# The unit is read once per formulation, each copy is solved by the same
+# BlockSolverConfig and the copies are compared with each other, being
+# the same unit [see -F of TUDPS_test].
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+SimpleConfiguration<std::vector<Configuration*>>  # exact type
+
+2  # number of formulations
+
+# now all the formulations - - - - - - - - - - - - - - - - - - - - - - - - -
+*TUBCfg-3bin-PC-PRes.txt  # 1st formulation: 3bin-PC
+*TUBCfg-T-PC-PRes.txt     # 2nd formulation: T-PC
+
+# end of the formulations - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - END TUBForm-PC-3bin-T-PRes.txt  - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

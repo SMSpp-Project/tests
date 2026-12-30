@@ -233,6 +233,33 @@ const char * const logF = "log.bn";
 c_FunctionValue INF = SMSpp_di_unipi_it::Inf< FunctionValue >();
 
 /*--------------------------------------------------------------------------*/
+/*-------------------------------- CLASSES ---------------------------------*/
+/*--------------------------------------------------------------------------*/
+/// an AbstractBlock that deletes its Objective, which an AbstractBlock does
+/// not do with one given to it by set_objective() [see Block::set_objective()]
+
+class OwnBlock : public AbstractBlock {
+ public:
+ explicit OwnBlock( Block * father = nullptr ) : AbstractBlock( father ) {}
+ ~OwnBlock() override {
+  const auto obj = get_objective();
+  reset_objective();
+  delete obj;
+  }
+ };
+
+/*--------------------------------------------------------------------------*/
+/// tells the Block whose groups are groups that the container c of the
+/// last of them is its own, which it then deletes [see
+/// BaseGroup::set_storage_deleter()]
+
+template< class C >
+static void owned( const Vec_Group & groups , C * c )
+{
+ groups.back()->set_storage_deleter( [ c ]( void ) { delete c; } );
+ }
+
+/*--------------------------------------------------------------------------*/
 /*------------------------------- GLOBALS ----------------------------------*/
 /*--------------------------------------------------------------------------*/
 
@@ -282,6 +309,9 @@ double p_vert = 0.0;       // probability that a generated row is vertical
 
 bool DetachNDO = false;    // if the Solver of NDOBlock is detached and
                            // re-attached to it before each compute()
+
+bool FiniteLB = false;     // if every bound of the PolyhedralFunction, and
+                           // the global one, is finite [see GenerateBND()]
 
 std::set< Solver * > NDOna;  // the Solver of NDOBlock whose compute() has
                              // thrown std::invalid_argument, i.e., that do
@@ -440,10 +470,12 @@ static double GenerateBND( bool force_finite )
  // never produced (the caller has determined that letting the bound become
  // infinite would leave the PolyhedralFunction logically inconsistent --
  // no diagonal linearization, no bound -- which the BundleSolver cannot
- // handle)
+ // handle); so it is with FiniteLB, under which every model is bounded
+ // below and so is the master problem of a BundleSolver with no
+ // stabilization, whatever the domain
 
  double BND = INF;          // no bound
- if( force_finite || dis( rg ) <= 0.333 )   // "tight" bound
+ if( force_finite || FiniteLB || dis( rg ) <= 0.333 )   // "tight" bound
   BND = dis( rg ) * 5 * scale * nvar / 4;
  else{
   #if BOUND_ALWAYS_RANGED == 0
@@ -1004,13 +1036,20 @@ int main( int argc , char **argv )
   "                                    4096 apply one global PFB\n"
   "                                    epigraph scale\n"
   );
- short_opts += "N:d:f:V:X:";
+ // no BlockConfig is read here, and the checks take no tolerance nor
+ // relaxation: no -B, -F, -E or -R
+ override_short_opt( 'B' );
+ override_short_opt( 'F' );
+ override_short_opt( 'E' );
+ override_short_opt( 'R' );
+ short_opts += "N:d:f:V:X:G:";
  const std::vector< option > my_opts = {
    { "nvar" , required_argument , nullptr , 'N' } ,
    { "dens" , required_argument , nullptr , 'd' } ,
    { "nf" , required_argument , nullptr , 'f' } ,
    { "pvert" , required_argument , nullptr , 'V' } ,
-   { "detach" , required_argument , nullptr , 'X' } };
+   { "detach" , required_argument , nullptr , 'X' } ,
+   { "finite-lb" , required_argument , nullptr , 'G' } };
  long_opts.insert( std::prev( long_opts.end() ) ,
                    my_opts.begin() , my_opts.end() );
  help +=
@@ -1022,6 +1061,9 @@ int main( int argc , char **argv )
   "                                  is vertical [0]\n"
   "  -X, --detach <0|1>              if the Solver of NDOBlock is\n"
   "                                  detached and re-attached [0]\n"
+  "  -G, --finite-lb <0|1>           if every bound of the functions is\n"
+  "                                  finite, so that the cutting-plane\n"
+  "                                  master problem is bounded [0]\n"
 ;
 
  // the instance is generated, so no input file is needed
@@ -1036,6 +1078,7 @@ int main( int argc , char **argv )
     case( 'f' ): Str2Sthg( optarg , nf ); return( true );
     case( 'V' ): Str2Sthg( optarg , p_vert ); return( true );
     case( 'X' ): Str2Sthg( optarg , DetachNDO ); return( true );
+    case( 'G' ): Str2Sthg( optarg , FiniteLB ); return( true );
     default: return( false );
     }
    } );
@@ -1106,7 +1149,7 @@ int main( int argc , char **argv )
   // the construction has finished
 
   if( nf ) {
-   LPBlock = new AbstractBlock();
+   LPBlock = new OwnBlock();  // its Objective is made by ConstructObj()
    for( Index i = 0 ; i < std::abs( nf ) ; ++i )
     LPBlock->add_nested_Block( new PolyhedralFunctionBlock( LPBlock ) );
    }
@@ -1127,8 +1170,10 @@ int main( int argc , char **argv )
 
   // now set the Variable, Constraint and Objective in the AbstractBlock
   LPBlock->add_static_variable( *xLP , "x" );
+  owned( LPBlock->get_static_variable_groups() , xLP );
   #if DYNAMIC_VARS > 0
    LPBlock->add_dynamic_variable( *xLPd , "xd" );
+   owned( LPBlock->get_dynamic_variable_groups() , xLPd );
   #endif
 
   if( nf ) {
@@ -1236,6 +1281,7 @@ int main( int argc , char **argv )
      }
     lbc->set_function( new LinearFunction( std::move( vp ) ) );
     LPBlock->add_static_constraint( *lbc , "globalbound" );
+    owned( LPBlock->get_static_constraint_groups() , lbc );
     }
    else if( ( wchg & 64 ) && dual_mode ) {
     // in dual mode the global LB on the father Block is realised
@@ -1253,6 +1299,7 @@ int main( int argc , char **argv )
     l->set_value( 0 );
     l->is_fixed( true , eNoMod );
     LPBlock->add_static_variable( *l , "PolyF_global_lambda" );
+    owned( LPBlock->get_static_variable_groups() , l );
 
     auto fobj = new FRealObjective( LPBlock ,
                   new LinearFunction( { { l , 0.0 } } ) );
@@ -1378,7 +1425,7 @@ int main( int argc , char **argv )
   if( nf ) {
    // contruct the sub-Block (via R3 Block)
    NDOBlock = dynamic_cast< AbstractBlock * >(
-		    LPBlock->get_R3_Block( nullptr , new AbstractBlock() ) );
+		    LPBlock->get_R3_Block( nullptr , new OwnBlock() ) );
    }
   else
    NDOBlock = dynamic_cast< AbstractBlock * >( LPBlock->get_R3_Block() );
@@ -1399,8 +1446,10 @@ int main( int argc , char **argv )
 
   // now set the Variable, Constraint and Objective in the AbstractBlock
   NDOBlock->add_static_variable( *xNDO , "x" );
+  owned( NDOBlock->get_static_variable_groups() , xNDO );
   #if DYNAMIC_VARS > 0
    NDOBlock->add_dynamic_variable( *xNDOd , "xd" );
+   owned( NDOBlock->get_dynamic_variable_groups() , xNDOd );
   #endif
 
   if( nf ) {

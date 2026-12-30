@@ -25,6 +25,8 @@
 #include <cstdlib>
 #include <exception>
 #include <fstream>
+#include <future>
+#include <thread>
 #include <iomanip>
 #include <limits>
 #include <sstream>
@@ -45,6 +47,12 @@
 #include <Objective.h>
 
 #include <QuadFunction.h>
+
+// the BranchAndXSolver whose tree print_tree_stats() reports, in the testers
+// that are built with it
+#if defined( HAVE_BranchAndXSolver )
+ #include <BranchAndXSolver.h>
+#endif
 
 /*--------------------------------------------------------------------------*/
 /*--------------------- MPI / UCX SAFE-DEFAULTS ----------------------------*/
@@ -290,8 +298,12 @@ std::vector< NamedSolver > named_solvers;
 /*--------------------------------------------------------------------------*/
 /* Whether the Solver that a Solver configured by @p cc needs are all in this
  * build: the inner Solver of a LagrangianDualSolver, those of the master of
- * a BundleSolver and those of the R3Block of an R3BSolver, recursively, the
- * name of those missing being appended to @p name. */
+ * a BundleSolver, those of a BranchAndXSolver, those of the R3Block of an
+ * R3BSolver and the inner Solver of strInnerBSC (of MMCFMaxMinSolver and
+ * HQPSolver), recursively, the name of those missing being appended to
+ * @p name; with none of strInnerBSC in the build the Solver is there, and
+ * says so at compute(), while with none of strFallbackBSC (of
+ * MMCFMaxMinSolver) it is not, as it would run without it. */
 
 static bool needs_there( const ComputeConfig * cc , std::string & name )
 {
@@ -322,8 +334,51 @@ static bool needs_there( const ComputeConfig * cc , std::string & name )
    there = false;
    }
 
-  // a BundleSolver needs the Solver of its master
-  if( pair.first == "strMPBSolverCfg" ) {
+  /* the inner Solver of strInnerBSC is the first of its BlockSolverConfig
+   * that is in the factory, and it needs what it needs; if none is there,
+   * the Solver says so by itself at compute() */
+  if( pair.first == "strInnerBSC" ) {
+   auto ic = Configuration::deserialize( pair.second );
+   if( auto ibsc = dynamic_cast< BlockSolverConfig * >( ic ) ) {
+    Block::Index i = 0;
+    while( ( i < ibsc->num_ComputeConfig() ) &&
+	   ( ! Solver::has_Solver( ibsc->get_SolverName( i ) ) ) )
+     ++i;
+    if( ( i < ibsc->num_ComputeConfig() ) &&
+	( ! needs_there( ibsc->get_SolverConfig( i ) , name ) ) )
+     there = false;
+    }
+   delete ic;
+   }
+
+  /* the Linear Program that closes a level of an MMCFMaxMinSolver with
+   * intNewtonClose 2 is solved by the first Solver of strFallbackBSC that
+   * is in the factory; unlike strInnerBSC, if none is there the Solver is
+   * not, since compute() would go on without it, closing the levels at
+   * t_lo and returning kLowPrecision */
+  if( pair.first == "strFallbackBSC" ) {
+   auto fc = Configuration::deserialize( pair.second );
+   if( auto fbsc = dynamic_cast< BlockSolverConfig * >( fc ) ) {
+    Block::Index i = 0;
+    while( ( i < fbsc->num_ComputeConfig() ) &&
+	   ( ! Solver::has_Solver( fbsc->get_SolverName( i ) ) ) )
+     ++i;
+    if( i >= fbsc->num_ComputeConfig() ) {
+     if( fbsc->num_ComputeConfig() )
+      name += " with " + fbsc->get_SolverName( 0 );
+     there = false;
+     }
+    else
+     if( ! needs_there( fbsc->get_SolverConfig( i ) , name ) )
+      there = false;
+    }
+   delete fc;
+   }
+
+  // a BundleSolver needs the Solver of its master, a BranchAndXSolver
+  // those of its nodes
+  if( ( pair.first == "strMPBSolverCfg" ) ||
+      ( pair.first == "strNameOfBlockSolverConfigurationFile" ) ) {
    auto mc = Configuration::deserialize( pair.second );
    if( auto mbsc = dynamic_cast< BlockSolverConfig * >( mc ) )
     bsc_there( mbsc );
@@ -426,6 +481,22 @@ static void drop_positions( const Dropped & dropped , std::size_t first ,
   if( solver_relaxation.size() > 1 )
    if( p < solver_relaxation.size() )
     solver_relaxation.erase( solver_relaxation.begin() + p );
+  if( p < solver_twin.size() )
+   solver_twin.erase( solver_twin.begin() + p );
+  for( std::size_t j = 0 ; j < solver_twin.size() ; ++j ) {
+   auto & t = solver_twin[ j ];
+   if( ( t == std::string::npos ) || ( t < p ) )
+    continue;
+   if( t > p ) {
+    --t;
+    continue;
+    }
+   std::cerr << ANSI_YELLOW << "[WARNING] -R gives Solver " << j + 1
+	     << " the bound of " << name << ", which is not in this build, "
+	        "so " << fn << " does not compare them" << ANSI_RESET
+	     << std::endl;
+   t = std::string::npos;
+   }
 
   for( auto & n : named_solvers ) {
    if( ( n.at == std::string::npos ) || ( n.at < p ) )
@@ -671,17 +742,10 @@ SolverClassifier exact_getter( ObjGetter g )
 
 /*--------------------------------------------------------------------------*/
 
-// whether the extended output is on, either via -v or via the `verbose`
-// environment variable (`verbose=1 ./batch ...`, `verbose=1 ctest ...`),
-// which the tests that parse their arguments positionally, and so do not
-// understand -v, inherit as well
+// whether the extended output is on, i.e., -v has been given
 static bool tests_verbose()
 {
- static const bool env_on = []() {
-   const char * e = std::getenv( "verbose" );
-   return e && ( e[ 0 ] != '\0' ) && ( std::string( e ) != "0" );
-   }();
- return ( verbosity_level >= 1 ) || env_on;
+ return( verbosity_level >= 1 );
 }
 
 /*--------------------------------------------------------------------------*/
@@ -1012,10 +1076,32 @@ bool cross_check( const std::vector< SolverReading > & rd ,
    return( false );
    }
 
+ /* Nor is an infinite value a bound where a finite one is owed: by a
+  * relaxation on the side it bounds this problem on, whatever its status,
+  * by any other Solver that returned kOK on at least one side (one that
+  * stopped on a limit having found nothing promised nothing), and by
+  * nobody at the wrong infinity, a lb = +INF or a ub = -INF claiming
+  * infeasibility from a Solver that says it has a solution. Every
+  * comparison below skips the infinite bounds, so the whole line would
+  * otherwise pass whatever the Solver was asked. */
+ constexpr double INF = std::numeric_limits< double >::infinity();
+ auto no_bound = [ & ]( std::size_t k ) {
+  const auto & r = rd[ k ];
+  if( ( r.lb == INF ) || ( r.ub == - INF ) )
+   return( true );
+  switch( r.valid ) {
+   case( SolverReading::kLower ): return( ! std::isfinite( r.lb ) );
+   case( SolverReading::kUpper ): return( ! std::isfinite( r.ub ) );
+   default: return( ( status[ k ] == Solver::kOK ) &&
+                    ( ! std::isfinite( r.lb ) ) &&
+                    ( ! std::isfinite( r.ub ) ) );
+   }
+  };
+
  // single Solver, no reference: just "did it find a solution?" (with the
  // lb <= ub sanity check when the reading is a bracket)
  if( ( M == 1 ) && std::isnan( ref ) ) {
-  bool ok = has_solution[ 0 ];
+  bool ok = has_solution[ 0 ] && ( ! no_bound( 0 ) );
   if( ok && std::isfinite( rd[ 0 ].lb ) && std::isfinite( rd[ 0 ].ub ) )
    ok = le( rd[ 0 ].lb , rd[ 0 ].ub , tol );
   verdict_out = ok ? "OK" : "KO";
@@ -1060,12 +1146,18 @@ bool cross_check( const std::vector< SolverReading > & rd ,
  // disagreeing with the feasible ones, too)
  if( nFeas < M ) { verdict_out = "KO"; return( false ); }
 
+ // all feasible, and each with the finite bound it owes
+ for( std::size_t k = 0 ; k < M ; ++k )
+  if( no_bound( k ) ) {
+   verdict_out = "KO";
+   return( false );
+   }
+
  // all feasible: the agreement check of common_utils.h. The optimum is not
  // known, so what every Solver is measured against is the best knowledge
  // the whole set of them provides, i.e. the largest of the lower bounds and
  // the smallest of the upper bounds (the reference value, when given, being
  // one more Solver that has both)
- constexpr double INF = std::numeric_limits< double >::infinity();
  double best_lb = - INF , best_ub = INF;
  for( std::size_t k = 0 ; k < M ; ++k ) {
   // the end of a relaxation's interval that bounds its own optimum and not
@@ -1127,6 +1219,38 @@ bool cross_check( const std::vector< SolverReading > & rd ,
   if( std::isnan( zstar ) && ( rd[ k ].valid == SolverReading::kBoth )
       && std::isfinite( lb ) && std::isfinite( ub ) )
    zstar = rd[ k ].claimed();
+  }
+
+ // a relaxation declared by -R r=k the twin of the k-th Solver, e.g., the
+ // same Lagrangian dual on copies of the sub-Block, has to give its bound,
+ // that on the side they bound this problem on, when both have returned
+ // kOK, within the larger of their tolerances
+ for( std::size_t k = 0 ; ( k < M ) && ( k < solver_twin.size() ) ; ++k ) {
+  const auto t = solver_twin[ k ];
+  if( ( t != std::string::npos ) && ( t >= M ) ) {
+   std::cerr << ANSI_YELLOW << "[WARNING] -R gives Solver " << k + 1
+	     << " the bound of Solver " << t + 1 << ", and there are " << M
+	     << ": the two are not compared" << ANSI_RESET << std::endl;
+   continue;
+   }
+  if( ( t == std::string::npos ) || ( ! has_solution[ k ] ) ||
+      ( ! has_solution[ t ] ) || ( status[ k ] != Solver::kOK ) ||
+      ( status[ t ] != Solver::kOK ) )
+   continue;
+  const bool upper = ( rd[ k ].valid == SolverReading::kUpper );
+  const double bk = upper ? rd[ k ].ub : rd[ k ].lb;
+  const double bt = upper ? rd[ t ].ub : rd[ t ].lb;
+  double e = tol;
+  for( auto x : { rd[ k ].eps , rd[ t ].eps } )
+   if( std::isfinite( x ) )
+    e = std::max( e , x );
+  if( le( bk , bt , e ) && le( bt , bk , e ) )
+   continue;
+  std::cerr << ANSI_RED << "Solver " << k + 1 << " gives the bound " << bk
+	    << ", while Solver " << t + 1 << ", whose bound it has to give "
+	       "by -R r=" << t + 1 << ", gives " << bt << ANSI_RESET
+	    << std::endl;
+  ok = false;
   }
 
  if( ( ! std::isnan( zstar ) ) && ( ! std::isnan( ref ) ) )
@@ -1195,7 +1319,8 @@ bool SolveAll( Block * block ,
                long   * out_it1 ,
                BlockSolverConfig * bsc ,
                Solution * start ,
-               SolveRecord * record )
+               SolveRecord * record ,
+               bool parallel )
 {
  constexpr double INF = std::numeric_limits< double >::has_infinity
                         ? std::numeric_limits< double >::infinity()
@@ -1223,8 +1348,20 @@ bool SolveAll( Block * block ,
    return( false );
    }
 
-  // with -v 2, before solving, print what each Solver was actually given
+  // -v drives the log of the Solver [see apply_solver_verbosity()], and with
+  // -v 2, before solving, what each Solver was actually given is printed
+  apply_solver_verbosity( block );
   print_solver_parameters( block );
+
+  if( dryrun ) {  // -D: the configuration is checked, nothing is solved
+   std::cout << "dry run: " << M << " Solver attached, none computed"
+             << std::endl;
+   if( out_fo1 ) *out_fo1 = std::numeric_limits< double >::quiet_NaN();
+   if( out_hs1 ) *out_hs1 = false;
+   if( out_time1 ) *out_time1 = 0;
+   if( out_it1 ) *out_it1 = 0;
+   return( true );
+   }
 
   // solve every Solver, timing each, then read the feasible ones - - - - - - -
   std::vector< int >    status( M );
@@ -1234,26 +1371,72 @@ bool SolveAll( Block * block ,
   std::vector< bool >   hs( M );
   std::vector< SolverReading > rd( M );
   std::vector< std::string > tok( M );
+  std::vector< bool > thrown( M , false );
+  parallel = parallel && ! start;
+  if( parallel ) {
+   // The memory peak is process-wide and cannot be attributed to one Solver.
+   std::fill( peaks.begin() , peaks.end() ,
+              std::numeric_limits< double >::quiet_NaN() );
+   using Clock = std::chrono::steady_clock;
+   std::vector< std::future< int > > tasks( M );
+   std::vector< Clock::time_point > started( M );
+   std::size_t pending = 0;
+   for( std::size_t k = 0 ; k < M ; ++k ) {
+    started[ k ] = Clock::now();
+    try {
+     tasks[ k ] = S[ k ]->compute_async( false );
+     ++pending;
+     }
+    catch( const std::exception & e ) {
+     std::cerr << S[ k ]->classname() << ": " << e.what() << std::endl;
+     status[ k ] = Solver::kError;
+     thrown[ k ] = true;
+     }
+    }
+
+   // Record completion times independently of registration order.
+   while( pending ) {
+    for( std::size_t k = 0 ; k < M ; ++k ) {
+     if( ! tasks[ k ].valid() ||
+         tasks[ k ].wait_for( std::chrono::seconds( 0 ) ) !=
+                                                  std::future_status::ready )
+      continue;
+     times[ k ] = std::chrono::duration< double >(
+                                         Clock::now() - started[ k ] ).count();
+     try { status[ k ] = tasks[ k ].get(); }
+     catch( const std::exception & e ) {
+      std::cerr << S[ k ]->classname() << ": " << e.what() << std::endl;
+      status[ k ] = Solver::kError;
+      thrown[ k ] = true;
+      }
+     --pending;
+     }
+    if( pending )
+     std::this_thread::sleep_for( std::chrono::microseconds( 100 ) );
+    }
+   }
+
   for( std::size_t k = 0 ; k < M ; ++k ) {
-   // the same starting point for every Solver, if one is given
-   if( start )
-    start->write( block );
-   // a Solver that throws has failed on this instance, and is reported as
-   // such in the line of the others rather than ending them all
-   bool thrown = false;
-   reset_peak_memory();
-   auto t_start = std::chrono::system_clock::now();
-   try {
-    status[ k ] = S[ k ]->compute( false );
+   if( ! parallel ) {
+    // the same starting point for every Solver, if one is given
+    if( start )
+     start->write( block );
+    // a Solver that throws has failed on this instance, and is reported as
+    // such in the line of the others rather than ending them all
+    reset_peak_memory();
+    auto t_start = std::chrono::system_clock::now();
+    try {
+     status[ k ] = S[ k ]->compute( false );
+     }
+    catch( std::exception & e ) {
+     std::cerr << S[ k ]->classname() << ": " << e.what() << std::endl;
+     status[ k ] = Solver::kError;
+     thrown[ k ] = true;
+     }
+    auto t_end = std::chrono::system_clock::now();
+    times[ k ] = std::chrono::duration< double >( t_end - t_start ).count();
+    peaks[ k ] = peak_memory();
     }
-   catch( std::exception & e ) {
-    std::cerr << S[ k ]->classname() << ": " << e.what() << std::endl;
-    status[ k ] = Solver::kError;
-    thrown = true;
-    }
-   auto t_end = std::chrono::system_clock::now();
-   times[ k ] = std::chrono::duration< double >( t_end - t_start ).count();
-   peaks[ k ] = peak_memory();
    iters[ k ] = S[ k ]->get_elapsed_iterations();
    hs[ k ] = ( ( ( status[ k ] >= Solver::kOK )
                  && ( status[ k ] < Solver::kError )
@@ -1279,7 +1462,7 @@ bool SolveAll( Block * block ,
     }
    else if( status[ k ] == Solver::kInfeasible )  tok[ k ] = "Unfeas";
    else if( status[ k ] == Solver::kUnbounded )   tok[ k ] = "Unbounded";
-   else if( thrown )                              tok[ k ] = "Error! (throw)";
+   else if( thrown[ k ] )                         tok[ k ] = "Error! (throw)";
    else                                           tok[ k ] = error_token(
 							      status[ k ] );
    }
@@ -1351,13 +1534,18 @@ bool SolveFormulations( const std::vector< Block * > & blocks ,
 
  // SolveAll() of the copy k, with its own -R if it has one
  auto solve = [ & ]( std::size_t k , SolveRecord * rec ) {
+  // the positions of -R r=k are those of -R, not of an -R of the copy
   const auto global = solver_relaxation;
-  if( k < relax.size() )
+  const auto twins = solver_twin;
+  if( k < relax.size() ) {
    solver_relaxation = relax[ k ];
+   solver_twin.clear();
+   }
   const bool ok = SolveAll( blocks[ k ] , classify , ref , tol , nullptr ,
                             nullptr , nullptr , nullptr , bsc_of( k ) ,
                             nullptr , rec );
   solver_relaxation = global;
+  solver_twin = twins;
   return( ok );
   };
 
@@ -1383,10 +1571,14 @@ bool SolveFormulations( const std::vector< Block * > & blocks ,
 
  // the Solver of all the copies against each other: they bound the same
  // optimum, whatever the formulation of the copy they are attached to
+ // (the twins of -R r=k being those of the Solver of one copy)
  std::string verdict;
  double diff;
+ const auto twins = solver_twin;
+ solver_twin.clear();
  const bool cross = cross_check( all.rd , all.hs , all.status , ref , tol ,
                                  verdict , diff );
+ solver_twin = twins;
  std::cout << "formulations against each other:";
  print_instance_line( all.times , all.tok , ref , verdict , diff , true ,
                       all.names , all.peaks );
@@ -1441,12 +1633,156 @@ bool process_round_option( int opt )
  }
 
 /*--------------------------------------------------------------------------*/
+// the sequence of Modification of -K
+
+ModSeqOptions modseq_opts;
+
+void add_modseq_option( const std::string & kind_help )
+{
+ short_opts += "K:";
+ const std::vector< option > my_opts = {
+   { "modseq" , required_argument , nullptr , 'K' } };
+ long_opts.insert( std::prev( long_opts.end() ) ,
+                   my_opts.begin() , my_opts.end() );
+ help += "  -K, --modseq <k[,seed[,kind]]>  after the first solve, k steps "
+         "of random\n"
+         "                                  Modification, each solved again "
+         "[0,1,all];\n"
+         "                                  kind, letters of:\n" + kind_help;
+ }
+
+/*--------------------------------------------------------------------------*/
+
+bool process_modseq_option( int opt )
+{
+ if( opt != 'K' )
+  return( false );
+
+ auto & m = modseq_opts;
+ std::istringstream is( optarg );
+ std::string f;
+ if( std::getline( is , f , ',' ) && ( ! f.empty() ) )
+  Str2Sthg( f.c_str() , m.steps );
+ if( std::getline( is , f , ',' ) && ( ! f.empty() ) )
+  Str2Sthg( f.c_str() , m.seed );
+ if( std::getline( is , f ) )
+  m.kind = f;
+ return( true );
+ }
+
+/*--------------------------------------------------------------------------*/
+
+bool modseq_allows( char c )
+{
+ return( modseq_opts.kind.empty() ||
+         ( modseq_opts.kind.find( c ) != std::string::npos ) );
+ }
+
+/*--------------------------------------------------------------------------*/
+
+void print_tree_stats( [[maybe_unused]] Block * block ,
+                       [[maybe_unused]] BlockSolverConfig * bsc )
+{
+#if defined( HAVE_BranchAndXSolver )
+ std::vector< Solver * > S;
+ if( bsc ) {
+  const auto & mine = bsc->get_Solvers( block );
+  S.assign( mine.begin() , mine.end() );
+  }
+ else {
+  const auto & reg = block->get_registered_solvers();
+  S.assign( reg.begin() , reg.end() );
+  }
+
+ for( std::size_t k = 0 ; k < S.size() ; ++k ) {
+  const auto bx = dynamic_cast< BranchAndXSolver * >( S[ k ] );
+  if( ! bx )
+   continue;
+  const auto & r = bx->get_kept_tree_repair();
+  const bool scheme = bx->get_int_par( BranchAndXSolver::intTreeExplorer );
+  const bool kept = bx->get_int_par( scheme
+                                     ? BranchAndXSolver::intBnXIncremental
+                                     : BranchAndXSolver::intReoptimize );
+  std::cout << "  tree #" << k << ( kept ? " kept" : " scratch" )
+            << ( scheme ? " scheme" : " own" )
+            << ": nodes " << bx->get_evaluated_nodes()
+            << " leaves " << r.leaves << " seeds " << r.seeds
+            << " excluded " << r.excluded
+            << ( r.restarted ? " restarted" : "" ) << std::endl;
+  if( ! kept )
+   continue;
+  if( ! scheme ) {
+   const auto & f = bx->get_frontier_counts();
+   std::cout << "    frontier " << f.frontier << " evaluated " << f.evaluated
+             << ( f.incumbent ? " incumbent kept" : "" ) << std::endl;
+   continue;
+   }
+  std::cout << "    repair: events " << r.events << " merged " << r.merged
+            << " closed " << r.closed << " corrected " << r.corrected
+            << " lost " << r.lost << " reopened " << r.reopened
+            << " dropped " << r.dropped << ( r.kept ? " kept" : "" )
+            << ( r.from_leaf ? " from_leaf" : "" ) << std::endl
+            << "    events: restricted " << r.restricted << " enlarged "
+            << r.enlarged << " objective " << r.objective << " invalidated "
+            << r.invalidated << " unlocalized " << r.unlocalized
+            << " unclassified " << r.unclassified << std::endl
+            << "    seeds evaluated " << r.reevaluated << " root nodes "
+            << r.root << " time " << r.time << std::endl;
+  }
+#endif
+ }
+
+/*--------------------------------------------------------------------------*/
+
+bool print_incumbent_sources( [[maybe_unused]] Block * block ,
+                              [[maybe_unused]] BlockSolverConfig * bsc )
+{
+ bool ok = true;
+#if defined( HAVE_BranchAndXSolver )
+ std::vector< Solver * > S;
+ if( bsc ) {
+  const auto & mine = bsc->get_Solvers( block );
+  S.assign( mine.begin() , mine.end() );
+  }
+ else {
+  const auto & reg = block->get_registered_solvers();
+  S.assign( reg.begin() , reg.end() );
+  }
+
+ for( std::size_t k = 0 ; k < S.size() ; ++k ) {
+  const auto bx = dynamic_cast< BranchAndXSolver * >( S[ k ] );
+  if( ! bx )
+   continue;
+  const auto is = bx->get_incumbent_sources();
+  const std::string & inner = bx->get_str_par(
+		     BranchAndXSolver::strNameOfBlockSolverConfigurationFile );
+  std::cout << "  sources #" << k << " " << ( inner.empty() ? "-" : inner )
+            << " threads " << bx->get_int_par( Solver::intMaxThread )
+            << " nodes " << bx->get_evaluated_nodes() << " found";
+  for( int s = RelaxationSolver::eRelaxationSolution ;
+       s < RelaxationSolver::eNumTrueSolutionSources ; ++s )
+   std::cout << " " << is.found[ s ];
+  std::cout << " taken";
+  for( int s = RelaxationSolver::eRelaxationSolution ;
+       s < RelaxationSolver::eNumTrueSolutionSources ; ++s ) {
+   std::cout << " " << is.taken[ s ];
+   if( is.taken[ s ] > is.found[ s ] )
+    ok = false;
+   }
+  std::cout << std::endl;
+  }
+#endif
+ return( ok );
+ }
+
+/*--------------------------------------------------------------------------*/
 // the main of a tester that loads a Block out of a file and cross-checks
 // its Solver
 
 int load_solve_test( int argc , char ** argv , const std::string & desc ,
                      const std::string & classname , bool any_class ,
-                     double tol )
+                     double tol , const ModSeqStep & step ,
+                     const std::string & kind_help )
 {
  std::set_terminate( smspp_terminate );
 
@@ -1468,6 +1804,8 @@ int load_solve_test( int argc , char ** argv , const std::string & desc ,
           "loaded into [" + classname + "]\n";
  help += "  -r, --ref <value>               the optimum of the instance "
          "[none]\n";
+ if( step )
+  add_modseq_option( kind_help );
 
  process_args( argc , argv , []( int opt ) {
    switch( opt ) {
@@ -1477,7 +1815,7 @@ int load_solve_test( int argc , char ** argv , const std::string & desc ,
      block_class = optarg;
      return( true );
     case( 'r' ): Str2Sthg( optarg , RefObjective ); return( true );
-    default:                                        return( false );
+    default:                    return( process_modseq_option( opt ) );
     }
    } );
 
@@ -1525,8 +1863,33 @@ int load_solve_test( int argc , char ** argv , const std::string & desc ,
   apply_solver_verbosity( block );  // -v drives Solver::intLogVerb
   }
 
- const bool ok = SolveFormulations( blocks , forms.names , read_bounds ,
-                                    RefObjective , tol , bsolvers , relax );
+ const bool seq = step && modseq_opts.steps;
+ auto stats = [ & ]( void ) {
+  for( std::size_t k = 0 ; k < blocks.size() ; ++k )
+   print_tree_stats( blocks[ k ] , bsolvers[ k ] );
+  };
+
+ if( seq )
+  std::cout << "step 0: the instance";
+ bool ok = SolveFormulations( blocks , forms.names , read_bounds ,
+                              RefObjective , tol , bsolvers , relax );
+
+ // the steps of -K, the same on each copy, the optimum of -r being lost
+ for( Block::Index s = 1 ; seq && ( s <= modseq_opts.steps ) ; ++s ) {
+  if( s == 1 )
+   stats();
+  std::string what;
+  for( auto block : blocks ) {
+   std::mt19937 rg( modseq_opts.seed + s );
+   what = step( block , rg );
+   }
+  std::cout << "step " << s << ":" << what;
+  ok &= SolveFormulations( blocks , forms.names , read_bounds ,
+                           std::numeric_limits< double >::quiet_NaN() ,
+                           tol , bsolvers , relax );
+  stats();
+  }
+
  clean();
  return( ok ? 0 : 1 );
  }
@@ -1783,9 +2146,12 @@ bool check_var_solutions( Block * block , double tol )
 
   if( std::abs( value - reported ) >
       tol * std::max( { 1.0 , std::abs( value ) , std::abs( reported ) } ) ) {
-   std::cerr << "Error: the solution of Solver " << h << " is worth "
-             << fmt_obj( value ) << ", but it reports "
-             << fmt_obj( reported ) << std::endl;
+   // a Solver of a relaxation not declared so by -R fails here, its value
+   // not being that of what it writes: hence the hint
+   std::cerr << "Error: the solution of Solver " << h << " ("
+             << slvr->classname() << ") is worth " << fmt_obj( value )
+             << ", but it reports " << fmt_obj( reported )
+             << " (if it solves a relaxation, -R must say so)" << std::endl;
    allok = false;
    }
   }
@@ -1893,12 +2259,8 @@ bool CheckRefValue( double fo , double ref ,
                     double rel_tol ,
                     double time1 , long iters )
 {
- double maxv = std::max( double( 1 ) ,
-                         std::max( std::abs( fo ) , std::abs( ref ) ) );
  double diff = std::abs( fo - ref );
- double tol = rel_tol * maxv;
-
- bool OK = ( diff <= tol );
+ bool OK = rel_close( fo , ref , rel_tol );
 
  std::cout << fixd << time1 << "\t" << iters << "\t"
            << def << fo
@@ -1947,6 +2309,8 @@ std::vector< double > solver_eps;
 
 std::vector< bool > solver_relaxation;
 
+std::vector< std::size_t > solver_twin;
+
 // the getopt baseline shared by the tests that opt in; those that need
 // extra switches override short_opts / long_opts / help in their main()
 // before calling process_args()
@@ -1986,7 +2350,10 @@ std::string help =
  "                                  the empty field being an ordinary one:\n"
  "                                  a relaxation is held to solve its own\n"
  "                                  problem exactly, and only the bound on\n"
- "                                  its side is one on this problem\n"
+ "                                  its side is one on this problem; r=k is\n"
+ "                                  a relaxation that has to give the bound\n"
+ "                                  of the k-th Solver (1-based, in the same\n"
+ "                                  positional order)\n"
  "  -D, --dryrun                    skip the compute() call\n"
  "  -v, --verbose[=N]               verbose output (0 = silent, 1 = basic,\n"
  "                                  2 = debug, with the parameters of the\n"
@@ -2088,11 +2455,14 @@ static void parse_eps_list( const std::string & arg )
 
 /*--------------------------------------------------------------------------*/
 // read the roles of -R, a comma-separated list whose fields are either empty
-// or, case-insensitively, "r"
+// or, case-insensitively, "r", or "r=k", a relaxation that has to give the
+// same bound as the k-th Solver (1-based, in the order in which the Solver
+// are registered to the Block, as every position of -R)
 
 static void parse_relaxation_list( const std::string & arg )
 {
  solver_relaxation.clear();
+ solver_twin.clear();
  std::size_t pos = 0;
  while( pos <= arg.size() ) {
   const std::size_t next = arg.find( ',' , pos );
@@ -2111,15 +2481,41 @@ static void parse_relaxation_list( const std::string & arg )
 
   if( lc.empty() ) {          // an ordinary Solver, holding its place
    solver_relaxation.push_back( false );
+   solver_twin.push_back( std::string::npos );
    continue;
    }
 
   if( ( lc == "r" ) || ( lc == "rel" ) || ( lc == "relaxation" ) ) {
    solver_relaxation.push_back( true );
+   solver_twin.push_back( std::string::npos );
    continue;
    }
 
+  // a relaxation that has to give the bound of the k-th Solver, another one
+  if( ( lc.size() > 2 ) && ( lc.compare( 0 , 2 , "r=" ) == 0 ) &&
+      ( lc.find_first_not_of( "0123456789" , 2 ) == std::string::npos ) ) {
+   std::size_t k = 0;
+   try {
+    k = std::stoul( lc.substr( 2 ) );
+    }
+   catch( const std::exception & ) {  // out of range: an invalid role
+    k = 0;
+    }
+   if( ( k >= 1 ) && ( k != solver_relaxation.size() + 1 ) ) {
+    solver_relaxation.push_back( true );
+    solver_twin.push_back( k - 1 );
+    continue;
+    }
+   }
+
   std::cerr << exe << ": invalid role '" << field << "' in -R" << std::endl;
+  exit( 1 );
+  }
+
+ // a twin is a position, which a single value applying to all has not
+ if( ( solver_twin.size() == 1 ) &&
+     ( solver_twin.front() != std::string::npos ) ) {
+  std::cerr << exe << ": r=k in -R needs one field per Solver" << std::endl;
   exit( 1 );
   }
  }
@@ -2158,6 +2554,19 @@ void override_short_opt( char opt )
   ++end;
 
  short_opts.erase( pos , end - pos );
+
+ // the standard long name and the lines of the help go with the letter, so
+ // that --help does not give it two meanings, and the long name does not
+ // land on the meaning of the test
+ std::erase_if( long_opts , [ opt ]( const option & o ) {
+   return( o.name && ( o.val == opt ) ); } );
+
+ const std::string head = std::string( "  -" ) + opt + ",";
+ if( auto first = help.find( head ) ; first != std::string::npos ) {
+  auto last = help.find( "\n  -" , first );
+  last = ( last == std::string::npos ) ? help.size() : last + 1;
+  help.erase( first , last - first );
+  }
  }
 
 /*--------------------------------------------------------------------------*/
@@ -2243,13 +2652,6 @@ void process_args( int argc , char ** argv , bool ( *custom_arg )( int opt ) )
  exe = get_filename( argv[ 0 ] );
  f_argc = argc;
  f_argv = argv;
-
- // the `verbose` environment variable carries the level as well, so that a
- // battery, which has no way of passing -v to the test it runs, can ask for
- // the log of the Solver with `verbose=2 ./batch ...`; -v, where the test
- // understands it, is read afterwards and wins
- if( const char * e = std::getenv( "verbose" ) ; e && is_number( e ) )
-  verbosity_level = std::atoi( e );
 
  while( true ) {  // options
   const auto opt = getopt_long( argc , argv , short_opts.data() ,

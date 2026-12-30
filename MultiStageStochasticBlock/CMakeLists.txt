@@ -10,6 +10,7 @@ if (NOT hasParent)
     find_package(LagrangianDualSolver)
     find_package(BundleSolver)
     find_package(MILPSolver)
+    find_package(PlanningBlock)
 endif ()
 
 # Skip the suite if some module its labels declare is not in the build
@@ -80,11 +81,35 @@ if (TARGET SMS++::MultiStageStochasticBlock)
                     ENVIRONMENT "MAN0EUVRE_DIR=../../UCBlock/data/man0euvre")
         endif ()
     endforeach ()
+
+    # A stochastic planning task of three stages, written by the generator
+    # of the suite TwoStageStochasticBlock, which is built where PlanningBlock
+    # and the Solver are [see batches/batch-planning]: the tester links
+    # PlanningBlock, which is not among the labels of this suite
+    if (TARGET SMS++::PlanningBlock AND
+        TARGET SMS++::TwoStageStochasticBlock AND
+        TARGET SMS++::LagrangianDualSolver AND TARGET SMS++::BundleSolver AND
+        TARGET SMS++::MILPSolver)
+        target_link_libraries(MSSB_test PRIVATE SMS++::PlanningBlock)
+        add_test(NAME MSSB_test/batches/batch-planning
+                 COMMAND ${SMSpp_BASH}
+                         ${CMAKE_CURRENT_SOURCE_DIR}/batches/batch-planning
+                         $<TARGET_FILE:MSSB_test>
+                         $<TARGET_FILE:planning_stochastic_gen>
+                 WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+    endif ()
 endif ()
 
 # Tag this directory's tests with their per-module CI labels
 # (the label map lives in cmake/TestLabels.cmake).
 smspp_label_tests()
+
+# the stochastic planning battery exercises PlanningBlock too: it runs in
+# the CI of that module as well
+if (TEST MSSB_test/batches/batch-planning)
+    set_property(TEST MSSB_test/batches/batch-planning APPEND PROPERTY
+                 LABELS PlanningBlock)
+endif ()
 
 # The cases of Man0euVRE presented in Berlin are run on demand (ctest -L
 # berlin), neither by the CI nor by the nightly, which leave the label out

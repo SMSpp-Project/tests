@@ -27,14 +27,13 @@ BundleSolver          # name of Solver
 # 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # doubly stabilized, all the dual values of the easy components
 
-*BSCfg.txt +
+*BSCfg-DS.txt +
 
 1  # f_diff == 1 ==> only the entries listed below are changed
 
-2  # number of integer parameters
+1  # number of integer parameters
 
 # now all the integer parameters
-intMPStbl         2 # doubly stabilized
 intDoEasy        15 # no size Variable, all dual values
 
 0  # number of double parameters

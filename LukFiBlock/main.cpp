@@ -2,8 +2,14 @@
 /*----------------------------- File main.cpp ------------------------------*/
 /*--------------------------------------------------------------------------*/
 /** @file
- * Small main() for testing SimpleMILPBlock. It just creates one and loads it
- * from a stream; little more than a compilation check.
+ * Small main() for testing LukFiBlock: it loads one from a stream, attaches
+ * to it the Solver of a BlockSolverConfig (a BundleSolver) and solves it.
+ *
+ * Usage: LukFi_test [ LukFi_file [ BlockSolverConfig_file [ f* ] ] ], the
+ * files being LukFiB.txt and BSCfg.txt by default. If the optimal value f*
+ * of the function is given, the exit code is 1 unless compute() returns
+ * kOK and the value of the best point found is f* up to 1e-6 relative
+ * (absolute if | f* | < 1); this is what the battery batches/batch checks.
  *
  * \author Antonio Frangioni \n
  *         Dipartimento di Informatica \n
@@ -13,12 +19,19 @@
  *         Dipartimento di Matematica ed Informatica \n
  *         Universita' di Cagliari \n
  *
+ * \author Donato Meoli \n
+ *         Dipartimento di Informatica \n
+ *         Universita' di Pisa \n
+ *
  * \copyright &copy; by Antonio Frangioni
  */
 /*--------------------------------------------------------------------------*/
 /*------------------------------ INCLUDES ----------------------------------*/
 /*--------------------------------------------------------------------------*/
 
+#include <algorithm>
+#include <cmath>
+#include <cstdlib>
 #include <iostream>
 #include <fstream>
 
@@ -46,6 +59,8 @@ using namespace SMSpp_di_unipi_it;
 
 const char *const logF = "log.bn";
 
+const double fTol = 1e-6;  // relative accuracy of the value against f*
+
 /*--------------------------------------------------------------------------*/
 /*--------------------------------- Main -----------------------------------*/
 /*--------------------------------------------------------------------------*/
@@ -58,9 +73,9 @@ int main( int argc , char **argv )
  // reading command line parameters - - - - - - - - - - - - - - - - - - - - -
  // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
- if( argc > 3 ) {
+ if( argc > 4 ) {
   cerr << "Usage: " << argv[ 0 ]
-       << " [LukFi_file_name BlockSolverConfig_file_name]" << endl;
+       << " [LukFi_file_name [BlockSolverConfig_file_name [f*]]]" << endl;
   return( 1 );
   }
 
@@ -117,13 +132,31 @@ int main( int argc , char **argv )
  LOGFile << std::endl << std::endl << "f* = "
 	 << slvr->get_lb() << " (optimal value)" << std::endl;
 
+ const double ub = slvr->get_ub();
+ cout.precision( 12 );
+ cout << "status = " << rtrn << ", value = " << ub << ", lower bound = "
+      << slvr->get_lb() << endl;
+
+ int ret = 0;
+ if( argc > 3 ) {  // check the value against f*
+  const double fstar = std::strtod( argv[ 3 ] , nullptr );
+  const double err = std::abs( ub - fstar );
+  if( ( rtrn != Solver::kOK ) ||
+      ! ( err <= fTol * std::max( 1.0 , std::abs( fstar ) ) ) ) {
+   cout << "KO: f* = " << fstar << ", error = " << err << endl;
+   ret = 1;
+   }
+  else
+   cout << "OK: f* = " << fstar << ", error = " << err << endl;
+  }
+
  bsc->apply( sLukFi );
 
  delete bsc;
 
  delete sLukFi;
 
- return( 0 );
+ return( ret );
  }
 
 /*--------------------------------------------------------------------------*/

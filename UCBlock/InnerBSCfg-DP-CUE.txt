@@ -1,0 +1,20 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - -   InnerBSCfg-DP-CUE.txt   - - - - - - - - - - - - -
+#
+# The "meta"-BlockSolverConfig of InnerBSCfg-DP.txt, with the
+# ConversionUnitBlock solved by the dynamic programming of
+# ConversionUnitExtDPSolver [see CUBSCfg-EDP.txt] rather than by the
+# :MILPSolver; it is the value of str_LagBF_BSCfg in LDCfg-DP-CUE.txt
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*InnerBSCfg-DP.txt +
+
+1  # the number of elements that change
+
+ConversionUnitBlock     *CUBSCfg-EDP.txt
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - -   END InnerBSCfg-DP-CUE.txt   - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

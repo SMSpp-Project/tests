@@ -65,14 +65,16 @@ The usage of the executable is:
 
        ./MCFBlock_FW_test [ options ] <leaf Block netCDF file>
 
-         -S, --solver-config <f>  BlockSolverConfig of the father (required)
-         -B, --block-config <f>   BlockConfig applied to each sub-Block
+         -S, --solvercfg <f>      BlockSolverConfig of the father (required)
+         -B, --blockcfg <f>       BlockConfig applied to each sub-Block
          -k, --children <K>       number of sub-Block copies [2]
          -o, --objtype <t>        father objective: 0 DQuad, 1 Quad, 2 Poly [0]
          -a, --scale <s>          scale of the random father objective [1]
          -e, --seed <n>           random seed [1]
          -r, --rows <m>           PolyhedralFunction rows [nvar+1]
          -F, --refconf <f>        reference (MILP) BlockSolverConfig, Poly test
+         -M, --modrounds <n>      extra re-solve rounds, each perturbing the
+                                  father and a sub-Block objective [0]
          -V, --vargroups <l>      comma-separated names of the sub-Block static
                                   variable groups to build the father over
                                   (default: the whole sub-Block objective)

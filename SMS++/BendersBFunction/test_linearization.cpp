@@ -84,6 +84,33 @@ bool check( bool passed , const char * what , int line )
 #define CHECK( x ) check( ( x ) , #x , __LINE__ )
 
 /*--------------------------------------------------------------------------*/
+/*-------------------------------- CLASSES ---------------------------------*/
+/*--------------------------------------------------------------------------*/
+/// an AbstractBlock that deletes its Objective, which an AbstractBlock does
+/// not do with one given to it by set_objective() [see Block::set_objective()]
+
+class OwnBlock : public AbstractBlock {
+ public:
+ explicit OwnBlock( Block * father = nullptr ) : AbstractBlock( father ) {}
+ ~OwnBlock() override {
+  const auto obj = get_objective();
+  reset_objective();
+  delete obj;
+  }
+ };
+
+/*--------------------------------------------------------------------------*/
+/// tells the Block whose groups are groups that the container c of the
+/// last of them is its own, which it then deletes [see
+/// BaseGroup::set_storage_deleter()]
+
+template< class C >
+static void owned( const Vec_Group & groups , C * c )
+{
+ groups.back()->set_storage_deleter( [ c ]( void ) { delete c; } );
+ }
+
+/*--------------------------------------------------------------------------*/
 /*------------------------------- FUNCTIONS --------------------------------*/
 /*--------------------------------------------------------------------------*/
 
@@ -156,7 +183,7 @@ AbstractBlock * build_LP( const std::vector< double > & l ,
   throw( std::invalid_argument( "The vectors l_x and d must have the "
                                 "same size." ) );
 
- auto lp = new AbstractBlock;
+ auto lp = new OwnBlock;
 
  std::vector< ColVariable > * x = nullptr;
  std::vector< ColVariable > * y = nullptr;
@@ -187,6 +214,7 @@ AbstractBlock * build_LP( const std::vector< double > & l ,
    }
   }
   lp->add_static_variable( * y , "y" );
+  owned( lp->get_static_variable_groups() , y );
  }
 
  if( ! d.empty() ) {
@@ -222,7 +250,9 @@ AbstractBlock * build_LP( const std::vector< double > & l ,
 
 
   lp->add_static_variable( * x , "x" );
+  owned( lp->get_static_variable_groups() , x );
   lp->add_static_constraint( * bounds_x , "bounds-x" );
+  owned( lp->get_static_constraint_groups() , bounds_x );
  }
 
  // Objective
@@ -247,6 +277,7 @@ AbstractBlock * build_LP( const std::vector< double > & l ,
    ( *x_constraints )[ i ].set_rhs( f2[ i ] );
   }
   lp->add_static_constraint( *x_constraints , "x-only" );
+  owned( lp->get_static_constraint_groups() , x_constraints );
  }
 
  // Constraints in x and y
@@ -273,6 +304,7 @@ AbstractBlock * build_LP( const std::vector< double > & l ,
    ++i;
   }
   lp->add_static_constraint( *lower_xy_constraints , "xy-lower" );
+  owned( lp->get_static_constraint_groups() , lower_xy_constraints );
  }
 
  auto num_upper_xy_constraints =
@@ -295,6 +327,7 @@ AbstractBlock * build_LP( const std::vector< double > & l ,
    ++i;
   }
   lp->add_static_constraint( *upper_xy_constraints , "xy-upper");
+  owned( lp->get_static_constraint_groups() , upper_xy_constraints );
  }
 
  return( lp );
@@ -352,7 +385,7 @@ AbstractBlock * build_Benders_decomposition(
   throw( std::invalid_argument( "The vectors l_x and d must have the "
                                 "same size." ) );
 
- auto master = new AbstractBlock;
+ auto master = new OwnBlock;
 
  // y variable
 
@@ -379,13 +412,14 @@ AbstractBlock * build_Benders_decomposition(
  }
 
  master->add_static_variable( *y , "y" );
+ owned( master->get_static_variable_groups() , y );
 
  // inner Block of the BendersBFunction
  // f( z ) = min  d'x
  //          s.t. M1 z + b1 <= Ex <= M2 z + b2
  //               f1 <= Fx <= f2
 
- auto inner_block = new AbstractBlock;
+ auto inner_block = new OwnBlock;
 
  // Variables
 
@@ -423,7 +457,9 @@ AbstractBlock * build_Benders_decomposition(
 
 
   inner_block->add_static_variable( *x , "x" );
+  owned( inner_block->get_static_variable_groups() , x );
   inner_block->add_static_constraint( *bounds_x , "x" );
+  owned( inner_block->get_static_constraint_groups() , bounds_x );
  }
 
  // Objective
@@ -448,6 +484,7 @@ AbstractBlock * build_Benders_decomposition(
    ( *x_constraints )[ i ].set_rhs( f2[ i ] );
   }
   inner_block->add_static_constraint( *x_constraints );
+  owned( inner_block->get_static_constraint_groups() , x_constraints );
  }
 
  // Constraints in x and y
@@ -466,6 +503,7 @@ AbstractBlock * build_Benders_decomposition(
    ( *xy_constraints )[ i ].set_rhs( +inf );
   }
   inner_block->add_static_constraint( *xy_constraints );
+  owned( inner_block->get_static_constraint_groups() , xy_constraints );
  }
 
  inner_block->register_Solver( inner_block_solver );
@@ -620,9 +658,15 @@ Solver * build_inner_block_solver() {
 
  lpbsc->apply( inner_block );
  lpbsc->clear();
+ delete lpbsc;
 
  auto inner_block_solver = ( inner_block->get_registered_solvers() ).front();
- 
+
+ // the Solver goes to the inner Block of the BendersBFunction, this one is
+ // only where the BlockSolverConfig made it
+ inner_block->unregister_Solver( inner_block_solver );
+ delete inner_block;
+
  return( inner_block_solver );
 }
 
@@ -677,6 +721,7 @@ void test( bool invert ) {
 
  lpbsc->apply( lp );
  lpbsc->clear();
+ delete lpbsc;
 
  auto solver = ( lp->get_registered_solvers() ).front();
  CHECK( solver->compute() == Solver::kOK );
@@ -779,6 +824,7 @@ void test2( bool invert ) {
 
  lpbsc->apply( lp );
  lpbsc->clear();
+ delete lpbsc;
 
  auto solver = ( lp->get_registered_solvers() ).front();
  CHECK( solver->compute() == Solver::kOK );
@@ -873,6 +919,7 @@ void test3( bool invert ) {
 
  lpbsc->apply( lp );
  lpbsc->clear();
+ delete lpbsc;
 
  auto solver = ( lp->get_registered_solvers() ).front();
  CHECK( solver->compute() == Solver::kOK );
@@ -967,6 +1014,7 @@ void test4( bool invert ) {
 
  lpbsc->apply( lp );
  lpbsc->clear();
+ delete lpbsc;
 
  auto solver = ( lp->get_registered_solvers() ).front();
  CHECK( solver->compute() == Solver::kOK );
@@ -1058,6 +1106,7 @@ void test5( bool invert ) {
 
  lpbsc->apply( lp );
  lpbsc->clear();
+ delete lpbsc;
 
  auto solver = ( lp->get_registered_solvers() ).front();
  CHECK( solver->compute() == Solver::kOK );
@@ -1155,6 +1204,7 @@ void test6( bool invert ) {
 
  lpbsc->apply( lp );
  lpbsc->clear();
+ delete lpbsc;
 
  auto solver = ( lp->get_registered_solvers() ).front();
  CHECK( solver->compute() == Solver::kOK );
@@ -1247,6 +1297,7 @@ void test7( bool invert ) {
 
  lpbsc->apply( lp );
  lpbsc->clear();
+ delete lpbsc;
 
  auto solver = ( lp->get_registered_solvers() ).front();
  CHECK( solver->compute() == Solver::kOK );
@@ -1335,6 +1386,7 @@ void test8( bool invert ) {
 
  lpbsc->apply( lp );
  lpbsc->clear();
+ delete lpbsc;
 
  auto solver = ( lp->get_registered_solvers() ).front();
  CHECK( solver->compute() == Solver::kOK );
@@ -1434,6 +1486,7 @@ void test9( bool invert ) {
 
  lpbsc->apply( lp );
  lpbsc->clear();
+ delete lpbsc;
 
  auto solver = ( lp->get_registered_solvers() ).front();
  CHECK( solver->compute() == Solver::kOK );
@@ -1534,6 +1587,7 @@ void test10( bool invert ) {
 
  lpbsc->apply( lp );
  lpbsc->clear();
+ delete lpbsc;
 
  auto solver = ( lp->get_registered_solvers() ).front();
  CHECK( solver->compute() == Solver::kOK );
@@ -1731,6 +1785,7 @@ void test_pool_after_removal( void )
   * Solver having no way of knowing that it exists. */
  inner_block->unregister_Solver( inner_block_solver );
  inner_block->add_dynamic_constraint( *rows , "extra" );
+ owned( inner_block->get_dynamic_constraint_groups() , rows );
  inner_block->register_Solver( inner_block_solver );
 
  // one linearization in the global pool, out of the two rows above
@@ -1789,15 +1844,27 @@ int main( int argc , char ** argv )
  // reading command line parameters - - - - - - - - - - - - - - - - - - - - -
  // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
- if( argc < 2 ) {
+ docopt_desc = "SMS++ BendersBFunction linearization test.\n";
+ filename_optional = true;
+ // the BlockSolverConfig of the master is the positional argument, the
+ // other configurations are fixed files: no -B, -F, -S, -E or -R
+ override_short_opt( 'B' );
+ override_short_opt( 'F' );
+ override_short_opt( 'S' );
+ override_short_opt( 'E' );
+ override_short_opt( 'R' );
+ process_args( argc , argv );
+
+ if( filename.empty() ) {
   std::cerr << "The path to the file containing the description of a "
    "BlockSolverConfig of the Solver for the master problem must be provided "
    "as argument." << std::endl;
-  std::cerr << "Usage: " << argv[ 0 ] << " PATH" << std::endl;
+  std::cerr << "Usage: " << argv[ 0 ] << " [ -v [ level ] ] PATH"
+            << std::endl;
   return( 1 );
  }
 
- solver_filename = argv[ 1 ];
+ solver_filename = filename;
 
  // the two runs are the same tests with the two orders of the data mapping
  run( false );

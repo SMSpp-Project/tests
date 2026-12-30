@@ -93,11 +93,11 @@ done
 # value of the strengthened one with some 30% fewer rows. On them the
 # :MILPSolver takes 95-135 s, the LagrangianDualSolver stops after its 15
 # iterations in 145-250 s with a lower bound 0.19% (first day) to 0.7% (d2)
-# below the optimum, and the PrimalProximalHeur stops at its time limit, in
-# some 485 s, with that bound and no feasible solution; with the 4
-# single-period instances the batch takes 81 minutes, all OK(f) (dantzig,
-# load 210-350, 2026-10-12). The other 47 are skipped, and in CI the sample
-# too: each instance takes some 8 minutes and more memory than a runner has.
+# below the optimum, and the PrimalProximalHeur stops at its time limit of
+# 1800 s, which counts its warm start too, with a bound and no feasible
+# solution [see PPHCfg-AC-24h.txt]; c01 takes some 2200 s, OK(f) (fenchel,
+# loaded). The other 47 are skipped, and in CI the sample too: each
+# instance takes more than half an hour and more memory than a runner has.
 
 sample="c01 c14 da g2 d2_c03 d2_c12"
 if [ -n "$CI" ]; then sample=""; fi

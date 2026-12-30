@@ -4,7 +4,9 @@
 # The ComputeConfig of the InvestmentFunction, which the OBlockConfig of the
 # InvestmentBlock gives to its Objective [see IBOCfg.txt]: the file where the
 # investments and the values of the Function are output, and, in the extra
-# Configuration, the BlockSolverConfig of the inner Block [see BSCfg.txt].
+# Configuration, the BlockSolverConfig of the inner Block [see BSCfg.txt]
+# and the BlockConfig of its UCBlock, with the Solver of the copy of a unit
+# [see UnitBCfg.txt].
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -49,9 +51,10 @@ strOutputFilename  investment_candidates.txt  # where the investment and the
 # pointer to the "extra" Configuration
 SimpleConfiguration<std::map<std::string,Configuration*>>
 
-1  # the number of elements in the map
+2  # the number of elements in the map
 
 BlockSolverConfig  *BSCfg.txt
+UnitBlockConfig    *UnitBCfg.txt
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - END IFCfg.txt - - - - - - - - - - - - - - - -

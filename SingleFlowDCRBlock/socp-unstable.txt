@@ -14,7 +14,8 @@
 # garr/Garr200112_8, garr/Garr200912_1, topo/Garr201001_8 and
 # topo/Garr201112_1, the lower bound of Gurobi is above the cost of the
 # exactly feasible solution of the SingleFlowDCRBendersSolver by more than
-# the gap Gurobi declares. A
+# the gap Gurobi declares. On sndlib/nobel-eu_6, which Gurobi 13 solves
+# with each setting, Gurobi 14 stops with status 12 with 2 and 3. A
 # failure that depends on the setting would come and go with the version
 # of Gurobi and with the machine, hence batch-instances leaves them out of
 # the SOCP formulation, and batch-instances-cplex solves them with CPLEX,
@@ -34,6 +35,7 @@ sndlib/abilene_1
 sndlib/di-yuan_8
 sndlib/giul39_6
 sndlib/janos-us-ca_8
+sndlib/nobel-eu_6
 sndlib/pioro40_5
 topo/Abilene_5
 topo/Agis_8

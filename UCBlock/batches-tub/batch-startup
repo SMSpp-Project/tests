@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+#
+# usage: batch-startup < exe file >
+#        < exe file > = path of the executable file, default ./TUDPS_test
+#
+# runs the single-unit instances with start-up tiers, a start-up costing
+# more the longer the unit has been off, which data/gen_startup_tiers.py of
+# UCBlock writes, in a temporary directory, out of the instances of
+# 1UC_Data: the 1UC academic units of 24 instants, as they are (on before
+# the horizon) and off before it, in every formulation of
+# TUBForm-startup.txt, those of 96 instants in the 3bin and T formulations
+# of TUBForm-startup-3bin-T.txt, the same with a first delay of the tiers
+# below the minimum down time and no StartUpCost (96below), and two nuclear
+# units, one off at the beginning and one that shuts down at night, in those
+# of NUBForm-startup.txt. Each copy is solved by the :MILPSolver and the
+# dynamic programs of BSCfg.txt (BSCfg-nuc.txt for the nuclear units), which
+# must agree, and the copies with each other, also after the rounds that
+# change the costs, the data of the unit, its initial up/down time included,
+# the costs of the tiers and the start-up costs, by the setter and through
+# the Objective (-k 1735 = 1 + 2 + 4 + 64 + 128 + 512 + 1024); the nuclear
+# units also with the tiers and the start-up and shut-down costs, given a
+# shut-down cost (-d 100), changed in the same rounds as the costs of the
+# rules, also made negative through the Objective, their fixings, the
+# modulation ramps and the data of the unit, its initial state included,
+# also through the abstract representation
+# (-k 2040 = 8 + 16 + 32 + 64 + 128 + 256 + 512 + 1024)
+
+# shared CLI/run helpers - - - - - - - - - - - - - - - - - - - - - - - - - -
+source "$(dirname "$0")/../../batch_common.sh"
+
+SRCDIR=../../UCBlock/data/nc4/1UC_Data
+
+TUDPS_test=${1:-./TUDPS_test}
+
+need_files "${SRCDIR}"/24/*.nc4 "${SRCDIR}"/96/*.nc4 \
+           "${SRCDIR}"/nuclear/48/*.nc4
+
+DATADIR=$(mktemp -d)
+trap 'rm -rf "${DATADIR}"' EXIT
+python3 ../../UCBlock/data/gen_startup_tiers.py "${SRCDIR}" "${DATADIR}" ||
+  exit 1
+
+seed=0
+wchg=1735
+rounds=5
+nchg=10
+pchg=0.6
+
+for f in "${DATADIR}"/24/*.nc4; do
+  run_test "$TUDPS_test" "$f" -S BSCfg.txt -e "$seed" -k "$wchg" \
+           -F TUBForm-startup.txt -n "$rounds" -m "$nchg" -q "$pchg"
+done
+
+for f in "${DATADIR}"/96/*.nc4; do
+  run_test "$TUDPS_test" "$f" -S BSCfg.txt -e "$seed" -k "$wchg" \
+           -F TUBForm-startup-3bin-T.txt -n "$rounds" -m "$nchg" -q "$pchg"
+done
+
+for f in "${DATADIR}"/96below/*.nc4; do
+  run_test "$TUDPS_test" "$f" -S BSCfg.txt -e "$seed" -k "$wchg" \
+           -F TUBForm-startup-3bin-T.txt -n "$rounds" -m "$nchg" -q "$pchg"
+done
+
+for f in "${DATADIR}"/nuclear/*.nc4; do
+  run_test "$TUDPS_test" "$f" -S BSCfg-nuc.txt -e "$seed" -k "$wchg" \
+           -F NUBForm-startup.txt -n "$rounds" -m "$nchg" -q "$pchg"
+done
+
+for f in "${DATADIR}"/nuclear/*.nc4; do
+  run_test "$TUDPS_test" "$f" -S BSCfg-nuc.txt -e "$seed" -k 2040 \
+           -F NUBForm-startup.txt -n "$rounds" -m "$nchg" -q "$pchg" -d 100
+done
+
+# the end - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

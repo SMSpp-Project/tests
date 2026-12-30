@@ -1,0 +1,84 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - -  MMFLDBSCfg.txt - - - - - - - - - - - - - - -
+#
+# A txt description of a BlockSolverConfig for the Block of the Linear
+# Programs of the MMCFMaxMinSolver, solved by the LagrangianDualSolver with
+# the BundleSolver of LDCfg.txt, which relaxes the rows of the rates and
+# (intRecursive) the mutual capacity constraints, so that its components
+# are the Block of t, easy (in the master problem), and the MCFBlock of each
+# commodity, solved by MCFSolver<MCFSimplex>. The bundle is kept across the
+# Linear Programs (intRstAlg 10): the changes of the bounds that freeze the
+# commodities reset only the components they concern
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one
+
+1  # number of (the names of) Solver in this BlockSolverConfig
+
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+LagrangianDualSolver
+
+1  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig
+# 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# ComputeConfig of the LagrangianDualSolver: LDCfg.txt, decomposing down
+# to the MCFBlock, with the Block of t easy, more accurate and silent
+
+*LDCfg.txt +
+
+1  # f_diff == 1 ==> only the entries listed below are changed
+
+7  # number of integer parameters
+
+# now all the integer parameters
+int_InnerS_WVarSCfg 0  # use first Configuration in the "cache"
+int_LDSlv_iBCopy    0  # 1 if sub-Block must be R3B-copied
+intPushCostToOwner  0  # the value of intPushCostToOwner for the LagBF
+intRecursive        1  # the components are the leaves
+intDoEasy           7  # easy components, with their duals
+intRstAlg          10  # the bundle kept across compute()
+intLogVerb          0  # log verbosity of main Bundle algorithm
+
+1  # number of double parameters
+
+# now all the double parameters
+dblRelAcc        1e-9  # relative accuracy required to solution
+
+1  # number of string parameters
+
+# now all the string parameters
+str_LagBF_BSCfg  LPBSCfg-F.txt  # MCFSolver<MCFSimplex>
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+2  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+vstr_LDSl_Cfg
+1  # number of elements
+GetInnerVarSolConfig.txt
+vstrNoEasy
+1  # number of elements
+MCFBlock
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - -  END MMFLDBSCfg.txt - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

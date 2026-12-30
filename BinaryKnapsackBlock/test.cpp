@@ -6,7 +6,13 @@
  * Solvers attached to it: every exact Solver must agree on the optimal value,
  * every relaxation Solver must bracket it (see CrossCheckSolvers() and
  * batches/batch and batch-mixed for the cross-check of all the mathematically
- * equivalent formulations).
+ * equivalent formulations). In the mode of the Pisinger instances, -K
+ * computes the Solver again after each of a sequence of random changes of
+ * the capacity, of the weights and of the profits of each instance. With
+ * -A, a list of differential BlockSolverConfig is applied in turn to the
+ * Solver attached before each re-solve, which can, e.g., switch a parameter
+ * of a Solver back and forth while it keeps what it has kept of the
+ * previous solves [see apply_alternate()].
  *
  * \author Federica Di Pasquale \n
  *         Dipartimento di Informatica \n
@@ -56,6 +62,8 @@ import smspp.binaryknapsackblock;
 
 #include "ChangeSolver.h"
 #endif
+
+#include <algorithm>
 
 #include <random>
 
@@ -111,6 +119,10 @@ bool parallel_solvers = false;     // run registered solvers with compute_async(
 // reference value ref_opt
 bool have_ref = false;
 double ref_opt = 0;
+
+// the differential BlockSolverConfig of -A, with their files, applied in
+// turn before each re-solve [see apply_alternate()]
+std::vector< std::pair< std::string , BlockSolverConfig * > > alternates;
 
 /*--------------------------------------------------------------------------*/
 /*----------------------------- FUNCTIONS ----------------------------------*/
@@ -173,12 +185,30 @@ bool CrossCheckSolvers( void )
  // of the base contract, whose two ends are valid bounds on the optimum of
  // THIS problem [see GreedyRelaxationBinaryKnapsackSolver::get_lb()], so it
  // is an ordinary inexact Solver as far as the cross-check goes and it is
- // held to the width its -E declares, like every other one
+ // held to the width its -E declares, like every other one, or to the one
+ // it is sure to have, whichever is larger: its upper bound exceeds the
+ // value of its greedy fill by at most the profit of the critical item, a
+ // width that no relative tolerance bounds when the optimum is (close to)
+ // 0, say when no item fits the capacity
+ double pmax = 0;
+ for( Index i = 0 ; i < BKB->get_NItems() ; ++i )
+  pmax = std::max( pmax , std::abs( BKB->get_Profit( i ) ) );
  SolverClassifier classify =
-  [ &feasible , &bracket ]( Solver * s , std::size_t k ) -> SolverReading {
+  [ &feasible , &bracket , pmax ]( Solver * s , std::size_t k )
+  -> SolverReading {
    feasible[ k ] = 1;
-   bracket[ k ] = bool( dynamic_cast< RelaxationSolver * >( s ) );
-   return( read_bounds( s , k ) );
+   // a :MILPSolver is a RelaxationSolver too, which with intRelaxIntVars 0
+   // solves the problem itself, hence it is an exact one
+   const auto relax = s->int_par_str2idx( "intRelaxIntVars" );
+   bracket[ k ] = dynamic_cast< RelaxationSolver * >( s ) &&
+                  ( ( relax == Inf< Solver::idx_type >() ) ||
+                    s->get_int_par( relax ) );
+   auto r = read_bounds( s , k );
+   if( bracket[ k ] && std::isfinite( r.eps ) )
+    r.eps = std::max( r.eps , pmax / std::max( 1.0 ,
+                                  std::min( std::abs( r.lb ) ,
+                                            std::abs( r.ub ) ) ) );
+   return( r );
    };
 
  const double ref = have_ref ? ref_opt
@@ -244,7 +274,167 @@ bool CrossCheckSolvers( void )
   delete sol;
   }
 
+ // the other solutions of a Solver with intMaxSol > 1, which
+ // new_var_solution() moves to: each one fits the capacity, is 0-1 on the
+ // integer items, differs from those before it, has the value that
+ // get_var_value() and the bound on its side say, is not better than the
+ // one before it, the first being optimal, and is within dblRAccSol and
+ // dblAAccSol of the bound on the other side, when they are finite; there
+ // are at most intMaxSol in all
+ const bool maxs = ( BKB->get_objective_sense() == Objective::eMax );
+ const double C = BKB->get_Capacity();
+ for( std::size_t k = 0 ; k < M ; ++k ) {
+  if( ( ! feasible[ k ] ) || bracket[ k ] )
+   continue;
+  const int ms = Solvers[ k ]->get_int_par( Solver::intMaxSol );
+  if( ms <= 1 )
+   continue;
+
+  const double first = Solvers[ k ]->get_var_value();
+  const double tf = 1e-06 * max( abs( first ) , 1.0 );
+  const double bound = maxs ? Solvers[ k ]->get_ub()
+                            : Solvers[ k ]->get_lb();
+  const double racc = Solvers[ k ]->get_dbl_par( Solver::dblRAccSol );
+  const double aacc = Solvers[ k ]->get_dbl_par( Solver::dblAAccSol );
+  double previous = first;
+  std::vector< std::vector< double > > seen;
+  Solvers[ k ]->get_var_solution();
+  seen.emplace_back( N );
+  for( Index i = 0 ; i < N ; ++i )
+   seen.back()[ i ] = BKB->get_x( i );
+
+  while( Solvers[ k ]->new_var_solution() ) {
+   const double value = Solvers[ k ]->get_var_value();
+   const double side = maxs ? Solvers[ k ]->get_lb()
+                            : Solvers[ k ]->get_ub();
+   Solvers[ k ]->get_var_solution();
+   std::vector< double > x( N );
+   double w = 0 , v = 0;
+   bool binary = true;
+   for( Index i = 0 ; i < N ; ++i ) {
+    x[ i ] = BKB->get_x( i );
+    w += x[ i ] * BKB->get_Weight( i );
+    v += x[ i ] * BKB->get_Profit( i );
+    if( BKB->get_Integrality( i ) && ( x[ i ] != 0 ) && ( x[ i ] != 1 ) )
+     binary = false;
+    }
+   const double tv = 1e-06 * max( abs( value ) , 1.0 );
+   std::string err;
+   if( ! binary )
+    err = "is not 0-1";
+   else if( w > C + 1e-06 * max( abs( C ) , 1.0 ) )
+    err = "exceeds the capacity";
+   else if( abs( v - value ) > tv )
+    err = "has value " + std::to_string( v ) + " != its reported " +
+          std::to_string( value );
+   else if( abs( side - value ) > tv )
+    err = "has a bound " + std::to_string( side ) + " != its value " +
+          std::to_string( value );
+   else if( maxs ? ( value > first + tf ) : ( value < first - tf ) )
+    err = "is better than the first one";
+   else if( maxs ? ( value > previous + tv ) : ( value < previous - tv ) )
+    err = "is better than the one before it";
+   else if( std::isfinite( bound ) && std::isfinite( aacc ) &&
+            ( maxs ? bound - value : value - bound ) > aacc + tv )
+    err = "is beyond dblAAccSol of the bound";
+   else if( std::isfinite( bound ) && std::isfinite( racc ) &&
+            ( maxs ? bound - value : value - bound ) >
+            racc * max( { abs( value ) , abs( bound ) , 1.0 } ) + tv )
+    err = "is beyond dblRAccSol of the bound";
+   else if( std::find( seen.begin() , seen.end() , x ) != seen.end() )
+    err = "repeats one before";
+   else if( int( seen.size() ) >= ms )
+    err = "is beyond intMaxSol";
+   if( ! err.empty() ) {
+    cerr << "Error: Solver " << k << " solution " << seen.size()
+         << " of new_var_solution() " << err << endl;
+    return( false );
+    }
+   seen.push_back( std::move( x ) );
+   previous = value;
+   }
+  LOG( "Solver " << k << ": " << seen.size() << " solutions" << endl );
+  }
+
  return( true );
+ }
+
+/*--------------------------------------------------------------------------*/
+// -A: read the BlockSolverConfig of the comma-separated files of list,
+// which name the Solver of -S: those that the build lacks are left out, as
+// they are of -S [see drop_missing_Solvers()], so that the positions match
+
+static void read_alternates( const std::string & list )
+{
+ std::istringstream in( list );
+ for( std::string fn ; std::getline( in , fn , ',' ) ; ) {
+  auto c = dynamic_cast< BlockSolverConfig * >(
+					   Configuration::deserialize( fn ) );
+  if( ! c ) {
+   cerr << "Error: " << fn << " is not a BlockSolverConfig" << endl;
+   exit( 1 );
+   }
+  drop_missing_Solvers( c , fn );
+  alternates.emplace_back( fn , c );
+  }
+ }
+
+/*--------------------------------------------------------------------------*/
+// before the k-th re-solve, k >= 1, the ( k - 1 ) mod n -th of the n
+// BlockSolverConfig of -A is applied to the Solver attached by -S, which
+// it configures by their position: it is differential and names each with
+// the name it has, so that each is kept with what it has kept of the
+// previous solves (say, the tree of a BranchAndXSolver with intReoptimize)
+
+static void apply_alternate( Index k )
+{
+ if( alternates.empty() || ( ! k ) )
+  return;
+ const auto & [ fn , c ] = alternates[ ( k - 1 ) % alternates.size() ];
+ c->apply( BKB );
+ LOG( "[" << fn << "] " );
+ }
+
+/*--------------------------------------------------------------------------*/
+// one step of -K: one to three changes, each of the capacity (c, by up to
+// 10%), of the weight (w) or of the profit (p) of an item (by up to 20%),
+// rounded since the data are integer and kept positive
+
+static std::string bkb_step( std::mt19937 & srg )
+{
+ std::string kinds;
+ for( char c : std::string( "cwp" ) )
+  if( modseq_allows( c ) )
+   kinds += c;
+ if( kinds.empty() )
+  return( " nothing" );
+
+ std::uniform_int_distribution< int > nchg( 1 , 3 );
+ std::uniform_int_distribution< std::size_t > kind( 0 , kinds.size() - 1 );
+ std::uniform_int_distribution< Index > item( 0 , N - 1 );
+ std::uniform_real_distribution<> cf( -0.1 , 0.1 );
+ std::uniform_real_distribution<> f( -0.2 , 0.2 );
+
+ std::ostringstream what;
+ for( int h = nchg( srg ) ; h-- ; ) {
+  const char c = kinds[ kind( srg ) ];
+  if( c == 'c' ) {
+   const double C = std::round( BKB->get_Capacity() * ( 1 + cf( srg ) ) );
+   BKB->chg_capacity( C );
+   what << " C=" << C;
+   continue;
+   }
+  const Index j = item( srg );
+  const double old = ( c == 'w' ) ? BKB->get_Weight( j )
+                                  : BKB->get_Profit( j );
+  const double v = std::max( 1.0 , std::round( old * ( 1 + f( srg ) ) ) );
+  if( c == 'w' )
+   BKB->chg_weights( Block::MF_dbl_sp( & v , 1 ) , Range( j , j + 1 ) );
+  else
+   BKB->chg_profits( Block::MF_dbl_sp( & v , 1 ) , Range( j , j + 1 ) );
+  what << " " << ( c == 'w' ? "W[" : "P[" ) << j << "]=" << v;
+  }
+ return( what.str() );
  }
 
 /*--------------------------------------------------------------------------*/
@@ -320,6 +510,7 @@ static bool run_pisinger( const std::string & csv , const std::string & sconf )
   return( false );
   }
  s_config_Block( BKB , bsc , sconf );
+ apply_solver_verbosity( BKB );  // -v drives Solver::intLogVerb
  if( BKB->get_registered_solvers().empty() ) {
   cerr << "Error: BlockSolverConfig did not register any Solver" << endl;
   return( false );
@@ -334,7 +525,23 @@ static bool run_pisinger( const std::string & csv , const std::string & sconf )
   BKB->chg_capacity( insts[ k ].C );
   ref_opt = insts[ k ].z;
   LOG( insts[ k ].name << ": " );
+  if( modseq_opts.steps )
+   cout << "step 0: " << insts[ k ].name;
   AllPassed &= CrossCheckSolvers();
+
+  // the steps of -K on this instance, whose optimum is then not known
+  if( ! modseq_opts.steps )
+   continue;
+  have_ref = false;
+  print_tree_stats( BKB );
+  for( Index s = 1 ; s <= modseq_opts.steps ; ++s ) {
+   std::mt19937 srg( modseq_opts.seed + s );
+   cout << "step " << s << ":" << bkb_step( srg );
+   apply_alternate( s );
+   AllPassed &= CrossCheckSolvers();
+   print_tree_stats( BKB );
+   }
+  have_ref = true;
   }
  have_ref = false;
 
@@ -345,6 +552,8 @@ static bool run_pisinger( const std::string & csv , const std::string & sconf )
 
  s_config_Block( BKB , bsc );
  delete bsc;
+ for( auto & a : alternates )
+  delete a.second;
  delete BKB;
  return( AllPassed );
  }
@@ -366,6 +575,7 @@ double nP = 0.1;            // percentage of negative profits
 double nI = 0.5;            // percentage of integer variables
 double nM = 0.2;            // max percentage of items to modify
 std::string pisinger_csv;   // if set (-C), test these Pisinger instances vs z
+std::string alternate_csv;  // the BlockSolverConfig of -A, comma-separated
 
 /*--------------------------------------------------------------------------*/
 
@@ -384,7 +594,8 @@ static bool process_specific_arg( int opt )
   case( 'i' ): Str2Sthg( optarg , nI );        return( true );
   case( 'M' ): Str2Sthg( optarg , nM );        return( true );
   case( 'C' ): pisinger_csv = optarg;          return( true );
-  default:                                     return( false );
+  case( 'A' ): alternate_csv = optarg;         return( true );
+  default:                      return( process_modseq_option( opt ) );
   }
  }
 
@@ -406,7 +617,10 @@ int main( int argc , char **argv )
 
  docopt_desc = "SMS++ BinaryKnapsackBlock test.\n";
  filename_optional = true;
- short_opts += "Js:e:k:N:n:d:W:P:i:M:C:";
+ // no BlockConfig is read here, so neither -B nor -F
+ override_short_opt( 'B' );
+ override_short_opt( 'F' );
+ short_opts += "Js:e:k:N:n:d:W:P:i:M:C:A:";
  const std::vector< option > my_opts = {
    { "parallel-solvers", no_argument, nullptr, 'J' } ,
    { "weight-scale", required_argument, nullptr, 's' } ,
@@ -419,7 +633,8 @@ int main( int argc , char **argv )
    { "nP"     , required_argument , nullptr , 'P' } ,
    { "nI"     , required_argument , nullptr , 'i' } ,
    { "nM"     , required_argument , nullptr , 'M' } ,
-   { "csv"    , required_argument , nullptr , 'C' } };
+   { "csv"    , required_argument , nullptr , 'C' } ,
+   { "alternate" , required_argument , nullptr , 'A' } };
  long_opts.insert( std::prev( long_opts.end() ) ,
                    my_opts.begin() , my_opts.end() );
  help += "  -s, --weight-scale <n>          positive integer weight multiplier [1]\n"
@@ -442,13 +657,22 @@ int main( int argc , char **argv )
          "  -M, --nM <x>                    max fraction of items to modify "
          "[0.2]\n"
          "  -C, --csv <file>                Pisinger .csv: test its instances "
-         "against their published optimum z\n";
+         "against their published optimum z\n"
+         "  -A, --alternate <f1[,f2...]>    differential BlockSolverConfig "
+         "applied in turn,\n"
+         "                                    by position, before each "
+         "re-solve\n";
+ // -K changes the instances of -C
+ add_modseq_option( "                                    c capacity, "
+                    "w weights, p profits\n" );
 
  process_args( argc , argv , process_specific_arg );
 
  // the BlockSolverConfig (-S) must be provided explicitly: the test never
  // falls back to a hardcoded default Configuration
  require_solver_config();
+
+ read_alternates( alternate_csv );
 
  // Pisinger mode: instead of generating a random instance and mutating it,
  // run all the attached Solver on every instance of the given .csv, checking
@@ -595,6 +819,7 @@ int main( int argc , char **argv )
   exit( 1 );
   }
  s_config_Block( BKB , bsc , sconf_file );
+ apply_solver_verbosity( BKB );  // -v drives Solver::intLogVerb
 
  // check Solvers - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
@@ -877,8 +1102,10 @@ int main( int argc , char **argv )
    }
   // finally, re-solve - - - - - - - - - - - - - - - - - - - - - - - - - - -
  
-  if( ! ( i % STEP ) )
+  if( ! ( i % STEP ) ) {
+   apply_alternate( i / STEP );
    AllPassed &= CrossCheckSolvers();
+   }
 
   }  // end( main loop ) - - - - - - - - - - - - - - - - - - - - - - - - - -
      //- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -896,6 +1123,9 @@ int main( int argc , char **argv )
                                // clear()-ed bsc (or meta-config)
 
  delete( bsc );      // delete the BlockSolverConfig
+
+ for( auto & a : alternates )  // and those of -A
+  delete a.second;
 
  delete( BKB );      // delete the BinaryKnapsackBlock
 

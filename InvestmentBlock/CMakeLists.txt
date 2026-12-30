@@ -132,10 +132,19 @@ if (TARGET SMS++::InvestmentBlock AND TARGET SMS++::UCBlock AND
     # the PyPSA-Eur network as SDDPBlocks of pypsa2smspp, simulated and
     # trained by sddp_solver against the optimum of PyPSA on the same
     # operational network [see batches-sddp/batch-pypsa]; the simulations
-    # with GUROBI only where it is in the build
+    # with GUROBI only where it is in the build, and so the training with
+    # the Lagrangian dual, whose master problem GUROBI solves [see
+    # MPBCfg.txt]
     if (TARGET sddp_solver)
         list(APPEND CMAKE_MODULE_PATH ${SMSpp_CMAKE_DIR})
         find_package(GUROBI QUIET)
+        set(_env "")
+        if (NOT GUROBI_FOUND)
+            list(APPEND _env "SDDP_SIMS=SDDPSCfg-sddp-sim.txt")
+        endif ()
+        if (NOT (GUROBI_FOUND AND TARGET SMS++::LagrangianDualSolver))
+            list(APPEND _env "SDDP_TRAINS=SDDPSCfg-sddp.txt")
+        endif ()
         add_test(NAME sddp_solver/batches-sddp/batch-pypsa
                  COMMAND ${SMSpp_BASH}
                          ${CMAKE_CURRENT_SOURCE_DIR}/batches-sddp/batch-pypsa
@@ -143,9 +152,9 @@ if (TARGET SMS++::InvestmentBlock AND TARGET SMS++::UCBlock AND
                  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
         set_tests_properties(sddp_solver/batches-sddp/batch-pypsa
                              PROPERTIES FIXTURES_REQUIRED uc_nc4_extracted)
-        if (NOT GUROBI_FOUND)
+        if (_env)
             set_tests_properties(sddp_solver/batches-sddp/batch-pypsa
-                    PROPERTIES ENVIRONMENT "SDDP_SIMS=SDDPSCfg-sddp-sim.txt")
+                                 PROPERTIES ENVIRONMENT "${_env}")
         endif ()
 
         # the cases of Man0euVRE as SDDPBlocks, in the same way [see
@@ -153,10 +162,6 @@ if (TARGET SMS++::InvestmentBlock AND TARGET SMS++::UCBlock AND
         # the two largest cases from its archive man0euvre, in a test apart
         # labelled berlin alone [see below]
         set(_batch ${CMAKE_CURRENT_SOURCE_DIR}/batches-sddp/batch-man0euvre)
-        set(_env "")
-        if (NOT GUROBI_FOUND)
-            set(_env "SDDP_SIMS=SDDPSCfg-sddp-sim.txt")
-        endif ()
         add_test(NAME sddp_solver/batches-sddp/batch-man0euvre
                  COMMAND ${SMSpp_BASH} ${_batch} $<TARGET_FILE:sddp_solver>
                  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
@@ -206,5 +211,15 @@ if (TEST sddp_solver/batches-sddp/batch-man0euvre/berlin)
     set_tests_properties(sddp_solver/batches-sddp/batch-man0euvre/berlin
                          PROPERTIES LABELS berlin)
 endif ()
+
+# the two batteries of SDDPBlocks of pypsa2smspp also train the cuts with
+# the Lagrangian dual of the stages
+foreach (_t sddp_solver/batches-sddp/batch-pypsa
+            sddp_solver/batches-sddp/batch-man0euvre)
+    if (TEST ${_t} AND GUROBI_FOUND AND
+        TARGET SMS++::LagrangianDualSolver)
+        set_property(TEST ${_t} APPEND PROPERTY LABELS LagrangianDualSolver)
+    endif ()
+endforeach ()
 
 # --------------------------------------------------------------------------- #

@@ -1,0 +1,52 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - BSPar-reopt-to2.txt - - - - - - - - - - - - - - -
+#
+# The differential BlockSolverConfig that -A of batches/batch-reopt-switch
+# applies to the Solver of BSPar-reopt.txt before the re-solves that
+# BSPar-reopt-to1.txt does not precede: each BranchAndXSolver, keeping its
+# tree, goes to intReoptimize 2, the reference is left as it is, and the two
+# SCIPMILPSolver go back to intReoptimize 1 and 0 respectively. It names
+# the Solver of BSPar-reopt.txt, as BSPar-reopt-to1.txt does
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one: values are being set
+
+11  # number of (the names of) Solver in this BlockSolverConfig
+
+# now all the names of the Solver, those of BSPar-reopt.txt - - - - - - - -
+HiGHSMILPSolver             # 1st: the exact reference
+BranchAndXSolver            # 2nd
+BranchAndXSolver            # 3rd
+BranchAndXSolver            # 4th
+BranchAndXSolver            # 5th
+BranchAndXSolver            # 6th
+BranchAndXSolver            # 7th
+CoreDPBinaryKnapsackSolver  # 8th
+CoreDPBinaryKnapsackSolver  # 9th
+SCIPMILPSolver              # 10th
+SCIPMILPSolver              # 11th
+
+11  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+*                  # 1: the reference, as it is
+*BX-reopt2Cfg.txt  # 2
+*BX-reopt2Cfg.txt  # 3
+*BX-reopt2Cfg.txt  # 4
+*BX-reopt2Cfg.txt  # 5
+*BX-reopt2Cfg.txt  # 6
+*BX-reopt2Cfg.txt  # 7
+*                  # 8: as it is
+*                  # 9: as it is
+*MILPCfg-reopt1.txt  # 10
+*MILPCfg-reopt0.txt  # 11
+
+# end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - END BSPar-reopt-to2.txt - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

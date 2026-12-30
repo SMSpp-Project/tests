@@ -57,6 +57,33 @@ using array_type = boost::multi_array< ColVariable , 2 >;
 using CFLB = CapacitatedFacilityLocationBlock;
 
 /*--------------------------------------------------------------------------*/
+/*-------------------------------- CLASSES ---------------------------------*/
+/*--------------------------------------------------------------------------*/
+/// an AbstractBlock that deletes its Objective, which an AbstractBlock does
+/// not do with one given to it by set_objective() [see Block::set_objective()]
+
+class OwnBlock : public AbstractBlock {
+ public:
+ explicit OwnBlock( Block * father = nullptr ) : AbstractBlock( father ) {}
+ ~OwnBlock() override {
+  const auto obj = get_objective();
+  reset_objective();
+  delete obj;
+  }
+ };
+
+/*--------------------------------------------------------------------------*/
+/// tells the Block whose groups are groups that the container c of the
+/// last of them is its own, which it then deletes [see
+/// BaseGroup::set_storage_deleter()]
+
+template< class C >
+static void owned( const Vec_Group & groups , C * c )
+{
+ groups.back()->set_storage_deleter( [ c ]( void ) { delete c; } );
+ }
+
+/*--------------------------------------------------------------------------*/
 /*--------------------------- BLOCK BUILDERS -------------------------------*/
 /*--------------------------------------------------------------------------*/
 
@@ -97,9 +124,11 @@ static void add_transport( AbstractBlock * block , CFLB * B ,
  for( auto p = x->data() ; p < x->data() + x->num_elements() ; ++p )
   p->is_positive( true );
  block->add_static_variable( * x , "x" );
+ owned( block->get_static_variable_groups() , x );
  auto sl = new std::vector< ColVariable >( n );
  for( auto & v : * sl ) v.is_positive( true );
  block->add_static_variable( * sl , "s" );
+ owned( block->get_static_variable_groups() , sl );
 
  auto dem = new std::vector< FRowConstraint >( n );
  for( int j = 0 ; j < n ; ++j ) {
@@ -111,6 +140,7 @@ static void add_transport( AbstractBlock * block , CFLB * B ,
   ( * dem )[ j ].set_both( 1 );
   }
  block->add_static_constraint( * dem , "demand" );
+ owned( block->get_static_constraint_groups() , dem );
 
  auto cap = new std::vector< FRowConstraint >( m );
  for( int i = 0 ; i < m ; ++i ) {
@@ -122,6 +152,7 @@ static void add_transport( AbstractBlock * block , CFLB * B ,
   ( * cap )[ i ].set_rhs( 0 );
   }
  block->add_static_constraint( * cap , "capacity" );
+ owned( block->get_static_constraint_groups() , cap );
 
  for( int i = 0 ; i < m ; ++i )
   for( int j = 0 ; j < n ; ++j )
@@ -152,9 +183,10 @@ static std::vector< ColVariable > * make_y( CFLB * B , bool set_start )
 static AbstractBlock * build_monolithic( CFLB * B , double M )
 {
  const int m = B->get_NFacilities();
- auto block = new AbstractBlock();
+ auto block = new OwnBlock();
  auto y = make_y( B , false );
  block->add_static_variable( * y , "y" );
+ owned( block->get_static_variable_groups() , y );
 
  auto f = new LinearFunction();
  for( int i = 0 ; i < m ; ++i )
@@ -175,9 +207,10 @@ static AbstractBlock * build_monolithic( CFLB * B , double M )
 static AbstractBlock * build_structured( CFLB * B , double M )
 {
  const int m = B->get_NFacilities();
- auto root = new AbstractBlock();
+ auto root = new OwnBlock();
  auto y = make_y( B , true );
  root->add_static_variable( * y , "y" );
+ owned( root->get_static_variable_groups() , y );
 
  auto df = new LinearFunction();
  for( int i = 0 ; i < m ; ++i )
@@ -186,7 +219,7 @@ static AbstractBlock * build_structured( CFLB * B , double M )
  robj->set_sense( Objective::eMin );
  root->set_objective( robj );
 
- auto sub = new AbstractBlock( root );
+ auto sub = new OwnBlock( root );
  auto sf = new LinearFunction();
  add_transport( sub , B , y , M , sf );
  auto sobj = new FRealObjective( sub , sf );

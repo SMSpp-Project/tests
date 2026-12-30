@@ -1,0 +1,78 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - -  BSPar-MMF-close1.txt - - - - - - - - - - - - - -
+#
+# A txt description of a BlockSolverConfig for a MMCFBlock whose max-min fair
+# rates are computed by two MMCFMaxMinSolver: the Newton method of
+# MMFCfg-N10-it2.txt (that of the 10th Solver of BSPar-MMF.txt with budgets
+# small enough to be spent on the first level of toy-u1), whose levels with
+# the budgets spent are closed by the Linear Program of the linear method,
+# and the same with intNewtonClose 1, which closes them at t_lo and makes
+# compute() return kLowPrecision; it is run once on toy-u1 with -k, not in a
+# batch, where the first passes and the second fails
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one
+
+2  # number of (the names of) Solver in this BlockSolverConfig
+
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+MMCFMaxMinSolver      # Newton, levels closed by the Linear Program
+MMCFMaxMinSolver      # Newton, levels closed at t_lo
+
+2  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig
+# 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# that of MMFCfg-N10-it2.txt, few iterations, a level closed by the LP
+
+*MMFCfg-N10-it2.txt
+
+# 2nd ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# the same, with a level whose budgets are spent closed at t_lo
+
+*MMFCfg-N10-it2.txt +
+
+1  # f_diff == 1 ==> only the entries listed below are changed
+
+1  # number of integer parameters
+
+# now all the integer parameters
+intNewtonClose 1   # a level closed at t_lo
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# end of BlockSolverConfig  - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - -  END BSPar-MMF-close1.txt - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+#
+# usage: batch < exe file > < par file > < log file >
+#        < exe file > = path of the executable, default ./LukFi_test
+#        < par file > = BlockSolverConfig file, default BSCfg.txt
+#        < log file > = name of log file, default no log
+#
+# The BundleSolver of the BlockSolverConfig on the 18 convex functions of
+# the LukFiBlock whose optimal value is known (instances/LukFiB-*.txt, the
+# two of free dimension with n = 10), from their standard starting point:
+# each run has to end with status kOK at a value equal to the published
+# optimal value up to 1e-6 relative [see main.cpp]. The seven nonconvex
+# functions are not there, the BundleSolver refusing them, nor MaxQR, whose
+# data are random.
+
+# run from the test directory so LukFi_test reads its config files
+here="$(cd "$(dirname "$0")" && pwd)"
+cd "$here/.." || exit 1
+
+# shared CLI/run helpers - - - - - - - - - - - - - - - - - - - - - - - - - -
+source "$here/../../batch_common.sh"
+
+DEFAULT_EXE=./LukFi_test
+DEFAULT_PAR=BSCfg.txt
+parse_batch_args "$@"
+
+# the function and its published optimal value
+functions=(
+    "CB2          1.9522245"
+    "CB3          2"
+    "DEM          -3"
+    "QL           7.2"
+    "LQ           -1.4142135623730951"
+    "Mifflin1     -1"
+    "Wolfe        -8"
+    "RosenSuzuki  -44"
+    "Shor         22.600162"
+    "Maxquad      -0.8414083"
+    "Maxq         0"
+    "Maxl         0"
+    "TR48         -638565"
+    "Goffin       0"
+    "MXHILB       0"
+    "L1HILB       0"
+    "smooth       0"
+    "AbsVal       0"
+)
+
+need_files instances/LukFiB-*.txt
+
+for row in "${functions[@]}"; do
+    read -r name fstar <<< "$row"
+    run_cmd "$exe" "instances/LukFiB-$name.txt" "$par" "$fstar"
+done
+
+# the end - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

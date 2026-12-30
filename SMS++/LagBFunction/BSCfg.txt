@@ -2,12 +2,13 @@
 # - - - - - - - - - - - - - - - -  BSCfg.txt  - - - - - - - - - - - - - - - -
 #
 # The ComputeConfig of the BundleSolver of the tester for LagBFunction, with
-# the proximal stabilization; NDOPar.txt attaches it as it is together
-# with a differential override with the trust region, while
-# NDOPar-Mirror.txt, NDOPar-Lvl.txt, NDOPar-DS.txt and NDOPar-DS-NoSize.txt
-# attach overrides with other ways of scaling the easy components, the
-# level and the doubly stabilized methods (in the dual master problem, the
-# only one that takes the easy components)
+# the proximal stabilization; BSCfg-TR.txt, BSCfg-Lvl.txt and BSCfg-DS.txt
+# write on top of it what the trust region, the level and the doubly
+# stabilized methods change. NDOPar.txt attaches it as it is together with
+# BSCfg-TR.txt, while NDOPar-Mirror.txt, NDOPar-Lvl.txt, NDOPar-DS.txt and
+# NDOPar-DS-NoSize.txt attach overrides of it and of the other two with
+# other ways of scaling the easy components (in the dual master problem,
+# the only one that takes the easy components)
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -21,7 +22,7 @@ ComputeConfig # exact type of the ComputeConfig object
 
 # now all the integer parameters
 intMaxIter   100000 # MaxIter, max number of iterations for each call
-intMaxThread      0 # MaxThread, max number of new tasks to spawn
+intMaxThread      1 # threads evaluating the components
 intEverykIt       1 # periodicity of eEverykIteration events
 intLogVerb        0 # LogVerb, log verbosity of main Bundle algorithm
 intWZNorm         2 # which norm to use in the norm-based stopping condition

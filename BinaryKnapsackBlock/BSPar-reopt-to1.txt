@@ -1,0 +1,55 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - BSPar-reopt-to1.txt - - - - - - - - - - - - - - -
+#
+# The differential BlockSolverConfig that -A of batches/batch-reopt-switch
+# applies to the Solver of BSPar-reopt.txt before every other re-solve: each
+# BranchAndXSolver, keeping its tree, goes to intReoptimize 1, the reference
+# is left as it is (see BSPar-reopt-to2.txt, which brings them back to 2);
+# of the two SCIPMILPSolver, the one keeping its search goes to
+# intReoptimize 0 and the other to 1, and BSPar-reopt-to2.txt swaps them
+# back. It names the Solver of BSPar-reopt.txt, each of which keeps itself
+# as its name is the same, so that those that the build lacks are left out
+# of both
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one: values are being set
+
+11  # number of (the names of) Solver in this BlockSolverConfig
+
+# now all the names of the Solver, those of BSPar-reopt.txt - - - - - - - -
+HiGHSMILPSolver             # 1st: the exact reference
+BranchAndXSolver            # 2nd
+BranchAndXSolver            # 3rd
+BranchAndXSolver            # 4th
+BranchAndXSolver            # 5th
+BranchAndXSolver            # 6th
+BranchAndXSolver            # 7th
+CoreDPBinaryKnapsackSolver  # 8th
+CoreDPBinaryKnapsackSolver  # 9th
+SCIPMILPSolver              # 10th
+SCIPMILPSolver              # 11th
+
+11  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+*                  # 1: the reference, as it is
+*BX-reopt1Cfg.txt  # 2
+*BX-reopt1Cfg.txt  # 3
+*BX-reopt1Cfg.txt  # 4
+*BX-reopt1Cfg.txt  # 5
+*BX-reopt1Cfg.txt  # 6
+*BX-reopt1Cfg.txt  # 7
+*                  # 8: as it is
+*                  # 9: as it is
+*MILPCfg-reopt0.txt  # 10
+*MILPCfg-reopt1.txt  # 11
+
+# end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - END BSPar-reopt-to1.txt - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

@@ -15,8 +15,11 @@ source "$(dirname "$0")/../../batch_common.sh"
 
 DATADIR=../../UCBlock/data/nc4/1UC_Data
 
-wchg=135    # change fixed + linear + quadratic costs (+128: also regen the
-            # abstract representation, exercising the Modification path)
+wchg=34951  # change fixed + linear + quadratic costs (+128: also regen the
+            # abstract representation, exercising the Modification path),
+            # price the powers and the reserves through the Objective, as a
+            # LagBFunction does (+2048), and give the Solver an estimate of
+            # the optimum (+32768)
 #iter=0
 
 TUDPS_test=${1:-./TUDPS_test}

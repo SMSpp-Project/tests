@@ -8,7 +8,12 @@
 # with regularization 1e-3: without them, the cuts near the solution, almost
 # parallel and more than the variables they bind, with the weight 1e-6 of
 # the regularization of x make DAQP cycle or find a feasible level
-# infeasible.
+# infeasible. Its primal tolerance is 1e-7, below the 1e-6 at which the
+# cuts are separated: at its default of 1e-6, DAQP keeps the point that a
+# cut violates by 1e-6, the separation stops there, and the slacks of the
+# level, fixed at that point, leave the next level infeasible (the lifted
+# formulation of the conic hierarchy of batch-qcqp); at 1e-8 and below,
+# DAQP fails on the cuts of Kelley of that hierarchy.
 # A build without it leaves the HQPSolver with no inner Solver, which the
 # tester reports and leaves out.
 #
@@ -37,10 +42,11 @@ DAQPMILPSolver  # name of 1st Solver
 # now all the integer parameters
 intRelaxIntVars  2  # solve and separate the cuts until none is violated
 
-1  # number of double parameters
+2  # number of double parameters
 
 # now all the double parameters
 dblDAQPEpsProx  1e-3  # always the proximal-point iterations
+dblFAccSol      1e-7  # the primal tolerance, below that of the cuts
 
 0  # number of string parameters
 

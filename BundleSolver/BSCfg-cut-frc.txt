@@ -1,0 +1,55 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - BSCfg-cut-frc.txt   - - - - - - - - - - - - - -
+#
+# The ComputeConfig of the BundleSolver of BSPar-cutoff-frc.txt: that of
+# BSCfg-bdmq.txt with bit 0 of intFrcLstSS, which computes the components at
+# the returned point at the end of compute(), the log that
+# test_cutoff_frc.cpp reads and the cutoff 1.25, which the maximum 1 of the
+# function of the tester never reaches and the centre reaches after the
+# constants have grown by 0.5.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*BSCfg-bdmq.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+3  # number of integer parameters
+
+# now all the integer parameters
+intFrcLstSS            1  # bit 0: the components at the end
+intLogVerb             2  # the log lines that the tester reads
+intMaxIter            50  # no aggregated linearizations
+
+1  # number of double parameters
+
+# now all the double parameters
+dblUpCutOff         1.25  # the cutoff, between 1 and 1.5
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END BSCfg-cut-frc.txt   - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

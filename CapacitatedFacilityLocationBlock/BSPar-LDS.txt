@@ -33,7 +33,7 @@ ComputeConfig # exact type of the ComputeConfig object
 # now all the integer parameters
 intDoEasy            0 # do not do easy components even for LagBFunction
 intMaxIter       10000 # MaxIter, max number of iterations for each call
-intMaxThread         8 # MaxThread, max number of new tasks to spawn
+intMaxThread         8 # threads evaluating the components
 intLogVerb           4 # LogVerb, log verbosity of main Bundle algorithm
 # which norm to use in the norm-based stopping condition
 intWZNorm            2

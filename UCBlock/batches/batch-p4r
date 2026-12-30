@@ -33,8 +33,9 @@ DEFAULT_PAR=BSPar-DP.txt
 # the sub-problems solved exactly the bound it gives is the Lagrangian one,
 # which has a duality gap: it is declared as such, so that it is held to
 # solving its own problem exactly while of this one it only bounds the side
-# a relaxation bounds [see BSPar-DP.txt]
-REL="${REL:-,r,,r}"
+# a relaxation bounds [see BSPar-DP.txt], and so is the 5th Solver, the
+# same with the estimates in the dynamic programs
+REL="${REL:-,r,,r,r}"
 # the LagrangianDualRelaxationSolver of the BlockSolverConfig (the 4th
 # Solver) is a relaxation: its upper bound is the other side of the
 # relaxation, not of this problem, so it is declared one in REL, and only
@@ -57,13 +58,13 @@ DATADIR=../../UCBlock/data/nc4/plan4res-data
 
 declare -A EPS
 
-EPS[L_B_C_24.nc4]=,1e-4,,inf
+EPS[L_B_C_24.nc4]=,1e-4,,inf,1e-4
 
 # the same on the nuclear L_B_N_1, where the bundle stops with an interval
 # 2.5e-3 wide (2.7478877e+07 to 2.7547156e+07) while reporting kOK: it
 # declares the residual null under its dblNZEps of 1e-2 [see BSPar-DP.txt],
 # and a smaller one would leave the bound unpublished
-EPS[L_B_N_1.nc4]=,3e-3,,inf
+EPS[L_B_N_1.nc4]=,3e-3,,inf,3e-3
 
 # how much the solution the LagrangianDualSolver reconstructs may violate the
 # rows it dualises, per instance [see -V of UCBlock_test, 0.1 by default].
@@ -103,11 +104,13 @@ par_of() {
 # blows the 3h GitLab.com shared-runner cap. In CI run a small smoke sample
 # covering the instance families (thermal L_B_C, hydrothermal L_B_H, nuclear
 # L_B_N, and a pHydro cascade); local runs every instance of all three sets.
+# L_B_N_9 is left to the local runs: on a runner the 300 s of the heuristics
+# (half of them kept for the recovery) end before the Lagrangian Dual of its
+# first iteration has a bound, which a machine of ours reaches in time
 if [ -n "$CI" ]; then
     instances="FirstSetofInstances/L_B_C_24.nc4
                FirstSetofInstances/L_B_H_19.nc4
                FirstSetofInstances/L_B_N_1.nc4
-               FirstSetofInstances/L_B_N_9.nc4
                pHydro/20090907_pHydro_4_none.nc4"
     for rel in $instances; do
         eps=${EPS[$(basename "$rel")]}

@@ -5,14 +5,15 @@
 # TwoStageStochasticBlock over MMCFBlock (TSSB_test -b), comparing on it:
 #   1  the :MILPSolver, which reads the form whole and so still solves the
 #      extensive one
-#   2  BendersDecompositionSolver on the arcs to build, with a MILP master
-#      (BDSMCfg-MILP.txt) and the scenarios solved by the recursive
+#   2  BendersDecompositionSolver on the arcs to build, in the convex
+#      regime with the master solved by the BundleSolver that is the
+#      cutting-plane method of Kelley on the integer arcs (BDSMCfg-
+#      Kelley.txt), and the scenarios solved by the recursive
 #      Lagrangian dual (BDSSCfg-LDrec.txt), which gives no Farkas
 #      certificate and so needs the complete recourse the instances of
 #      batch-mmcf have (mmcf_tssb_gen -r) (BDSCfg-MMCF-LD.txt)
-#   3  the same in the convex regime, the master solved by the BundleSolver
-#      that is the cutting-plane method of Kelley on the integer arcs
-#      (BDSMCfg-Kelley.txt)
+#   3  the same, its override setting the regime and the master that the
+#      2nd already has
 # All give the optimum. Each BendersDecompositionSolver gives the Block
 # back as it was at the end of its compute() (int_BDSlv_Restore 1), hence
 # several of them may share it
@@ -44,8 +45,8 @@ BendersDecompositionSolver # 3rd Solver: BDSLD, Kelley
 *BDSCfg-MMCF-LD.txt
 
 # 3rd ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# that of the 2nd in the convex regime, the master solved by the BundleSolver
-# that is the cutting-plane method of Kelley on the integer arcs
+# that of the 2nd, whose regime (the convex one) and master (the BundleSolver
+# that is the cutting-plane method of Kelley) it sets again
 
 *BDSCfg-MMCF-LD.txt +
 

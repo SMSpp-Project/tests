@@ -5,7 +5,8 @@
 # thermal unit with Perspective Cuts and, for the operating rules, the tight
 # rows of the operating rules, those written on the starts being separated
 # rather than written (TightRules + TightCuts, +160) [see NuclearUnitBlock]:
-# static_variables = 169.
+# static_variables = 169. The Objective also has the terms of the costs of
+# the rules that the unit does not pay.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -34,8 +35,11 @@ SimpleConfiguration<int>
 # dynamic_variables
 *  # [none]
 
-# objective
-*  # [none]
+# objective: of a NuclearUnitBlock, the terms of the downward steps (4),
+# of the deep decreases (8) and of the starts of the downward modulations
+# (16) also with no cost
+SimpleConfiguration<int>
+28
 
 # is_feasible
 *  # [none]

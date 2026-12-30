@@ -25,7 +25,7 @@ intUseWarmStartPSol 0 # 0 = the first iteration is not penalized and its
                       # bound is the valid one, 1 = the primal solution of
                       # the warm start is the first proximal center
 intDoEasy           1 # do easy components for (some) LagBFunction
-intMaxThread        0 # threads the primal recovery spawns: none
+intMaxThread        1 # threads of the primal recovery: one
 intLogVerb          0 # log verbosity of main Bundle algorithm
 # which norm to use in the norm-based stopping condition
 intWZNorm           2

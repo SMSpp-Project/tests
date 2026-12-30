@@ -97,14 +97,12 @@ print_header() {
 #   - tees stdout/stderr to $mlf if set (else stdout only)
 #   - exits 1 if the invocation returns non-zero
 #
-# The extended per-round log is enabled uniformly, for every test, via the
-# `verbose` environment variable (e.g. `verbose=1 ./batch ...` or
-# `verbose=1 ctest ...`): the test binaries read it from the inherited
-# environment, so it works regardless of whether a test understands the -v
-# option. Do NOT append -v here: tests that parse positional arguments by hand
-# would mis-read it. A number asks for that level, `verbose=2 ./batch ...`
-# being what gives the log of each Solver, which is the only way to have it
-# from inside a battery.
+# The extended per-round log is asked for by the shell variable `verbose`
+# (e.g. `verbose=1 ./batch ...` or `verbose=1 ctest ...`), which run_test
+# turns into the -v option of the tester, put before its arguments: a number
+# asks for that level, `verbose=2 ./batch ...` giving the log of each Solver,
+# and 0 or nothing for none. A program that is not a tester, and so does not
+# understand -v, is run by run_cmd, which does all the rest the same.
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # the Frank-Wolfe decomposition of the same instance
@@ -177,10 +175,48 @@ report_skipped() {
 }
 trap report_skipped EXIT
 
-run_test() {
-    local _exe=$1
-    shift
-    print_header "$*"
+# Usage: abs_path <path>
+# prints the path made absolute, relative to the current directory
+abs_path() {
+    printf '%s/%s\n' "$( cd "$( dirname "$1" )" && pwd )" "$( basename "$1" )"
+}
+
+# Usage: enter_work_dir <file>...
+# moves the battery into a temporary directory of its own, removed at the
+# end, so that what its tools write in the directory where they run (e.g.,
+# a file named by a configuration) lands neither in the suite nor in the
+# same file as another battery that ctest -j runs at once; if the battery
+# fails, the given files of the directory are printed first. The directory
+# where the battery was started is ${start}, and $mlf is made absolute:
+# every other name that the battery gives after this is to be made
+# absolute too, those of the configurations by the -c option of the tester
+enter_work_dir() {
+    start="${PWD}"
+    [ -n "${mlf}" ] && mlf="$( abs_path "${mlf}" )"
+    work="$( mktemp -d )" || exit 1
+    WORK_SHOW=( "$@" )
+    trap 'show_work_files $?; rm -rf "${work}"; report_skipped' EXIT
+    cd "${work}" || exit 1
+}
+
+# Usage: show_work_files <exit status>
+# prints the files of enter_work_dir that are there, if the status is not 0
+show_work_files() {
+    [ "$1" -ne 0 ] || return 0
+    local _f
+    for _f in "${WORK_SHOW[@]}"; do
+        [ -f "${work}/${_f}" ] || continue
+        echo "${_f}:"
+        cat "${work}/${_f}"
+    done
+}
+
+# Usage: run_logged <header> <exe> <args...>
+# the run of run_test and run_cmd, under the header given
+run_logged() {
+    local _hdr=$1 _exe=$2
+    shift 2
+    print_header "${_hdr}"
     if [ -z "${mlf}" ]; then
         "${_exe}" "$@"
     else
@@ -189,11 +225,93 @@ run_test() {
     local _rv=$?
     if [ ${_rv} -eq 77 ]; then
         SKIPPED_RUNS=$(( SKIPPED_RUNS + 1 ))
-        SKIPPED_NAMES+=( "$*" )
+        SKIPPED_NAMES+=( "${_hdr}" )
         return 0
     fi
     if [ ${_rv} -ne 0 ]; then
         exit 1
     fi
+}
+
+# Usage: verbose_opt
+# prints the -v option that the shell variable `verbose` asks for, or nothing:
+# run_test puts it before the arguments of the tester, and a battery that runs
+# a tester by itself (its output piped or parsed) writes $(verbose_opt) there
+verbose_opt() {
+    case "${verbose:-0}" in
+        0) ;;
+        *[!0-9]*) printf '%s\n' -v ;;
+        *) printf '%s\n' "-v${verbose}" ;;
+    esac
+}
+
+# Usage: need_files <file or glob>...
+# exits 1, naming it, if one of the files is missing or a glob matches
+# nothing: a battery whose instances are not there fails rather than
+# passing with no run
+need_files() {
+    local _f
+    for _f in "$@"; do
+        if ! compgen -G "${_f}" > /dev/null; then
+            echo "$(basename "$0"): ${_f} is missing" >&2
+            exit 1
+        fi
+    done
+}
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# the sources of the true solutions of the BranchAndXSolver
+#
+# A tester that prints the lines of print_incumbent_sources() of
+# common_utils.h,
+#
+#   sources #k <inner> threads t nodes v found r u h taken r u h
+#
+# has them read by these two on its output file; the sources are named
+# relaxation, rounding and heuristic, and only the lines with one thread are
+# read, the counts of a parallel exploration depending on the order in which
+# its workers meet the solutions.
+
+# Usage: sources_found <output file> <regex> <source>
+# prints the true solutions of the source found by the BranchAndXSolver whose
+# <inner> matches the extended regex, summed over their lines
+sources_found() {
+    awk -v re="$2" -v src="$3" '
+        BEGIN { c = 11; if ( src == "relaxation" ) c = 9
+                if ( src == "rounding" ) c = 10 }
+        $1 == "sources" && $4 == "threads" && $5 == 1 && $3 ~ re { n += $c }
+        END { print n + 0 }' "$1"
+}
+
+# Usage: sources_absent <output file> <regex> <source>...
+# returns 1, naming the line, if a BranchAndXSolver whose <inner> matches the
+# extended regex has found a true solution of one of the sources
+sources_absent() {
+    local _out=$1 _re=$2 _src
+    shift 2
+    for _src in "$@"; do
+        local _line
+        _line=$( awk -v re="${_re}" -v src="${_src}" '
+            BEGIN { c = 11; if ( src == "relaxation" ) c = 9
+                    if ( src == "rounding" ) c = 10 }
+            $1 == "sources" && $4 == "threads" && $5 == 1 && $3 ~ re &&
+            $c > 0 { print; exit }' "${_out}" )
+        if [ -n "${_line}" ]; then
+            echo "a ${_src} source where there may be none:${_line}"
+            return 1
+        fi
+    done
+}
+
+run_test() {
+    local _exe=$1
+    shift
+    run_logged "$*" "${_exe}" $(verbose_opt) "$@"
+}
+
+run_cmd() {
+    local _exe=$1
+    shift
+    run_logged "$*" "${_exe}" "$@"
 }
 

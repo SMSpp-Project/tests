@@ -4,9 +4,10 @@
 # ComputeConfig of the LagrangianDualRelaxationSolver of the academic
 # instances whose sub-Blocks are solved exactly [see BSPar-DP-BX.txt]: that
 # of the LagrangianDualSolver of LDCfg-DPe.txt with the parameters of the
-# relaxation of LDRSCfg.txt, i.e., branching by fixing in the sub-Blocks and
+# relaxation of LDRSCfg.txt, i.e., branching by fixing in the sub-Blocks,
 # an absolute threshold on the Euclidean norm of the violation, so that an
-# integral Lagrangian solution is a feasible one. Only the commitment
+# integral Lagrangian solution is a feasible one, and primal recovery with
+# RecoveryBSCfg.txt. Only the commitment
 # variables are branched upon: they determine the start-up and shut-down
 # ones, whose fixings the DP of the thermal units does not support.
 #
@@ -21,10 +22,7 @@
 
 # now all the integer parameters
 intApplyStrategy 1     # branch by fixing in the sub-Blocks
-# Shared by master and subproblem branching: at most 3 worker threads
-# for primal recovery, in addition to the calling thread. This parameter
-# belongs to PrimalProximalHeur and is not forwarded to the inner BundleSolver.
-intMaxThread 3
+intMaxThread 3         # consensus recovery, including the calling thread
 intBPar2 100000        # bundle size, the purged columns come back
 intWZNorm 2            # absolute Euclidean norm of the violation
 
@@ -35,10 +33,11 @@ dblNZEps 1e-4  # integral Lagrangian solution => feasible
 # Five minutes per node relaxation in either branching mode.
 dblMaxTime 300
 
-1  # number of string parameters
+2  # number of string parameters
 
 # now all the string parameters
-str_LDSlv_ISCfg ISCfg-LDRS.txt  # ComputeConfig of the inner Solver
+str_LDSlv_ISCfg ISCfg-LDRS.txt     # ComputeConfig of the inner Solver
+strRecoveryBSC  RecoveryBSCfg.txt  # BlockSolverConfig of the recovery
 
 0  # number of vector-of-int parameters
 

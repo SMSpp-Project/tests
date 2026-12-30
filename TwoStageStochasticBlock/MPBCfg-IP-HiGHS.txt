@@ -1,0 +1,78 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - -  MPBCfg-IP-HiGHS.txt  - - - - - - - - - - - - - -
+#
+# A txt description of a BlockSolverConfig for the inner :MILPSolver of the
+# MasterProblemBlock of a BundleSolver that keeps the integer Variable
+# integer [see BDSMCfg-Kelley-HiGHS.txt]: that of MPBCfg-IP.txt solved by
+# HiGHS, by the dual simplex and with no presolve, as the subproblems of
+# BDSSCfg-HiGHS.txt.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+0  # the BlockSolverConfig is not a "differential" one
+
+1  # number of (the names of) Solver in this BlockSolverConfig
+
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+HiGHSMILPSolver       # name of Solver
+
+1  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig
+# 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+ComputeConfig # exact type of the ComputeConfig object
+
+0  # f_diff == 0 ==> all non-provided parameters are set to the default value
+   # f_diff == 1 ==> all non-provided parameters are not changed
+
+4  # number of integer parameters
+
+# now all the integer parameters
+intLogVerb                        0 # log verbosity
+threads                           1 # one thread, as in MPBCfg-IP.txt
+intRelaxIntVars                   0 # the integer Variable stay integer
+simplex_strategy                  1 # dual simplex
+
+3  # number of double parameters
+
+# now all the double parameters
+dblRelAcc                      1e-9 # relative gap, tighter than
+                                    # that of the bundle
+mip_feasibility_tolerance      1e-9 # the tightest integrality
+                                    # tolerance
+primal_feasibility_tolerance   1e-9 # how much a row of the master
+                                    # may be violated [see
+                                    # MILPCfg-MPB.txt]
+
+1  # number of string parameters
+
+# now all the string parameters
+presolve                        off # as in BDSSCfg-HiGHS.txt
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - -  END MPBCfg-IP-HiGHS.txt  - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

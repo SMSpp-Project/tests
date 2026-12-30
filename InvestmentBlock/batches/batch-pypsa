@@ -34,19 +34,33 @@ forms=InnerBForm-DCN.txt
 source "$(dirname "$0")/ref-pypsa"
 
 # the modular network also runs with the inner UCBlock solved by the
-# recursive Lagrangian dual over its units (InnerBCfg-LD.txt)
+# recursive Lagrangian dual over its units (InnerBCfg-LD.txt), and so do
+# three small networks with investment in lines or batteries, whose
+# coefficients are dual values of the components: those of the Lagrangian
+# dual are right only if they are of the multipliers it returns and are not
+# written over by its primal solution
 declare -A LD_INNER
 LD_INNER[smspp_mod_t48_s1_b2c_det_investment.nc]=1
+LD_INNER[smspp_2n_2c_1g_1lext.nc]=1
+LD_INNER[smspp_3n_3c_1gext_1h_1bext_2l.nc]=1
+LD_INNER[smspp_3n_3c_2gext_1lext_1mlext.nc]=1
 
 # the BlockConfig of that run; empty where the LagrangianDualSolver is not
 # in the build
 ld_bcfg="${IB_LD_BCFG-InnerBCfg-LD.txt}"
 
+# IB_test runs in a directory of its own, where the InvestmentFunction
+# writes the file that IFCfg.txt names [see enter_work_dir]
+[[ "$exe" == */* ]] && exe="$( abs_path "$exe" )"
+enter_work_dir investment_candidates.txt
+cfg=( -c "${start}/" )
+
 # run all the instances - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 ran=0
 
-for what in ../../InvestmentBlock/data/nc4/pypsa-data/smspp_*.nc; do
+for what in "${start}"/../../InvestmentBlock/data/nc4/pypsa-data/smspp_*.nc
+do
 
     # skip if pattern did not match any file
     if [ ! -f "$what" ]; then
@@ -68,14 +82,25 @@ for what in ../../InvestmentBlock/data/nc4/pypsa-data/smspp_*.nc; do
     # formulations of the network on an instance with one; the BlockConfig
     # given alone otherwise
     if [ -n "${ld_bcfg}" ] && [ -n "${LD_INNER[$base]}" ]; then
-      run_test "$exe" -F InnerBForm-LD.txt -S "$spar" -o "$ref" "$what"
+      run_test "$exe" "${cfg[@]}" -F InnerBForm-LD.txt -S "$spar" -o "$ref" \
+               "$what"
     elif [ "$bpar" = InnerBCfg.txt ] && [[ "$base" != *_1n_* ]]; then
-      run_test "$exe" -F "$forms" -S "$spar" -o "$ref" "$what"
+      run_test "$exe" "${cfg[@]}" -F "$forms" -S "$spar" -o "$ref" "$what"
     else
-      run_test "$exe" -B "$bpar" -S "$spar" -o "$ref" "$what"
+      run_test "$exe" "${cfg[@]}" -B "$bpar" -S "$spar" -o "$ref" "$what"
     fi
 
 done
+
+# none of those instances has a unit sized by copies, whose copy has a
+# Solver of its own [see UnitBCfg.txt]: the one of investmentblock_solver
+# that has, with the inner Block solved both ways
+bus="${start}/../../tools/investmentblock_solver/examples"
+bus="${bus}/InvestmentBlockBus.nc4"
+if [ -n "${ld_bcfg}" ] && [ -f "$bus" ]; then
+    run_test "$exe" "${cfg[@]}" -F InnerBForm-LD.txt -S "$spar" \
+             -o 3.6317975361e+04 "$bus"
+fi
 
 # a batch that has found no instance at all has tested nothing, and saying so
 # is the only way to tell it apart from one where everything went well

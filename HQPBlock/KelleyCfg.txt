@@ -1,0 +1,69 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - KelleyCfg.txt - - - - - - - - - - - - - - - -
+#
+# The ComputeConfig of a BundleSolver that is the cutting-plane method of
+# Kelley, as the master of the BendersDecompositionSolver (BDSMCfg-
+# Kelley.txt): no stabilization (intMPStbl 3), whose master is the primal
+# one in raw form, a linear program solved by the :MILPSolver of
+# BDSMCfg.txt, and no item ever discarded.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+ComputeConfig # exact type of the ComputeConfig object
+
+1  # f_diff == 0 ==> all non-provided parameters are set to the default value
+   # f_diff == 1 ==> all non-provided parameters are not changed
+
+9  # number of integer parameters
+
+# now all the integer parameters
+intMPStbl         3 # no stabilization: the cutting-plane master of Kelley
+intMPPrimal       1 # the primal master, as the MILP regime has
+intMPV2Form       1 # raw form: the Variable of the master are x itself
+intMaxIter   100000 # max number of iterations for each call
+intLogVerb        0 # log verbosity of the bundle
+intBPar1    1000000 # no item is ever discarded, as no cut leaves the
+                    # master of the MILP regime
+intBPar2     100000 # max bundle size per component
+intBPar3          1 # max n. of items to fetch from Fi() at each iteration
+intBPar4          1 # min n. of items to fetch from Fi() at each iteration
+
+2  # number of double parameters
+
+# now all the double parameters
+dblMinNrEvls     -1 # every component at each iteration, as every
+                    # subproblem in a round of the MILP regime
+dblRelAcc      3e-8 # relative accuracy required to solution, i.e., the
+                    # gap between the centre and the master, on the sum
+                    # of the value functions (absolute below 1): the
+                    # master, solved to 1e-9, leaves a gap of up to about
+                    # 3e-8 that no cut closes, below which the method
+                    # stops with kLowPrecision
+
+1  # number of string parameters
+
+# now all the string parameters
+strMPBSolverCfg  BDSMCfg.txt   # BlockSolverConfig of the master
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - END KelleyCfg.txt - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

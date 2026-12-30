@@ -66,6 +66,11 @@ if (TARGET SMS++::UCBlock)
         add_test(NAME UCBlock_test/pollutant
                  COMMAND UCBlock_test --pollutant
                  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+        # the setters of the data of ThermalUnitBlock, in every formulation,
+        # against the changed instance written and read again
+        add_test(NAME UCBlock_test/thermal
+                 COMMAND UCBlock_test --thermal
+                 WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
     endif ()
 
     # the scale factor of a unit, on instances the tester writes itself; the
@@ -114,6 +119,15 @@ if (TARGET SMS++::UCBlock)
         set_tests_properties(UCBlock_test/${BATCH_NAME}
                              PROPERTIES FIXTURES_REQUIRED uc_nc4_extracted)
     endforeach ()
+    # out of CI batch-acad-s runs the BranchAndXSolver on all its 15
+    # instances, each one stopped by its own time limits after some minutes,
+    # and on a loaded machine the battery takes more than an hour, longer
+    # than the default of ctest; in CI it runs on fewer of them, in the hour
+    # a test is given there [see the battery]
+    if (NOT DEFINED ENV{CI})
+        set_tests_properties(UCBlock_test/batches/batch-acad-s
+                             PROPERTIES TIMEOUT 7200)
+    endif ()
 
     # The Frank-Wolfe decomposition of a father Block whose leaves are the
     # ThermalUnitBlock of this suite, each with its ThermalUnitDPSolver as the
@@ -137,13 +151,14 @@ if (TARGET SMS++::UCBlock)
         smspp_install(UCBlock_FW_test)
     endif ()
 
-    # The specialised dynamic programming solver of ThermalUnitBlock against a
+    # The specialised dynamic programming solvers of a UnitBlock against a
     # :MILPSolver on the same unit: it reads the instances of this suite and
-    # compares two solvers of this module's Block, hence it is one of the
+    # compares the solvers of this module's Block, hence it is one of the
     # tests of UCBlock and not a suite of its own. Its batteries live apart,
-    # in batches-tub, because they walk the instances that carry one unit
-    # alone rather than a whole unit commitment.
-    add_executable(TUDPS_test test_tudps.cpp ../common_utils.cpp)
+    # in batches-tub, because they walk the units alone rather than a whole
+    # unit commitment.
+    add_executable(TUDPS_test test_tudps.cpp BlockCopySolver.cpp
+                   ../common_utils.cpp)
     target_include_directories(TUDPS_test PRIVATE ..)
     target_link_libraries(TUDPS_test PRIVATE SMS++::UCBlock)
 
@@ -153,8 +168,8 @@ if (TARGET SMS++::UCBlock)
 
     smspp_install(TUDPS_test)
 
-    # Each battery of batches-tub walks a family of the instances that carry
-    # one unit alone, thermal or nuclear, and runs it with every Solver that
+    # Each battery of batches-tub walks a family of the units alone, thermal,
+    # nuclear, conversion or battery, and runs it with every Solver that
     # applies to it: the dynamic programme against the :MILPSolver with this
     # tester, and, where the family is one Frank-Wolfe can be posed on, the
     # decomposition of a father of K copies of the unit with the tester above,

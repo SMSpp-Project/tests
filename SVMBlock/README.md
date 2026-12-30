@@ -50,6 +50,8 @@ The usage of the executable is the following:
                           2 = regularised bias
        -s, --nchunk <n>   rewrite the training problem as n chunks tied by
                           consensus constraints [1]
+       -b, --benders      the chunks hold the slacks and the model stays in
+                          the master, instead of the consensus rewriting
        -K, --kernel <n>   0 linear, 1 poly, 2 gaussian, 3 laplacian,
                           4 sigmoid [0]
        -g, --regress      regression instead of classification
@@ -77,6 +79,9 @@ The usage of the executable is the following:
        -O, --order <n>    in which order the grid is walked [0]: 0 = C
                           increasing, 1 = C decreasing, 2 = C back and forth,
                           3 = the kernel innermost
+       -X, --which <n>    which solve of each point of the grid is taken
+                          [0]: 0 = both, 1 = the registered Solver alone,
+                          2 = a freshly attached one alone
        -I, --incremental <n>
                           learn n more samples one at a time, timing each
                           Solver over the additions [0]

@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+#
+# usage: batch-singular < exe file > < par file > < log file >
+#        < exe file > = path of the executable, default
+#                       MILPSolver_ConvexMIQP_test
+#        < par file > = BlockSolverConfig file, default BSPar.txt
+#        < log file > = name of log file, default no log
+#
+# Cross-check on a singular Q, on the same generator, three seeds each: a
+# kernel on binary and on bounded integer variables, on all the variables,
+# on bounded continuous ones with integer variables, on continuous ones
+# with no integer variable (bounded or unbounded below, also with equality
+# rows), Q = 0 (an LP, a MILP and a binary ILP), infeasible relaxations, a
+# maximization, and the two kinds of instance that FASTQPAMILPSolver
+# refuses, a kernel on unbounded integer variables and one on unbounded
+# continuous variables with integer variables (-r).
+
+# run from the test directory so the tester reads its config files
+here="$(cd "$(dirname "$0")" && pwd)"
+cd "$here/.." || exit 1
+
+# shared CLI/run helpers - - - - - - - - - - - - - - - - - - - - - - - - - -
+source "$here/../../../batch_common.sh"
+
+DEFAULT_EXE=./MILPSolver_ConvexMIQP_test
+DEFAULT_PAR=BSPar.txt
+parse_batch_args "$@"
+
+# the cases, one per line, each run with every seed
+cases=(
+  "-m 5 -i 0.5 -n 20 -b -k 2 -K 0"         # kernel on binary variables
+  "-m 5 -i 1 -n 15 -b -k 3 -K 0"           # all binary
+  "-m 5 -i 0.5 -n 20 -u 3 -k 2 -K 0"       # kernel on bounded integers
+  "-m 5 -i 0.5 -n 20 -u 3 -k 2 -K 1"       # kernel on all the variables
+  "-m 5 -i 0.5 -n 20 -u 3 -o 2 -k 2 -K 2"  # on bounded continuous ones
+  "-m 5 -i 0 -n 20 -k 2 -K 2"              # no integer variable
+  "-m 5 -i 0 -n 20 -k 2 -K 2 -q 2"         # equality rows
+  "-m 5 -i 0 -n 20 -k 2 -K 2 -o 2"         # bounded
+  "-m 0 -i 0 -n 20 -k 2 -K 2"              # unbounded below
+  "-m 5 -i 0 -n 20 -K 3"                   # an LP
+  "-m 5 -i 0 -n 20 -K 3 -o 1"              # a bounded LP
+  "-m 5 -i 0.5 -n 12 -K 3 -u 3 -o 1"       # a MILP
+  "-m 5 -i 1 -n 12 -K 3 -b"                # a binary ILP
+  "-m 3 -i 0 -n 20 -k 2 -K 2 -z 1"         # an infeasible QP
+  "-m 3 -i 0.5 -n 20 -u 3 -k 2 -K 0 -z 1"  # an infeasible relaxation
+  "-m 5 -i 0.5 -n 20 -u 3 -k 2 -K 0 -x"    # a maximization
+  "-m 5 -i 0.5 -n 20 -k 2 -K 0 -r"         # unbounded integers: refused
+  "-m 5 -i 0.5 -n 20 -u 3 -k 2 -K 2 -r"    # unbounded continuous: refused
+  )
+
+# sweep- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+for c in "${cases[@]}"; do
+  for e in 0 1 2; do
+    # the options of the case are split on purpose
+    # shellcheck disable=SC2086
+    run_test "$exe" -S "$par" ${c} -e "$e"
+  done
+done
+
+# the end - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

@@ -23,6 +23,21 @@
  * repeatedly randomly modified and re-solved several times, but this is not
  * done yet.
  *
+ * Called as UCBlock_test --thermal, with no other argument, the tester checks
+ * the setters of ThermalUnitBlock on an instance it writes itself: eight time
+ * instants of demand, two thermal units with ramps, start-up and shut-down
+ * limits, minimum up and down times and different initial conditions, and a
+ * SlackUnitBlock. For each formulation of the units (the seven that
+ * TUBForm.txt lists, and the same with the perspective cuts of
+ * TUBForm-PC.txt) and for each setter of the data of a unit, by range and by
+ * subset, the instance is solved, the data are changed with the :MILPSolver
+ * attached and the instance is solved again;
+ * this optimum must be that of the changed instance written by serialize()
+ * and read from scratch. The initial up/down time is changed so that the unit
+ * stays in the same state, which keeps the Variable; one that switches it off
+ * would make Variable appear, and set_init_updown_time() must refuse it once
+ * they have been generated.
+ *
  * Called as UCBlock_test --pollutant, with no other argument, the tester
  * instead checks the pollutant budget constraints of UCBlock.
  *
@@ -100,6 +115,12 @@
  * LDCfg.txt of the batches with a tighter threshold) the Lagrangian dual gives
  * that same optimum, whether the unit is replicated before the Solver is
  * attached or after; on S replicating the battery gives the expected optimum.
+ * On S, and on SC, which is S with a converter, the kappa of the battery, of
+ * its converter and of an IntermittentUnitBlock is changed after a first
+ * solve by the two LagrangianDualSolver of BSCfg-LD-copy.txt, one working
+ * on the sub-Block of the UCBlock and one on their copies, to which the
+ * change is forwarded: both must give the Lagrangian dual of the instance
+ * changed before they are attached.
  * Finally, an instance with inconsistent data must be refused by
  * UCBlock::deserialize() in five ways: two zones and no PollutantZones, a
  * PollutantRho of the wrong size, a TotalNumberPollutantZones that is not the
@@ -162,7 +183,10 @@
 #include <cmath>
 #include <cstdlib>
 #include <filesystem>
+#include <functional>
+#include <memory>
 #include <random>
+#include <tuple>
 
 #include "common_utils.h"
 
@@ -178,6 +202,7 @@ import smspp.ucblock;
 #include "ThermalUnitBlock.h"
 #include "HydroSystemUnitBlock.h"
 #include "BatteryUnitBlock.h"
+#include "IntermittentUnitBlock.h"
 #include "BlockSolverConfig.h"
 #include "CDASolver.h"
 #include "LinearFunction.h"
@@ -242,6 +267,34 @@ static bool process_specific_arg( int opt )
  }
 
 /*--------------------------------------------------------------------------*/
+/// the Solver name of the factory, with the ComputeConfig of
+/// MILPCfg-quiet.txt, which only silences its log
+
+static Solver * quiet_Solver( const std::string & name )
+{
+ std::unique_ptr< Solver > slv( Solver::new_Solver( name ) );
+ std::unique_ptr< Configuration > c( Configuration::deserialize(
+                                                 "MILPCfg-quiet.txt" ) );
+ auto cc = dynamic_cast< ComputeConfig * >( c.get() );
+ if( ( ! slv ) || ( ! cc ) )
+  throw( std::logic_error( "quiet_Solver: no " + name + " or no "
+                           "MILPCfg-quiet.txt" ) );
+ slv->set_ComputeConfig( cc );
+ return( slv.release() );
+ }
+
+/*--------------------------------------------------------------------------*/
+/// unregisters from the Block b, and deletes, all the Solver registered to it
+
+static void detach_all( Block * b )
+{
+ const std::vector< Solver * > all( b->get_registered_solvers().begin() ,
+                                    b->get_registered_solvers().end() );
+ for( auto slv : all )
+  b->unregister_Solver( slv , true );
+ }
+
+/*--------------------------------------------------------------------------*/
 namespace pollutant {
 
 /*--------------------------------------------------------------------------*/
@@ -284,6 +337,7 @@ struct Instance {
  Index bad_tnpz = 0;           ///< added to TotalNumberPollutantZones
  bool bad_storages = false;    ///< NumberStorages one more than the units'
  bool bad_sigma = false;       ///< PollutantStorageRho over two storages
+ bool converter = false;       ///< the battery has a converter
  };
 
 /*--------------------------------------------------------------------------*/
@@ -311,7 +365,8 @@ static void check( bool ok , const std::string & what )
 
 static bool near( double a , double b )
 {
- return( std::abs( a - b ) <= Eps * std::max( 1.0 , std::abs( b ) ) );
+ return( std::isfinite( a ) && std::isfinite( b ) &&
+         ( std::abs( a - b ) <= Eps * std::max( 1.0 , std::abs( b ) ) ) );
  }
 
 /*--------------------------------------------------------------------------*/
@@ -440,6 +495,8 @@ static std::string write( const Instance & in , const std::string & name )
   scalar( "MaxStorage" , 100 );
   scalar( "InitialStorage" , 0 );
   scalar( "Cost" , 0 );
+  if( in.converter )
+   scalar( "ConverterMaxPower" , 100 );
   }
 
  return( path );
@@ -460,17 +517,10 @@ static UCBlock * load( const std::string & path )
 
 static void attach( UCBlock * uc , bool clear = false )
 {
- BlockSolverConfig bsc( 1 );
- bsc.add_ComputeConfig( std::string( solver_name ) , nullptr );
  if( clear )
-  bsc.clear();
- bsc.apply( uc );
- if( ! clear )
-  if( auto s = uc->get_registered_solvers().front() ) {
-   const auto par = s->int_par_str2idx( "intLogVerb" );
-   if( par < Inf< Solver::idx_type >() )
-    s->set_par( par , 0 );
-   }
+  detach_all( uc );
+ else
+  uc->register_Solver( quiet_Solver( solver_name ) );
  }
 
 /*--------------------------------------------------------------------------*/
@@ -756,25 +806,24 @@ static int test( void )
   * Lagrangian term of the right LagBFunction. The instance being continuous,
   * the Lagrangian dual is its optimum, 3150 with 0.25 copies of the unit,
   * whether it is replicated before the Solver is attached or after. The
-  * ComputeConfig of the LagrangianDualSolver LDCfg-tight.txt, which is the
-  * LDCfg.txt of the batches, next to which the test is run [see
-  * CMakeLists.txt], with a tighter threshold on the residual: the one of the
-  * batches stops the Bundle some 6% away from the optimum, at a value that
-  * does not change with the copies, and the check would not see it. */
+  * LagrangianDualSolver is that of BSCfg-LD-tight.txt, whose ComputeConfig
+  * LDCfg-tight.txt is the LDCfg.txt of the batches, next to which the test
+  * is run [see CMakeLists.txt], with a tighter threshold on the residual:
+  * the one of the batches stops the Bundle some 6% away from the optimum,
+  * at a value that does not change with the copies, and the check would not
+  * see it. */
  {
   // the value of the Lagrangian dual of A2 with 0.25 copies of unit 1,
   // before the LagrangianDualSolver is attached or after
   const auto lagrangian = [ & ]( bool after ) {
-   auto cc = dynamic_cast< ComputeConfig * >(
-			       Configuration::deserialize( "LDCfg-tight.txt" ) );
-   if( ! cc )
+   auto bsc = dynamic_cast< BlockSolverConfig * >(
+			    Configuration::deserialize( "BSCfg-LD-tight.txt" ) );
+   if( ! bsc )
     return( std::numeric_limits< double >::quiet_NaN() );
    auto uc = load( ( dir / "A2.nc4" ).string() );
    if( ! after )
     uc->get_unit_block( 1 )->replicate( 0.25 , eNoMod , eNoMod );
-   BlockSolverConfig bsc( 1 );
-   bsc.add_ComputeConfig( "LagrangianDualSolver" , cc );
-   bsc.apply( uc );
+   bsc->apply( uc );
    if( after )
     uc->get_unit_block( 1 )->replicate( 0.25 , eModBlck , eModBlck );
    auto solver = uc->get_registered_solvers().front();
@@ -783,8 +832,9 @@ static int test( void )
                     ( status == Solver::kLowPrecision ) ) ?
                   solver->get_var_value() :
                   std::numeric_limits< double >::quiet_NaN();
-   bsc.clear();
-   bsc.apply( uc );
+   bsc->clear();
+   bsc->apply( uc );
+   delete bsc;
    delete uc;
    return( v );
    };
@@ -855,6 +905,107 @@ static int test( void )
   check( uc->is_feasible( false , & tol ) ,
          "is_feasible() at the optimum of the replicated battery" );
   release( uc );
+  }
+
+ /* S with a unit resized while the Lagrangian dual is attached, by the two
+  * LagrangianDualSolver of BSCfg-LD-copy.txt: the first works on the
+  * sub-Block of the UCBlock, the second on their R3 copies [see
+  * int_LDSlv_iBCopy], to which the change has to be forwarded [see
+  * UnitBlock::map_forward_Modification()]. The units resized are the
+  * battery (its kappa, and that of its converter on SC, which is S with a
+  * converter) and U0, the cheapest IntermittentUnitBlock. After a first
+  * solve, the value of each Solver must be that of the Lagrangian dual of
+  * the instance resized before the Solver is attached, and differ from
+  * that of the first solve. */
+ {
+  Instance SC = S;
+  SC.converter = true;
+  write( SC , "SC" );
+
+  using Resize = std::function< void( UCBlock * , double , ModParam ) >;
+
+  // the values of the Lagrangian dual of the instance in name, resized to
+  // k before the Solver are attached (after == false) or after a first
+  // solve, whose values are in first, by each of them in turn
+  const auto lagrangian = [ & ]( const std::string & name ,
+                                 const Resize & resize , double k ,
+                                 bool after , std::vector< double > & first ) {
+   std::vector< double > v;
+   auto bsc = dynamic_cast< BlockSolverConfig * >(
+			    Configuration::deserialize( "BSCfg-LD-copy.txt" ) );
+   if( ! bsc )
+    return( v );
+   auto uc = load( ( dir / ( name + ".nc4" ) ).string() );
+   if( ! after )
+    resize( uc , k , eNoMod );
+   bsc->apply( uc );
+   const auto value = [ & ]( Solver * solver ) {
+    const auto status = solver->compute( false );
+    return( ( ( status == Solver::kOK ) ||
+              ( status == Solver::kLowPrecision ) ) ?
+            solver->get_var_value() :
+            std::numeric_limits< double >::quiet_NaN() );
+    };
+   for( auto solver : uc->get_registered_solvers() ) {
+    if( after ) {
+     first.push_back( value( solver ) );
+     resize( uc , k , eNoBlck );
+     }
+    v.push_back( value( solver ) );
+    if( after )  // back to the size of the data for the next Solver
+     resize( uc , 1 , eNoBlck );
+    }
+   bsc->clear();
+   bsc->apply( uc );
+   delete bsc;
+   delete uc;
+   return( v );
+   };
+
+  const auto battery = []( UCBlock * uc ) {
+   return( static_cast< BatteryUnitBlock * >( uc->get_unit_block( 4 ) ) );
+   };
+
+  const std::vector< std::tuple< std::string , std::string , Resize > > cases =
+   { { "kappa of the battery" , "S" ,
+       [ & ]( UCBlock * uc , double k , ModParam p ) {
+        battery( uc )->set_kappa( k , p , p );
+        } } ,
+     { "kappa of the converter of the battery" , "SC" ,
+       [ & ]( UCBlock * uc , double k , ModParam p ) {
+        battery( uc )->set_converter_kappa( k , p , p );
+        } } ,
+     { "kappa of an IntermittentUnitBlock" , "S" ,
+       []( UCBlock * uc , double k , ModParam p ) {
+        static_cast< IntermittentUnitBlock * >( uc->get_unit_block( 0 )
+                                              )->set_kappa( k , p , p );
+        } } };
+
+  for( const auto & [ what , name , resize ] : cases ) {
+   std::vector< double > first , unused;
+   const auto before = lagrangian( name , resize , 0.1 , false , unused );
+   const auto after = lagrangian( name , resize , 0.1 , true , first );
+   std::cout << "  " << what << ": resized before";
+   for( auto x : before )
+    std::cout << " " << x;
+   std::cout << ", after";
+   for( auto x : after )
+    std::cout << " " << x;
+   std::cout << ", unresized";
+   for( auto x : first )
+    std::cout << " " << x;
+   std::cout << std::endl;
+
+   const auto same = [ & ]( double x ) {
+    return( std::abs( x - before[ 0 ] ) <= 1e-5 * std::abs( before[ 0 ] ) );
+    };
+   bool ok = ( before.size() == 2 ) && ( after.size() == 2 ) &&
+             ( first.size() == 2 ) && same( before[ 1 ] );
+   for( Index i = 0 ; ok && ( i < 2 ) ; ++i )
+    ok = same( after[ i ] ) && ( ! same( first[ i ] ) );
+   check( ok , what + " changed with a LagrangianDualSolver attached, on "
+                      "the sub-Block and on their copies" );
+   }
   }
 
  // refused instances- - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -946,7 +1097,8 @@ static void check( bool ok , const std::string & what )
 
 static bool near( double a , double b )
 {
- return( std::abs( a - b ) <= Eps * std::max( 1.0 , std::abs( b ) ) );
+ return( std::isfinite( a ) && std::isfinite( b ) &&
+         ( std::abs( a - b ) <= Eps * std::max( 1.0 , std::abs( b ) ) ) );
  }
 
 /*--------------------------------------------------------------------------*/
@@ -1135,7 +1287,7 @@ static std::vector< double > snapshot( UCBlock * uc )
 
  for( Index u = 0 ; u < uc->get_number_units() ; ++u ) {
   v.push_back( uc->get_unit_block( u )->get_objective_weight() );
-  v.push_back( uc->get_unit_block( u )->get_variable_weight() );
+  v.push_back( uc->get_unit_block( u )->get_constraints_weight() );
   auto obj = dynamic_cast< FRealObjective * >(
                                    uc->get_unit_block( u )->get_objective() );
   if( ! obj )
@@ -1181,17 +1333,10 @@ static std::vector< double > snapshot( UCBlock * uc )
 
 static void attach( Block * b , const std::vector< std::string > & names )
 {
- BlockSolverConfig bsc( names.size() );
- for( const auto & nm : names )
-  bsc.add_ComputeConfig( std::string( nm ) , nullptr );
  if( names.empty() )
-  bsc.clear();
- bsc.apply( b );
- for( auto slv : b->get_registered_solvers() ) {
-  auto par = slv->int_par_str2idx( "intLogVerb" );
-  if( par < Inf< Solver::idx_type >() )
-   slv->set_par( par , 0 );
-  }
+  detach_all( b );
+ for( const auto & nm : names )
+  b->register_Solver( quiet_Solver( nm ) );
  }
 
 /*--------------------------------------------------------------------------*/
@@ -1405,6 +1550,8 @@ static int test( void )
  check_dp( thermal , "ThermalUnitDPSolver" , "thermal, standard DP" );
  check_dp( thermal , "ThermalUnitExtDPSolver" , "thermal, extended DP" );
  check_dp( nuclear , "NuclearUnitExtDPSolver" , "nuclear, extended DP" );
+ check_dp( nuclear , "NuclearUnitDPSolver" ,
+           "nuclear, DP over the intervals" );
 
  std::filesystem::remove_all( dir );
 
@@ -1417,6 +1564,238 @@ static int test( void )
  }
 
 }  // end( namespace scaling )
+
+
+/*--------------------------------------------------------------------------*/
+/*---------------- CHECK OF THE SETTERS OF THE THERMAL UNITS ---------------*/
+/*--------------------------------------------------------------------------*/
+
+namespace thermal {
+
+/// the data of the two thermal units [see the file comment]
+
+struct Unit {
+ double min_power , max_power , linear , quad , constant , startup_cost ,
+  ramp_up , ramp_down , startup_limit , shutdown_limit , initial_power;
+ unsigned min_up , min_down;
+ int init_updown;
+ };
+
+static const Unit Units[ 2 ] = {
+ { 20 , 100 , 10 , 0.01 , 50 , 300 , 40 , 40 , 60 , 60 , 50 , 2 , 2 , 3 } ,
+ { 30 , 120 , 20 , 0.005 , 80 , 500 , 50 , 50 , 70 , 70 , 0 , 3 , 2 , -2 } };
+
+/*--------------------------------------------------------------------------*/
+/// writes the instance, returning its path
+
+static std::string write( void )
+{
+ const auto path = ( pollutant::dir / "thermal.nc4" ).string();
+ netCDF::NcFile f( path , netCDF::NcFile::replace );
+ f.putAtt( "SMS++_file_type" , netCDF::NcInt() , 1 );
+
+ auto g = f.addGroup( "Block_0" );
+ g.putAtt( "type" , "UCBlock" );
+ auto dT = g.addDim( "TimeHorizon" , 8 );
+ g.addDim( "NumberUnits" , 3 );
+ g.addDim( "NumberElectricalGenerators" , 3 );
+ const std::vector< double > demand = { 60 , 90 , 120 , 150 , 130 , 100 , 70 ,
+                                        50 };
+ g.addVar( "ActivePowerDemand" , netCDF::NcDouble() , dT ).putVar(
+                                                             demand.data() );
+
+ for( int u = 0 ; u < 2 ; ++u ) {
+  auto ug = g.addGroup( "UnitBlock_" + std::to_string( u ) );
+  ug.putAtt( "type" , "ThermalUnitBlock" );
+  auto put = [ & ug ]( const char * var , double value ) {
+   ug.addVar( var , netCDF::NcDouble() ).putVar( & value );
+   };
+  const auto & U = Units[ u ];
+  put( "MinPower" , U.min_power );
+  put( "MaxPower" , U.max_power );
+  put( "LinearTerm" , U.linear );
+  put( "QuadTerm" , U.quad );
+  put( "ConstTerm" , U.constant );
+  put( "StartUpCost" , U.startup_cost );
+  put( "DeltaRampUp" , U.ramp_up );
+  put( "DeltaRampDown" , U.ramp_down );
+  put( "StartUpLimit" , U.startup_limit );
+  put( "ShutDownLimit" , U.shutdown_limit );
+  put( "InitialPower" , U.initial_power );
+  ug.addVar( "MinUpTime" , netCDF::NcUint() ).putVar( & U.min_up );
+  ug.addVar( "MinDownTime" , netCDF::NcUint() ).putVar( & U.min_down );
+  ug.addVar( "InitUpDownTime" , netCDF::NcInt() ).putVar( & U.init_updown );
+  }
+
+ auto slack = g.addGroup( "UnitBlock_2" );
+ slack.putAtt( "type" , "SlackUnitBlock" );
+ const double smax = 1000 , scost = 1000;
+ slack.addVar( "MaxPower" , netCDF::NcDouble() ).putVar( & smax );
+ slack.addVar( "ActivePowerCost" , netCDF::NcDouble() ).putVar( & scost );
+
+ return( path );
+ }
+
+/*--------------------------------------------------------------------------*/
+/// loads the instance, gives both thermal units the BlockConfig bc (one of
+/// those of TUBForm.txt and TUBForm-PC.txt) and attaches the :MILPSolver
+
+static UCBlock * load( const std::string & path , Configuration * bc )
+{
+ auto uc = pollutant::load( path );
+ for( Block::Index u = 0 ; u < 2 ; ++u )
+  b_config_Block( uc->get_unit_block( u ) , bc , "" );
+ pollutant::attach( uc );
+ return( uc );
+ }
+
+/*--------------------------------------------------------------------------*/
+/// a change of the data of a thermal unit [see the file comment]
+
+struct Change {
+ const char * name;
+ std::function< void( ThermalUnitBlock * ) > apply;
+ };
+
+static std::vector< Change > changes( void )
+{
+ using V = std::vector< double >;
+ return {
+  { "set_maximum_power( range )" , []( ThermalUnitBlock * tub ) {
+    static const V v = { 80 , 70 , 90 };
+    tub->set_maximum_power( v , Block::Range( 2 , 5 ) , eModBlck ,
+                            eModBlck ); } } ,
+  { "set_maximum_power( subset )" , []( ThermalUnitBlock * tub ) {
+    static const V v = { 75 , 85 };
+    tub->set_maximum_power( v , Block::Subset( { 1 , 4 } ) , true ,
+                            eModBlck , eModBlck ); } } ,
+  { "set_availability( range )" , []( ThermalUnitBlock * tub ) {
+    static const V v = { 0.8 , 0.9 };
+    tub->set_availability( v , Block::Range( 3 , 5 ) , eModBlck ,
+                           eModBlck ); } } ,
+  { "set_availability( subset )" , []( ThermalUnitBlock * tub ) {
+    static const V v = { 0.9 , 0.75 };
+    tub->set_availability( v , Block::Subset( { 2 , 6 } ) , true ,
+                           eModBlck , eModBlck ); } } ,
+  { "set_startup_costs( range )" , []( ThermalUnitBlock * tub ) {
+    static const V v = { 50 , 60 , 70 , 80 , 90 , 100 , 110 , 120 };
+    tub->set_startup_costs( v , Block::Range( 0 , 8 ) , eModBlck ,
+                            eModBlck ); } } ,
+  { "set_const_term( subset )" , []( ThermalUnitBlock * tub ) {
+    static const V v = { 500 , 400 };
+    tub->set_const_term( v , Block::Subset( { 3 , 5 } ) , true ,
+                         eModBlck , eModBlck ); } } ,
+  { "set_linear_term( range )" , []( ThermalUnitBlock * tub ) {
+    static const V v = { 40 , 45 , 50 };
+    tub->set_linear_term( v , Block::Range( 2 , 5 ) , eModBlck ,
+                          eModBlck ); } } ,
+  { "set_quad_term( subset )" , []( ThermalUnitBlock * tub ) {
+    static const V v = { 0.1 , 0.2 };
+    tub->set_quad_term( v , Block::Subset( { 3 , 4 } ) , true ,
+                        eModBlck , eModBlck ); } } ,
+  { "set_initial_power( range )" , []( ThermalUnitBlock * tub ) {
+    const V v = { tub->get_min_power( 0 ) + 5 };
+    tub->set_initial_power( v , Block::Range( 0 , 1 ) , eModBlck ,
+                            eModBlck ); } } ,
+  { "set_init_updown_time( same state )" , []( ThermalUnitBlock * tub ) {
+    // two more instants in the same state, which leaves the Variable alone
+    const int init = tub->get_init_up_down_time();
+    const std::vector< int > v = { init > 0 ? init + 2 : init - 2 };
+    tub->set_init_updown_time( v , Block::Range( 0 , 1 ) , eModBlck ,
+                               eModBlck ); } } ,
+  { "replicate" , []( ThermalUnitBlock * tub ) {
+    tub->replicate( 2 , eModBlck , eModBlck ); } } };
+ }
+
+/*--------------------------------------------------------------------------*/
+/// the check of the setters of ThermalUnitBlock [see the file comment]
+
+static int test( void )
+{
+ pollutant::solver_name = first_Solver_of( pollutant::SolverNames ,
+				           "the checks of the thermal setters" );
+ if( pollutant::solver_name.empty() )
+  return( 0 );
+
+ std::cout << "solving with " << pollutant::solver_name << std::endl;
+
+ // a directory of its own, also when the test runs twice at once
+ pollutant::dir = std::filesystem::temp_directory_path() /
+                  ( "UCBlock_thermal_test_" +
+                    std::to_string( std::random_device{}() ) );
+ std::filesystem::create_directories( pollutant::dir );
+ const auto path = write();
+ const auto copy = ( pollutant::dir / "thermal-copy.nc4" ).string();
+
+ // the seven formulations of the units, without and with the perspective
+ // cuts, read from the directory the test is run in
+ auto plain = read_formulations( "TUBForm.txt" );
+ auto cuts = read_formulations( "TUBForm-PC.txt" );
+ for( auto vl : { plain , cuts } )
+  for( auto formulation : vl->f_value ) {
+   std::cout << scaling::formulation( formulation ) << std::endl;
+   for( const auto & change : changes() )
+    for( Block::Index u = 0 ; u < 2 ; ++u ) {
+     const std::string what = std::string( change.name ) + " on unit " +
+                              std::to_string( u );
+     double v1 = std::numeric_limits< double >::quiet_NaN();
+     double v2 = v1;
+     try {
+      // the change with the Solver attached
+      auto uc = load( path , formulation );
+      pollutant::solve( uc );
+      change.apply( static_cast< ThermalUnitBlock * >(
+                                                uc->get_unit_block( u ) ) );
+      v1 = pollutant::solve( uc );
+      static_cast< Block * >( uc )->serialize( copy , eBlockFile );
+      pollutant::release( uc );
+
+      // the changed data read from scratch
+      auto fresh = load( copy , formulation );
+      v2 = pollutant::solve( fresh );
+      pollutant::release( fresh );
+
+      pollutant::check( pollutant::near( v1 , v2 ) ,
+                        what + ": " + std::to_string( v1 ) + " == " +
+                        std::to_string( v2 ) );
+      }
+     catch( std::exception & e ) {
+      pollutant::check( false , what + ": " + e.what() );
+      }
+     }
+
+    // an initial up/down time that switches the unit off makes Variable
+   // appear, which is refused once they are generated
+   auto uc = load( path , formulation );
+   pollutant::solve( uc );
+   bool refused = false;
+   try {
+    const std::vector< int > v = { -5 };
+    static_cast< ThermalUnitBlock * >( uc->get_unit_block( 0 ) )->
+     set_init_updown_time( v , Block::Range( 0 , 1 ) , eModBlck ,
+                           eModBlck );
+    }
+   catch( std::logic_error & ) {
+    refused = true;
+    }
+   pollutant::check( refused , "set_init_updown_time() is refused" );
+   pollutant::release( uc );
+   }
+ delete plain;
+ delete cuts;
+
+ std::filesystem::remove_all( pollutant::dir );
+
+ if( pollutant::all_passed )
+  std::cout << "All tests passed!!" << std::endl;
+ else
+  std::cout << "Shit happened!!" << std::endl;
+ return( pollutant::all_passed ? 0 : 1 );
+ }
+
+}  // end( namespace thermal )
+
+
 
 /*--------------------------------------------------------------------------*/
 
@@ -1434,6 +1813,9 @@ int main( int argc , char ** argv )
  // the same goes for the checks of the copies of a unit
  if( ( argc == 2 ) && ( std::string( argv[ 1 ] ) == "--scale" ) )
   return( scaling::test() );
+
+ if( ( argc == 2 ) && ( std::string( argv[ 1 ] ) == "--thermal" ) )
+  return( thermal::test() );
 
  // reading command line parameters - - - - - - - - - - - - - - - - - - - - -
  // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

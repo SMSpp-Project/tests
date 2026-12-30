@@ -186,6 +186,33 @@ const char *const logF = "log.bn";
 const FunctionValue INF = SMSpp_di_unipi_it::Inf< FunctionValue >();
 
 /*--------------------------------------------------------------------------*/
+/*-------------------------------- CLASSES ---------------------------------*/
+/*--------------------------------------------------------------------------*/
+/// an AbstractBlock that deletes its Objective, which an AbstractBlock does
+/// not do with one given to it by set_objective() [see Block::set_objective()]
+
+class OwnBlock : public AbstractBlock {
+ public:
+ explicit OwnBlock( Block * father = nullptr ) : AbstractBlock( father ) {}
+ ~OwnBlock() override {
+  const auto obj = get_objective();
+  reset_objective();
+  delete obj;
+  }
+ };
+
+/*--------------------------------------------------------------------------*/
+/// tells the Block whose groups are groups that the container c of the
+/// last of them is its own, which it then deletes [see
+/// BaseGroup::set_storage_deleter()]
+
+template< class C >
+static void owned( const Vec_Group & groups , C * c )
+{
+ groups.back()->set_storage_deleter( [ c ]( void ) { delete c; } );
+ }
+
+/*--------------------------------------------------------------------------*/
 /*------------------------------- GLOBALS ----------------------------------*/
 /*--------------------------------------------------------------------------*/
 
@@ -962,6 +989,13 @@ int main( int argc , char **argv )
   "                                    64 delete variables\n"
  #endif
   );
+ // the configurations are fixed files, and the checks take no
+ // tolerance nor relaxation: no -B, -F, -S, -E or -R
+ override_short_opt( 'B' );
+ override_short_opt( 'F' );
+ override_short_opt( 'S' );
+ override_short_opt( 'E' );
+ override_short_opt( 'R' );
  short_opts += "N:d:V:X:";
  const std::vector< option > my_opts = {
    { "nvar"   , required_argument , nullptr , 'N' } ,
@@ -1052,7 +1086,7 @@ int main( int argc , char **argv )
   // ensure all original pointers go out of scope immediately after that
   // the construction has finished
 
-  LPBlock = new AbstractBlock();
+  LPBlock = new OwnBlock();
 
   // construct the Variable
   xLP = new std::vector< ColVariable >( nsvar );
@@ -1085,12 +1119,17 @@ int main( int argc , char **argv )
   
   // now set the Variable, Constraint and Objective in the AbstractBlock
   LPBlock->add_static_variable( *vLP , "v" );
+  owned( LPBlock->get_static_variable_groups() , vLP );
   LPBlock->add_static_variable( *xLP , "x" );
+  owned( LPBlock->get_static_variable_groups() , xLP );
   #if DYNAMIC_VARS > 0
    LPBlock->add_dynamic_variable( *xLPd , "xd" );
+   owned( LPBlock->get_dynamic_variable_groups() , xLPd );
   #endif
   LPBlock->add_dynamic_constraint( *ALP , "cuts" );
+  owned( LPBlock->get_dynamic_constraint_groups() , ALP );
   LPBlock->add_static_constraint( *LBc , "vbnd" );
+  owned( LPBlock->get_static_constraint_groups() , LBc );
   LPBlock->set_objective( objLP );
   }
 
@@ -1099,7 +1138,7 @@ int main( int argc , char **argv )
   // ensure all original pointers go out of scope immediately after that
   // the construction has finished
 
-  NDOBlock = new AbstractBlock();
+  NDOBlock = new OwnBlock();
 
   // construct the Variable
   auto xNDO = new std::vector< ColVariable >( nsvar );
@@ -1132,8 +1171,10 @@ int main( int argc , char **argv )
 
   // now set the Variable and Objective in the AbstractBlock
   NDOBlock->add_static_variable( *xNDO , "x" );
+  owned( NDOBlock->get_static_variable_groups() , xNDO );
   #if DYNAMIC_VARS > 0
    NDOBlock->add_dynamic_variable( *xNDOd , "xd" );
+   owned( NDOBlock->get_dynamic_variable_groups() , xNDOd );
   #endif
   NDOBlock->set_objective( objNDO );
 
@@ -1176,7 +1217,9 @@ int main( int argc , char **argv )
 
   // note: the list may be empty, but it is intentionally added anyway
   LPBlock->add_dynamic_constraint( *LPbnd , "xbnd" );
+  owned( LPBlock->get_dynamic_constraint_groups() , LPbnd );
   NDOBlock->add_dynamic_constraint( *NDObnd , "xbnd" );
+  owned( NDOBlock->get_dynamic_constraint_groups() , NDObnd );
   }
  #endif
  #if HAVE_CONSTRAINTS == 3
@@ -1197,7 +1240,9 @@ int main( int argc , char **argv )
 
   // note: the list may be empty, but it is intentionally added anyway
   LPBlock->add_dynamic_constraint( *LPbnd , "xbnd" );
+  owned( LPBlock->get_dynamic_constraint_groups() , LPbnd );
   NDOBlock->add_dynamic_constraint( *NDObnd , "xbnd" );
+  owned( NDOBlock->get_dynamic_constraint_groups() , NDObnd );
   }
  #endif
  

@@ -21,7 +21,7 @@ ComputeConfig # exact type of the ComputeConfig object
 # now all the integer parameters
 intMPStbl         0 # stabilization: 0 prox, 1 level, 2 doubly stabilized
 intMaxIter   100000 # MaxIter, max number of iterations for each call
-intMaxThread      0 # MaxThread, max number of new tasks to spawn
+intMaxThread      1 # threads evaluating the components
 intLogVerb       12 # LogVerb, log verbosity of main Bundle algorithm
 intWZNorm         2 # which norm to use in the norm-based stopping condition
 intBPar1         20 # discard items useless for <this> iterations

@@ -11,8 +11,15 @@
 # integer problem, solved by a BundleSolver and by a SubGradSolver, both
 # declared a relaxation with -R, which have to bound the optimum of the
 # former from below, and the heuristics on it: the repair heuristic alone,
-# the PrimalProximalHeur with the repair heuristic as its primal recovery
-# and the BranchAndXSolver on the Lagrangian dual of its nodes.
+# without and with the ejection chains and with the path relinking, the
+# PrimalProximalHeur with the repair heuristic as its primal recovery and
+# the BranchAndXSolver on the Lagrangian dual of its nodes, which is also
+# run keeping its tree, serial and by a scheme, and by a scheme from scratch,
+# and with the primal recovery of its heuristic started from the best
+# assignment and priced by the multipliers.
+# Each instance is then changed by a sequence of random steps of -K, each
+# changing one to three costs or capacities of the agents, and solved again
+# by all.
 
 # run from the test directory so the tester reads its config files
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -34,10 +41,17 @@ data=../../GeneralizedAssignmentBlock/data/txt
 
 if [ -n "$CI" ]; then jobs="100"; else jobs="100 200"; fi
 
+# the steps of -K: few in CI, and there only on the instances of 5 agents
+if [ -n "$CI" ]; then steps=2; else steps=5; fi
+
 for t in a b c d; do
   for m in 05 10 20; do
     for n in $jobs; do
-      run_test "$exe" -S "$par" -R ,r,r "${data}/${t}${m}${n}.txt" < /dev/null
+      k=()
+      if [ -z "$CI" ] || [ "$m" = 05 ]; then k=( -K "$steps,1,cb" ); fi
+      run_test "$exe" -S "$par" -R ,r,r,,,,,,,,,,r,r,r "${k[@]}" \
+               "${data}/${t}${m}${n}.txt" \
+               < /dev/null
     done
   done
 done

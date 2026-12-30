@@ -18,7 +18,7 @@
 intApplyStrategy  1  # eSubproblem
 intBranchStrategy 0  # most fractional
 intMaxIter        1  # primal-recovery iterations, not bundle iterations
-intMaxThread      0  # serial primal recovery
+intMaxThread      1  # serial primal recovery
 intBPar2     100000  # space for restored columns
 intWZNorm         2  # absolute Euclidean residual norm
 

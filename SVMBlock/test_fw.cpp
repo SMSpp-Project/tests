@@ -427,6 +427,9 @@ int main( int argc , char ** argv )
  std::set_terminate( smspp_terminate );
 
  docopt_desc = "SMS++ FrankWolfeSolver on a least-squares fit in balls.\n";
+ // no BlockConfig is read here, so neither -B nor -F
+ override_short_opt( 'B' );
+ override_short_opt( 'F' );
  short_opts += "k:r:gL:P:K:C:";
  const std::vector< option > my_opts = {
    { "groups"  , required_argument , nullptr , 'k' } ,

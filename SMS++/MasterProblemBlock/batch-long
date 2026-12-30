@@ -5,9 +5,12 @@
 #        default ./MasterProblemBlock_test
 #
 # The battery of batch over more seeds and rounds and over larger master
-# problems, for the correctness of the Solver rather than for the CI; the
-# variables of batch can still be set.
+# problems, for the correctness of the Solver rather than for the CI, with
+# the scales of t and the empty level sets; the variables of batch can
+# still be set.
 
 shapes=${shapes:-"2:1:50 4:1:200 4:10:50 100:1:20 100:10:20 1000:1:10"} \
+tscales=${tscales-"1e-4:1e-4 1e4:1e4 1e6:1e6 1e-4:1e6"} \
+infeas=${infeas-"0.5"} \
 seeds=${seeds:-5} iter=${iter:-50} \
   exec bash "$(dirname "$0")/batch" "$@"

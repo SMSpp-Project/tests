@@ -1,0 +1,53 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - MOSEKCfg-trots-cone.txt - - - - - - - - - - - - -
+#
+# The ComputeConfig of MOSEKMILPSolver of MOSEKCfg-trots.txt with the
+# interior point on the primal form of the problem, for the cases of TROTS
+# whose sum-exp rows are exponential cones (e.g., the 5208 cones of the
+# LTCP row of Head-and-Neck_05): on the dual form, the one MOSEK chooses
+# by itself there, some levels stop on MSK_RES_TRM_STALL, while on the
+# primal one all the levels end optimal.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*MOSEKCfg-trots.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+1  # number of integer parameters
+
+# now all the integer parameters
+MSK_IPAR_SOLVE_FORM  1  # the primal form
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - END MOSEKCfg-trots-cone.txt - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

@@ -6,6 +6,7 @@
 #   forms    the list of its formulations [see CFLBForm*.txt]
 #   wchg     what is changed at each round [see CFL_test --help]
 #   maxseed  the last seed of the changes, from 0
+#   cmptol   if set, the tolerance of the comparison [see CFL_test -T]
 # and calls the functions below on its instances. Every run is CFL_test with
 # no Slope Scaling and 40 rounds of changes, once per seed.
 
@@ -30,7 +31,7 @@ cfl_run() {
   shift 2
   for (( seed = 0 ; seed <= maxseed ; seed++ )); do
     run_test "$CFL_test" "$what" -F "$forms" -t "$type" -s "$niter" \
-             -e "$seed" -k "$wchg" -n "$rounds" "$@"
+             -e "$seed" -k "$wchg" -n "$rounds" ${cmptol:+-T "$cmptol"} "$@"
   done
 }
 

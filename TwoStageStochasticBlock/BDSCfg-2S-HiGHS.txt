@@ -25,7 +25,7 @@
 
 # now all the string parameters
 str_Bsub_BSCfg  BDSSCfg-HiGHS.txt       # the subproblems
-str_Mstr_BSCfg  BDSMCfg-MILP-HiGHS.txt  # the master
+str_Mstr_BSCfg  BDSMCfg-Kelley-HiGHS.txt # the master
 
 0  # number of vector-of-int parameters
 

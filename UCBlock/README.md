@@ -30,8 +30,14 @@ listing it in the `BlockSolverConfig`.
 
 The usage of the executable is the following:
 
-       ./UCBlock_test UC-file [BSC-file]
-       BSC-file: BlockSolverConfig description [BSPar.txt]
+       ./UCBlock_test UC-file {-B blockcfg | -F formulations} -S solvercfg
+                      [-r ref] [-V viol] [-E eps] [-R rel] [-v N]
+       blockcfg: (meta-)BlockConfig of the sub-Blocks (e.g. InnerBCfg.txt)
+       formulations: list of BlockConfig, in place of -B
+       solvercfg: BlockSolverConfig description (e.g. BSPar.txt)
+       ref: reference objective to compare against [none]
+       viol: how much the solution a relaxation reconstructs may violate
+             the rows it dualised [1e-1]
 
 `UCBlock_ML_test` is the same tester with the `LagrangianDualSolverML`
 library linked in, which only a build with Torch has: a `BlockSolverConfig`
@@ -215,6 +221,44 @@ Check both summaries with `cat log/batch-acad-s-*.status`.
 Solver time limits are accepted outcomes when the tester validates their bounds;
 `OK` means the checks passed, without requiring proven optimality.
 
+## The test Blocks of the nuclear unit of EDF
+
+[`batches-tub/batch-edf`](batches-tub/batch-edf) runs `TUDPS_test` on the
+test `Block`s of the nuclear unit of EDF (`1UC_Data/edf` in the data of
+`UCBlock`), each the unit alone with the price signal of EDF in its
+`LinearTerm`, and gives with `-r` the optimum of each, the value of the
+output EDF expects; the 1st `:Solver` has to give it at the first solve.
+
+## The start-up tiers
+
+[`batches-tub/batch-startup`](batches-tub/batch-startup) runs `TUDPS_test` on
+single units whose start-up costs more the longer they have been off, which
+`data/gen_startup_tiers.py` of `UCBlock` writes at each run, in a temporary
+directory, out of the units of `1UC_Data`. The formulations of
+`TUBForm-startup.txt` (all of them, 3bin and T also with the start-up type
+indicators of `TUBCfg-3bin-STI.txt` and `TUBCfg-T-STI.txt`), of
+`TUBForm-startup-3bin-T.txt` on 96 instants and of `NUBForm-startup.txt` for
+the nuclear units are compared with each other and with the dynamic
+programs, also after the bit 512 of `-k` has changed the costs of the tiers.
+
+## The conversion and battery units
+
+`TUDPS_test -U <class>[,<k>]` reads the `k`-th `UnitBlock` of that class of
+a `UCBlock` instance out of its group, alone, so that the dynamic programs of
+any unit are compared with the `:MILPSolver` as those of the thermal units
+are. [`batches-tub/batch-conversion`](batches-tub/batch-conversion) runs so
+the `ConversionUnitBlock` of the instances of `batches/batch-conversion`
+with the Solver of `BSCfg-cu.txt`, i.e., `ConversionUnitExtDPSolver` with
+the options of `CUEDPCfg.txt` and of its overrides and
+`ConversionUnitDPSolver` on the whole graph with a pool (`CUDPCfg.txt`) and
+with every search by the bounds (`CUDPCfg-<search>.txt`);
+[`batches-tub/batch-battery`](batches-tub/batch-battery) runs the
+`BatteryUnitBlock` of the instances with batteries with `BSCfg-bu.txt`. The
+rounds of `-k` change what a `LagBFunction` changes, the prices of the
+powers and of the reserves in the `Objective`, and the fixings, the costs
+and the size of the unit; the dynamic programs that close their gap must
+agree with each other within `-A`.
+
 ## The scenarios of a unit commitment, and their reduction
 
 `UCScenarioGenerator` reads a unit commitment instance and writes a set of
@@ -257,9 +301,25 @@ and writes what each run gives into a CSV. It is run with the generator and
 that tester, and every directory it reads defaults to a path relative to
 itself, so it runs from any working directory and against any build tree; the
 same paths can be given as flags (`--generator --solve --instances --n --k
---seeds --methods --solver --variation --uncertainty --instance-dir
---scenario-dir --config-dir --output`) or in the environment (`GEN`, `SOLVE`,
-`IDIR`, `SDIR`, `CFGDIR`).
+--seeds --methods --solver --reduction --variation --uncertainty
+--instance-dir --scenario-dir --config-dir --output`) or in the environment
+(`GEN`, `SOLVE`, `IDIR`, `SDIR`, `CFGDIR`, `REDCFG`).
+
+
+## The Branch-and-Bound on the Lagrangian Dual against the MIP
+
+`BSPar-BX.txt` compares, on the academic instances (e.g., by
+`batches/batch-acad-s` with `REL=,`, since none of its `Solver` is a
+relaxation), the `BranchAndXSolver` whose nodes are solved by the Lagrangian
+Dual with the `:MILPSolver` that solves the whole MIP, at the same relative
+gap (`dblRelAcc` 1e-4, the `MIPGap` of Gurobi), the same time limit and one
+thread each (`BXLDCfg-DP-bench.txt`, `MILPCfg-bench.txt`); it is run by hand,
+being a measurement. The restricted MIPs of the primal recovery of every
+`LagrangianDualRelaxationSolver` of the suite run on one thread too
+(`RecoveryBSCfg.txt`), as Gurobi would otherwise take all the cores at every
+node. `BXLDCfg-DP-node.txt` is the same `BranchAndXSolver` whose bundle stops
+at a coarser violation of the relaxed constraints at the nodes, the root
+excluded (`dblNZEps` 1e-1, `ISCfg-LDRS-node.txt` given by `strNodeISCfg`).
 
 
 ## The benchmark of the machine-learning driven bundle

@@ -145,6 +145,10 @@ add_subdirectory(SMS++)
 
 add_subdirectory(MILPSolver)
 
+# the testers of BundleSolver that ask for BDMinQuadSolver, the master of
+# the bundle, which is not one of its dependencies
+add_subdirectory(BundleSolver)
+
 add_subdirectory(MCFBlock)
 
 add_subdirectory(BinaryKnapsackBlock)
@@ -171,6 +175,7 @@ add_subdirectory(MultiKnapsackAssignBlock)
 add_subdirectory(GeneralizedAssignmentBlock)
 add_subdirectory(HQPBlock)
 add_subdirectory(CSPBlock)
+add_subdirectory(PlanningBlock)
 
 # the program that imports the C++20 module of every SMS++ module in the
 # build, which are there when SMSpp_BUILD_MODULE is ON [see SMS++]

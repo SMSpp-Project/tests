@@ -9,6 +9,7 @@
 # ----- Tests --------------------------------------------------------------- #
 add_subdirectory(AbstractBlock)
 add_subdirectory(BoxSolver)
+add_subdirectory(ThinComputeInterface)
 
 add_subdirectory(LagBFunction)
 add_subdirectory(BendersBFunction)

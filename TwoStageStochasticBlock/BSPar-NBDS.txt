@@ -1,0 +1,45 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - -  BSPar-NBDS.txt - - - - - - - - - - - - - - - -
+#
+# The BlockSolverConfig of the nested Benders form of a
+# MultiStageStochasticBlock (MSSB_test -b, with -c pointing here): the MILP
+# on the whole form, the reference, and a BendersDecompositionSolver whose
+# subproblems, one per inner Block, are solved by the
+# BendersDecompositionSolver of BDSSCfg-NB.txt, i.e., two levels of Benders
+# and the rest as a linear program [see
+# MultiStageStochasticBlock::get_Benders_form()].
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+1  # the BlockSolverConfig is a "differential" one
+
+2  # number of (the names of) Solver in this BlockSolverConfig
+
+GRBMILPSolver              # 1st Solver: MILP
+BendersDecompositionSolver # 2nd Solver: nested Benders
+
+2  # number of ComputeConfig in this BlockSolverConfig
+
+*MILPCfg-IP.txt
+*BDSCfg-MMCF.txt +
+1  # f_diff == 1 ==> only the entries listed below are changed
+
+0  # number of integer parameters
+
+0  # number of double parameters
+
+1  # number of string parameters
+
+str_Bsub_BSCfg  BDSSCfg-NB.txt  # BlockSolverConfig of the subproblems
+
+0  # number of vector-of-int parameters
+0  # number of vector-of-double parameters
+0  # number of vector-of-string parameters
+*  # [none]
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - -  END BSPar-NBDS.txt - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

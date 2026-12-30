@@ -14,7 +14,12 @@ changes: the profits and the weights are modified over a `Range` or a
 `.csv` instead, loading every instance of a class in one process rather than
 paying a start-up per instance. Those `.csv` carry the published optimum
 beside the data, so the same pass checks the `:Solver` against one another and
-all of them against a number nobody here computed.
+all of them against a number nobody here computed. With `-K k[,seed[,kind]]`
+each of those instances is then changed by `k` random steps, each of one to
+three changes of the capacity (`c`), of a weight (`w`) or of a profit (`p`),
+and solved again by all the `:Solver` after each of them; for each
+`BranchAndXSolver` a line gives the nodes it evaluated and what it did of the
+tree it kept [see `get_kept_tree_repair()`].
 
 The cross-check lineups are the `BSPar*`, and the principle is that a run
 attaches at once every `:Solver` that has to give the same answer.
@@ -25,15 +30,28 @@ and its core variant (which re-solves with all its reoptimization,
 `RECORDBinaryKnapsackSolver` doing the same when the build has RECORD), the
 `BranchAndXSolver` in each of its exploration modes, and the
 `GreedyRelaxationBinaryKnapsackSolver`. The last one solves a relaxation, so
-it is held to bracketing the optimum rather than to equality.
+it is held to bracketing the optimum rather than to equality. The core variant
+is there three more times: with 4 solutions
+([CDPCfg-ksol.txt](CDPCfg-ksol.txt)), each of which the test reads by
+`new_var_solution()` and checks to be feasible, of the value reported and not
+better than the first, and within a relative error of 1e-3, spent on the cuts
+([CDPCfg-eps.txt](CDPCfg-eps.txt)) or half on an eps-dominance of the states
+([CDPCfg-epsdom.txt](CDPCfg-epsdom.txt)), held to that error. The `BranchAndXSolver` is there three more times too,
+keeping up to 4 solutions (`intMaxSol`) best-first with `dblRAccSol`
+1e-2, depth-first on 4 workers and by the scheme `shared` on 4 workers,
+each of whose solutions the test also checks to be different from those
+before it and within `dblRAccSol` and `dblAAccSol` of the bound.
 [BSPar-mixed.txt](BSPar-mixed.txt) is the same for the instances that carry
 continuous items, where the `BranchAndXSolver` has nothing to branch on and is
 left out. [BSPar-fast.txt](BSPar-fast.txt) keeps one `:Solver` per family,
 without the full-table DP, for the instances on which the whole lineup would
-not finish. The rest are the harnesses of one path at a time, i.e., the lazy
-bounding protocol, the reoptimization, the diving and the thread scaling of
-the `BranchAndXSolver`; among them, [BSPar-par.txt](BSPar-par.txt) attaches
-the `BranchAndXSolver` with its own tree and with each scheme of PBeFS on 1,
+not finish, and the `BranchAndXSolver` best-first, serial and by the work
+stealing scheme, each keeping its tree (`intReoptimize`, and
+`intBnXIncremental` for the scheme) and from scratch, which `-K` compares. The
+rest are the harnesses of one path at a time, i.e., the lazy bounding
+protocol, the reoptimization, the diving and the thread scaling of the
+`BranchAndXSolver`; among them, [BSPar-par.txt](BSPar-par.txt) attaches
+the `BranchAndXSolver` with its own tree and with each scheme on 1,
 2, 4, 8 and 16 workers, on [BX-parCfg.txt](BX-parCfg.txt) (the base fragment
 with a time limit), so that one run of an instance gives the scaling of all
 the schemes. The `ComputeConfig` they share are the fragments
@@ -97,10 +115,38 @@ The batteries are in [batches](batches), one per family of instances:
   to complement it, and small instances re-solved many times, which keep
   landing in the corner cases a larger one hits rarely;
 
+- [batch](batches/batch) once more on [BSPar-reopt.txt](BSPar-reopt.txt),
+  which ctest runs as `batch-reopt`: the same sweep re-solved by the
+  `:Solver` that keep what they can of the previous solve, among them
+  `SCIPMILPSolver` keeping the search of SCIP (`intReoptimize` 1) and
+  solving from scratch (0) when the build has it;
+
+- `grid`, a regression on [knapPI_grid.csv](knapPI_grid.csv): 30 changes
+  of the data re-solved by the `CoreDPBinaryKnapsackSolver` from scratch and
+  warm started [BSPar-grid.txt](BSPar-grid.txt);
+
+- [batch-reopt-switch](batches/batch-reopt-switch), the cross-check of
+  [BSPar-reopt.txt](BSPar-reopt.txt) on instances whose capacity, profits
+  and weights change, with `-A` applying in turn
+  [BSPar-reopt-to1.txt](BSPar-reopt-to1.txt) and
+  [BSPar-reopt-to2.txt](BSPar-reopt-to2.txt) before each re-solve, so that
+  every `BranchAndXSolver` keeps its tree while its `intReoptimize` goes
+  from 1 to 2 and back, and the two `SCIPMILPSolver` swap their
+  `intReoptimize` between 0 and 1 (`-A` takes a list of differential
+  `BlockSolverConfig` that name the `:Solver` attached by `-S`, which keep
+  themselves and are configured by position, those that the build lacks
+  being left out of both);
+
+- [batch-reopt-restrict](batches/batch-reopt-restrict), the cross-check
+  of [BSPar-reopt.txt](BSPar-reopt.txt) on changes that never enlarge the
+  feasible region (the sense, the profits and the fixings of items), which
+  `SCIPMILPSolver` takes keeping the search of SCIP, the fixings piling up
+  from a re-solve to the next;
+
 - [batch-pisinger](batches/batch-pisinger), the curated Pisinger classes, each
   a single `.csv` carrying the published optimum, where the cross-check is
-  therefore also against a reference; it is the battery that runs the
-  decomposition as well;
+  therefore also against a reference, and then on the steps of `-K` (2 in
+  CI, 5 otherwise); it is the battery that runs the decomposition as well;
 
 - [batch-jooken](batches/batch-jooken) and
   [batch-pisinger-large](batches/batch-pisinger-large), which are not
@@ -157,7 +203,7 @@ meta-`BlockSolverConfig` that dispatches by classname: the father goes to
 one `FrankWolfeSolver` per variant of the decomposition, the way the `BSPar`
 of a suite do with the `:Solver` of its `Block`, so that a single run
 cross-checks the variants against one another and all of them against the
-reference; the variants are vanilla, Away-step, Blended Pairwise, Away-step
+reference; the variants are vanilla, Away-step, pairwise, Away-step
 with aggregation, vanilla with the oracles in parallel, and the two that take
 the direction from a stabilized master of two and of ten pieces, the master of
 the last being a `MasterProblemBlock` solved by the `:Solver` of
