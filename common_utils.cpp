@@ -1542,16 +1542,18 @@ bool SolveFormulations( const std::vector< Block * > & blocks ,
 
 RoundOptions round_opts;
 
-void add_round_options( const std::string & wchg_help )
+void add_round_options( const std::string & wchg_help , bool period )
 {
  const auto & r = round_opts;
- short_opts += "e:k:n:m:q:";
- const std::vector< option > my_opts = {
+ short_opts += period ? "e:k:n:m:q:w:" : "e:k:n:m:q:";
+ std::vector< option > my_opts = {
    { "seed"   , required_argument , nullptr , 'e' } ,
    { "wchg"   , required_argument , nullptr , 'k' } ,
    { "rounds" , required_argument , nullptr , 'n' } ,
    { "nchng"  , required_argument , nullptr , 'm' } ,
    { "pchng"  , required_argument , nullptr , 'q' } };
+ if( period )
+  my_opts.push_back( { "period" , required_argument , nullptr , 'w' } );
  long_opts.insert( std::prev( long_opts.end() ) ,
                    my_opts.begin() , my_opts.end() );
  std::ostringstream p;
@@ -1566,6 +1568,11 @@ void add_round_options( const std::string & wchg_help )
          std::to_string( r.n_change ) + "]\n"
          "  -q, --pchng <p>                 probability of a change [" +
          p.str() + "]\n";
+ if( period )
+  help += "  -w, --period <b:c[,b:c...]>     the changes of the bits b every "
+          "c\n"
+          "                                  rounds, not with probability q "
+          "[none]\n";
  }
 
 /*--------------------------------------------------------------------------*/
@@ -1579,8 +1586,38 @@ bool process_round_option( int opt )
   case( 'n' ): Str2Sthg( optarg , r.n_repeat ); return( true );
   case( 'm' ): Str2Sthg( optarg , r.n_change ); return( true );
   case( 'q' ): Str2Sthg( optarg , r.p_change ); return( true );
+  case( 'w' ): {
+   // b:c[,b:c...], each c positive
+   std::istringstream in( optarg );
+   std::string item;
+   while( std::getline( in , item , ',' ) ) {
+    const auto colon = item.find( ':' );
+    long long b = 0 , c = 0;
+    if( colon != std::string::npos ) {
+     b = std::atoll( item.substr( 0 , colon ).c_str() );
+     c = std::atoll( item.substr( colon + 1 ).c_str() );
+     }
+    if( ( b <= 0 ) || ( c <= 0 ) ) {
+     std::cerr << "error: -w wants b:c[,b:c...] with b and c positive"
+               << std::endl;
+     std::exit( 1 );
+     }
+    r.period.emplace_back( Block::Index( b ) , Block::Index( c ) );
+    }
+   return( true );
+   }
   default:                                      return( false );
   }
+ }
+
+/*--------------------------------------------------------------------------*/
+
+Block::Index round_period( Block::Index bit )
+{
+ for( const auto & [ bits , c ] : round_opts.period )
+  if( bits & bit )
+   return( c );
+ return( 0 );
  }
 
 /*--------------------------------------------------------------------------*/

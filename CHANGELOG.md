@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `MasterProblemBlock`: the long sequences of master problems of a bundle
+  method, with the cuts added and removed in a round (`-A`, `-R`), the
+  slots of each component (`-B`), the removal first of the cuts with a
+  zero multiplier in the last solves of the first `Solver` (`-W`, `-O`),
+  the periods of the changes (`-w` of the rounds of changes, in
+  `common_utils`), the early drop of a `Solver` slow in the re-solves
+  (`-X`, `-F`) and, with `-v 3`, the time of each solve and that of the
+  first solve and of the re-solves of each `Solver`
+
 - `UCBlock`: the 23rd to the 25th `Solver` of `BSCfg.txt`, the 8th and
   the 4th with incumbents and the 5th with the domination of the sweeps of
   different on nodes of `ThermalUnitDPSolver` (`intSweepDom` 1,

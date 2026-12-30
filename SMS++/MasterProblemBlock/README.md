@@ -67,8 +67,25 @@ The usage of the executable is the following:
                            - t~ z*, - v* = Sigma* + 2 D*_{t~}( z* ) and
                            0 <= Delta* <= - v*, and the same v*, Sigma*,
                            || z* ||^2, mass and t~ in the two forms [0]
+       -A, --nadd <n>      cuts added in a round [-m]
+       -R, --nrem <n>      cuts removed in a round [-m]
+       -B, --bsize <n>     slots of each component [3 M + 10]
+       -W, --wzero <w>     a removal takes, with probability -O, a cut
+                           whose multiplier in the master of the first
+                           Solver has been zero in its last w solves [0,
+                           none]
+       -O, --pold <p>      the probability of -W [1]
+       -X, --drop <r>      after r rounds, a Solver but the first whose
+                           mean time of the re-solves is more than -F
+                           times the least one is dropped [0, never]
+       -F, --dropf <F>     the factor of -X [10]
 
-besides the options -e, -k, -n, -m and -q of the rounds of changes.
+besides the options -e, -k, -n, -m, -q and -w of the rounds of changes,
+the last giving pairs b:c by which the changes of the bits b of -k happen
+every c rounds instead of with probability q (e.g., `-w 4:5,72:3`, the
+serious step every 5 rounds, t and the level every 3). With -A larger than
+-R, -W and -w the rounds are the long sequences of master problems of a
+bundle method, and -X leaves out early a Solver that does not re-optimize.
 
 `batch` sweeps all these axes, with short cuts (4 variables, 20 cuts) and
 long ones (100 variables, 5 cuts) and with one component or five, one seed
@@ -102,7 +119,10 @@ each case with the time of the solves of each `Solver`, followed by a line
 `MILPSolver::get_phase_time()` does (`compute()`, its model,
 `guts_of_compute()`, the setup and the solve of the library of the
 back-end, the reading of the solution) and the time of the interface
-between the `Block` and the back-end; without it, a case
+between the `Block` and the back-end; with `verbose=3` also a line
+`time <round> <Solver> <s> <status>` for each solve (the round -1 is the
+start) and a line `<Solver> split:` with the time of the first solve and
+that of the re-solves, their number and mean; without it, a case
 that fails shows its first rounds that failed, with the distance of each
 `Solver` that differs in the step from the step of the reference.
 

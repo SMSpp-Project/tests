@@ -122,13 +122,29 @@
  * either -g 1 or the box on all the variables, -x 2), and the first Solver
  * is then expected to give kInfeasible (kUnbounded on the dual master).
  *
+ * The rounds can also follow the sequences of master problems of a bundle
+ * method: -A and -R give the cuts added and removed in a round, instead of
+ * -m both, so that with -A larger than -R the bundle grows, up to the -B
+ * slots of each component; with -W w, a removal takes with probability
+ * -O one of the cuts whose multiplier in the master of the first Solver
+ * has been zero in its last w solves, if any, else one at random; with -w
+ * of the rounds [see round_period() in common_utils.h] the serious step,
+ * t and the level can change every few rounds instead of at random (e.g.,
+ * -w 4:5,72:3). With -X r, after the r-th round and at each one after it,
+ * a Solver but the first whose mean time of the re-solves is more than -F
+ * times the least one is dropped, i.e., it is no longer changed nor
+ * solved, and it is reported as "dropped".
+ *
  * With -v 2, the time of the solves of each Solver is printed at the end,
  * that of each :MILPSolver also split as MILPSolver::get_phase_time() does
  * (the time in compute(), in its model, in guts_of_compute(), in the calls
  * of the library of the back-end that set it up and that solve, and in
  * reading the solution), with the time of the interface between the Block
  * and the back-end, that of compute() and of the solution less that of the
- * library.
+ * library. With -v 3, also a line "time <round> <Solver> <s> <status>"
+ * for each solve, the round being -1 at the start, and at the end the time
+ * of the first solve of each Solver and that of its re-solves, with their
+ * number and mean.
  *
  * \author Donato Meoli \n
  *         Dipartimento di Informatica \n
@@ -196,6 +212,14 @@ static double tmax = 0;    ///< the largest t, 0 for [ 0.1 , 10.1 ] (-T)
 static double pinf = 0;    ///< probability of an empty level set (-I)
 static int pform = 0;      ///< 1: the first master also in the other form
                            ///< (-p)
+static int nadd = -1;      ///< cuts added in a round, -1 for -m (-A)
+static int nrem = -1;      ///< cuts removed in a round, -1 for -m (-R)
+static int maxcut = 0;     ///< slots of each component, 0 for 3 M + 10 (-B)
+static int wzero = 0;      ///< solves with a zero multiplier that make a cut
+                           ///< old, 0 for none (-W)
+static double pold = 1;    ///< probability of removing an old cut (-O)
+static int droprnd = 0;    ///< rounds before the early drop, 0 none (-X)
+static double dropf = 10;  ///< factor of the early drop (-F)
 
 static const double vtol = 1e-6;  ///< relative tolerance on the value
 static const double dtol = 1e-5;  ///< relative tolerance on d
@@ -214,6 +238,8 @@ struct Cut
  std::vector< double > g;  ///< the coefficients
  double b;                 ///< the constant
  bool vert;                ///< true if a vertical row
+ int zero = 0;             ///< consecutive solves of the first Solver with
+                           ///< a zero multiplier, with -W
  };
 
 static int bsize;                     ///< slots of each component
@@ -252,6 +278,10 @@ struct Master
  bool cut = false;  ///< true if its Solver is given the cutoff of -i
  int status = 0;
  double secs = 0;   ///< the time of its solves
+ double first = 0;  ///< the time of its first solve
+ double last = 0;   ///< the time of its last solve
+ int nsolve = 0;    ///< the number of its solves
+ int dropped = -1;  ///< the round after which it is dropped (-X), if any
  double value = 0;  ///< the value of the master problem at d
  double viol = 0;   ///< the violation of the rows and of the box by d
  double lb = 0 , ub = 0;  ///< get_lb() and get_ub() of its Solver
@@ -410,7 +440,7 @@ static void new_t( void )
 
 static void generate( void )
 {
- bsize = 3 * ncut + 10;
+ bsize = maxcut > 0 ? maxcut : 3 * ncut + 10;
  free_slot.clear();
  for( int s = ncmp * bsize - 1 ; s >= 0 ; --s )
   free_slot.push_back( s );
@@ -512,7 +542,8 @@ template< class F_t >
 static void on_all( F_t f )
 {
  for( auto & m : masters )
-  f( m.mpb );
+  if( m.dropped < 0 )
+   f( m.mpb );
  }
 
 /*--------------------------------------------------------------------------*/
@@ -540,12 +571,19 @@ static void sync_fict( void )
 
 /*--------------------------------------------------------------------------*/
 
-static void change( void )
+// the changes of round rnd: each kind of -k every c rounds if -w gives it
+// the period c, else with probability q
+
+static void change( Block::Index rnd )
 {
  const auto & r = round_opts;
  std::uniform_int_distribution< int > kk( 0 , ncmp - 1 );
  auto happens = [ & ]( Block::Index bit ) {
-  return( ( r.wchg & bit ) && ( Z( rg ) < r.p_change ) );
+  if( ! ( r.wchg & bit ) )
+   return( false );
+  if( const auto c = round_period( bit ) )
+   return( ( rnd + 1 ) % c == 0 );
+  return( Z( rg ) < r.p_change );
   };
 
  // the serious step first, since the cuts are built at the centre
@@ -566,18 +604,36 @@ static void change( void )
   }
 
  if( happens( 2 ) )
-  for( Block::Index h = 0 ; h < r.n_change ; ++h ) {
+  for( Block::Index h = 0 ;
+       h < ( nrem < 0 ? r.n_change : Block::Index( nrem ) ) ; ++h ) {
    if( cuts.empty() )
     break;
-   std::uniform_int_distribution< int > ii( 0 , int( cuts.size() ) - 1 );
-   const int i = ii( rg );
-   const Cut c = cuts[ i ];
    // every component keeps a diagonal cut, unless the components start
    // empty, and then they may also become empty again
-   int diag = 0;
+   std::vector< int > diag( ncmp , 0 );
    for( const auto & o : cuts )
-    diag += ( o.k == c.k ) && ( ! o.vert );
-   if( ( ! c.vert ) && ( diag <= 1 ) && ( ncut > 0 ) )
+    diag[ o.k ] += ! o.vert;
+   auto removable = [ & ]( const Cut & o ) {
+    return( o.vert || ( diag[ o.k ] > 1 ) || ( ncut == 0 ) );
+    };
+   // with -W, an old cut, i.e., one with a zero multiplier in the last
+   // wzero solves of the first Solver, with probability pold
+   std::vector< int > old;
+   if( wzero > 0 )
+    for( int o = 0 ; o < int( cuts.size() ) ; ++o )
+     if( ( cuts[ o ].zero >= wzero ) && removable( cuts[ o ] ) )
+      old.push_back( o );
+   int i;
+   if( ( ! old.empty() ) && ( Z( rg ) < pold ) ) {
+    std::uniform_int_distribution< int > oo( 0 , int( old.size() ) - 1 );
+    i = old[ oo( rg ) ];
+    }
+   else {
+    std::uniform_int_distribution< int > ii( 0 , int( cuts.size() ) - 1 );
+    i = ii( rg );
+    }
+   const Cut c = cuts[ i ];
+   if( ! removable( c ) )
     continue;
    on_all( [ & ]( MasterProblemBlock * m ) { m->remove_cut( c.k ,
 							    c.slot ); } );
@@ -586,7 +642,8 @@ static void change( void )
    }
 
  if( happens( 1 ) )
-  for( Block::Index h = 0 ; h < r.n_change ; ++h ) {
+  for( Block::Index h = 0 ;
+       h < ( nadd < 0 ? r.n_change : Block::Index( nadd ) ) ; ++h ) {
    if( free_slot.empty() )
     break;
    const Cut c = new_cut( kk( rg ) );
@@ -936,10 +993,70 @@ static double improvement_cutoff( const Master & m , double C )
  }
 
 /*--------------------------------------------------------------------------*/
-// solves all the master problems and compares them with the first one
+// with -W, the count of the consecutive solves in which the first Solver
+// gives each cut a zero multiplier, i.e., one not above 1e-9 times the
+// largest one (and 1), if it has solved the master to optimality
 
-static bool solve( const std::string & what )
+static void count_zeros( void )
 {
+ const auto & ref = masters[ 0 ];
+ if( ( wzero <= 0 ) || ref.na || ( ( ref.status != Solver::kOK ) &&
+				   ( ref.status != Solver::kLowPrecision ) ) )
+  return;
+ std::vector< double > th( cuts.size() );
+ double big = 1;
+ try {
+  for( std::size_t i = 0 ; i < cuts.size() ; ++i ) {
+   th[ i ] = std::abs( ref.mpb->get_theta( cuts[ i ].k , cuts[ i ].slot ) );
+   big = std::max( big , th[ i ] );
+   }
+  }
+ catch( const std::exception & ) {
+  return;  // no multipliers: the counts stay
+  }
+ for( std::size_t i = 0 ; i < cuts.size() ; ++i )
+  cuts[ i ].zero = ( th[ i ] <= 1e-9 * big ) ? cuts[ i ].zero + 1 : 0;
+ }
+
+/*--------------------------------------------------------------------------*/
+// with -X, after round rnd: each Solver but the first whose mean time of
+// the re-solves is more than dropf times the least one (and a
+// microsecond) is left out from then on
+
+static void drop_slow( Block::Index rnd )
+{
+ if( ( droprnd <= 0 ) || ( rnd + 1 < Block::Index( droprnd ) ) )
+  return;
+ auto mean = []( const Master & m ) {
+  return( ( m.secs - m.first ) / ( m.nsolve - 1 ) );
+  };
+ auto active = []( const Master & m ) {
+  return( ( ! m.na ) && ( m.dropped < 0 ) && ( m.nsolve > 1 ) );
+  };
+ double best = Inf< double >();
+ for( const auto & m : masters )
+  if( active( m ) )
+   best = std::min( best , mean( m ) );
+ if( ! std::isfinite( best ) )
+  return;
+ best = std::max( best , 1e-6 );
+ for( auto & m : masters )
+  if( ( &m != &masters[ 0 ] ) && active( m ) &&
+      ( mean( m ) > dropf * best ) ) {
+   m.dropped = int( rnd );
+   cout << m.name << " dropped: mean re-solve " << mean( m ) << " s > "
+	<< dropf << " x " << best << " s" << endl;
+   }
+ }
+
+/*--------------------------------------------------------------------------*/
+// solves all the master problems of round rnd (-1 the start) and compares
+// them with the first one
+
+static bool solve( int rnd )
+{
+ const std::string what =
+   rnd < 0 ? "start" : "round " + std::to_string( rnd );
  sync_fict();
  // C of the cutoffs, in the frame of the tester: F_k( x_bar ) is the model
  // at x_bar; that of the Objective is off away [see off below]
@@ -948,7 +1065,7 @@ static bool solve( const std::string & what )
   C += fk;
  double off = 0;
  for( auto & m : masters ) {
-  if( m.na )
+  if( m.na || ( m.dropped >= 0 ) )
    continue;
   auto slv = m.mpb->get_registered_solvers().front();
   // the upper cutoff, once the first Solver has given the frame of the
@@ -967,8 +1084,11 @@ static bool solve( const std::string & what )
     ph[ k ] = milp->get_phase_time( MILPSolver::phase_type( k ) );
    const auto start = std::chrono::steady_clock::now();
    m.status = solve_one( m );
-   m.secs += std::chrono::duration< double >(
+   m.last = std::chrono::duration< double >(
 			    std::chrono::steady_clock::now() - start ).count();
+   m.secs += m.last;
+   if( ! m.nsolve++ )
+    m.first = m.last;
    for( int k = 0 ; milp && ( k < MILPSolver::e_last_phase ) ; ++k )
     m.phase[ k ] += milp->get_phase_time( MILPSolver::phase_type( k ) ) -
 		    ph[ k ];
@@ -998,11 +1118,17 @@ static bool solve( const std::string & what )
 				    ( ref.status == Solver::kLowPrecision ) );
  bool AllPassed = true;
  std::string verdict;
+ count_zeros();
+
  cout << what << ":";
  for( const auto & m : masters ) {
   cout << " " << m.name << " = ";
   if( m.na ) {
    cout << "n.a.";
+   continue;
+   }
+  if( m.dropped >= 0 ) {
+   cout << "dropped";
    continue;
    }
   const bool ok =
@@ -1103,8 +1229,9 @@ static bool solve( const std::string & what )
  if( cuts.empty() && ( stab == MasterProblemBlock::kProximal ) &&
      ( ! lbmode ) )
   for( const auto & m : masters ) {
-   if( m.na || ( ( m.status != Solver::kOK ) &&
-		 ( m.status != Solver::kLowPrecision ) ) )
+   if( m.na || ( m.dropped >= 0 ) ||
+       ( ( m.status != Solver::kOK ) &&
+	 ( m.status != Solver::kLowPrecision ) ) )
     continue;
    double dd = 0;
    for( int j = 0 ; j < nvar ; ++j ) {
@@ -1121,6 +1248,13 @@ static bool solve( const std::string & what )
    }
  cout << " ->" << ( verdict.empty() ? " nothing to compare" : verdict )
       << endl;
+ // with -v 3, a line "time <round> <Solver> <s> <status>" for each solve,
+ // the round being -1 at the start
+ if( verbosity_level > 2 )
+  for( const auto & m : masters )
+   if( ( ! m.na ) && ( m.dropped < 0 ) )
+    cout << "time " << rnd << " " << m.name << " " << m.last << " "
+	 << m.status << endl;
  return( AllPassed );
  }
 
@@ -1194,6 +1328,27 @@ static bool process_specific_arg( int opt )
   case( 'p' ):
    Str2Sthg( optarg , pform );
    return( true );
+  case( 'A' ):
+   Str2Sthg( optarg , nadd );
+   return( true );
+  case( 'R' ):
+   Str2Sthg( optarg , nrem );
+   return( true );
+  case( 'B' ):
+   Str2Sthg( optarg , maxcut );
+   return( true );
+  case( 'W' ):
+   Str2Sthg( optarg , wzero );
+   return( true );
+  case( 'O' ):
+   Str2Sthg( optarg , pold );
+   return( true );
+  case( 'X' ):
+   Str2Sthg( optarg , droprnd );
+   return( true );
+  case( 'F' ):
+   Str2Sthg( optarg , dropf );
+   return( true );
   default:
    return( false );
   }
@@ -1224,8 +1379,9 @@ int main( int argc , char ** argv )
 		    "8 t, 16 box,\n"
 		    "                                    32 lower bounds, "
 		    "64 level,\n"
-		    "                                    128 linear part\n" );
- short_opts += "N:K:M:V:L:s:l:x:b:d:g:r:a:i:u:t:T:I:p:";
+		    "                                    128 linear part\n" ,
+		    true );
+ short_opts += "N:K:M:V:L:s:l:x:b:d:g:r:a:i:u:t:T:I:p:A:R:B:W:O:X:F:";
  const std::vector< option > my_opts = {
   { "nvar" , required_argument , nullptr , 'N' } ,
   { "ncmp" , required_argument , nullptr , 'K' } ,
@@ -1245,7 +1401,14 @@ int main( int argc , char ** argv )
   { "tmin" , required_argument , nullptr , 't' } ,
   { "tmax" , required_argument , nullptr , 'T' } ,
   { "infeas" , required_argument , nullptr , 'I' } ,
-  { "pform" , required_argument , nullptr , 'p' }
+  { "pform" , required_argument , nullptr , 'p' } ,
+  { "nadd" , required_argument , nullptr , 'A' } ,
+  { "nrem" , required_argument , nullptr , 'R' } ,
+  { "bsize" , required_argument , nullptr , 'B' } ,
+  { "wzero" , required_argument , nullptr , 'W' } ,
+  { "pold" , required_argument , nullptr , 'O' } ,
+  { "drop" , required_argument , nullptr , 'X' } ,
+  { "dropf" , required_argument , nullptr , 'F' }
   };
  long_opts.insert( std::prev( long_opts.end() ) , my_opts.begin() ,
 		   my_opts.end() );
@@ -1289,12 +1452,38 @@ int main( int argc , char ** argv )
 	 "other\n"
 	 "                                  form, and the identities of the "
 	 "step\n"
-	 "                                  scale [0]\n";
+	 "                                  scale [0]\n"
+	 "  -A, --nadd <n>                  cuts added in a round [-m]\n"
+	 "  -R, --nrem <n>                  cuts removed in a round [-m]\n"
+	 "  -B, --bsize <n>                 slots of each component "
+	 "[3 M + 10]\n"
+	 "  -W, --wzero <w>                 cuts with a zero multiplier in "
+	 "the last\n"
+	 "                                  w solves removed first [0, "
+	 "none]\n"
+	 "  -O, --pold <p>                  probability of removing such a "
+	 "cut [1]\n"
+	 "  -X, --drop <r>                  after r rounds, drop the Solver "
+	 "slower\n"
+	 "                                  in the re-solves than F times "
+	 "the\n"
+	 "                                  fastest [0, never]\n"
+	 "  -F, --dropf <F>                 the factor F of -X [10]\n";
  process_args( argc , argv , process_specific_arg );
  require_solver_config();
 
  if( ( nvar < 1 ) || ( ncmp < 1 ) || ( ncut < 0 ) ) {
   cout << "error: nvar and ncmp must be positive, ncut nonnegative" << endl;
+  return( 1 );
+  }
+ if( ( maxcut > 0 ) && ( maxcut < ncut ) ) {
+  cout << "error: bsize must not be smaller than ncut" << endl;
+  return( 1 );
+  }
+ if( ( wzero < 0 ) || ( pold < 0 ) || ( pold > 1 ) || ( droprnd < 0 ) ||
+     ( dropf < 1 ) ) {
+  cout << "error: -W and -X must be nonnegative, -O in [ 0 , 1 ], -F at "
+       << "least 1" << endl;
   return( 1 );
   }
  if( ( stab < 0 ) || ( stab > 4 ) ) {
@@ -1395,15 +1584,30 @@ int main( int argc , char ** argv )
   return( 77 );
   }
 
- bool AllPassed = solve( "start" );
+ bool AllPassed = solve( -1 );
  for( Block::Index rep = 0 ; rep < round_opts.n_repeat ; ++rep ) {
-  change();
-  AllPassed &= solve( "round " + std::to_string( rep ) );
+  change( rep );
+  AllPassed &= solve( int( rep ) );
+  drop_slow( rep );
   }
 
  if( verbosity_level > 1 )
   for( const auto & m : masters )
    cout << m.name << ": " << m.secs << " s" << endl;
+
+ // with -v 3, the time of the first solve and that of the re-solves
+ if( verbosity_level > 2 )
+  for( const auto & m : masters ) {
+   cout << m.name << " split: first " << m.first << " re-solves "
+	<< m.secs - m.first << " over " << std::max( m.nsolve - 1 , 0 )
+	<< " mean " << ( m.nsolve > 1 ? ( m.secs - m.first ) /
+			 ( m.nsolve - 1 ) : 0.0 ) << " s";
+   if( m.na )
+    cout << " (n.a.)";
+   if( m.dropped >= 0 )
+    cout << " (dropped after round " << m.dropped << ")";
+   cout << endl;
+   }
 
  // the split of the time of each :MILPSolver, and the interface, i.e.,
  // compute() and the solution less the library of the back-end

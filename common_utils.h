@@ -899,10 +899,13 @@ bool SolveFormulations( const std::vector< Block * > & blocks ,
 /** The testers that change their Block at random and re-solve it share five
  *  options: -e the seed of the random generator, -k what is changed (a
  *  bit-wise code whose meaning is the tester's), -n the number of rounds,
- *  -m the number of changes and -q the probability of a change. A tester
- *  binds its names to the fields of round_opts, sets its defaults there,
- *  calls add_round_options() before process_args() and
- *  process_round_option() first in its own handler of the options. */
+ *  -m the number of changes and -q the probability of a change; those that
+ *  ask for it also -w, the periods, i.e., pairs b:c by which the changes of
+ *  the bits b of -k happen every c rounds instead of with probability q
+ *  [see round_period()]. A tester binds its names to the fields of
+ *  round_opts, sets its defaults there, calls add_round_options() before
+ *  process_args() and process_round_option() first in its own handler of
+ *  the options. */
 
 struct RoundOptions {
  long int seed = 0;            ///< seed of the random generator (-e)
@@ -910,15 +913,24 @@ struct RoundOptions {
  Block::Index n_repeat = 40;   ///< number of rounds (-n)
  Block::Index n_change = 10;   ///< number of changes (-m)
  double p_change = 0.5;        ///< probability of a change (-q)
+ /// the pairs ( bits , c ) of -w: the changes of bits every c rounds
+ std::vector< std::pair< Block::Index , Block::Index > > period;
  };
 
 extern RoundOptions round_opts;  ///< the options of the rounds of changes
 
-/// adds -e, -k, -n, -m and -q, the help of -k being @p wchg_help
-void add_round_options( const std::string & wchg_help );
+/// adds -e, -k, -n, -m, -q and, if @p period, -w, the help of -k being
+/// @p wchg_help
+void add_round_options( const std::string & wchg_help , bool period = false );
 
-/// handles one of -e, -k, -n, -m and -q, false if @p opt is none of them
+/// handles one of -e, -k, -n, -m, -q and -w, false if @p opt is none
 bool process_round_option( int opt );
+
+/// the period of the change @p bit of -k given by -w, 0 if none
+/** A change with period c happens in the rounds r = c - 1, 2 c - 1, ...
+ *  (counted from 0), i.e., every c rounds, with no draw; one with none
+ *  happens with probability q. */
+Block::Index round_period( Block::Index bit );
 
 /*--------------------------------------------------------------------------*/
 /// the sequence of Modification of -K k[,seed[,kind]]
