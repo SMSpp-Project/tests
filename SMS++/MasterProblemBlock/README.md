@@ -120,11 +120,13 @@ each case with the time of the solves of each `Solver`, followed by a line
 `guts_of_compute()`, the setup and the solve of the library of the
 back-end, the reading of the solution) and the time of the interface
 between the `Block` and the back-end; with `verbose=3` also a line
-`time <round> <Solver> <s> <status>` for each solve (the round -1 is the
-start) and a line `<Solver> split:` with the time of the first solve and
-that of the re-solves, their number and mean; without it, a case
-that fails shows its first rounds that failed, with the distance of each
-`Solver` that differs in the step from the step of the reference.
+`time <round> <Solver> <s> <status>` for each solve and one
+`bundle <round> <cuts> <old>` with the cuts of the master problem and the
+old ones of `-W` (the round -1 is the start), and a line
+`<Solver> split:` with the time of the first solve and that of the
+re-solves, their number and mean; without it, a case that fails shows
+its first rounds that failed, with the distance of each `Solver` that
+differs in the step from the step of the reference.
 
 A makefile is also provided that builds the executable including the
 `MILPSolver` and `BDMinQuadSolver` modules (and, obviously, the core SMS++

@@ -142,9 +142,10 @@
  * reading the solution), with the time of the interface between the Block
  * and the back-end, that of compute() and of the solution less that of the
  * library. With -v 3, also a line "time <round> <Solver> <s> <status>"
- * for each solve, the round being -1 at the start, and at the end the time
- * of the first solve of each Solver and that of its re-solves, with their
- * number and mean.
+ * for each solve and one "bundle <round> <cuts> <old>" with the cuts of
+ * the master problem and the old ones of -W, the round being -1 at the
+ * start, and at the end the time of the first solve of each Solver and
+ * that of its re-solves, with their number and mean.
  *
  * \author Donato Meoli \n
  *         Dipartimento di Informatica \n
@@ -1249,13 +1250,20 @@ static bool solve( int rnd )
    }
  cout << " ->" << ( verdict.empty() ? " nothing to compare" : verdict )
       << endl;
- // with -v 3, a line "time <round> <Solver> <s> <status>" for each solve,
- // the round being -1 at the start
- if( verbosity_level > 2 )
+ // with -v 3, a line "time <round> <Solver> <s> <status>" for each solve
+ // and one "bundle <round> <cuts> <old>", the cuts of the master problem
+ // and those of them that are old for -W, the round being -1 at the start
+ if( verbosity_level > 2 ) {
   for( const auto & m : masters )
    if( ( ! m.na ) && ( m.dropped < 0 ) )
     cout << "time " << rnd << " " << m.name << " " << m.last << " " << m.status
 	 << endl;
+  const auto old =
+    std::count_if( cuts.begin() , cuts.end() , []( const Cut & c ) {
+     return( ( wzero > 0 ) && ( c.zero >= wzero ) );
+     } );
+  cout << "bundle " << rnd << " " << cuts.size() << " " << old << endl;
+  }
  return( AllPassed );
  }
 
