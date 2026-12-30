@@ -1562,6 +1562,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `MMCFBlock`: `MMCFMaxMin_test` asks a Solver with the archive of
+  certificates and a cutoff to have moved some entries of the global pools
+  of its `LagrangianDualSolver` only if they follow the sides
+  (`intPoolSides` of `LagBFunction`): a Lagrangian dual with fixed pools was
+  `KO` with the right rates
 - `InvestmentBlock`: `IFCfg-LD.txt` gives the copy of a unit the Solver of
   `UnitBCfg.txt`, the `LagrangianDualSolver` of `UnitBCfg-LD.txt`, removed,
   refusing it; `batch-pypsa` solves `InvestmentBlockBus.nc4` of `tools`
