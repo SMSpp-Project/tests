@@ -1508,6 +1508,12 @@ static UnitBlock * read_unit( Configuration * bconf ,
  if( round_opts.wchg & 2048 )
   add_priced_terms( tub );
 
+ // with -k 65536, the places of the reduced costs are the ZOConstraint that
+ // the BlockConfig asks for, which are generated with the constraints: a
+ // unit solved only by dynamic programs has no MILP Solver to do it
+ if( round_opts.wchg & 65536 )
+  tub->generate_abstract_constraints();
+
  // check of the fixed Variable of the operating rules: with -x k, one
  // modulation Variable out of k is fixed to 0 and the one at the middle of
  // the horizon to 1, which any instance can do (a unit is never forced to
