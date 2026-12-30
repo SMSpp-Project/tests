@@ -1570,9 +1570,9 @@ void add_round_options( const std::string & wchg_help , bool period )
          p.str() + "]\n";
  if( period )
   help += "  -w, --period <b:c[,b:c...]>     the changes of the bits b every "
-          "c\n"
-          "                                  rounds, not with probability q "
-          "[none]\n";
+	  "c\n"
+	  "                                  rounds, not with probability q "
+	  "[none]\n";
  }
 
 /*--------------------------------------------------------------------------*/
@@ -1599,7 +1599,7 @@ bool process_round_option( int opt )
      }
     if( ( b <= 0 ) || ( c <= 0 ) ) {
      std::cerr << "error: -w wants b:c[,b:c...] with b and c positive"
-               << std::endl;
+	       << std::endl;
      std::exit( 1 );
      }
     r.period.emplace_back( Block::Index( b ) , Block::Index( c ) );

@@ -216,7 +216,7 @@ static int nadd = -1;      ///< cuts added in a round, -1 for -m (-A)
 static int nrem = -1;      ///< cuts removed in a round, -1 for -m (-R)
 static int maxcut = 0;     ///< slots of each component, 0 for 3 M + 10 (-B)
 static int wzero = 0;      ///< solves with a zero multiplier that make a cut
-                           ///< old, 0 for none (-W)
+			   ///< old, 0 for none (-W)
 static double pold = 1;    ///< probability of removing an old cut (-O)
 static int droprnd = 0;    ///< rounds before the early drop, 0 none (-X)
 static double dropf = 10;  ///< factor of the early drop (-F)
@@ -239,7 +239,7 @@ struct Cut
  double b;                 ///< the constant
  bool vert;                ///< true if a vertical row
  int zero = 0;             ///< consecutive solves of the first Solver with
-                           ///< a zero multiplier, with -W
+			   ///< a zero multiplier, with -W
  };
 
 static int bsize;                     ///< slots of each component
@@ -278,10 +278,10 @@ struct Master
  bool cut = false;  ///< true if its Solver is given the cutoff of -i
  int status = 0;
  double secs = 0;   ///< the time of its solves
- double first = 0;  ///< the time of its first solve
- double last = 0;   ///< the time of its last solve
- int nsolve = 0;    ///< the number of its solves
- int dropped = -1;  ///< the round after which it is dropped (-X), if any
+ double first = 0;       ///< the time of its first solve
+ double last = 0;        ///< the time of its last solve
+ int nsolve = 0;         ///< the number of its solves
+ int dropped = -1;       ///< the round after which it is dropped (-X)
  double value = 0;  ///< the value of the master problem at d
  double viol = 0;   ///< the violation of the rows and of the box by d
  double lb = 0 , ub = 0;  ///< get_lb() and get_ub() of its Solver
@@ -1000,8 +1000,9 @@ static double improvement_cutoff( const Master & m , double C )
 static void count_zeros( void )
 {
  const auto & ref = masters[ 0 ];
- if( ( wzero <= 0 ) || ref.na || ( ( ref.status != Solver::kOK ) &&
-				   ( ref.status != Solver::kLowPrecision ) ) )
+ if( ( wzero <= 0 ) || ref.na ||
+     ( ( ref.status != Solver::kOK ) &&
+       ( ref.status != Solver::kLowPrecision ) ) )
   return;
  std::vector< double > th( cuts.size() );
  double big = 1;
@@ -1055,8 +1056,7 @@ static void drop_slow( Block::Index rnd )
 
 static bool solve( int rnd )
 {
- const std::string what =
-   rnd < 0 ? "start" : "round " + std::to_string( rnd );
+ const auto what = rnd < 0 ? "start" : "round " + std::to_string( rnd );
  sync_fict();
  // C of the cutoffs, in the frame of the tester: F_k( x_bar ) is the model
  // at x_bar; that of the Objective is off away [see off below]
@@ -1084,8 +1084,9 @@ static bool solve( int rnd )
     ph[ k ] = milp->get_phase_time( MILPSolver::phase_type( k ) );
    const auto start = std::chrono::steady_clock::now();
    m.status = solve_one( m );
-   m.last = std::chrono::duration< double >(
-			    std::chrono::steady_clock::now() - start ).count();
+   m.last = std::chrono::duration< double >( std::chrono::steady_clock::now() -
+					     start )
+	      .count();
    m.secs += m.last;
    if( ! m.nsolve++ )
     m.first = m.last;
@@ -1253,8 +1254,8 @@ static bool solve( int rnd )
  if( verbosity_level > 2 )
   for( const auto & m : masters )
    if( ( ! m.na ) && ( m.dropped < 0 ) )
-    cout << "time " << rnd << " " << m.name << " " << m.last << " "
-	 << m.status << endl;
+    cout << "time " << rnd << " " << m.name << " " << m.last << " " << m.status
+	 << endl;
  return( AllPassed );
  }
 
@@ -1600,8 +1601,9 @@ int main( int argc , char ** argv )
   for( const auto & m : masters ) {
    cout << m.name << " split: first " << m.first << " re-solves "
 	<< m.secs - m.first << " over " << std::max( m.nsolve - 1 , 0 )
-	<< " mean " << ( m.nsolve > 1 ? ( m.secs - m.first ) /
-			 ( m.nsolve - 1 ) : 0.0 ) << " s";
+	<< " mean "
+	<< ( m.nsolve > 1 ? ( m.secs - m.first ) / ( m.nsolve - 1 ) : 0.0 )
+	<< " s";
    if( m.na )
     cout << " (n.a.)";
    if( m.dropped >= 0 )
