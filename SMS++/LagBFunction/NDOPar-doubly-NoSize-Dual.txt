@@ -1,13 +1,13 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - -  NDOPar-DS-NoSize.txt - - - - - - - - - - - - - -
+# - - - - - - - - - - - NDOPar-doubly-NoSize-Dual.txt - - - - - - - - - - - -
 #
 # A txt description of a BlockSolverConfig for the Block possibly having a
-# "linear objective" and multiple sub-Block having a "C05 objective", some
-# of which being LagBFunction, solved by the tester for LagBFunction in the
-# battery batch-easy: the BundleSolver of NDOPar-DS.txt, whose dual master
-# problem does not scale the easy components by their size Variable, i.e.,
-# has the mass of the lower model fixed to 1 (bit 3 of intDoEasy), keeping
-# none of their dual values, which NDOPar-DS-NoSize-Dual.txt keeps
+# "linear objective" and multiple sub-Block having a "C05 objective", some of
+# which being LagBFunction, solved by the tester for LagBFunction in the
+# battery batch-easy: the BundleSolver of NDOPar-doubly-NoSize.txt, which
+# also keeps all the dual values of the easy components (bits 1 and 2 of
+# intDoEasy), as the runs that change their demands (bit 6 of wchg) have it
+# do
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -25,16 +25,16 @@ BundleSolver          # name of Solver
 
 # now all the ComputeConfig
 # 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# doubly stabilized, no size Variable
+# doubly stabilized, all the dual values of the easy components
 
-*BSCfg-DS.txt +
+*BSCfg-doubly.txt +
 
 1  # f_diff == 1 ==> only the entries listed below are changed
 
 1  # number of integer parameters
 
 # now all the integer parameters
-intDoEasy        9  # easy components, not scaled by a size Variable
+intDoEasy        15 # no size Variable, all dual values
 
 0  # number of double parameters
 
@@ -67,5 +67,5 @@ intDoEasy        9  # easy components, not scaled by a size Variable
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - -  END NDOPar-DS-NoSize.txt - - - - - - - - - - - -
+# - - - - - - - - - - END NDOPar-doubly-NoSize-Dual.txt - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

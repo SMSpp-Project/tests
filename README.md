@@ -126,7 +126,9 @@ the `test` directory of the module itself.
   dependencies: the components computed at the stability centre at the
   beginning of `compute()` (bit 2 of `intFrcLstSS`), also with the lower
   bound kept through a change known in an interval, and at the returned
-  point after a `kCutOff` (bit 0).
+  point after a `kCutOff` (bit 0); it also has the ComputeConfig of
+  `BundleSolver` that the other suites include, `BSCfg-prox.txt` and
+  `BSCfg-Kelley.txt`.
 
 - [`ml_bench.cpp`](ml_bench.cpp), the benchmark of the machine-learning
   driven `BundleSolver` against the plain one, over a split of the instances

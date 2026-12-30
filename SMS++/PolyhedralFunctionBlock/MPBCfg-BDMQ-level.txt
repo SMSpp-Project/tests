@@ -3,8 +3,9 @@
 #
 # A txt description of a BlockSolverConfig for the BDMinQuadSolver of the
 # MasterProblemBlock of the level bundle: BDMQCfg.txt with the relative
-# accuracy of the level stabilization, 1e-10, which MPBCfg-BDMQ.txt takes
-# for the testers of PolyhedralFunctionBlock and MasterProblemBlock
+# accuracy of the level stabilization, 1e-10, which the testers of
+# PolyhedralFunctionBlock (NDOPar.txt) and MasterProblemBlock
+# (MPBSolvers*.txt) take
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

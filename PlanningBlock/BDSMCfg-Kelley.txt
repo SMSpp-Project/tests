@@ -2,8 +2,8 @@
 # - - - - - - - - - - - - -  BDSMCfg-Kelley.txt - - - - - - - - - - - - - - -
 #
 # BlockSolverConfig of the master of the BendersDecompositionSolver
-# (BDSCfg.txt): the cutting-plane method of Kelley (KelleyCfg.txt) run by a
-# BundleSolver, whose master is the integer problem solved by the
+# (BDSCfg.txt): the cutting-plane method of Kelley (BSCfg-Kelley.txt) run by
+# a BundleSolver, whose master is the integer problem solved by the
 # :MILPSolver of BDSMCfg.txt.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -23,7 +23,7 @@ BundleSolver          # name of Solver
 # now all the ComputeConfig
 # 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-*KelleyCfg.txt
+*BSCfg-Kelley.txt
 
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 

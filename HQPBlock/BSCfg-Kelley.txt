@@ -1,0 +1,55 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - BSCfg-Kelley.txt  - - - - - - - - - - - - - - -
+#
+# The cutting-plane method of Kelley of ../BundleSolver/BSCfg-Kelley.txt as
+# the master of the BendersDecompositionSolver (BDSMCfg-Kelley.txt), whose
+# master is a linear program solved by the :MILPSolver of BDSMCfg.txt.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*../BundleSolver/BSCfg-Kelley.txt +
+
+1  # f_diff == 1 ==> only the entries listed below are changed
+
+0  # number of integer parameters
+
+# now all the integer parameters
+# [none]
+
+1  # number of double parameters
+
+# now all the double parameters
+dblRelAcc      3e-8 # relative accuracy required to solution, i.e., the
+                    # gap between the centre and the master, on the sum
+                    # of the value functions (absolute below 1): the
+                    # master, solved to 1e-9, leaves a gap of up to about
+                    # 3e-8 that no cut closes, below which the method
+                    # stops with kLowPrecision
+
+1  # number of string parameters
+
+# now all the string parameters
+strMPBSolverCfg  BDSMCfg.txt   # BlockSolverConfig of the master
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END BSCfg-Kelley.txt  - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

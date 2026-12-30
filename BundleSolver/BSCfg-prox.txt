@@ -1,0 +1,74 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - BSCfg-prox.txt  - - - - - - - - - - - - - - - -
+#
+# The ComputeConfig of the BundleSolver with the proximal stabilization
+# (the default of intMPStbl) shared by the testers of the suites: the
+# entries that their bundles have in common, each of which writes its own
+# on top of it as `*../BundleSolver/BSCfg-prox.txt +` (from tests/SMS++/*,
+# `*../../BundleSolver/BSCfg-prox.txt +`). Being included from directories
+# at different depths, it includes no other file
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+ComputeConfig # exact type of the ComputeConfig object
+
+1  # f_diff == 0 ==> all non-provided parameters are set to the default value
+   # f_diff == 1 ==> all non-provided parameters are not changed
+
+10  # number of integer parameters
+
+# now all the integer parameters
+intBPar1         20 # discard items useless for <this> iterations
+intBPar2        400 # max bundle size per component
+intBPar3          1 # max n. of items to fetch from Fi() at each iteration
+intBPar4          1 # min n. of items to fetch from Fi() at each iteration
+intBPar6          0 # second parameter for dynamic max n. of items
+intBPar7         11 # how to deal with the global pools
+intMnSSC          0 # min n. of consecutive SS, same t, for an increase
+intMnNSC          1 # min n. of consecutive NS, same t, for a decrease
+inttSPar1        12 # long-term t-strategy (0 none, 4 soft, 8 hard, 12 bal.)
+intMaxNrEvls      2 # max number of function evaluations per iteration
+
+12  # number of double parameters
+
+# now all the double parameters
+dblNZEps      1e-8 # threshold to declare 0 the || residual ||
+dblBPar5         4 # first parameter for dynamic max n. of items
+dblm1        -0.01 # NS if (~) Fi(Lambda1) >= Fi(Lambda) + |m1| v*
+dblm2         0.99 # SS if Fi(Lambda1) <= Fi(Lambda) + (1 - m2) v*
+dblm3         0.99 # a NR is computed if \sigma^* < - t * m3 * || z* ||
+dblmxIncr       10 # max increase of t
+dblmnIncr      1.5 # min increase of t (each time it is increased)
+dblmxDecr      0.1 # max decrease of t
+dblmnDecr     0.66 # min decrease of t (each time it is decreased)
+dbltMaior     1e+6 # maximum value for t
+dbltMinor     1e-4 # minimum value for t
+dbltSPar2    0.001 # parameter for the long-term t-strategy
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# the "extra" Configuration
+*  # [none]
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END BSCfg-prox.txt  - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

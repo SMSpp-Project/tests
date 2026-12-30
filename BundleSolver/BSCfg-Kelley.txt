@@ -1,12 +1,14 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - - - KelleyCfg.txt - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - BSCfg-Kelley.txt  - - - - - - - - - - - - - - -
 #
 # The ComputeConfig of a BundleSolver that is the cutting-plane method of
-# Kelley: no stabilization (intMPStbl 3), whose master is the primal one in
-# raw form with the integer Variable kept integer, hence a MILP solved by the
-# :MILPSolver of MPBCfg-IP.txt, and no item ever discarded, as in the MILP
-# regime of the BendersDecompositionSolver it is compared with [see BDSMCfg-
-# Kelley.txt]. With no integer Variable the master is a linear program.
+# Kelley, shared by the testers of the suites: no stabilization (intMPStbl
+# 3), whose master is the primal one in raw form, and no item ever
+# discarded, as in the MILP regime of the BendersDecompositionSolver. Each
+# suite writes on top of it, as `*../BundleSolver/BSCfg-Kelley.txt +` in its
+# own BSCfg-Kelley.txt, the Solver of the master and whether the integer
+# Variable are kept integer. Being included from directories at different
+# depths, it includes no other file
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -16,7 +18,7 @@ ComputeConfig # exact type of the ComputeConfig object
 1  # f_diff == 0 ==> all non-provided parameters are set to the default value
    # f_diff == 1 ==> all non-provided parameters are not changed
 
-11  # number of integer parameters
+9  # number of integer parameters
 
 # now all the integer parameters
 intMPStbl         3 # no stabilization: the cutting-plane master of Kelley
@@ -29,8 +31,6 @@ intBPar1    1000000 # no item is ever discarded, as no cut leaves the
 intBPar2     100000 # max bundle size per component
 intBPar3          1 # max n. of items to fetch from Fi() at each iteration
 intBPar4          1 # min n. of items to fetch from Fi() at each iteration
-intIntVars        1 # the integer Variable are kept integer
-intMPHScaling     0 # the rows as the cuts come [see BDSMCfg-Norm.txt]
 
 2  # number of double parameters
 
@@ -40,10 +40,10 @@ dblMinNrEvls     -1 # every component at each iteration, as every
 dblRelAcc      1e-8 # relative accuracy required to solution, i.e., the
                     # gap between the centre and the master
 
-1  # number of string parameters
+0  # number of string parameters
 
 # now all the string parameters
-strMPBSolverCfg  MPBCfg-IP.txt # BlockSolverConfig of the master
+# [none]
 
 0  # number of vector-of-int parameters
 
@@ -64,5 +64,5 @@ strMPBSolverCfg  MPBCfg-IP.txt # BlockSolverConfig of the master
 *  # [none]
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - - END KelleyCfg.txt - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END BSCfg-Kelley.txt  - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

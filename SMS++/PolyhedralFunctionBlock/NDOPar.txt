@@ -6,7 +6,8 @@
 # by the tester for PolyhedralFunctionBlock: three BundleSolver, each checked
 # against the LP of LPPar.txt, that of BSCfg.txt with the dual master problem
 # solved by the :MILPSolver of MPBCfg.txt, the same with the primal master
-# problem, unscaled, solved by the BDMinQuadSolver of MPBCfg-BDMQ.txt, and
+# problem, unscaled, solved by the BDMinQuadSolver of MPBCfg-BDMQ-level.txt
+# (with the 1e-10 of the level stabilization), and
 # the same with the primal master problem solved by the DAQPMILPSolver of
 # MPBCfg-DAQP.txt; the tester leaves out those whose master's Solver the
 # build does not have
@@ -55,7 +56,7 @@ intMPHScaling     0 # no scaling of the hard components
 1  # number of string parameters
 
 # now all the string parameters
-strMPBSolverCfg  MPBCfg-BDMQ.txt # BlockSolverConfig of the master's Solver
+strMPBSolverCfg  MPBCfg-BDMQ-level.txt # BlockSolverConfig of the master
 
 0  # number of vector-of-int parameters
 

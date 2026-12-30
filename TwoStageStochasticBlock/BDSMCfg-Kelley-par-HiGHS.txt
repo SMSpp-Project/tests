@@ -26,7 +26,7 @@ ParallelBundleSolver  # name of Solver
 # now all the ComputeConfig
 # 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-*KelleyCfg-par.txt +
+*BSCfg-Kelley-par.txt +
 
 1  # f_diff == 1 ==> only the entries listed below are changed
 

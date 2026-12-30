@@ -1,10 +1,10 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - -  NDOPar-DS-Dual.txt - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - NDOPar-doubly-Dual.txt  - - - - - - - - - - - - - -
 #
 # A txt description of a BlockSolverConfig for the Block possibly having a
 # "linear objective" and multiple sub-Block having a "C05 objective", some
 # of which being LagBFunction, solved by the tester for LagBFunction in the
-# battery batch-easy: the BundleSolver of NDOPar-DS.txt, which also keeps
+# battery batch-easy: the BundleSolver of NDOPar-doubly.txt, which also keeps
 # all the dual values of the easy components (bits 1 and 2 of intDoEasy), as
 # the runs that change their demands (bit 6 of wchg) have it do
 #
@@ -26,7 +26,7 @@ BundleSolver          # name of Solver
 # 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # doubly stabilized, all the dual values of the easy components
 
-*BSCfg-DS.txt +
+*BSCfg-doubly.txt +
 
 1  # f_diff == 1 ==> only the entries listed below are changed
 
@@ -66,5 +66,5 @@ intDoEasy        23 # copies if need be, all dual values
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - -  END NDOPar-DS-Dual.txt - - - - - - - - - - - - - -
+# - - - - - - - - - - - END NDOPar-doubly-Dual.txt  - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

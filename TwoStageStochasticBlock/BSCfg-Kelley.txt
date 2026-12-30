@@ -1,33 +1,33 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - - KelleyCfg-par.txt - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - BSCfg-Kelley.txt  - - - - - - - - - - - - - - -
 #
-# The ComputeConfig of the ParallelBundleSolver that is the cutting-plane
-# method of Kelley of KelleyCfg.txt evaluating all the components of an
-# iteration in up to 32 threads, in a deterministic order, for
-# BDSMCfg-Kelley-par.txt and BDSMCfg-Kelley-par-HiGHS.txt.
+# The cutting-plane method of Kelley of ../BundleSolver/BSCfg-Kelley.txt with
+# the integer Variable kept integer, hence a MILP master solved by the
+# :MILPSolver of MPBCfg-IP.txt, as in the MILP regime of the
+# BendersDecompositionSolver it is compared with [see BDSMCfg-Kelley.txt].
+# With no integer Variable the master is a linear program.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-*KelleyCfg.txt +
+*../BundleSolver/BSCfg-Kelley.txt +
 
 1  # f_diff == 1 ==> only the entries listed below are changed
 
-2  # number of integer parameters
+1  # number of integer parameters
 
 # now all the integer parameters
-intMaxThread       32 # threads evaluating the components
-intParFrm           5 # all of them at each iteration, in a fixed order
+intIntVars       1 # the integer Variable are kept integer
 
 0  # number of double parameters
 
 # now all the double parameters
 # [none]
 
-0  # number of string parameters
+1  # number of string parameters
 
 # now all the string parameters
-# [none]
+strMPBSolverCfg  MPBCfg-IP.txt # BlockSolverConfig of the master
 
 0  # number of vector-of-int parameters
 
@@ -48,5 +48,5 @@ intParFrm           5 # all of them at each iteration, in a fixed order
 *  # [none]
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - END KelleyCfg-par.txt - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END BSCfg-Kelley.txt  - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

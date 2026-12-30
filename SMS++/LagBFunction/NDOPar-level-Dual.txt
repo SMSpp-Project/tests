@@ -1,13 +1,12 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - - - NDOPar-Lvl-NoCopy.txt - - - - - - - - - - - -
+# - - - - - - - - - - - - - NDOPar-level-Dual.txt - - - - - - - - - - - - - -
 #
 # A txt description of a BlockSolverConfig for the Block possibly having a
 # "linear objective" and multiple sub-Block having a "C05 objective", some
 # of which being LagBFunction, solved by the tester for LagBFunction in the
-# battery batch-easy: the BundleSolver of BSCfg-Lvl.txt, with the level
-# stabilization and no copy of an inner Block (intDoEasy 1), so that an
-# easy component with no size Variable (size 0) is not scaled, the mass of
-# the lower model is fixed to 1 and the level master is a proximal one
+# battery batch-easy: the BundleSolver of NDOPar-level.txt, which also keeps
+# all the dual values of the easy components (bits 1 and 2 of intDoEasy), as
+# the runs that change their demands (bit 6 of wchg) have it do
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -25,12 +24,47 @@ BundleSolver          # name of Solver
 
 # now all the ComputeConfig
 # 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# level stabilization, no copy of an inner Block
+# level, all the dual values of the easy components
 
-*BSCfg-Lvl.txt
+*BSCfg-level.txt +
+
+1  # f_diff == 1 ==> only the entries listed below are changed
+
+1  # number of integer parameters
+
+# now all the integer parameters
+intDoEasy        23 # copies if need be, all dual values
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
 
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - -  END NDOPar-Lvl-NoCopy.txt  - - - - - - - - - - -
+# - - - - - - - - - - - - END NDOPar-level-Dual.txt - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

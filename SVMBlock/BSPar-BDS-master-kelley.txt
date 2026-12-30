@@ -3,8 +3,8 @@
 #
 # A txt description of a BlockSolverConfig for the master problem of the
 # BendersDecompositionSolver on the Benders structure of a SVMBlock: the
-# cutting-plane method of Kelley (KelleyCfg.txt) run by a BundleSolver, the
-# regularisation term being its quadratic 0-th component.
+# cutting-plane method of Kelley (BSCfg-Kelley.txt) run by a BundleSolver,
+# the regularisation term being its quadratic 0-th component.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -23,7 +23,7 @@ BundleSolver          # name of Solver
 # now all the ComputeConfig
 # 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-*KelleyCfg.txt
+*BSCfg-Kelley.txt
 
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 

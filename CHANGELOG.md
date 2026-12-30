@@ -1142,6 +1142,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- the ComputeConfig of the `BundleSolver` of the suites are differential
+  overrides of two files of `BundleSolver` that include no other file,
+  since a path after `*` is relative to the directory of the tester:
+  `BSCfg-prox.txt`, the 22 entries that the proximal bundles of 31 of them
+  had in common, which each of them now writes as
+  `*../BundleSolver/BSCfg-prox.txt +` (`*../../BundleSolver/` from
+  `SMS++/*`) followed by its own, and `BSCfg-Kelley.txt`, the
+  cutting-plane method of Kelley, of which the `KelleyCfg.txt` of
+  `HQPBlock`, `PlanningBlock`, `SVMBlock`, `TwoStageStochasticBlock` and
+  `SMS++/AbstractBlock` are overrides renamed `BSCfg-Kelley.txt`
+  (`KelleyCfg-par.txt` of `TwoStageStochasticBlock` is
+  `BSCfg-Kelley-par.txt`); every value is the same as before. The
+  variants of the stabilization have the same names in all the suites:
+  in `SMS++/LagBFunction`, `BSCfg-Lvl.txt` and `BSCfg-DS.txt` are
+  `BSCfg-level.txt` and `BSCfg-doubly.txt`, and the `NDOPar-Lvl*.txt` and
+  `NDOPar-DS*.txt` of `batches/batch-easy` are `NDOPar-level*.txt` and
+  `NDOPar-doubly*.txt`
+
 - `UCBlock`: `PPHCfg.txt`, and the `PrimalProximalHeur` of every file that
   includes it, gives the primal recovery `RecoveryBSCfg.txt`
   (`strRecoveryBSC`), whose `GRBMILPSolver` runs on one thread, instead
@@ -1557,6 +1575,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   testers
 
 ### Removed
+
+- `SMS++/PolyhedralFunctionBlock`: `MPBCfg-BDMQ.txt`, the alias of
+  `MPBCfg-BDMQ-level.txt`; `NDOPar.txt` and the `MPBSolvers*.txt` of
+  `SMS++/MasterProblemBlock` name `MPBCfg-BDMQ-level.txt`, the 1e-10 of
+  the level stabilization that they had through the alias
 
 - `cmake/FindCPLEX.cmake`, the one of the core being used
 

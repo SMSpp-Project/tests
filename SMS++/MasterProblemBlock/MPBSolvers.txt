@@ -5,7 +5,7 @@
 # BlockSolverConfig each: the first, the GRBMILPSolver of MPBCfg.txt of
 # PolyhedralFunctionBlock, is the reference of the others, i.e., the
 # :MILPSolver that solve a convex QP, by the MPBCfg-<backend>.txt of this
-# directory, and the BDMinQuadSolver of MPBCfg-BDMQ.txt of
+# directory, and the BDMinQuadSolver of MPBCfg-BDMQ-level.txt of
 # PolyhedralFunctionBlock; the tester leaves out those that the build does
 # not have. Seven :MILPSolver are not here, since they fail on master
 # problems that the others solve:
@@ -44,19 +44,19 @@ SimpleConfiguration<std::vector<Configuration*>>  # exact type
 13  # number of BlockSolverConfig
 
 # now all the BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - -
-*../PolyhedralFunctionBlock/MPBCfg.txt        # GRBMILPSolver, the reference
-*MPBCfg-CPX.txt                               # CPXMILPSolver
-*MPBCfg-MOSEK.txt                             # MOSEKMILPSolver
-*MPBCfg-DAQP.txt                              # DAQPMILPSolver
-*MPBCfg-QPOASES.txt                           # QPOASESMILPSolver
-*MPBCfg-Clarabel.txt                          # ClarabelMILPSolver
-*MPBCfg-Clarabel-MT.txt                       # the same on 8 threads
-*MPBCfg-HiGHS.txt                             # HiGHSMILPSolver, by HiPO
-*MPBCfg-OSQP.txt                              # OSQPMILPSolver
-*MPBCfg-PIQP.txt                              # PIQPMILPSolver
-*MPBCfg-ProxQP.txt                            # ProxQPMILPSolver
-*MPBCfg-HPIPM.txt                             # HPIPMMILPSolver
-*../PolyhedralFunctionBlock/MPBCfg-BDMQ.txt   # BDMinQuadSolver
+*../PolyhedralFunctionBlock/MPBCfg.txt            # GRBMILPSolver, reference
+*MPBCfg-CPX.txt                                   # CPXMILPSolver
+*MPBCfg-MOSEK.txt                                 # MOSEKMILPSolver
+*MPBCfg-DAQP.txt                                  # DAQPMILPSolver
+*MPBCfg-QPOASES.txt                               # QPOASESMILPSolver
+*MPBCfg-Clarabel.txt                              # ClarabelMILPSolver
+*MPBCfg-Clarabel-MT.txt                           # the same on 8 threads
+*MPBCfg-HiGHS.txt                                 # HiGHSMILPSolver, by HiPO
+*MPBCfg-OSQP.txt                                  # OSQPMILPSolver
+*MPBCfg-PIQP.txt                                  # PIQPMILPSolver
+*MPBCfg-ProxQP.txt                                # ProxQPMILPSolver
+*MPBCfg-HPIPM.txt                                 # HPIPMMILPSolver
+*../PolyhedralFunctionBlock/MPBCfg-BDMQ-level.txt # BDMinQuadSolver
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - -  END MPBSolvers.txt - - - - - - - - - - - - -

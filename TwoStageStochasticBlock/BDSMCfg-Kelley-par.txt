@@ -5,7 +5,7 @@
 # convex regime of the BendersDecompositionSolver: the cutting-plane method
 # of Kelley of BDSMCfg-Kelley.txt run by a ParallelBundleSolver, which
 # evaluates all the subproblems of an iteration in up to 32 threads, in a
-# deterministic order (KelleyCfg-par.txt).
+# deterministic order (BSCfg-Kelley-par.txt).
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -24,7 +24,7 @@ ParallelBundleSolver  # name of Solver
 # now all the ComputeConfig
 # 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-*KelleyCfg-par.txt  # the ComputeConfig of the ParallelBundleSolver
+*BSCfg-Kelley-par.txt  # the ComputeConfig of the ParallelBundleSolver
 
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 

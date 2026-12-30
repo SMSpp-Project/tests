@@ -3,7 +3,7 @@
 #
 # A txt description of a BlockSolverConfig for the inner :MILPSolver of the
 # MasterProblemBlock of a BundleSolver that keeps the integer Variable
-# integer [see KelleyCfg.txt]: that of MPBCfg.txt on the integer problem,
+# integer [see BSCfg-Kelley.txt]: that of MPBCfg.txt on the integer problem,
 # with the tightest integrality tolerance, since the point of the master is
 # rounded before it is evaluated, and a relative gap tighter than the
 # dblRelAcc of the bundle.

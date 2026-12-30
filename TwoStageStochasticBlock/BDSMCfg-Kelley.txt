@@ -4,8 +4,8 @@
 # A txt description of a BlockSolverConfig for the master problem of the
 # convex regime of the BendersDecompositionSolver: a Block having a single
 # BundleSolver attached that is the cutting-plane method of Kelley
-# (KelleyCfg.txt), i.e., the loop of the MILP regime run by the bundle, the
-# integer design being kept integer.
+# (BSCfg-Kelley.txt), i.e., the loop of the MILP regime run by the bundle,
+# the integer design being kept integer.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -24,7 +24,7 @@ BundleSolver          # name of Solver
 # now all the ComputeConfig
 # 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-*KelleyCfg.txt
+*BSCfg-Kelley.txt
 
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 

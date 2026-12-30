@@ -14,10 +14,10 @@ SimpleConfiguration<std::vector<Configuration*>>  # exact type
 4  # number of BlockSolverConfig
 
 # now all the BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - -
-*MPBCfg-DAQP.txt                              # DAQPMILPSolver, the reference
-*../PolyhedralFunctionBlock/MPBCfg.txt        # GRBMILPSolver
-*MPBCfg-CPX.txt                               # CPXMILPSolver
-*../PolyhedralFunctionBlock/MPBCfg-BDMQ.txt   # BDMinQuadSolver
+*MPBCfg-DAQP.txt                                  # DAQPMILPSolver, reference
+*../PolyhedralFunctionBlock/MPBCfg.txt            # GRBMILPSolver
+*MPBCfg-CPX.txt                                   # CPXMILPSolver
+*../PolyhedralFunctionBlock/MPBCfg-BDMQ-level.txt # BDMinQuadSolver
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - END MPBSolvers-cut.txt  - - - - - - - - - - - - - -

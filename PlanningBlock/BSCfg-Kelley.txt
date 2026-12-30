@@ -1,32 +1,32 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - -  BSCfg-DS.txt - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - BSCfg-Kelley.txt  - - - - - - - - - - - - - - -
 #
-# The ComputeConfig of the BundleSolver of the tester for LagBFunction with
-# the doubly stabilized method: BSCfg.txt with all that this stabilization
-# changes, the base of NDOPar-DS.txt, NDOPar-DS-Dual.txt,
-# NDOPar-DS-NoSize.txt and NDOPar-DS-NoSize-Dual.txt
+# The cutting-plane method of Kelley of ../BundleSolver/BSCfg-Kelley.txt as
+# the master of the BendersDecompositionSolver (BDSMCfg-Kelley.txt), with the
+# integer Variable kept integer, hence a MILP master solved by the
+# :MILPSolver of BDSMCfg.txt.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-*BSCfg.txt +
+*../BundleSolver/BSCfg-Kelley.txt +
 
 1  # f_diff == 1 ==> only the entries listed below are changed
 
 1  # number of integer parameters
 
 # now all the integer parameters
-intMPStbl         2 # doubly stabilized
+intIntVars       1 # the integer Variable are kept integer
 
 0  # number of double parameters
 
 # now all the double parameters
 # [none]
 
-0  # number of string parameters
+1  # number of string parameters
 
 # now all the string parameters
-# [none]
+strMPBSolverCfg  BDSMCfg.txt   # BlockSolverConfig of the master
 
 0  # number of vector-of-int parameters
 
@@ -47,5 +47,5 @@ intMPStbl         2 # doubly stabilized
 *  # [none]
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - -  END BSCfg-DS.txt - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END BSCfg-Kelley.txt  - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

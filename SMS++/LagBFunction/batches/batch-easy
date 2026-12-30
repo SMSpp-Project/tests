@@ -105,9 +105,9 @@ for group in static updates sized sparse all-easy; do
                         # The easy components scaled by a sized copy of the
                         # inner Block that the master has in its place (0,
                         # bit 5 of intDoEasy, which NDOPar-Mirror.txt,
-                        # NDOPar-Lvl.txt and NDOPar-DS.txt set), by a size
-                        # Variable that the inner Block owns (1), or by one
-                        # it is given by the master (2), with the proximal,
+                        # NDOPar-level.txt and NDOPar-doubly.txt set), by a
+                        # size Variable that the inner Block owns (1), or by
+                        # one it is given by the master (2), with the proximal,
                         # level and doubly stabilized masters, and with the
                         # doubly stabilized one that leaves them unscaled
                         # (bit 4 of intDoEasy). 240 = 224 + 16 also changes
@@ -120,8 +120,8 @@ for group in static updates sized sparse all-easy; do
                         # NDOPar-Mirror.txt, which takes lambda before copies.
                         # The masks change the demands, hence the -Dual.txt
                         # version of each of these files.
-                        for base in NDOPar NDOPar-Lvl NDOPar-DS \
-                                    NDOPar-DS-NoSize; do
+                        for base in NDOPar NDOPar-level NDOPar-doubly \
+                                    NDOPar-doubly-NoSize; do
                             for sz in 0 1 2; do
                                 par=$base
                                 [[ "$base" == NDOPar && "$sz" != 1 ]] &&
@@ -149,7 +149,7 @@ for group in static updates sized sparse all-easy; do
                             run_test "$LagBFunction_test" -e "$seed" \
                                 -k "$mask" -N "$size" -f "$nf" -t "$nt" \
                                 -d 3 -n "$(( mask ? rounds : 0 ))" -m 5 \
-                                -q 0.75 -S NDOPar-Lvl-NoCopy.txt -z 0 -P 1
+                                -q 0.75 -S NDOPar-level-NoCopy.txt -z 0 -P 1
                         done
                         ;;
                     sparse)

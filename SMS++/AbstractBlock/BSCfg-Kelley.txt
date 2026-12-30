@@ -1,0 +1,53 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - BSCfg-Kelley.txt  - - - - - - - - - - - - - - -
+#
+# The cutting-plane method of Kelley of ../../BundleSolver/BSCfg-Kelley.txt
+# with the integer Variable kept integer, hence a MILP master solved by the
+# :MILPSolver of MPBCfg-IP.txt, as in the MILP regime of the
+# BendersDecompositionSolver it is compared with [see BDSMCfg-Kelley.txt].
+# With no integer Variable the master is a linear program.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*../../BundleSolver/BSCfg-Kelley.txt +
+
+1  # f_diff == 1 ==> only the entries listed below are changed
+
+2  # number of integer parameters
+
+# now all the integer parameters
+intIntVars       1 # the integer Variable are kept integer
+intMPHScaling    0 # the rows as the cuts come [see BDSMCfg-Norm.txt]
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+1  # number of string parameters
+
+# now all the string parameters
+strMPBSolverCfg  MPBCfg-IP.txt # BlockSolverConfig of the master
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - END BSCfg-Kelley.txt  - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
