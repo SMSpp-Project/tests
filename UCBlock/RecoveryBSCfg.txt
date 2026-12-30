@@ -1,9 +1,10 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - RecoveryBSCfg.txt - - - - - - - - - - - - - - -
 #
-# BlockSolverConfig of the primal recovery of the
-# LagrangianDualRelaxationSolver of LDRSCfg.txt and LDRSCfg-DP.txt
-# (strRecoveryBSC): the RecoveryCfg.txt of LagrangianDualSolver, i.e., the
+# BlockSolverConfig of the primal recovery (strRecoveryBSC) of the
+# LagrangianDualRelaxationSolver of LDRSCfg.txt and LDRSCfg-DP.txt, and of
+# the PrimalProximalHeur of PPHCfg.txt and of the files that include it:
+# the RecoveryCfg.txt of LagrangianDualSolver, i.e., the
 # :MILPSolver of the restricted problems, on one thread. Gurobi takes by
 # default all the cores of the machine, and in a Branch-and-Bound it would
 # do so at every node, and in every worker of a parallel one.

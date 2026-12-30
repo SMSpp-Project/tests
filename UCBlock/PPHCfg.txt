@@ -73,7 +73,7 @@ dbltInit           1e-3 # initial value for t
 #dbltSPar2         1e-2 # parameter for the long-term t-strategy
 dbl_penaltyFactor  1e+3
 
-5  # number of string parameters
+6  # number of string parameters
 
 # now all the string parameters
 # the inner Solver used by LagrangianDualSolver
@@ -81,6 +81,8 @@ dbl_penaltyFactor  1e+3
 strWarmStartBSC       WarmStartCfg.txt  # BlockSolverConfig of the warm
                                         # start,
                                         # empty = no warm start
+strRecoveryBSC       RecoveryBSCfg.txt  # BlockSolverConfig of the primal
+                                        # recovery: one thread
 # the inner Solver used by LagrangianDualSolver
 str_LDSlv_ISName          BundleSolver
 str_LDSlv_ISCfg          ISCfg-PPH.txt  # ComputeConfig of the inner Solver

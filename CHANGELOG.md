@@ -1128,6 +1128,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `UCBlock`: `PPHCfg.txt`, and the `PrimalProximalHeur` of every file that
+  includes it, gives the primal recovery `RecoveryBSCfg.txt`
+  (`strRecoveryBSC`), whose `GRBMILPSolver` runs on one thread, instead
+  of the default `RecoveryCfg.txt` of `LagrangianDualSolver`, on all the
+  cores of the machine
+
 - the Benders forms couple the copies to their master by u - z = 0 by
   default: `batch-planning` of `MultiStageStochasticBlock` solves its
   nested forms with u - z <= 0 (`InnerBCfg-le.txt`), as before, since
