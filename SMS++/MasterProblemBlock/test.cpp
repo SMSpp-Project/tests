@@ -135,6 +135,39 @@
  * times the least one is dropped, i.e., it is no longer changed nor
  * solved, and it is reported as "dropped".
  *
+ * With -C 0 each Solver is checked by itself, as a bundle method sees it,
+ * and none is compared with the first one, so that no reference has to be
+ * solved; -C 2 does both, -C 1 (the default) compares alone. The sequence
+ * is then that of the tester alone, the same for every Solver, every
+ * stabilization and both forms: the move of the centre is a fraction in
+ * [ 0.25 , 1 ] of a trial step, - t z with z the aggregate of random convex
+ * weights on the diagonal cuts, leaning toward those of small linearization
+ * error, projected on the box and cut back to keep the vertical rows; the
+ * level, drawn with any stabilization, lies between the model at the trial
+ * point and at x_bar, so that each master has a solution unless -I has
+ * emptied its level set, which -C 0 allows with any stabilization; the old
+ * cuts of -W are those not active at the trial point. Each master is then
+ * certified by the dual value D of the multipliers that the Solver writes
+ * in it (get_theta(), get_gamma(), get_lambda(), get_r() and
+ * get_level_multiplier()), its minimum over the box in closed form: the
+ * relative gap between the value of d and D, the negative multipliers and
+ * the residuals of the simplex rows must be within -G, the default 1e-6;
+ * at the end, a line "<Solver> cert:" gives the solves certified, the
+ * failures, the worst gap and feasibility and how many solves reached
+ * each decade of accuracy. With -C 0, -i, -u, -r and -a are not allowed.
+ *
+ * With -L 2 the lower bound of each component is a flat cut, g = 0, which
+ * is never removed and whose constant is changed as the bound would be;
+ * with -x 10 D + S the box is on few (D = 1), many (2) or all (3) the
+ * variables, drawn one by one, on the lower (S = 1), upper (2) or both
+ * (3) sides; -z and -Z scale the values of the function and the width of
+ * the box. With -k 256 and 512, -Y variables are added and removed in a
+ * round [see MasterProblemBlock::add_vars() and remove_vars()], as in a
+ * generation of variables: they are born at x_bar_j = 0 with the lower
+ * bound 0 and a random coefficient in every cut, and only variables with
+ * x_bar_j = 0 are removed, so that F_k( x_bar ) and the linearization
+ * errors do not change.
+ *
  * With -v 2, the time of the solves of each Solver is printed at the end,
  * that of each :MILPSolver also split as MILPSolver::get_phase_time() does
  * (the time in compute(), in its model, in guts_of_compute(), in the calls
@@ -143,8 +176,9 @@
  * and the back-end, that of compute() and of the solution less that of the
  * library. With -v 3, also a line "time <round> <Solver> <s> <status>"
  * for each solve and one "bundle <round> <cuts> <old>" with the cuts of
- * the master problem and the old ones of -W, the round being -1 at the
- * start, and at the end the time of the first solve of each Solver and
+ * the master problem and the old ones of -W (followed with -C 0 and 2 by
+ * "seq" and a digest of the sequence of the tester), the round being -1 at
+ * the start, and at the end the time of the first solve of each Solver and
  * that of its re-solves, with their number and mean.
  *
  * \author Donato Meoli \n
@@ -164,6 +198,8 @@
 #include <iomanip>
 #include <iostream>
 #include <random>
+#include <sstream>
+#include <string>
 #include <vector>
 
 #include "common_utils.h"
@@ -199,7 +235,8 @@ static double pvert = 0;  ///< probability that a cut is vertical (-V)
 static int lbmode = 0;    ///< 1: a lower bound on each component (-L)
 static int stab = 0;      ///< the stabilization, as intMPStbl (-s)
 static bool level;        ///< true if stab has the level (1 or 2)
-static int boxmode = 0;   ///< 0 none, 1 half the variables, 2 all (-x)
+static int boxmode = 0;   ///< 0 none, 1 half the variables, 2 all, 10 D +
+			  ///< S a fraction D on the sides S (-x)
 static int linpart = 0;   ///< 1: a linear part b (-b)
 static int dualmode = 0;  ///< 1: the dual master problem (-d)
 static int glbmode = 0;   ///< 1: a global lower bound (-g)
@@ -221,6 +258,14 @@ static int wzero = 0;      ///< solves with a zero multiplier that make a cut
 static double pold = 1;    ///< probability of removing an old cut (-O)
 static int droprnd = 0;    ///< rounds before the early drop, 0 none (-X)
 static double dropf = 10;  ///< factor of the early drop (-F)
+static int cmpmode = 1;    ///< 1 compare with the first Solver, 0 certify
+			   ///< each one by itself, 2 both (-C)
+static bool indep = false;  ///< true if cmpmode != 1: the sequence of the
+			    ///< tester alone
+static double certbar = 1e-6;  ///< the bar of the certificate (-G)
+static int nyvar = 1;      ///< variables added or removed in a round (-Y)
+static double vscale = 1;  ///< scale of the values (-z)
+static double bscale = 1;  ///< scale of the box (-Z)
 
 static const double vtol = 1e-6;  ///< relative tolerance on the value
 static const double dtol = 1e-5;  ///< relative tolerance on d
@@ -240,7 +285,9 @@ struct Cut
  double b;                 ///< the constant
  bool vert;                ///< true if a vertical row
  int zero = 0;             ///< consecutive solves of the first Solver with
-			   ///< a zero multiplier, with -W
+			   ///< a zero multiplier, with -W, or with no
+			   ///< activity at the trial point, with -C 0 or 2
+ bool flat = false;        ///< true if the lower bound of -L 2
  };
 
 static int bsize;                     ///< slots of each component
@@ -256,6 +303,8 @@ static double lev = Inf< double >();  ///< the level
 static bool lev_empty = false;        ///< true if the level set is empty
 static double GLB = -Inf< double >();  ///< the global lower bound
 static std::vector< bool > fict;      ///< the fictitious bounds on
+static std::vector< double > trial;   ///< the trial step of the tester
+static std::vector< bool > born;      ///< the variables added by -k 256
 
 /*--------------------------------------------------------------------------*/
 // true if the master has no quadratic term: the trust region, and no
@@ -287,6 +336,12 @@ struct Master
  double viol = 0;   ///< the violation of the rows and of the box by d
  double lb = 0 , ub = 0;  ///< get_lb() and get_ub() of its Solver
  std::vector< double > d;
+ bool dual = false;  ///< true if the dual master problem
+ /// the certificate of -C 0 and 2: solves, failures, those with no dual
+ /// solution, worst gap and feasibility, solves per decade of accuracy
+ int ncert = 0 , nfail = 0 , nodual = 0;
+ double wgap = 0 , wfeas = 0;
+ std::array< int , 17 > hist{};
  /// the time of each phase of its solves, if its Solver is a :MILPSolver
  std::array< double , MILPSolver::e_last_phase > phase{};
  };
@@ -318,9 +373,9 @@ static void set_values( void )
     f = std::max( f , c.b + dot( c.g , x_bar ) );
   if( f == -Inf< double >() )
    f = 0;
-  f += Z( rg );
+  f += vscale * Z( rg );
   if( ( LB.size() == std::size_t( ncmp ) ) && ( LB[ k ] > f ) )
-   f = LB[ k ] + Z( rg );
+   f = LB[ k ] + vscale * Z( rg );
   F[ k ] = f;
   }
  }
@@ -339,32 +394,79 @@ static Cut new_cut( int k )
  for( auto & gj : c.g )
   gj = U( rg );
  c.vert = Z( rg ) < pvert;
- const double e = Z( rg );
+ const double e = vscale * Z( rg );
  c.b = ( c.vert ? 0 : F[ k ] ) - dot( c.g , x_bar ) - e;
  return( c );
  }
 
 /*--------------------------------------------------------------------------*/
 
+// the box around x_bar: on no, half or all the variables with -x 0, 1 and
+// 2, both sides; with -x 10 D + S on a fraction of them, D = 1 few (15%),
+// 2 many (60%), 3 all, drawn one by one, on the side S = 1 lower, 2 upper,
+// 3 both; a variable of -k 256 has the lower bound 0 at which it is born
+
+static bool full_box( void )
+{
+ return( ( boxmode == 2 ) || ( boxmode == 33 ) );
+ }
+
 static void new_box( void )
 {
  L.assign( nvar , -Inf< double >() );
  Ub.assign( nvar , Inf< double >() );
- for( int j = 0 ; j < nvar ; ++j )
-  if( ( boxmode == 2 ) || ( ( boxmode == 1 ) && ( j % 2 ) ) ) {
-   L[ j ] = x_bar[ j ] - Z( rg );
-   Ub[ j ] = x_bar[ j ] + Z( rg );
+ const double dens = ( boxmode < 10 ) ? 0 :
+		     ( boxmode / 10 == 1 ) ? 0.15 :
+		     ( boxmode / 10 == 2 ) ? 0.6 : 1;
+ const int side = ( boxmode < 10 ) ? 3 : boxmode % 10;
+ for( int j = 0 ; j < nvar ; ++j ) {
+  const bool boxed = ( boxmode < 10 )
+		     ? ( ( boxmode == 2 ) || ( ( boxmode == 1 ) && ( j % 2 ) ) )
+		     : ( Z( rg ) < dens );
+  const bool nat = ( j < int( born.size() ) ) && born[ j ];
+  if( nat )
+   L[ j ] = 0;
+  if( boxed ) {
+   if( ( side != 2 ) && ( ! nat ) )
+    L[ j ] = x_bar[ j ] - bscale * Z( rg );
+   if( side != 1 )
+    Ub[ j ] = x_bar[ j ] + bscale * Z( rg );
    }
+  }
  }
 
 /*--------------------------------------------------------------------------*/
+
+// the lower bounds of the components, with -L 2 as the flat cuts g = 0,
+// one for each component, never removed, whose constant is changed
 
 static void new_LB( void )
 {
  LB.assign( ncmp , -Inf< double >() );
  if( lbmode )
-  for( int k = 0 ; k < ncmp ; ++k )
-   LB[ k ] = F[ k ] - 1 - 3 * Z( rg );
+  for( int k = 0 ; k < ncmp ; ++k ) {
+   const double v = F[ k ] - 1 - 3 * Z( rg );
+   if( lbmode == 1 ) {
+    LB[ k ] = v;
+    continue;
+    }
+   auto c = std::find_if( cuts.begin() , cuts.end() , [ k ]( const Cut & o ) {
+    return( o.flat && ( o.k == k ) );
+    } );
+   if( c != cuts.end() ) {
+    c->b = v;
+    continue;
+    }
+   Cut f;
+   f.k = k;
+   f.slot = free_slot.back();
+   free_slot.pop_back();
+   f.g.assign( nvar , 0 );
+   f.b = v;
+   f.vert = false;
+   f.flat = true;
+   cuts.push_back( f );
+   }
  GLB = -Inf< double >();
  if( glbmode ) {
   GLB = - 1 - 3 * Z( rg );
@@ -379,13 +481,23 @@ static void new_LB( void )
 // least b d on the box, which needs the box on all the variables if there
 // is a linear part [see the checks of -I in main()]
 
+static double comp_LB( int k )
+{
+ if( lbmode != 2 )
+  return( LB[ k ] );
+ for( const auto & c : cuts )
+  if( c.flat && ( c.k == k ) )
+   return( c.b );
+ return( -Inf< double >() );
+ }
+
 static double model_LB( void )
 {
  double m = -Inf< double >();
- if( lbmode && ( ( ! linpart ) || ( boxmode == 2 ) ) ) {
+ if( lbmode && ( ( ! linpart ) || full_box() ) ) {
   m = 0;
-  for( double lbk : LB )
-   m += lbk;
+  for( int k = 0 ; k < ncmp ; ++k )
+   m += comp_LB( k );
   if( linpart )
    for( int j = 0 ; j < nvar ; ++j )
     m += std::min( bvec[ j ] * ( L[ j ] - x_bar[ j ] ) ,
@@ -408,8 +520,29 @@ static void empty_level( void )
 // a level below the value at x_bar, which asks for a decrease, or, with
 // probability pinf (-I), below the lower bound of the model
 
+static double model_at( const std::vector< double > & d ,
+			double * viol = nullptr );
+static void trial_step( void );
+
 static void new_level( void )
 {
+ // the sequence of the tester alone: the level is drawn whatever the
+ // stabilization, between the model at the trial step and at x_bar, so
+ // that the trial point is in the level set and d = 0 is not its solution
+ // (or at the model at x_bar if the trial step does not decrease it), or
+ // with probability pinf below the lower bound of the model
+ if( indep ) {
+  const double u = Z( rg ) , w = Z( rg );
+  lev_empty = ( pinf > 0 ) && ( u < pinf );
+  if( lev_empty ) {
+   lev = model_LB() - 0.1 - w;
+   return;
+   }
+  const double m0 = model_at( std::vector< double >( nvar , 0 ) );
+  const double mt = model_at( trial );
+  lev = ( mt < m0 ) ? mt + w * ( m0 - mt ) : m0;
+  return;
+  }
  lev = Inf< double >();
  lev_empty = false;
  if( level ) {
@@ -441,7 +574,8 @@ static void new_t( void )
 
 static void generate( void )
 {
- bsize = maxcut > 0 ? maxcut : 3 * ncut + 10;
+ // with -L 2 a slot more in each component, that of the flat cut
+ bsize = ( maxcut > 0 ? maxcut : 3 * ncut + 10 ) + ( lbmode == 2 );
  free_slot.clear();
  for( int s = ncmp * bsize - 1 ; s >= 0 ; --s )
   free_slot.push_back( s );
@@ -461,6 +595,8 @@ static void generate( void )
   for( auto & bj : bvec )
    bj = 0.5 * U( rg );
  new_t();
+ if( indep )
+  trial_step();
  new_level();
  }
 
@@ -548,6 +684,19 @@ static void on_all( F_t f )
  }
 
 /*--------------------------------------------------------------------------*/
+// true if component k has no diagonal cut and no lower bound, and there is
+// no global one: a bundle method gives it the fictitious bound [see
+// sync_fict()]
+
+static bool wants_fict( int k )
+{
+ for( const auto & c : cuts )
+  if( ( c.k == k ) && ( ! c.vert ) )
+   return( false );
+ return( ( LB[ k ] == -Inf< double >() ) && ( ! glbmode ) );
+ }
+
+/*--------------------------------------------------------------------------*/
 // the fictitious bound of a bundle method on every component with no
 // diagonal cut and no lower bound, unless there is a global one [see
 // MasterProblemBlock::set_fictitious_LB()]; an active one is set again,
@@ -557,11 +706,7 @@ static void sync_fict( void )
 {
  fict.resize( ncmp , false );
  for( int k = 0 ; k < ncmp ; ++k ) {
-  bool diag = false;
-  for( const auto & c : cuts )
-   diag |= ( c.k == k ) && ( ! c.vert );
-  const bool want = ( ! diag ) && ( LB[ k ] == -Inf< double >() ) &&
-		    ( ! glbmode );
+  const bool want = wants_fict( k );
   if( want || ( fict[ k ] && ( LB[ k ] == -Inf< double >() ) ) )
    on_all( [ & ]( MasterProblemBlock * m ) {
     m->set_fictitious_LB( k , want );
@@ -571,7 +716,170 @@ static void sync_fict( void )
  }
 
 /*--------------------------------------------------------------------------*/
+// the trial step of the tester, the same for every Solver and every
+// stabilization: convex weights theta on the diagonal cuts of each
+// component, u_i exp( - alpha_i / abar_k ) normalized, u_i uniform in
+// [ 0 , 1 ] and abar_k the mean linearization error alpha_i = F_k - b_i -
+// g_i x_bar of the component, i.e., a random feasible solution of the dual
+// master problem leaning toward the cuts with small error, give z = b +
+// sum_i theta_i g_i and the step - t z; that projected on the box, which
+// contains x_bar, is s, and the trial step is tau s, tau the largest one in
+// [ 0 , 1 ] by which each vertical row, which holds at x_bar, still holds
 
+static void trial_step( void )
+{
+ std::vector< double > z( bvec ) , al( cuts.size() , 0 ) , abar( ncmp , 0 );
+ std::vector< int > nd( ncmp , 0 );
+ for( std::size_t i = 0 ; i < cuts.size() ; ++i )
+  if( ! cuts[ i ].vert ) {
+   const auto & c = cuts[ i ];
+   al[ i ] = std::max( 0.0 , F[ c.k ] - c.b - dot( c.g , x_bar ) );
+   abar[ c.k ] += al[ i ];
+   ++nd[ c.k ];
+   }
+ std::vector< double > w( cuts.size() , 0 ) , sw( ncmp , 0 );
+ for( std::size_t i = 0 ; i < cuts.size() ; ++i )
+  if( ! cuts[ i ].vert ) {
+   const int k = cuts[ i ].k;
+   const double ab = std::max( abar[ k ] / nd[ k ] , 1e-12 );
+   w[ i ] = Z( rg ) * std::exp( - al[ i ] / ab );
+   sw[ k ] += w[ i ];
+   }
+ for( std::size_t i = 0 ; i < cuts.size() ; ++i )
+  if( ( ! cuts[ i ].vert ) && ( sw[ cuts[ i ].k ] > 0 ) )
+   for( int j = 0 ; j < nvar ; ++j )
+    z[ j ] += w[ i ] / sw[ cuts[ i ].k ] * cuts[ i ].g[ j ];
+ std::vector< double > sv( nvar );
+ for( int j = 0 ; j < nvar ; ++j )
+  sv[ j ] = std::clamp( x_bar[ j ] - t * z[ j ] , L[ j ] , Ub[ j ] ) -
+	    x_bar[ j ];
+ double tau = 1;
+ for( const auto & c : cuts )
+  if( c.vert ) {
+   const double gs = dot( c.g , sv );
+   if( gs > 0 )
+    tau = std::min( tau , std::max( 0.0 , - ( c.b + dot( c.g , x_bar ) ) ) /
+			    gs );
+   }
+ trial.resize( nvar );
+ for( int j = 0 ; j < nvar ; ++j )
+  trial[ j ] = tau * sv[ j ];
+ }
+
+/*--------------------------------------------------------------------------*/
+// with -C 0 or 2 and -W, the count of the consecutive rounds in which each
+// cut is not active at the trial point of the tester, i.e., a diagonal
+// one below the largest of its component by more than 1e-9 relative, a
+// vertical one below 0 by more than 1e-9 times the largest | x_j | (and
+// 1): this takes the place of the multipliers of the first Solver, the
+// cuts with no activity being those that the optimal multipliers ignore
+
+static void count_inactive( void )
+{
+ if( ( wzero <= 0 ) || ( int( trial.size() ) != nvar ) )
+  return;
+ std::vector< double > x( x_bar ) , r( cuts.size() );
+ double xn = 1;
+ for( int j = 0 ; j < nvar ; ++j ) {
+  x[ j ] += trial[ j ];
+  xn = std::max( xn , std::abs( x[ j ] ) );
+  }
+ std::vector< double > mk( ncmp , -Inf< double >() );
+ for( std::size_t i = 0 ; i < cuts.size() ; ++i ) {
+  r[ i ] = cuts[ i ].b + dot( cuts[ i ].g , x );
+  if( ! cuts[ i ].vert )
+   mk[ cuts[ i ].k ] = std::max( mk[ cuts[ i ].k ] , r[ i ] );
+  }
+ for( std::size_t i = 0 ; i < cuts.size() ; ++i ) {
+  const double m = cuts[ i ].vert ? 0.0 : mk[ cuts[ i ].k ];
+  const double sc = cuts[ i ].vert ? xn : std::max( 1.0 , std::abs( m ) );
+  cuts[ i ].zero = ( r[ i ] >= m - 1e-9 * sc ) ? 0 : cuts[ i ].zero + 1;
+  }
+ }
+
+/*--------------------------------------------------------------------------*/
+// -k 256: nyvar variables born at x_bar_j = 0, with the lower bound 0 (and
+// an upper one if there is a box), as the columns priced in by a
+// generation of variables, with a random coefficient in every cut but the
+// flat ones of -L 2 and in the linear part, so that F_k( x_bar ) and every
+// linearization error stay as they are
+
+static void add_variables( void )
+{
+ const int n = nyvar;
+ MasterProblemBlock::AddedCutCoefficients co(
+   ncmp , std::vector< std::vector< double > >( ncmp * bsize ) );
+ for( auto & c : cuts ) {
+  std::vector< double > a( n , 0 );
+  if( ! c.flat )
+   for( auto & aj : a )
+    aj = U( rg );
+  co[ c.k ][ c.slot ] = a;
+  c.g.insert( c.g.end() , a.begin() , a.end() );
+  }
+ born.resize( nvar , false );
+ const int side = ( boxmode < 10 ) ? 3 : boxmode % 10;
+ for( int h = 0 ; h < n ; ++h ) {
+  x_bar.push_back( 0 );
+  born.push_back( true );
+  bvec.push_back( linpart ? 0.5 * U( rg ) : 0 );
+  L.push_back( 0 );
+  Ub.push_back( ( boxmode && ( side != 1 ) ) ? bscale * Z( rg )
+					     : Inf< double >() );
+  }
+ nvar += n;
+ on_all( [ & ]( MasterProblemBlock * m ) {
+  m->add_vars( n , co );
+  m->set_box( L , Ub );
+  if( linpart )
+   m->set_linear_part( bvec );
+  } );
+ }
+
+/*--------------------------------------------------------------------------*/
+// -k 512: up to nyvar variables with x_bar_j = 0, as the columns at 0 that
+// a generation of variables removes, so that F_k( x_bar ) and every
+// linearization error stay as they are; none if no variable is at 0, and
+// one at least is left
+
+static void remove_variables( void )
+{
+ std::vector< int > cand;
+ for( int j = 0 ; j < nvar ; ++j )
+  if( x_bar[ j ] == 0 )
+   cand.push_back( j );
+ std::vector< int > out;
+ while( ( ! cand.empty() ) && ( int( out.size() ) < nyvar ) &&
+	( nvar - int( out.size() ) > 1 ) ) {
+  std::uniform_int_distribution< int > ii( 0 , int( cand.size() ) - 1 );
+  const int i = ii( rg );
+  out.push_back( cand[ i ] );
+  cand.erase( cand.begin() + i );
+  }
+ if( out.empty() )
+  return;
+ std::sort( out.begin() , out.end() );
+ on_all( [ & ]( MasterProblemBlock * m ) {
+  m->remove_vars( out.data() , int( out.size() ) );
+  } );
+ auto drop = [ & ]( auto & v ) {
+  if( int( v.size() ) != nvar )
+   return;
+  for( auto j = out.rbegin() ; j != out.rend() ; ++j )
+   v.erase( v.begin() + *j );
+  };
+ drop( x_bar );
+ drop( L );
+ drop( Ub );
+ drop( bvec );
+ drop( born );
+ drop( trial );
+ for( auto & c : cuts )
+  drop( c.g );
+ nvar -= int( out.size() );
+ }
+
+/*--------------------------------------------------------------------------*/
 // the changes of round rnd: each kind of -k every c rounds if -w gives it
 // the period c, else with probability q
 
@@ -587,18 +895,30 @@ static void change( Block::Index rnd )
   return( Z( rg ) < r.p_change );
   };
 
- // the serious step first, since the cuts are built at the centre
- if( happens( 4 ) && ( ! masters[ 0 ].na ) &&
-     ( ( masters[ 0 ].status == Solver::kOK ) ||
-       ( masters[ 0 ].status == Solver::kLowPrecision ) ) ) {
+ // with the sequence of the tester alone, the activity of the cuts at the
+ // trial point of the masters just solved
+ if( indep )
+  count_inactive();
+
+ // the serious step first, since the cuts are built at the centre: to x_bar
+ // + d of the first Solver, or with the sequence of the tester alone to a
+ // fraction u in [ 0.25 , 1 ] of its trial step
+ if( happens( 4 ) &&
+     ( indep || ( ( ! masters[ 0 ].na ) &&
+		  ( ( masters[ 0 ].status == Solver::kOK ) ||
+		    ( masters[ 0 ].status == Solver::kLowPrecision ) ) ) ) ) {
+  const double u = indep ? 0.25 + 0.75 * Z( rg ) : 0;
   // in the box, which the step of the Solver keeps only to its tolerance
   for( int j = 0 ; j < nvar ; ++j )
-   x_bar[ j ] =
-     std::clamp( x_bar[ j ] + masters[ 0 ].d[ j ] , L[ j ] , Ub[ j ] );
+   x_bar[ j ] = std::clamp( x_bar[ j ] + ( indep ? u * trial[ j ]
+						   : masters[ 0 ].d[ j ] ) ,
+			    L[ j ] , Ub[ j ] );
   set_values();
   on_all( [ & ]( MasterProblemBlock * m ) { m->set_reference( x_bar , F ); } );
   on_all( set_GLB );
-  if( level ) {
+  if( indep )
+   trial_step();
+  if( level || indep ) {
    new_level();
    on_all( set_lev );
    }
@@ -615,7 +935,8 @@ static void change( Block::Index rnd )
    for( const auto & o : cuts )
     diag[ o.k ] += ! o.vert;
    auto removable = [ & ]( const Cut & o ) {
-    return( o.vert || ( diag[ o.k ] > 1 ) || ( ncut == 0 ) );
+    return( ( ! o.flat ) &&
+	    ( o.vert || ( diag[ o.k ] > 1 ) || ( ncut == 0 ) ) );
     };
    // with -W, an old cut, i.e., one with a zero multiplier in the last
    // wzero solves of the first Solver, with probability pold
@@ -671,9 +992,14 @@ static void change( Block::Index rnd )
     m->set_LB( k , LB[ k ] );
    set_GLB( m );
    } );
+  for( const auto & c : cuts )
+   if( c.flat )
+    on_all( [ & ]( MasterProblemBlock * m ) {
+     m->modify_cut( c.k , c.slot , std::vector< double >( c.g ) , c.b );
+     } );
   }
 
- if( level && happens( 64 ) ) {
+ if( ( level || indep ) && happens( 64 ) ) {
   new_level();
   on_all( set_lev );
   }
@@ -695,40 +1021,55 @@ static void change( Block::Index rnd )
   empty_level();
   on_all( set_lev );
   }
+
+ if( happens( 256 ) )
+  add_variables();
+ if( happens( 512 ) )
+  remove_variables();
+
+ // with the sequence of the tester alone, the trial step of the masters
+ // about to be solved, and a level that a point is known to satisfy, d =
+ // 0 or the trial step, else lifted to the model at the latter
+ if( indep ) {
+  trial_step();
+  if( ! lev_empty ) {
+   const double m0 = model_at( std::vector< double >( nvar , 0 ) );
+   const double mt = model_at( trial );
+   if( lev < std::min( m0 , mt ) ) {
+    lev = mt;
+    on_all( set_lev );
+    }
+   }
+  }
  }
 
 /*--------------------------------------------------------------------------*/
-// the value of the master problem at the step d, out of the data of the
-// tester and not of the Solver, at x = x_bar + d: the model m( x ) = max(
-// GLB , b d + sum_k max( LB_k , max_i b_i + g_i x ) ), the max including
-// F_k( x_bar ) for a fictitious bound, plus || d ||^2 / 2 t with the
-// proximal term, the model alone with the trust region, || d ||^2 / 2 alone
-// with the level; and the largest violation by x of a vertical row, of the
-// box and of the trust region, relative to the largest | x_j | (and 1), or
-// of the level m( x ) <= lev, relative to | lev | (and 1)
+// the model m( x ) at x = x_bar + d, out of the data of the tester, i.e.,
+// max( GLB , b d + sum_k max( LB_k , max_i b_i + g_i x ) ), the max
+// including F_k( x_bar ) for a fictitious bound; if viol, also the largest
+// violation by x of a vertical row and of the box, added to *viol
 
-static double value_of( const std::vector< double > & d , double & viol )
+static double model_at( const std::vector< double > & d , double * viol )
 {
  std::vector< double > x( x_bar );
- double v = 0 , dd = 0;
+ double v = 0;
  for( int j = 0 ; j < nvar ; ++j ) {
   x[ j ] += d[ j ];
   v += bvec[ j ] * d[ j ];
-  dd += d[ j ] * d[ j ];
-  viol = std::max( { viol , L[ j ] - x[ j ] , x[ j ] - Ub[ j ] } );
+  if( viol )
+   *viol = std::max( { *viol , L[ j ] - x[ j ] , x[ j ] - Ub[ j ] } );
   }
- double xn = 1;
- for( double xj : x )
-  xn = std::max( xn , std::abs( xj ) );
  // the fictitious bound v^k >= 0 is F_k( x_bar ) in the frame of the data
  std::vector< double > m( LB );
  for( int k = 0 ; k < ncmp ; ++k )
-  if( fict[ k ] )
+  if( wants_fict( k ) )
    m[ k ] = std::max( m[ k ] , F[ k ] );
  for( const auto & c : cuts ) {
   const double r = c.b + dot( c.g , x );
-  if( c.vert )
-   viol = std::max( viol , r );
+  if( c.vert ) {
+   if( viol )
+    *viol = std::max( *viol , r );
+   }
   else
    m[ c.k ] = std::max( m[ c.k ] , r );
   }
@@ -737,6 +1078,26 @@ static double value_of( const std::vector< double > & d , double & viol )
  // the global lower bound is on the whole model, the linear part included
  if( glbmode )
   v = std::max( v , GLB );
+ return( v );
+ }
+
+/*--------------------------------------------------------------------------*/
+// the value of the master problem at the step d, out of the data of the
+// tester and not of the Solver: the model m( x ) of model_at() plus
+// || d ||^2 / 2 t with the proximal term, the model alone with the trust
+// region, || d ||^2 / 2 alone with the level; and the largest violation by
+// x of a vertical row, of the box and of the trust region, relative to the
+// largest | x_j | (and 1), or of the level m( x ) <= lev, relative to
+// | lev | (and 1)
+
+static double value_of( const std::vector< double > & d , double & viol )
+{
+ const double v = model_at( d , &viol );
+ double dd = 0 , xn = 1;
+ for( int j = 0 ; j < nvar ; ++j ) {
+  dd += d[ j ] * d[ j ];
+  xn = std::max( xn , std::abs( x_bar[ j ] + d[ j ] ) );
+  }
  if( stab == MasterProblemBlock::kTrustRegion )
   for( double dj : d )
    viol = std::max( viol , std::abs( dj ) - t );
@@ -1043,7 +1404,7 @@ static void drop_slow( Block::Index rnd )
   return;
  best = std::max( best , 1e-6 );
  for( auto & m : masters )
-  if( ( &m != &masters[ 0 ] ) && active( m ) &&
+  if( ( ( cmpmode == 0 ) || ( &m != &masters[ 0 ] ) ) && active( m ) &&
       ( mean( m ) > dropf * best ) ) {
    m.dropped = int( rnd );
    cout << m.name << " dropped: mean re-solve " << mean( m ) << " s > "
@@ -1052,8 +1413,160 @@ static void drop_slow( Block::Index rnd )
  }
 
 /*--------------------------------------------------------------------------*/
-// solves all the master problems of round rnd (-1 the start) and compares
-// them with the first one
+// with -C 0 or 2, the check of the master m by itself, with no other
+// Solver: the status against the one known by construction, since every
+// master has a point (d = 0, or the trial step with a level) unless the
+// level set has been made empty (-I), which is then kInfeasible in the
+// primal form and kUnbounded in the dual one (or a status that tells
+// nothing, kStopIter or an error, as with -C 1); and, for a solution, the
+// certificate out of the data of the tester and of the multipliers that the
+// Solver has written in its master, i.e., theta of the rows, gamma_k of
+// the bounds of the components, lambda, r of the global lower bound and
+// omega of the level: with c = lambda b + sum_i theta_i g_i, the dual value
+// \f[
+//   D = \sum_i \theta_i ( b_i + g_i \bar{x} ) + \sum_k \gamma_k LB_k +
+//       r \, GLB - \omega \, lev + \min_{ d \in X } c d + s( d ) \; ,
+// \f]
+// X the box (and the trust region) and s the stabilization, || d ||^2 /
+// 2 t, || d ||^2 / 2 for the level, 0 if the master is linear, a separable
+// minimum in closed form; the gap ( P - D ) / max( 1 , | P | , | D | ),
+// P the value of d of value_of(), and the dual feasibility, i.e., the
+// negative multipliers, the residuals of sum_i theta_i + gamma_k = lambda
+// over the diagonal rows of each component and of lambda + r - omega = 1
+// (0 for the level), and | c_j | on an unbounded side of a linear master,
+// relative to max( 1 , lambda + r + omega ), must be within certbar;
+// false if the check fails, why saying what
+
+static bool self_check( Master & m , bool ok , std::string & why )
+{
+ if( level && lev_empty ) {
+  if( ok ) {
+   why = "a solution of an empty master";
+   ++m.nfail;
+   return( false );
+   }
+  const int want = m.dual ? Solver::kUnbounded : Solver::kInfeasible;
+  if( m.status == want )
+   return( true );
+  if( ( m.status == Solver::kStopIter ) || ( m.status >= Solver::kError ) ) {
+   why = "infeasibility not told";
+   return( true );
+   }
+  why = "status " + std::to_string( m.status ) + " of an empty master";
+  ++m.nfail;
+  return( false );
+  }
+ if( ! ok ) {
+  why = "no solution of a master that has one";
+  ++m.nfail;
+  return( false );
+  }
+
+ ++m.ncert;
+ auto slv = m.mpb->get_registered_solvers().front();
+ // the multipliers of the primal master are the dual solution, written
+ // here after the time of the solve; those of the dual one are its
+ // variables
+ bool dual = m.dual;
+ if( ! dual )
+  if( auto cda = dynamic_cast< CDASolver * >( slv ) )
+   try {
+    if( cda->has_dual_solution() ) {
+     cda->get_dual_solution( nullptr );
+     dual = true;
+     }
+    }
+   catch( const std::exception & ) {}
+ double gap = 0 , fd = 0;
+ if( dual ) {
+  const auto * mpb = m.mpb;
+  const double lam = mpb->get_lambda();
+  const double r = glbmode ? mpb->get_r() : 0;
+  const double om = level ? mpb->get_level_multiplier() : 0;
+  double cst = 0 , neg = std::max( { 0.0 , - lam , - r , - om } ) , res = 0;
+  std::vector< double > c( nvar ) , dm( ncmp , 0 );
+  for( int j = 0 ; j < nvar ; ++j )
+   c[ j ] = lam * bvec[ j ];
+  for( const auto & ct : cuts ) {
+   const double th = mpb->get_theta( ct.k , ct.slot );
+   neg = std::max( neg , - th );
+   cst += th * ( ct.b + dot( ct.g , x_bar ) );
+   for( int j = 0 ; j < nvar ; ++j )
+    c[ j ] += th * ct.g[ j ];
+   if( ! ct.vert )
+    dm[ ct.k ] += th;
+   }
+  for( int k = 0 ; k < ncmp ; ++k ) {
+   const double lbk = wants_fict( k ) ? F[ k ] : LB[ k ];
+   const double gam = std::isfinite( lbk ) ? mpb->get_gamma( k ) : 0.0;
+   neg = std::max( neg , - gam );
+   if( std::isfinite( lbk ) )
+    cst += gam * lbk;
+   res = std::max( res , std::abs( dm[ k ] + gam - lam ) );
+   }
+ res = std::max( res , std::abs( lam + r - om -
+				 ( stab == MasterProblemBlock::kLevel ? 0
+								      : 1 ) ) );
+  if( glbmode )
+   cst += r * GLB;
+  if( level )
+   cst -= om * lev;
+  double D = cst , dinf = 0;
+  for( int j = 0 ; j < nvar ; ++j ) {
+   double lo = L[ j ] - x_bar[ j ] , hi = Ub[ j ] - x_bar[ j ];
+   if( stab == MasterProblemBlock::kTrustRegion ) {
+    lo = std::max( lo , - t );
+    hi = std::min( hi , t );
+    }
+   switch( stab ) {
+    case( MasterProblemBlock::kLevel ): {
+     const double dj = std::clamp( - c[ j ] , lo , hi );
+     D += c[ j ] * dj + dj * dj / 2;
+     break;
+     }
+    case( MasterProblemBlock::kNone ):
+    case( MasterProblemBlock::kTrustRegion ): {
+     const double bj = ( c[ j ] > 0 ) ? lo : hi;
+     if( c[ j ] == 0 )
+      break;
+     if( std::isfinite( bj ) )
+      D += c[ j ] * bj;
+     else
+      dinf = std::max( dinf , std::abs( c[ j ] ) );
+     break;
+     }
+    default: {
+     const double dj = std::clamp( - t * c[ j ] , lo , hi );
+     D += c[ j ] * dj + dj * dj / ( 2 * t );
+     }
+    }
+   }
+  fd = std::max( { neg , res , dinf } ) /
+       std::max( 1.0 , std::abs( lam ) + std::abs( r ) + std::abs( om ) );
+  gap = ( m.value - D ) / std::max( { 1.0 , std::abs( m.value ) ,
+				       std::abs( D ) } );
+  }
+ else
+  ++m.nodual;
+ const double e = std::max( { std::abs( gap ) , fd , m.viol } );
+ m.wgap = std::max( m.wgap , std::abs( gap ) );
+ m.wfeas = std::max( { m.wfeas , fd , m.viol } );
+ ++m.hist[ ( e > 0 ) ? std::clamp( int( std::floor( - std::log10( e ) ) ) ,
+				   0 , 16 )
+		     : 16 ];
+ if( ( std::abs( gap ) <= certbar ) && ( fd <= certbar ) )
+  return( true );
+ std::ostringstream o;
+ o << "certificate: gap " << gap << " dual feasibility " << fd;
+ why = o.str();
+ ++m.nfail;
+ return( false );
+ }
+
+/*--------------------------------------------------------------------------*/
+// solves all the master problems of round rnd (-1 the start), compares
+// them with the first one with -C 1 or 2 and checks each by itself with
+// -C 0 or 2
 
 static bool solve( int rnd )
 {
@@ -1120,10 +1633,11 @@ static bool solve( int rnd )
 				    ( ref.status == Solver::kLowPrecision ) );
  bool AllPassed = true;
  std::string verdict;
- count_zeros();
+ if( ! indep )
+  count_zeros();
 
  cout << what << ":";
- for( const auto & m : masters ) {
+ for( auto & m : masters ) {
   cout << " " << m.name << " = ";
   if( m.na ) {
    cout << "n.a.";
@@ -1142,13 +1656,20 @@ static bool solve( int rnd )
   if( ok && ( m.viol > dtol ) )
    cout << " (violation " << m.viol << ")";
   bool same = ( ! ok ) || ( m.viol <= dtol );
+  if( indep ) {
+   std::string why;
+   same = self_check( m , ok , why ) && same;
+   if( ! why.empty() )
+    cout << " (" << why << ")";
+   }
   if( ( &m != &ref ) && ( m.status == Solver::kCutOff ) ) {
    same = check_cutoff( m , C , off );
    verdict += same ? " OK" : " KO";
    AllPassed &= same;
    continue;
    }
-  if( &m == &ref ) {
+  // with -C 0 each master is checked as the first one is
+  if( ( &m == &ref ) || ( cmpmode == 0 ) ) {
    if( pform && ok ) {
     const auto why = check_step( m );
     if( ! why.empty() ) {
@@ -1162,6 +1683,8 @@ static bool solve( int rnd )
     }
    if( ! same )
     verdict += " KO";
+   else if( cmpmode == 0 )
+    verdict += " OK";
    AllPassed &= same;
    continue;
    }
@@ -1238,7 +1761,8 @@ static bool solve( int rnd )
    double dd = 0;
    for( int j = 0 ; j < nvar ; ++j ) {
     double dj = glbmode ? 0 : - t * bvec[ j ];
-    if( boxmode )
+    // the variables of -k 256 have a lower bound with no box
+    if( boxmode || ( ! born.empty() ) )
      dj = std::min( std::max( dj , L[ j ] - x_bar[ j ] ) ,
 		    Ub[ j ] - x_bar[ j ] );
     dd = std::max( dd , std::abs( m.d[ j ] - dj ) );
@@ -1262,7 +1786,23 @@ static bool solve( int rnd )
     std::count_if( cuts.begin() , cuts.end() , []( const Cut & c ) {
      return( ( wzero > 0 ) && ( c.zero >= wzero ) );
      } );
-  cout << "bundle " << rnd << " " << cuts.size() << " " << old << endl;
+  cout << "bundle " << rnd << " " << cuts.size() << " " << old;
+  // with the sequence of the tester alone, its digest: the variables, t,
+  // the level, | x_bar |_1, the sum of the constants of the cuts and the
+  // trial step, the same for every Solver and every stabilization
+  if( indep ) {
+   double xs = 0 , bs = 0 , ts = 0;
+   for( int j = 0 ; j < nvar ; ++j ) {
+    xs += std::abs( x_bar[ j ] );
+    ts += std::abs( trial[ j ] );
+    }
+   for( const auto & c : cuts )
+    bs += c.b;
+   cout << " seq " << nvar << " " << setprecision( 12 ) << t << " "
+	<< ( lev_empty ? -Inf< double >() : lev ) << " " << xs << " " << bs
+	<< " " << ts;
+   }
+  cout << endl;
   }
  return( AllPassed );
  }
@@ -1358,6 +1898,21 @@ static bool process_specific_arg( int opt )
   case( 'F' ):
    Str2Sthg( optarg , dropf );
    return( true );
+  case( 'C' ):
+   Str2Sthg( optarg , cmpmode );
+   return( true );
+  case( 'G' ):
+   Str2Sthg( optarg , certbar );
+   return( true );
+  case( 'Y' ):
+   Str2Sthg( optarg , nyvar );
+   return( true );
+  case( 'z' ):
+   Str2Sthg( optarg , vscale );
+   return( true );
+  case( 'Z' ):
+   Str2Sthg( optarg , bscale );
+   return( true );
   default:
    return( false );
   }
@@ -1388,9 +1943,13 @@ int main( int argc , char ** argv )
 		    "8 t, 16 box,\n"
 		    "                                    32 lower bounds, "
 		    "64 level,\n"
-		    "                                    128 linear part\n" ,
+		    "                                    128 linear part, "
+		    "256 variables\n"
+		    "                                    added, 512 variables "
+		    "removed\n" ,
 		    true );
- short_opts += "N:K:M:V:L:s:l:x:b:d:g:r:a:i:u:t:T:I:p:A:R:B:W:O:X:F:";
+ short_opts += "N:K:M:V:L:s:l:x:b:d:g:r:a:i:u:t:T:I:p:A:R:B:W:O:X:F:"
+	       "C:G:Y:z:Z:";
  const std::vector< option > my_opts = {
   { "nvar" , required_argument , nullptr , 'N' } ,
   { "ncmp" , required_argument , nullptr , 'K' } ,
@@ -1417,7 +1976,12 @@ int main( int argc , char ** argv )
   { "wzero" , required_argument , nullptr , 'W' } ,
   { "pold" , required_argument , nullptr , 'O' } ,
   { "drop" , required_argument , nullptr , 'X' } ,
-  { "dropf" , required_argument , nullptr , 'F' }
+  { "dropf" , required_argument , nullptr , 'F' } ,
+  { "compare" , required_argument , nullptr , 'C' } ,
+  { "certbar" , required_argument , nullptr , 'G' } ,
+  { "nyvar" , required_argument , nullptr , 'Y' } ,
+  { "vscale" , required_argument , nullptr , 'z' } ,
+  { "bscale" , required_argument , nullptr , 'Z' }
   };
  long_opts.insert( std::prev( long_opts.end() ) , my_opts.begin() ,
 		   my_opts.end() );
@@ -1427,14 +1991,20 @@ int main( int argc , char ** argv )
 	 "component [5]\n"
 	 "  -V, --pvert <p>                 probability that a cut is "
 	 "vertical [0]\n"
-	 "  -L, --lb <0|1>                  a lower bound on each "
-	 "component [0]\n"
+	 "  -L, --lb <0|1|2>                a lower bound on each "
+	 "component, 2 as\n"
+	 "                                  a flat cut g = 0 [0]\n"
 	 "  -s, --stab <0|1|2|3|4>          proximal, level, doubly "
 	 "stabilized,\n"
 	 "                                  none, trust region [0]\n"
 	 "  -l, --level <0|1>               the same as -s 0 and -s 2\n"
-	 "  -x, --box <0|1|2>               box on no, half, all the "
-	 "variables [0]\n"
+	 "  -x, --box <0|1|2|10D+S>         box on no, half, all the "
+	 "variables,\n"
+	 "                                  or on few (D = 1), many (2), all "
+	 "(3) on\n"
+	 "                                  the lower (S = 1), upper (2), "
+	 "both (3)\n"
+	 "                                  sides [0]\n"
 	 "  -b, --linear <0|1>              a linear part [0]\n"
 	 "  -d, --dual <0|1>                the dual master problem [0]\n"
 	 "  -g, --global <0|1>              a global lower bound [0]\n"
@@ -1477,7 +2047,19 @@ int main( int argc , char ** argv )
 	 "                                  in the re-solves than F times "
 	 "the\n"
 	 "                                  fastest [0, never]\n"
-	 "  -F, --dropf <F>                 the factor F of -X [10]\n";
+	 "  -F, --dropf <F>                 the factor F of -X [10]\n"
+	 "  -C, --compare <0|1|2>           1 compare with the first Solver, "
+	 "0\n"
+	 "                                  certify each Solver by itself on "
+	 "the\n"
+	 "                                  sequence of the tester alone, 2 "
+	 "both [1]\n"
+	 "  -G, --certbar <e>               the bar of the certificate "
+	 "[1e-6]\n"
+	 "  -Y, --nyvar <n>                 variables added or removed in a "
+	 "round [1]\n"
+	 "  -z, --vscale <s>                scale of the values [1]\n"
+	 "  -Z, --bscale <s>                scale of the box [1]\n";
  process_args( argc , argv , process_specific_arg );
  require_solver_config();
 
@@ -1495,12 +2077,30 @@ int main( int argc , char ** argv )
        << "least 1" << endl;
   return( 1 );
   }
+ if( ( cmpmode < 0 ) || ( cmpmode > 2 ) || ( certbar <= 0 ) ||
+     ( nyvar < 1 ) || ( vscale <= 0 ) || ( bscale <= 0 ) ) {
+  cout << "error: -C must be 0, 1 or 2, -G, -Y, -z and -Z positive" << endl;
+  return( 1 );
+  }
+ indep = ( cmpmode != 1 );
+ if( ( cmpmode == 0 ) && ( cutoffs || dualmode * xref > 0 || aref > 0 ) ) {
+  cout << "error: -i, -u, -r and -a compare with the first Solver: not "
+       << "with -C 0" << endl;
+  return( 1 );
+  }
+ if( ( lbmode < 0 ) || ( lbmode > 2 ) ||
+     ( ( boxmode > 2 ) && ( ( boxmode / 10 < 1 ) || ( boxmode / 10 > 3 ) ||
+			    ( boxmode % 10 < 1 ) || ( boxmode % 10 > 3 ) ) ) ) {
+  cout << "error: -L must be 0, 1 or 2, -x 0, 1, 2 or 10 D + S with D and "
+       << "S in 1, 2, 3" << endl;
+  return( 1 );
+  }
  if( ( stab < 0 ) || ( stab > 4 ) ) {
   cout << "error: the stabilization must be between 0 and 4" << endl;
   return( 1 );
   }
  // with no stabilization the data alone must bound the master
- if( ( stab == MasterProblemBlock::kNone ) && ( boxmode != 2 ) &&
+ if( ( stab == MasterProblemBlock::kNone ) && ( ! full_box() ) &&
      ( ! glbmode ) && ( ( ! lbmode ) || linpart ) ) {
   cout << "error: -s 3 wants -x 2, or -g 1, or -L 1 with -b 0" << endl;
   return( 1 );
@@ -1523,9 +2123,11 @@ int main( int argc , char ** argv )
    }
   }
  // an empty level set needs a level and a lower bound on the model
- if( ( pinf > 0 ) && ( ( ! level ) || ( ! ( lbmode || glbmode ) ) ||
-		       ( linpart && ( ! glbmode ) && ( boxmode != 2 ) ) ) ) {
-  cout << "error: -I wants -s 1 or 2, and -L 1 or -g 1, and with -b 1 "
+ if( ( pinf > 0 ) && ( ( ( ! level ) && ( ! indep ) ) ||
+		       ( ! ( lbmode || glbmode ) ) ||
+		       ( linpart && ( ! glbmode ) && ( ! full_box() ) ) ) ) {
+  cout << "error: -I wants -s 1 or 2 (or -C 0, 2), and -L 1 or -g 1, and "
+       << "with -b 1 "
        << "either -g 1 or -x 2" << endl;
   return( 1 );
   }
@@ -1566,16 +2168,19 @@ int main( int argc , char ** argv )
   masters.push_back(
     { mpb , bsc , mpb->get_registered_solvers().front()->classname() } );
   masters.back().cut = cut;
+  masters.back().dual = dualmode;
   // the same Solver on the lazy reference, right after the first one
   const bool first = ( masters.size() == 1 );
   if( first && dualmode && ( xref > 0 ) ) {
    auto lazy = build( bsc , xref );
    masters.push_back( { lazy , bsc , masters[ 0 ].name + "(xref)" } );
+   masters.back().dual = dualmode;
    }
   // and with the exact constants
   if( first && ( aref > 0 ) ) {
    auto exact = build( bsc , 0 , aref );
    masters.push_back( { exact , bsc , masters[ 0 ].name + "(aref)" } );
+   masters.back().dual = dualmode;
    }
   // and in the other form
   if( first && pform ) {
@@ -1583,9 +2188,11 @@ int main( int argc , char ** argv )
    other_form = int( masters.size() );
    masters.push_back( { other , bsc , masters[ 0 ].name +
 			( dualmode ? "(primal)" : "(dual)" ) } );
+   masters.back().dual = ! dualmode;
    }
   }
- if( masters.size() < 2 ) {
+ // with -C 0 one Solver certifies itself
+ if( masters.size() < ( cmpmode == 0 ? 1u : 2u ) ) {
   cout << "fewer than two Solver in this build: nothing to compare" << endl;
   for( auto & m : masters )
    delete m.mpb;
@@ -1636,6 +2243,21 @@ int main( int argc , char ** argv )
 	<< " interface " << p[ MILPSolver::ePhaseCompute ] +
 	   p[ MILPSolver::ePhaseSolution ] - p[ MILPSolver::ePhaseSetup ] -
 	   p[ MILPSolver::ePhaseSolve ] << " s" << endl;
+   }
+
+ // with -C 0 and 2, the certificate of each Solver: solves certified,
+ // failures, those with no dual solution, the worst gap and feasibility,
+ // and the solves per decade of accuracy, -log10 of the worst of gap,
+ // primal and dual feasibility (16 for 1e-16 or better)
+ if( indep )
+  for( const auto & m : masters ) {
+   cout << m.name << " cert: " << m.ncert << " solves, " << m.nfail
+	<< " failed, " << m.nodual << " with no dual, worst gap " << m.wgap
+	<< " feasibility " << m.wfeas << ", decades";
+   for( std::size_t i = 0 ; i < m.hist.size() ; ++i )
+    if( m.hist[ i ] )
+     cout << " " << i << ":" << m.hist[ i ];
+   cout << endl;
    }
 
  // clang-format off

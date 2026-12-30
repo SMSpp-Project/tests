@@ -2,12 +2,8 @@
 # - - - - - - - - - - - - - - MPBCfg-HiGHS.txt  - - - - - - - - - - - - - - -
 #
 # A BlockSolverConfig for the HiGHSMILPSolver of the MasterProblemBlock
-# compared by MPBSolvers.txt, by HiPO, the interior point of HiGHS (1.14
-# or later, built with HIPO=ON as the installer of MILPSolver does), whose
-# factorization runs on 8 threads; with its default tolerances, 1e-8, its
-# steps d are off by up to 5e-4, hence 1e-12 on the gap and 1e-10 on the
-# residuals. The few masters that HiPO does not solve (some of the level)
-# HiGHSMILPSolver solves again by the active set.
+# compared by MPBSolvers.txt, with the ComputeConfig of QPCfg-HiGHS.txt,
+# by HiPO, whose factorization runs on 8 threads.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -26,9 +22,10 @@ HiGHSMILPSolver       # name of Solver
 # now all the ComputeConfig
 # 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-# ComputeConfig of the HiGHSMILPSolver: QPCfg.txt with the changes below
+# ComputeConfig of the HiGHSMILPSolver: QPCfg-HiGHS.txt with the changes
+# below
 
-*QPCfg.txt +
+*QPCfg-HiGHS.txt +
 
 1  # f_diff == 1 ==> only the entries below are changed
 
@@ -37,17 +34,15 @@ HiGHSMILPSolver       # name of Solver
 # now all the integer parameters
 intMaxThread  8  # the threads of HiPO
 
-3  # number of double parameters
+0  # number of double parameters
 
 # now all the double parameters
-ipm_optimality_tolerance      1e-12  # the gap of HiPO
-primal_feasibility_tolerance  1e-10  # its primal residual
-dual_feasibility_tolerance    1e-10  # its dual residual
+# [none]
 
-1  # number of string parameters
+0  # number of string parameters
 
 # now all the string parameters
-solver  hipo  # the interior point HiPO
+# [none]
 
 0  # number of vector-of-int parameters
 

@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `MasterProblemBlock`: `-C 0` and `-C 2` of the tester, by which each
+  `Solver` is certified by itself, by the dual value of its multipliers,
+  on a sequence of master problems that the tester alone determines, the
+  same for every `Solver`, stabilization and form (`-C 0` with no
+  reference, `-C 2` also comparing with the first `Solver`), with the bar
+  `-G`; the variables added and removed in a round (`-k` 256 and 512,
+  `-Y`), the flat cuts of `-L 2`, the boxes on a fraction of the variables
+  and on one side (`-x 10 D + S`), the scales of the values and of the box
+  (`-z`, `-Z`); `batch-bdmq` in the CI, `MPBSolvers-paper.txt` with every
+  `Solver` on 1 thread, `MPBCfg-HiGHS-1.txt` and `QPCfg-HiGHS.txt`, which
+  `MPBCfg-HiGHS.txt` now includes
+
 - `MasterProblemBlock`: the long sequences of master problems of a bundle
   method, with the cuts added and removed in a round (`-A`, `-R`), the
   slots of each component (`-B`), the removal first of the cuts with a

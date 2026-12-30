@@ -38,13 +38,17 @@ The usage of the executable is the following:
        -K, --ncmp <n>      hard components [1]
        -M, --ncut <n>      initial cuts of each component [5]
        -V, --pvert <p>     probability that a cut is vertical [0]
-       -L, --lb <0|1>      a lower bound on each component [0]
+       -L, --lb <0|1|2>    a lower bound on each component, 2 as a flat
+                           cut g = 0 [0]
        -s, --stab <n>      0 proximal, 1 level, 2 doubly stabilized, 3
                            none, 4 trust region, as intMPStbl of
                            BundleSolver; 3 wants the master problem to be
                            bounded by -x 2, or -g 1, or -L 1 with -b 0 [0]
        -l, --level <0|1>   the same as -s 0 and -s 2
-       -x, --box <0|1|2>   box on no, half, all the variables [0]
+       -x, --box <n>       box on no (0), half (1), all (2) the
+                           variables, or 10 D + S on few (D = 1), many
+                           (2), all (3) of them on the lower (S = 1),
+                           upper (2) or both (3) sides [0]
        -b, --linear <0|1>  a linear part [0]
        -d, --dual <0|1>    the dual master problem [0]
        -g, --global <0|1>  a global lower bound [0]
@@ -79,6 +83,14 @@ The usage of the executable is the following:
                            mean time of the re-solves is more than -F
                            times the least one is dropped [0, never]
        -F, --dropf <F>     the factor of -X [10]
+       -C, --compare <n>   1 compare with the first Solver, 0 certify
+                           each Solver by itself on the sequence of the
+                           tester alone, 2 both [1]
+       -G, --certbar <e>   the bar of the certificate [1e-6]
+       -Y, --nyvar <n>     variables added (-k 256) or removed (-k 512)
+                           in a round [1]
+       -z, --vscale <s>    scale of the values [1]
+       -Z, --bscale <s>    scale of the box [1]
 
 besides the options -e, -k, -n, -m, -q and -w of the rounds of changes,
 the last giving pairs b:c by which the changes of the bits b of -k happen
@@ -86,6 +98,18 @@ every c rounds instead of with probability q (e.g., `-w 4:5,72:3`, the
 serious step every 5 rounds, t and the level every 3). With -A larger than
 -R, -W and -w the rounds are the long sequences of master problems of a
 bundle method, and -X leaves out early a Solver that does not re-optimize.
+
+With `-C 0` no `Solver` is the reference: the sequence of master problems
+is that of the tester alone, the same for every `Solver`, stabilization and
+form (the centre moves along a trial step of the tester, the level is put
+so that a point of the level set is known, the old cuts of `-W` are those
+not active at the trial point), and each master is certified by the dual
+value of the multipliers that the `Solver` writes in it, its gap and dual
+feasibility within `-G`; a line `<Solver> cert:` at the end gives the
+certified solves, the failures, the worst gap and feasibility and the solves
+per decade of accuracy. `MPBSolvers-paper.txt` is the list for that
+comparison, the `Solver` of `MPBSolvers.txt` on 1 thread with
+`BDMinQuadSolver` first.
 
 `batch` sweeps all these axes, with short cuts (4 variables, 20 cuts) and
 long ones (100 variables, 5 cuts) and with one component or five, one seed
@@ -105,6 +129,13 @@ global one and the box (128 cases more); last, the primal and the dual
 master problems with no stabilization, bounded by the box on all the
 variables, which `BDMinQuadSolver` needs with no quadratic term (64 cases
 more).
+`batch-bdmq`, also in the CI, runs `-C 0` on `MPBSolvers-ci.txt` as a
+bundle method would (the bundle growing, `-W 2`, the centre moved every 3
+rounds, t and the level every 5), on three small shapes, the four
+stabilizations on both forms and four profiles of the data (lower bounds,
+flat cuts, the boxes of `-x 22` and `-x 31`, linear part, vertical rows,
+global lower bound, empty level sets, variables added and removed), and no
+stabilization on a full box (102 cases).
 `batch-qp`, also in the CI, compares
 all the backends of `MPBSolvers.txt` on a smaller sweep: the four
 stabilizations on the primal and on the dual master problems of one

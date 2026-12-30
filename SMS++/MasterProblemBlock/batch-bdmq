@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+#
+# usage: batch-bdmq < exe file > < par file > < log file >
+#        < exe file > = path of the executable file,
+#        default ./MasterProblemBlock_test
+#        < par file > = the list of BlockSolverConfig, default
+#        MPBSolvers-ci.txt
+#        < log file > = file where the output of each case is appended
+#
+# The battery of -C 0 for the CI: each Solver certified by itself on the
+# sequence of the tester alone, as a bundle method would give it (cuts
+# added more than removed, the old ones of -W removed first, the centre
+# moved every 3 rounds, t and the level changed every 5), on small shapes,
+# the four stabilizations on both forms and four profiles of the data:
+# nothing, lower bounds with a box on many variables on both sides and the
+# linear part and vertical rows, the flat cuts of -L 2 with a box on all
+# the variables on the lower side and the global lower bound, and the
+# empty level sets of -I with the variables added and removed, the latter
+# on the primal form only, since DAQPMILPSolver gives a point of the
+# unbounded dual master of an empty level set, and after it multipliers
+# that are not optimal; then no stabilization on a full box. The variables
+# below can be set, e.g., shapes="1000:10:20".
+
+source "$(dirname "$0")/../../batch_common.sh"   # verbose_opt
+
+DEFAULT_EXE=./MasterProblemBlock_test
+DEFAULT_PAR=MPBSolvers-ci.txt
+parse_batch_args "$@"
+
+SECONDS=0
+shapes=${shapes:-"10:1:5 50:3:5 100:10:3"}
+stabs=${stabs:-"0 1 2 4"}
+forms=${forms:-"0 1"}
+iter=${iter:-10}
+seeds=${seeds:-1}
+profiles=(
+  "-L 0 -x 0 -b 0 -g 0"
+  "-L 1 -x 22 -b 1 -g 0 -V 0.3"
+  "-L 2 -x 31 -b 0 -g 1"
+  "-L 1 -x 2 -b 1 -g 1 -V 0.3 -I 0.3 -k 1023 -Y 2"
+  )
+
+cases=0
+failures=0
+skipped=0
+
+run_case() {
+  local args="-C 0 -n $iter -w 4:3,72:5 -W 2 $*"
+  printf "[%s]: " "$args"
+  local out retVal
+  out=$("$exe" $(verbose_opt) $args -S "$par")
+  retVal=$?
+  [ -n "$mlf" ] && printf '%s\n' "$out" >> "$mlf"
+  if [ "${verbose:-0}" != 0 ]; then
+    printf '%s\n' "$out"
+  else
+    printf '%s\n' "$out" | tail -1
+  fi
+  cases=$(( cases + 1 ))
+  if [ $retVal -eq 77 ]; then
+    skipped=$(( skipped + 1 ))
+  elif [ $retVal -ne 0 ]; then
+    failures=$(( failures + 1 ))
+    [ "${verbose:-0}" = 0 ] && printf '%s\n' "$out" | grep -e ' KO' | head -3
+    printf "FAILED(exit=%d)\n" "$retVal"
+  fi
+}
+
+for shape in $shapes; do
+  IFS=: read -r N K M <<< "$shape"
+  # the bundle grows: more cuts added than removed in a round
+  if [ "$K" -eq 1 ]; then AR="-A 3 -R 1"; else AR="-A $(( 2 * K )) -R $K"; fi
+  for stab in $stabs; do
+    for d in $forms; do
+      for prof in "${profiles[@]}"; do
+        for (( seed = 0 ; seed < seeds ; seed++ )); do
+          p=$prof
+          [ "$d" = 1 ] && p=${p/ -I 0.3/}
+          run_case -e $seed -N $N -K $K -M $M $AR -s $stab -d $d $p
+        done
+      done
+    done
+  done
+  for d in $forms; do
+    for (( seed = 0 ; seed < seeds ; seed++ )); do
+      run_case -e $seed -N $N -K $K -M $M $AR -s 3 -d $d -L 1 -x 2 -b 1 \
+        -k 1023 -Y 2
+    done
+  done
+done
+
+printf "\nTotal elapsed time: %02d:%02d:%02d\n" \
+  $((SECONDS/3600)) $((SECONDS%3600/60)) $((SECONDS%60))
+printf "Completed cases: %d; failures: %d\n" "$cases" "$failures"
+
+# nothing to certify in this build
+if [ $skipped -eq $cases ]; then
+  exit 77
+fi
+exit $(( failures > 0 ))

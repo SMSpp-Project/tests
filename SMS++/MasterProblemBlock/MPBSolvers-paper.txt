@@ -1,0 +1,35 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - MPBSolvers-paper.txt  - - - - - - - - - - - - -
+#
+# The Solver of the MasterProblemBlock of the comparison with -C 0, where
+# each one is certified by itself and none is the reference: the
+# BlockSolverConfig of MPBSolvers.txt, the BDMinQuadSolver first, every
+# one on 1 thread (intMaxThread 1 of QPCfg.txt and of MPBCfg.txt, and
+# the sequential BDMinQuadSolver), hence HiGHS by MPBCfg-HiGHS-1.txt and
+# without the copy of Clarabel on 8 threads; the Solver that MPBSolvers.txt
+# leaves out are not here, for the reasons it gives.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+SimpleConfiguration<std::vector<Configuration*>>  # exact type
+
+12  # number of BlockSolverConfig
+
+# now all the BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - -
+*../PolyhedralFunctionBlock/MPBCfg-BDMQ.txt   # BDMinQuadSolver
+*../PolyhedralFunctionBlock/MPBCfg.txt        # GRBMILPSolver
+*MPBCfg-CPX.txt                               # CPXMILPSolver
+*MPBCfg-MOSEK.txt                             # MOSEKMILPSolver
+*MPBCfg-DAQP.txt                              # DAQPMILPSolver
+*MPBCfg-QPOASES.txt                           # QPOASESMILPSolver
+*MPBCfg-Clarabel.txt                          # ClarabelMILPSolver
+*MPBCfg-HiGHS-1.txt                           # HiGHSMILPSolver, by HiPO
+*MPBCfg-OSQP.txt                              # OSQPMILPSolver
+*MPBCfg-PIQP.txt                              # PIQPMILPSolver
+*MPBCfg-ProxQP.txt                            # ProxQPMILPSolver
+*MPBCfg-HPIPM.txt                             # HPIPMMILPSolver
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - -  END MPBSolvers-paper.txt - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
