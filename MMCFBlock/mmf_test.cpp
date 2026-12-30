@@ -266,12 +266,15 @@ bool check_run( MMCFMaxMinSolver * mms , int st , MMCFMaxMinSolver * chk ,
 
 /// the entries moved and deleted in the global pools of the components
 /** Those of the LagBFunction of the Lagrangian dual of the inner Solver of
- * \p mms, if it is a LagrangianDualSolver; false if it is not. */
+ * \p mms, if it is a LagrangianDualSolver, and in \p follow whether the
+ * global pool of any of them follows the sides (intPoolSides); false if it
+ * is not. */
 
 bool pool_counts( MMCFMaxMinSolver * mms , unsigned long & moved ,
-                  unsigned long & purged )
+                  unsigned long & purged , bool & follow )
 {
  moved = purged = 0;
+ follow = false;
 #if defined( HAVE_LagrangianDualSolver )
  auto lds = dynamic_cast< LagrangianDualSolver * >( mms->get_inner_Solver() );
  if( ( ! lds ) || ( ! lds->get_inner_Solver() ) ||
@@ -282,6 +285,7 @@ bool pool_counts( MMCFMaxMinSolver * mms , unsigned long & moved ,
    if( auto lbf = dynamic_cast< LagBFunction * >( o->get_function() ) ) {
     moved += lbf->get_pool_moved();
     purged += lbf->get_pool_purged();
+    follow |= ( lbf->get_int_par( LagBFunction::intPoolSides ) != 0 );
     }
  return( true );
 #else
@@ -429,14 +433,15 @@ int main( int argc , char ** argv )
       ( mms->get_dbl_par( MMCFMaxMinSolver::dblNewtonSigma ) > 0 ) ) {
    const Index rej = mms->get_rejected_certificates();
    unsigned long moved , purged;
-   const bool lds = pool_counts( mms , moved , purged );
+   bool follow;
+   const bool lds = pool_counts( mms , moved , purged , follow );
    std::cout << pre << "rejected certificates " << rej;
    if( lds )
     std::cout << ", global pools " << moved << " entries moved to the new "
               << "sides, " << purged << " deleted";
    std::cout << std::endl;
    same &= ( rej == 0 );
-   if( lds && ( mms->get_num_LP() >= 2 ) )
+   if( lds && follow && ( mms->get_num_LP() >= 2 ) )
     same &= ( moved > 0 );
    }
   if( ( st == Solver::kOK ) && ( ! out_prefix.empty() ) ) {

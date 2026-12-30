@@ -160,8 +160,9 @@ rates are then not compared with those of `-a`, and with `-q` the levels
 listed (from 0) have to fail, and only them. A Solver with the archive of
 certificates and a cutoff (`intNewtonArchive` and `dblNewtonSigma`
 positive) has also to reject no certificate and, with a
-`LagrangianDualSolver` inside that has solved at least twice, to have
-moved some entries of its global pools to the new deficits.
+`LagrangianDualSolver` inside that has solved at least twice and whose
+global pools follow the sides (`intPoolSides` of `LagBFunction`), to have
+moved some entries of them to the new deficits.
 
 Its batch is `batch-mmf`, its makefile `makefile-mmf`. `BSPar-MMF.txt` has
 ten `MMCFMaxMinSolver` (`MMFCfg.txt`): the linear and the binary and linear
