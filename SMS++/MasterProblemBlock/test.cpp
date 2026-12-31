@@ -1057,9 +1057,13 @@ static bool solve( const std::string & what )
   if( same && ok ) {
    // the value of the level master is || d ||^2 / 2, a function of d
    // alone, which is compared below to its own tolerance
+   // the accuracy of a Solver is relative to the value of the Objective,
+   // which differs from that of the tester by off, and can be larger
    if( stab != MasterProblemBlock::kLevel )
     same = std::abs( m.value - ref.value ) <=
-	   vtol * std::max( 1.0 , std::abs( ref.value ) );
+	   vtol * std::max( { 1.0 , std::abs( ref.value ) ,
+			      std::isfinite( ref.ub ) ? std::abs( ref.ub )
+						      : 0.0 } );
    // in the frame of the Objective, get_ub() too
    if( cutoffs && ( stab != MasterProblemBlock::kLevel ) &&
        ( std::abs( m.ub - ref.ub ) >
