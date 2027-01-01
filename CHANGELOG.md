@@ -1150,6 +1150,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `BundleSolver/test_center_reeval_shf` gives `LBFBSCfg-reeval.txt` to the
+  `LagBFunction`, and the test of `SMS++/LagBFunction` asks the
+  `LagBFunction` for its inner `Solver`, as a `LagBFunction` uses only the
+  `Solver` it registers itself
+
 - `SMS++/MasterProblemBlock`: the tester compares the values of the master
   problems with a tolerance relative also to the value of the `Objective`,
   if finite, which is what the accuracy of a `Solver` refers to, rather

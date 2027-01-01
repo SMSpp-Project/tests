@@ -939,7 +939,7 @@ static double NDO_value( void )
   if( auto obj = dynamic_cast< FRealObjective * >( nb->get_objective() ) ) {
    auto lbf = dynamic_cast< LagBFunction * >( obj->get_function() );
    if( lbf && ( size_variable_of( lbf->get_inner_block() ) ||
-                lbf->get_inner_block()->get_registered_solvers().empty() ) )
+                ( ! lbf->has_inner_Solver_source() ) ) )
     value += LBF_value_by_copy( lbf );
    else {
     obj->compute();
@@ -2010,10 +2010,9 @@ int main( int argc , char **argv )
        auto FRO =
 	 NDOBlock->get_nested_Block( p )->get_objective< FRealObjective >();
        auto LBF = static_cast< p_LBF >( FRO->get_function() );
-       auto inner = LBF->get_inner_block();
-       if( ! inner )
-	throw( std::logic_error( "LagBFunction without inner Block" ) );
-       auto slv = inner->get_registered_solvers().front();
+       auto slv = LBF->get_inner_Solver();
+       if( ! slv )
+	continue;  // not attached yet
        slv->set_par( slv->str_par_str2idx( "strOutputFile" ) ,
 		     "TB-" + std::to_string( p - nf ) + "-" +
 		     std::to_string( slv->get_elapsed_calls() ) + "-" +

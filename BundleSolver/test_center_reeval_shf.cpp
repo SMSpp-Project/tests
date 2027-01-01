@@ -114,7 +114,6 @@ struct Copy {
  FRealObjective * eobj = nullptr;     ///< the Objective of the LagBFunction
  LinearFunction * cost = nullptr;     ///< the objective of the inner Block
  BlockSolverConfig * bsc = nullptr;   ///< the BlockSolverConfig of root
- BlockSolverConfig * ibsc = nullptr;  ///< that of the inner Block
  BundleSolver * slvr = nullptr;       ///< the Solver that runs
  std::ostringstream log;              ///< its log
  };
@@ -177,11 +176,12 @@ static void make_copy( Copy & cp , Index k )
  iobj->set_sense( Objective::eMin , eNoMod );
  cp.inner->set_objective( iobj , eNoMod );
 
- cp.ibsc = read_bsc( "LBFBSCfg-reeval.txt" );
- cp.ibsc->apply( cp.inner );
-
- // the rows z_k - 0.5 relaxed with y_k
+ // the rows z_k - 0.5 relaxed with y_k, the inner Solver given by
+ // LBFBSCfg-reeval.txt
  auto lbf = new LagBFunction( cp.inner );
+ const auto ibsc = read_bsc( "LBFBSCfg-reeval.txt" );
+ lbf->set_inner_BlockSolverConfig( ibsc );  // which takes a copy
+ delete ibsc;
  LagBFunction::v_dual_pair dp;
  for( Index i = 0 ; i < 2 ; ++i )
   dp.emplace_back( &(*y)[ i ] , new LinearFunction(
@@ -214,9 +214,6 @@ static void delete_copy( Copy & cp )
  cp.bsc->clear();
  cp.bsc->apply( cp.root );
  delete cp.bsc;
- cp.ibsc->clear();
- cp.ibsc->apply( cp.inner );
- delete cp.ibsc;
 
  // the LagBFunction owns its inner Block; the Objective only clear()s its
  // Function when the Block goes, hence it is deleted here
