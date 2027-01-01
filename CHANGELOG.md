@@ -1585,6 +1585,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `PolyhedralFunctionBlock_test`: the `Variable` added with `-k` 128 enter
+  the linear objective as well, if there is one (`-f` negative), where the
+  tester changed the coefficients of all the `Variable` and stopped with an
+  "invalid index" exception; with the dual representation and a global
+  bound (`-k` 1024 + 64) the size variable that `set_lambda()` wants is
+  1 minus the multiplier of the bound, instead of the multiplier itself,
+  with which the dual problem was a wrong one. `batch` also adds `Variable`
+  (`what` = 447)
 - `UCBlock`: `batches-tub/run-validation`, the run of the TUDPS paper,
   is no longer a test of `ctest`: it only re-runs `batch`, `batch-reserve`,
   `batch-singlebus-tpc`, `batch-nuclear` and `batch-strict`, which are tests

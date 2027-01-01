@@ -1286,11 +1286,14 @@ int main( int argc , char **argv )
    else if( ( wchg & 64 ) && dual_mode ) {
     // in dual mode the global LB on the father Block is realised
     // by a shared lambda ColVariable, owned by LPBlock as a static
-    // ColVariable and referenced by every nested PFB's normalization
-    // constraint (cf. PolyhedralFunctionBlock::set_lambda()). The
-    // global-LB *value* lives as lambda's coefficient in a
-    // FRealObjective attached to LPBlock; when no bound is set,
-    // lambda is fixed at 0 and the coefficient is 0 (so the term
+    // ColVariable: it is the multiplier of the global-LB constraint, which
+    // takes its mass away from that of every nested PFB. The latter is the
+    // size variable of the PFBs, sum theta + gamma = size, the one that
+    // PolyhedralFunctionBlock::set_lambda() wants, hence it is a further
+    // static ColVariable of LPBlock with the static constraint
+    // size + lambda = 1. The global-LB *value* lives as lambda's
+    // coefficient in a FRealObjective attached to LPBlock; when no bound
+    // is set, lambda is fixed at 0 and the coefficient is 0 (so the term
     // lambda * bnd in the global objective is 0). At iteration time
     // set_global_bound() updates both the coefficient and the
     // is_fixed status (cf. set_global_bound's dual_mode branch).
@@ -1300,6 +1303,17 @@ int main( int argc , char **argv )
     l->is_fixed( true , eNoMod );
     LPBlock->add_static_variable( *l , "PolyF_global_lambda" );
     owned( LPBlock->get_static_variable_groups() , l );
+
+    auto sz = new ColVariable();
+    sz->is_positive( true , eNoMod );
+    LPBlock->add_static_variable( *sz , "PolyF_size" );
+    owned( LPBlock->get_static_variable_groups() , sz );
+
+    auto szc = new FRowConstraint();
+    szc->set_both( 1.0 , eNoMod );
+    szc->set_function( new LinearFunction( { { sz , 1.0 } , { l , 1.0 } } ) );
+    LPBlock->add_static_constraint( *szc , "sizedef" );
+    owned( LPBlock->get_static_constraint_groups() , szc );
 
     auto fobj = new FRealObjective( LPBlock ,
                   new LinearFunction( { { l , 0.0 } } ) );
@@ -1346,22 +1360,21 @@ int main( int argc , char **argv )
   LPBlock->generate_objective();
 
   // in dual mode with nf > 0 and wchg & 64 (global LB enabled),
-  // wire the shared "PolyF_global_lambda" variable into each nested
-  // PFB's normalization constraint via set_lambda(). This appends the
-  // shared lambda to the LHS of each PFB's normalization constraint,
-  // so that the dual problem has the LP-correct
+  // wire the shared "PolyF_size" variable into each nested PFB's
+  // normalization constraint via set_lambda(), which makes it
+  //   sum_theta + gamma_local = size
+  // so that, size being 1 - lambda, the dual problem has the LP-correct
   //   sum_theta + gamma_local + lambda = 1
   // with lambda having obj coefficient = global LB in LPBlock's obj
   if( dual_mode && nf && ( wchg & 64 ) ) {
-   auto l = LPBlock->get_static_variable< ColVariable >(
-                                                "PolyF_global_lambda" );
-   if( ! l ) {
+   auto sz = LPBlock->get_static_variable< ColVariable >( "PolyF_size" );
+   if( ! sz ) {
     cout << "something very bad happened!" << endl;
     exit( 1 );
     }
    for( Index i = 0 ; i < LPBlock->get_number_nested_Blocks() ; ++i )
     static_cast< p_PFB >( LPBlock->get_nested_Block( i ) )
-     ->set_lambda( l );
+     ->set_lambda( sz );
    }
 
   // in dual mode, install the "coupling" constraints
@@ -2573,19 +2586,35 @@ int main( int argc , char **argv )
     auto NDOLF = static_cast< p_LF >(
 	   ( NDOBlock->get_objective< FRealObjective >() )->get_function() );
 
+    // the coefficients of the objective are in the order of the x, those of
+    // the constraint are not if some x has been added: in it these come after
+    // the v of the components, hence the positions have to be looked for
+    auto change_lf = [ & ]( const Subset & nms ) {
+     Subset pos( nms.size() );
+     for( Index i = 0 ; i < nms.size() ; ++i )
+      pos[ i ] = lf->is_active( LPLF->get_active_var( nms[ i ] ) );
+     if( pos.size() == 1 )
+      lf->modify_coefficient( pos[ 0 ] , A[ 0 ][ 0 ] );
+     else
+      lf->modify_coefficients( RealVector( A[ 0 ] ) , std::move( pos ) ,
+                               true );
+     };
+
     if( dis( rg ) <= 0.5 ) {  // in 50% of the cases do a ranged change
      Index strt = dis( rg ) * ( nvar - tochange );
      Index stp = strt + tochange;
 
+     if( lf ) {
+      Subset nms( tochange );
+      std::iota( nms.begin() , nms.end() , strt );
+      change_lf( nms );
+      }
+
      if( tochange == 1 ) {
-      if( lf )
-       lf->modify_coefficient( strt , A[ 0 ][ 0 ] );
       LPLF->modify_coefficient( strt , A[ 0 ][ 0 ] );
       NDOLF->modify_coefficient( strt , A[ 0 ][ 0 ] );
       }
      else {
-      if( lf )
-       lf->modify_coefficients( RealVector( A[ 0 ] ) , Range( strt , stp ) );
       LPLF->modify_coefficients( RealVector( A[ 0 ] ) , Range( strt , stp ) );
       NDOLF->modify_coefficients( std::move( A[ 0 ] ) , Range( strt , stp ) );
       }
@@ -2595,16 +2624,14 @@ int main( int argc , char **argv )
     else {  // in the other 50% of the cases, do a sparse change
      Subset nms = GenerateSubset( nvar , tochange );
 
+     if( lf )
+      change_lf( nms );
+
      if( tochange == 1 ) {
-      if( lf )
-       lf->modify_coefficient( nms.front() , A[ 0 ][ 0 ] );
       LPLF->modify_coefficient( nms.front() , A[ 0 ][ 0 ] );
       NDOLF->modify_coefficient( nms.front() , A[ 0 ][ 0 ] );
       }
      else {
-      if( lf )
-       lf->modify_coefficients( RealVector( A[ 0 ] ) , Subset( nms ) ,
-				true );
       LPLF->modify_coefficients( RealVector( A[ 0 ] ) , Subset( nms ) ,
 				 true );
       NDOLF->modify_coefficients( std::move( A[ 0 ] ) , std::move( nms ) ,
@@ -2668,19 +2695,32 @@ int main( int argc , char **argv )
         *(NDOBlock->get_dynamic_variable< ColVariable >( "xd" )) , nxNDOd ,
         eNoBlck );
 
+    // the new Variables have a cost, too, if there is a linear objective
+    RealVector L( tochange , 0 );
+    if( nf < 0 ) {
+     GenerateA( 1 , tochange );
+     L = std::move( A[ 0 ] );
+     }
+
     // In the dual representation every new PF coordinate needs its external
     // coupling row before C05FunctionModVarsAddd is dispatched to the PFB.
     // The fixed zero LP variable is the row's z term; each PFB then appends
-    // its own theta coefficients to the same row.
+    // its own theta coefficients to the same row. The cost L_j is in the RHS
+    // of the row and, if there is a global bound, in the term of lambda.
     if( dual_mode ) {
      auto coupling = LPBlock->get_dynamic_constraint< FRowConstraint >(
                                                           "PolyF_coupling" );
+     auto l = ( nf < 0 ) && ( wchg & 64 )
+       ? LPBlock->get_static_variable< ColVariable >( "PolyF_global_lambda" )
+       : nullptr;
      std::list< FRowConstraint > nc( tochange );
      auto cit = nc.begin();
      for( Index h = 0 ; h < tochange ; ++h , ++cit ) {
-      cit->set_both( 0.0 , eNoMod );
+      cit->set_both( - L[ h ] , eNoMod );
       LinearFunction::v_coeff_pair zterm;
       zterm.emplace_back( nxpLP[ h ] , -1.0 );
+      if( l )
+       zterm.emplace_back( l , - L[ h ] );
       cit->set_function( new LinearFunction( std::move( zterm ) ) , eNoMod );
       }
      LPBlock->add_dynamic_constraints( *coupling , nc , eNoBlck );
@@ -2711,6 +2751,31 @@ int main( int argc , char **argv )
                           MultiVector( A ) );
       pfNDO.add_variables( PolyhedralFunction::VarVector( nxpNDO ) ,
                            std::move( A ) );
+      }
+     }
+
+    // Add the new Variables to the linear objective of NDOBlock and, in the
+    // primal representation, to that of LPBlock and to the constraint of the
+    // global bound, if any, where they come after the v of the components.
+    if( nf < 0 ) {
+     auto add_to = [ & ]( Function * f ,
+                          const PolyhedralFunction::VarVector & x ) {
+      LinearFunction::v_coeff_pair vp( tochange );
+      for( Index i = 0 ; i < tochange ; ++i )
+       vp[ i ] = std::make_pair( static_cast< ColVariable * >( x[ i ] ) ,
+                                 L[ i ] );
+      static_cast< p_LF >( f )->add_variables( std::move( vp ) );
+      };
+
+     add_to( NDOBlock->get_objective< FRealObjective >()->get_function() ,
+             nxpNDO );
+     if( ! dual_mode ) {
+      add_to( LPBlock->get_objective< FRealObjective >()->get_function() ,
+              nxpLP );
+      if( wchg & 64 )
+       add_to( LPBlock->get_static_constraint< FRowConstraint >(
+                                      "globalbound" )->get_function() ,
+               nxpLP );
       }
      }
 

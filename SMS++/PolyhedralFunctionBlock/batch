@@ -17,8 +17,9 @@
 #     stress the new vertical-linearization machinery.
 #
 # Tunable via environment variables:
-#   - what:  bit-mask of changes (default: 319 = add/del/modify rows + modify
-#            constants + modify bound, etc.). Bit 10 (+1024) selects the
+#   - what:  bit-mask of changes (default: 447 = add/del/modify rows + modify
+#            constants + modify bound + modify the linear objective +
+#            add/del variables). Bit 10 (+1024) selects the
 #            *dual* (Fenchel) representation for the LPBlock and is exercised
 #            via the separate "duals" axis below.
 #   - iter:  number of rounds (default: 4)
@@ -32,9 +33,8 @@
 #            primal and dual). For each "1" the bit 1024 is ORed into
 #            $what. In dual mode the per-iteration modify loop is fully
 #            exercised through guts_of_add_Modification_PF_dual, but the
-#            primal-only paths (abstract changes bit-9, linear-objective
-#            changes bit-5, and the "globalbound" wrapper bit-6) are
-#            silently skipped inside the tester.
+#            primal-only path (abstract changes, bit-9) is silently skipped
+#            inside the tester.
 #   - scales: list of scaling modes to sweep (default: "0 1 2 3"):
 #             0 = none, 1 = local row scaling, 2 = global epigraph scaling,
 #             3 = both. Bits 11 and 12 are ORed into $what accordingly.
@@ -50,7 +50,7 @@
 # corner cases rather than the PolyhedralFunctionBlock itself; they are
 # not included in the default sweep.
 SECONDS=0
-what=${what:-319}
+what=${what:-447}
 iter=${iter:-20}
 nchg=${nchg:-5}
 pchg=${pchg:-0.5}

@@ -71,6 +71,7 @@ The usage of the executable is the following:
                            16 = change local lower/upper bound
                            32 = change linear objective
                            64 = change global lower/upper bound
+                           128 = add variables, 256 = delete variables
                            512 = do "abstract" changes
                            1024 = use the dual (Fenchel) representation
                                   for the LPBlock
