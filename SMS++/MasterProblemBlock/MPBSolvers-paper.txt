@@ -7,7 +7,9 @@
 # one on 1 thread (intMaxThread 1 of QPCfg.txt and of MPBCfg.txt, and
 # the sequential BDMinQuadSolver), hence HiGHS by MPBCfg-HiGHS-1.txt and
 # without the copy of Clarabel on 8 threads; the Solver that MPBSolvers.txt
-# leaves out are not here, for the reasons it gives.
+# leaves out are not here, for the reasons it gives. BDMinQuadSolver, of
+# MPBCfg-BDMQ-level.txt as in MPBSolvers.txt, solves both forms at once:
+# -o 2-12 of the tester leaves it out of the dual form.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -17,18 +19,18 @@ SimpleConfiguration<std::vector<Configuration*>>  # exact type
 12  # number of BlockSolverConfig
 
 # now all the BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - -
-*../PolyhedralFunctionBlock/MPBCfg-BDMQ.txt   # BDMinQuadSolver
-*../PolyhedralFunctionBlock/MPBCfg.txt        # GRBMILPSolver
-*MPBCfg-CPX.txt                               # CPXMILPSolver
-*MPBCfg-MOSEK.txt                             # MOSEKMILPSolver
-*MPBCfg-DAQP.txt                              # DAQPMILPSolver
-*MPBCfg-QPOASES.txt                           # QPOASESMILPSolver
-*MPBCfg-Clarabel.txt                          # ClarabelMILPSolver
-*MPBCfg-HiGHS-1.txt                           # HiGHSMILPSolver, by HiPO
-*MPBCfg-OSQP.txt                              # OSQPMILPSolver
-*MPBCfg-PIQP.txt                              # PIQPMILPSolver
-*MPBCfg-ProxQP.txt                            # ProxQPMILPSolver
-*MPBCfg-HPIPM.txt                             # HPIPMMILPSolver
+*../PolyhedralFunctionBlock/MPBCfg-BDMQ-level.txt # BDMinQuadSolver
+*../PolyhedralFunctionBlock/MPBCfg.txt            # GRBMILPSolver
+*MPBCfg-CPX.txt                                   # CPXMILPSolver
+*MPBCfg-MOSEK.txt                                 # MOSEKMILPSolver
+*MPBCfg-DAQP.txt                                  # DAQPMILPSolver
+*MPBCfg-QPOASES.txt                               # QPOASESMILPSolver
+*MPBCfg-Clarabel.txt                              # ClarabelMILPSolver
+*MPBCfg-HiGHS-1.txt                               # HiGHSMILPSolver, by HiPO
+*MPBCfg-OSQP.txt                                  # OSQPMILPSolver
+*MPBCfg-PIQP.txt                                  # PIQPMILPSolver
+*MPBCfg-ProxQP.txt                                # ProxQPMILPSolver
+*MPBCfg-HPIPM.txt                                 # HPIPMMILPSolver
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - -  END MPBSolvers-paper.txt - - - - - - - - - - - -

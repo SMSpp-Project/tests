@@ -145,8 +145,23 @@
  * error, projected on the box and cut back to keep the vertical rows; the
  * level, drawn with any stabilization, lies between the model at the trial
  * point and at x_bar, so that each master has a solution unless -I has
- * emptied its level set, which -C 0 allows with any stabilization; the old
- * cuts of -W are those not active at the trial point. Each master is then
+ * emptied its level set, which -C 0 allows with any stabilization; if the
+ * trial step does not decrease the model (e.g., it is zero, since the
+ * aggregate z or its projection on the box is), the level is above the
+ * model at x_bar, so that d = 0 is the solution in the interior of the
+ * level set; the old cuts of -W are those not active at the trial point.
+ * With -y p, in a round with probability p, a pair of vertical rows b + g x
+ * <= 0 and b' - g x <= 0 of a random component, whose sum is 0 <= - e with
+ * e > 0, makes the master empty (the first row holds at x_bar, the second
+ * cuts it off); since the removals would seldom hit one of its rows, the
+ * master would then stay empty for ever, hence in each round after every
+ * vertical row is removed with probability 1/2 (the one that cuts x_bar off
+ * with its mate), until the pair is broken. An empty master, by -I or by
+ * -y, is kInfeasible in the primal form and kUnbounded in the dual one, the
+ * same verdict for every Solver, and a Solver that gives a solution of it
+ * fails, while one that stops with no verdict (kStopIter or an error) is
+ * counted as such; an exception of a Solver other than
+ * std::invalid_argument is a failure of that solve. Each master is then
  * certified by the dual value D of the multipliers that the Solver writes
  * in it (get_theta(), get_gamma(), get_lambda(), get_r() and
  * get_level_multiplier()), its minimum over the box in closed form: the
@@ -154,7 +169,26 @@
  * the residuals of the simplex rows must be within -G, the default 1e-6;
  * at the end, a line "<Solver> cert:" gives the solves certified, the
  * failures, the worst gap and feasibility and how many solves reached
- * each decade of accuracy. With -C 0, -i, -u, -r and -a are not allowed.
+ * each decade of accuracy and the empty masters, told and untold, a line
+ * "sequence:" the masters, those empty by their level set and by a pair of
+ * -y, and those with a zero trial step, and a line "<Solver> time:" the
+ * time of its solves split, as a first approximation, into that of the
+ * routine of the library of the back-end that solves (the ePhaseSolve of
+ * MILPSolver::get_phase_time(), all of it for a Solver that does not tell
+ * it, as BDMinQuadSolver), that of the interface, i.e., the rest of
+ * compute() and the reading of the solution (the Modification and the
+ * calls of the library that change and set up its model, which can do real
+ * work, e.g., a factorization), and that of the changes of its master
+ * problem by the tester. With -C 0, -i, -u, -r and -a are not allowed.
+ *
+ * With -P 1 the periods c of -w are mean ones: in each round each change
+ * with a period happens with probability 1 / c, drawn from the generator
+ * of the tester, so that all the combinations of the changes happen, alone
+ * and together (e.g., -P 1 -w 4:3,72:5,16:10, the centre with probability
+ * 1/3, t and the level 1/5, the box 1/10). With -o i[-j][,...] only the
+ * entries i (to j) of the list of -S are used, counted from 1, e.g., to
+ * leave out of the dual form a Solver that solves both forms at once, or
+ * one left out of the larger master problems.
  *
  * With -L 2 the lower bound of each component is a flat cut, g = 0, which
  * is never removed and whose constant is changed as the bound would be;
@@ -266,9 +300,19 @@ static double certbar = 1e-6;  ///< the bar of the certificate (-G)
 static int nyvar = 1;      ///< variables added or removed in a round (-Y)
 static double vscale = 1;  ///< scale of the values (-z)
 static double bscale = 1;  ///< scale of the box (-Z)
+static int pmean = 0;      ///< 1: the periods of -w are mean ones (-P)
+static double pplant = 0;  ///< probability of an empty pair of vertical
+			   ///< rows in a round (-y)
+static std::vector< int > only;  ///< the entries of -S used, all if empty
+				 ///< (-o)
 
 static const double vtol = 1e-6;  ///< relative tolerance on the value
 static const double dtol = 1e-5;  ///< relative tolerance on d
+
+/// with -C 0 and 2, the rounds of the sequence of the tester: the masters,
+/// those empty by their level set and by a pair of -y, and those whose
+/// trial step is zero
+static int nseq = 0 , nelev = 0 , neplant = 0 , nztrial = 0;
 
 static std::mt19937 rg;
 static std::uniform_real_distribution< double > U( -1 , 1 );
@@ -288,6 +332,9 @@ struct Cut
 			   ///< a zero multiplier, with -W, or with no
 			   ///< activity at the trial point, with -C 0 or 2
  bool flat = false;        ///< true if the lower bound of -L 2
+ int plant = -1;           ///< the pair of -y of the row, -1 if none
+ bool neg = false;         ///< true if the row of the pair that cuts x_bar
+			   ///< off
  };
 
 static int bsize;                     ///< slots of each component
@@ -342,6 +389,14 @@ struct Master
  int ncert = 0 , nfail = 0 , nodual = 0;
  double wgap = 0 , wfeas = 0;
  std::array< int , 17 > hist{};
+ /// the empty masters of -C 0 and 2, those it has told so and those it has
+ /// stopped on with no verdict
+ int nempty = 0 , ntold = 0 , nuntold = 0;
+ std::string thrown;  ///< what its Solver has thrown in the last solve
+ /// the time of the routine of the library that solves (that of all the
+ /// solves if its Solver does not tell it) and that of the changes of its
+ /// master problem
+ double tlib = 0 , tchg = 0;
  /// the time of each phase of its solves, if its Solver is a :MILPSolver
  std::array< double , MILPSolver::e_last_phase > phase{};
  };
@@ -524,6 +579,21 @@ static double model_at( const std::vector< double > & d ,
 			double * viol = nullptr );
 static void trial_step( void );
 
+// a level above the model m0 at x_bar, for a trial step that does not
+// decrease the model (e.g., a zero one, if the aggregate z or its
+// projection on the box is 0): a fraction w of the way to f( x_bar ) =
+// sum_k F_k( x_bar ), or of 0.1 times the scale of the values if the model
+// is f there, so that d = 0 is in the interior of the level set and is the
+// solution, instead of a level set that may be a single point
+
+static double above_centre( double m0 , double w )
+{
+ double f = 0;
+ for( double fk : F )
+  f += fk;
+ return( m0 + w * std::max( f - m0 , 0.1 * vscale ) );
+ }
+
 static void new_level( void )
 {
  // the sequence of the tester alone: the level is drawn whatever the
@@ -540,7 +610,7 @@ static void new_level( void )
    }
   const double m0 = model_at( std::vector< double >( nvar , 0 ) );
   const double mt = model_at( trial );
-  lev = ( mt < m0 ) ? mt + w * ( m0 - mt ) : m0;
+  lev = ( mt < m0 ) ? mt + w * ( m0 - mt ) : above_centre( m0 , w );
   return;
   }
  lev = Inf< double >();
@@ -673,14 +743,38 @@ static MasterProblemBlock * build( Configuration * bsc , double tol = 0 ,
  }
 
 /*--------------------------------------------------------------------------*/
-// the same change on every master problem
+// the same change on every master problem, whose time is that of the
+// changes of each master
 
 template< class F_t >
 static void on_all( F_t f )
 {
  for( auto & m : masters )
-  if( m.dropped < 0 )
+  if( m.dropped < 0 ) {
+   const auto start = std::chrono::steady_clock::now();
    f( m.mpb );
+   m.tchg += std::chrono::duration< double >(
+	       std::chrono::steady_clock::now() - start ).count();
+   }
+ }
+
+/*--------------------------------------------------------------------------*/
+// with -y, true if a pair of vertical rows empties the master problem
+
+static bool planted( void )
+{
+ return( std::any_of( cuts.begin() , cuts.end() , []( const Cut & c ) {
+  return( c.plant >= 0 );
+  } ) );
+ }
+
+/*--------------------------------------------------------------------------*/
+// true if the master problem has no solution by construction: its level
+// set is empty (-I), or a pair of vertical rows of -y is in it
+
+static bool empty_master( void )
+{
+ return( ( level && lev_empty ) || planted() );
  }
 
 /*--------------------------------------------------------------------------*/
@@ -753,9 +847,11 @@ static void trial_step( void )
  for( int j = 0 ; j < nvar ; ++j )
   sv[ j ] = std::clamp( x_bar[ j ] - t * z[ j ] , L[ j ] , Ub[ j ] ) -
 	    x_bar[ j ];
+ // the row of a pair of -y that cuts x_bar off is left out, as no step
+ // keeps it
  double tau = 1;
  for( const auto & c : cuts )
-  if( c.vert ) {
+  if( c.vert && ( ! c.neg ) ) {
    const double gs = dot( c.g , sv );
    if( gs > 0 )
     tau = std::min( tau , std::max( 0.0 , - ( c.b + dot( c.g , x_bar ) ) ) /
@@ -809,13 +905,24 @@ static void add_variables( void )
  const int n = nyvar;
  MasterProblemBlock::AddedCutCoefficients co(
    ncmp , std::vector< std::vector< double > >( ncmp * bsize ) );
- for( auto & c : cuts ) {
-  std::vector< double > a( n , 0 );
-  if( ! c.flat )
-   for( auto & aj : a )
+ std::vector< std::vector< double > > as( cuts.size() ,
+					  std::vector< double >( n , 0 ) );
+ for( std::size_t i = 0 ; i < cuts.size() ; ++i )
+  if( ( ! cuts[ i ].flat ) && ( ! cuts[ i ].neg ) )
+   for( auto & aj : as[ i ] )
     aj = U( rg );
-  co[ c.k ][ c.slot ] = a;
-  c.g.insert( c.g.end() , a.begin() , a.end() );
+ // the row of a pair of -y that cuts x_bar off is minus the other one,
+ // whose sum stays 0 <= - e
+ for( std::size_t i = 0 ; i < cuts.size() ; ++i )
+  if( cuts[ i ].neg )
+   for( std::size_t h = 0 ; h < cuts.size() ; ++h )
+    if( ( h != i ) && ( cuts[ h ].plant == cuts[ i ].plant ) )
+     for( int j = 0 ; j < n ; ++j )
+      as[ i ][ j ] = - as[ h ][ j ];
+ for( std::size_t i = 0 ; i < cuts.size() ; ++i ) {
+  auto & c = cuts[ i ];
+  co[ c.k ][ c.slot ] = as[ i ];
+  c.g.insert( c.g.end() , as[ i ].begin() , as[ i ].end() );
   }
  born.resize( nvar , false );
  const int side = ( boxmode < 10 ) ? 3 : boxmode % 10;
@@ -880,8 +987,90 @@ static void remove_variables( void )
  }
 
 /*--------------------------------------------------------------------------*/
+// removes the cuts i with out[ i ] from every master problem, and with
+// them the row of a pair of -y that cuts x_bar off whose other row goes;
+// the other row of a pair whose row that cuts x_bar off goes stays as a
+// vertical row of the data, since it holds at x_bar
+
+static void drop_cuts( std::vector< bool > out )
+{
+ for( std::size_t i = 0 ; i < cuts.size() ; ++i ) {
+  if( ( cuts[ i ].plant < 0 ) || out[ i ] )
+   continue;
+  bool mate = false;
+  for( std::size_t h = 0 ; h < cuts.size() ; ++h )
+   if( ( h != i ) && ( cuts[ h ].plant == cuts[ i ].plant ) && ( ! out[ h ] ) )
+    mate = true;
+  if( mate )
+   continue;
+  if( cuts[ i ].neg )
+   out[ i ] = true;
+  else
+   cuts[ i ].plant = -1;
+  }
+ for( int i = int( cuts.size() ) - 1 ; i >= 0 ; --i )
+  if( out[ i ] ) {
+   const Cut & c = cuts[ i ];
+   on_all( [ & ]( MasterProblemBlock * m ) { m->remove_cut( c.k ,
+							    c.slot ); } );
+   free_slot.push_back( c.slot );
+   cuts.erase( cuts.begin() + i );
+   }
+ }
+
+/*--------------------------------------------------------------------------*/
+// -y: with probability pplant, a pair of vertical rows of a random
+// component, b + g x <= 0 and b' - g x <= 0, whose sum 0 <= b + b' = - e,
+// e > 0, makes the master problem empty, primal infeasible and dual
+// unbounded; the first holds at x_bar with the slack of a cut, the second
+// cuts it off. While a pair is in, the master stays empty, as the removals
+// of a bundle method would seldom hit one of the two rows: in each round
+// after, every vertical row is removed with probability 1/2 (with its
+// mate if it cuts x_bar off, see drop_cuts()), until the pair is broken
+// and the sequence recovers
+
+static int npair = 0;  ///< the pairs of -y so far
+
+static void plant_or_recover( void )
+{
+ if( planted() ) {
+  std::vector< bool > out( cuts.size() , false );
+  for( std::size_t i = 0 ; i < cuts.size() ; ++i )
+   if( cuts[ i ].vert )
+    out[ i ] = ( Z( rg ) < 0.5 );
+  drop_cuts( out );
+  return;
+  }
+ if( ( Z( rg ) >= pplant ) || ( free_slot.size() < 2 ) )
+  return;
+ std::uniform_int_distribution< int > kk( 0 , ncmp - 1 );
+ Cut a{};
+ a.k = kk( rg );
+ a.vert = true;
+ a.plant = npair++;
+ a.g.resize( nvar );
+ for( auto & gj : a.g )
+  gj = U( rg );
+ a.b = - dot( a.g , x_bar ) - vscale * Z( rg );
+ Cut b = a;
+ b.neg = true;
+ for( auto & gj : b.g )
+  gj = - gj;
+ b.b = - a.b + vscale * ( 0.1 + Z( rg ) );
+ for( Cut * c : { &a , &b } ) {
+  c->slot = free_slot.back();
+  free_slot.pop_back();
+  on_all( [ & ]( MasterProblemBlock * m ) {
+   m->add_cut( c->k , c->slot , std::vector< double >( c->g ) , c->b ,
+	       true );
+   } );
+  cuts.push_back( *c );
+  }
+ }
+
+/*--------------------------------------------------------------------------*/
 // the changes of round rnd: each kind of -k every c rounds if -w gives it
-// the period c, else with probability q
+// the period c (with -P with probability 1 / c), else with probability q
 
 static void change( Block::Index rnd )
 {
@@ -890,8 +1079,11 @@ static void change( Block::Index rnd )
  auto happens = [ & ]( Block::Index bit ) {
   if( ! ( r.wchg & bit ) )
    return( false );
+  // with -P the period c is a mean one: the change happens with
+  // probability 1 / c, so that the changes of the round are all the
+  // combinations of them
   if( const auto c = round_period( bit ) )
-   return( ( rnd + 1 ) % c == 0 );
+   return( pmean ? ( Z( rg ) < 1.0 / double( c ) ) : ( rnd + 1 ) % c == 0 );
   return( Z( rg ) < r.p_change );
   };
 
@@ -962,6 +1154,9 @@ static void change( Block::Index rnd )
    free_slot.push_back( c.slot );
    cuts.erase( cuts.begin() + i );
    }
+ // the row of a broken pair of -y that cuts x_bar off goes too
+ if( pplant > 0 )
+  drop_cuts( std::vector< bool >( cuts.size() , false ) );
 
  if( happens( 1 ) )
   for( Block::Index h = 0 ;
@@ -1027,6 +1222,11 @@ static void change( Block::Index rnd )
  if( happens( 512 ) )
   remove_variables();
 
+ // with -y, a pair of vertical rows that empties the master, or the
+ // recovery from one
+ if( indep && ( pplant > 0 ) )
+  plant_or_recover();
+
  // with the sequence of the tester alone, the trial step of the masters
  // about to be solved, and a level that a point is known to satisfy, d =
  // 0 or the trial step, else lifted to the model at the latter
@@ -1036,7 +1236,7 @@ static void change( Block::Index rnd )
    const double m0 = model_at( std::vector< double >( nvar , 0 ) );
    const double mt = model_at( trial );
    if( lev < std::min( m0 , mt ) ) {
-    lev = mt;
+    lev = ( mt < m0 ) ? mt : above_centre( m0 , Z( rg ) );
     on_all( set_lev );
     }
    }
@@ -1416,9 +1616,11 @@ static void drop_slow( Block::Index rnd )
 // with -C 0 or 2, the check of the master m by itself, with no other
 // Solver: the status against the one known by construction, since every
 // master has a point (d = 0, or the trial step with a level) unless the
-// level set has been made empty (-I), which is then kInfeasible in the
-// primal form and kUnbounded in the dual one (or a status that tells
-// nothing, kStopIter or an error, as with -C 1); and, for a solution, the
+// level set has been made empty (-I) or a pair of vertical rows of -y is
+// in it, which is then kInfeasible in the primal form and kUnbounded in
+// the dual one (or a status that tells nothing, kStopIter or an error, as
+// with -C 1), so that all the Solver must give the same verdict; and, for
+// a solution, the
 // certificate out of the data of the tester and of the multipliers that the
 // Solver has written in its master, i.e., theta of the rows, gamma_k of
 // the bounds of the components, lambda, r of the global lower bound and
@@ -1439,17 +1641,21 @@ static void drop_slow( Block::Index rnd )
 
 static bool self_check( Master & m , bool ok , std::string & why )
 {
- if( level && lev_empty ) {
+ if( empty_master() ) {
+  ++m.nempty;
   if( ok ) {
    why = "a solution of an empty master";
    ++m.nfail;
    return( false );
    }
   const int want = m.dual ? Solver::kUnbounded : Solver::kInfeasible;
-  if( m.status == want )
+  if( m.status == want ) {
+   ++m.ntold;
    return( true );
+   }
   if( ( m.status == Solver::kStopIter ) || ( m.status >= Solver::kError ) ) {
    why = "infeasibility not told";
+   ++m.nuntold;
    return( true );
    }
   why = "status " + std::to_string( m.status ) + " of an empty master";
@@ -1590,9 +1796,10 @@ static bool solve( int rnd )
   // the lower one, which moves with the centre and the stabilization
   if( m.cut )
    slv->set_par( Solver::dblLwCutOff , improvement_cutoff( m , C ) );
+  m.thrown.clear();
+  auto milp = dynamic_cast< MILPSolver * >( slv );
   try {
    // the phases of a :MILPSolver before the solve
-   auto milp = dynamic_cast< MILPSolver * >( slv );
    std::array< double , MILPSolver::e_last_phase > ph{};
    for( int k = 0 ; milp && ( k < MILPSolver::e_last_phase ) ; ++k )
     ph[ k ] = milp->get_phase_time( MILPSolver::phase_type( k ) );
@@ -1607,12 +1814,23 @@ static bool solve( int rnd )
    for( int k = 0 ; milp && ( k < MILPSolver::e_last_phase ) ; ++k )
     m.phase[ k ] += milp->get_phase_time( MILPSolver::phase_type( k ) ) -
 		    ph[ k ];
+   // the time of the routine of the library that solves, or all of it if
+   // the Solver does not tell it
+   m.tlib += milp ? milp->get_phase_time( MILPSolver::ePhaseSolve ) -
+		      ph[ MILPSolver::ePhaseSolve ]
+		  : m.last;
    }
   catch( const std::invalid_argument & e ) {
    m.na = true;
    if( verbosity_level > 0 )
     cout << m.name << " n.a.: " << e.what() << endl;
    continue;
+   }
+  // any other exception is a failure of the Solver, not of the tester,
+  // which goes on with the others
+  catch( const std::exception & e ) {
+   m.thrown = e.what();
+   m.status = Solver::kError;
    }
   const bool ok =
     ( m.status == Solver::kOK ) || ( m.status == Solver::kLowPrecision );
@@ -1635,6 +1853,15 @@ static bool solve( int rnd )
  std::string verdict;
  if( ! indep )
   count_zeros();
+ // the masters of the sequence of the tester, the empty ones and those
+ // whose trial step is zero
+ if( indep ) {
+  ++nseq;
+  nelev += level && lev_empty;
+  neplant += planted();
+  nztrial += std::all_of( trial.begin() , trial.end() ,
+			  []( double x ) { return( x == 0 ); } );
+  }
 
  cout << what << ":";
  for( auto & m : masters ) {
@@ -1645,6 +1872,13 @@ static bool solve( int rnd )
    }
   if( m.dropped >= 0 ) {
    cout << "dropped";
+   continue;
+   }
+  if( ! m.thrown.empty() ) {
+   cout << "exception (" << m.thrown << ")";
+   m.nfail += indep;
+   verdict += " KO";
+   AllPassed = false;
    continue;
    }
   const bool ok =
@@ -1913,6 +2147,30 @@ static bool process_specific_arg( int opt )
   case( 'Z' ):
    Str2Sthg( optarg , bscale );
    return( true );
+  case( 'P' ):
+   Str2Sthg( optarg , pmean );
+   return( true );
+  case( 'y' ):
+   Str2Sthg( optarg , pplant );
+   return( true );
+  case( 'o' ): {
+   // i[-j][,i[-j]...], 1-based positions
+   std::istringstream in( optarg );
+   std::string item;
+   while( std::getline( in , item , ',' ) ) {
+    const auto dash = item.find( '-' );
+    const int i = std::atoi( item.substr( 0 , dash ).c_str() );
+    const int j = ( dash == std::string::npos )
+		  ? i : std::atoi( item.substr( dash + 1 ).c_str() );
+    if( ( i < 1 ) || ( j < i ) ) {
+     cerr << "error: -o wants i[-j][,i[-j]...] with 1 <= i <= j" << endl;
+     std::exit( 1 );
+     }
+    for( int h = i ; h <= j ; ++h )
+     only.push_back( h - 1 );
+    }
+   return( true );
+   }
   default:
    return( false );
   }
@@ -1936,7 +2194,7 @@ int main( int argc , char ** argv )
  override_short_opt( 'R' );
  // nor Block files, whose prefix -p would be: -p is the other form
  override_short_opt( 'p' );
- round_opts = { 0 , 255 , 20 , 3 , 0.5 };
+ round_opts = { 42 , 255 , 20 , 3 , 0.5 };
  add_round_options( "                                    1 cuts added, "
 		    "2 cuts removed,\n"
 		    "                                    4 serious step, "
@@ -1949,7 +2207,7 @@ int main( int argc , char ** argv )
 		    "removed\n" ,
 		    true );
  short_opts += "N:K:M:V:L:s:l:x:b:d:g:r:a:i:u:t:T:I:p:A:R:B:W:O:X:F:"
-	       "C:G:Y:z:Z:";
+	       "C:G:Y:z:Z:P:y:o:";
  const std::vector< option > my_opts = {
   { "nvar" , required_argument , nullptr , 'N' } ,
   { "ncmp" , required_argument , nullptr , 'K' } ,
@@ -1981,7 +2239,10 @@ int main( int argc , char ** argv )
   { "certbar" , required_argument , nullptr , 'G' } ,
   { "nyvar" , required_argument , nullptr , 'Y' } ,
   { "vscale" , required_argument , nullptr , 'z' } ,
-  { "bscale" , required_argument , nullptr , 'Z' }
+  { "bscale" , required_argument , nullptr , 'Z' } ,
+  { "pmean" , required_argument , nullptr , 'P' } ,
+  { "plant" , required_argument , nullptr , 'y' } ,
+  { "only" , required_argument , nullptr , 'o' }
   };
  long_opts.insert( std::prev( long_opts.end() ) , my_opts.begin() ,
 		   my_opts.end() );
@@ -2059,7 +2320,18 @@ int main( int argc , char ** argv )
 	 "  -Y, --nyvar <n>                 variables added or removed in a "
 	 "round [1]\n"
 	 "  -z, --vscale <s>                scale of the values [1]\n"
-	 "  -Z, --bscale <s>                scale of the box [1]\n";
+	 "  -Z, --bscale <s>                scale of the box [1]\n"
+	 "  -P, --pmean <0|1>               the periods c of -w are mean "
+	 "ones, i.e.,\n"
+	 "                                  each change with probability 1 / "
+	 "c [0]\n"
+	 "  -y, --plant <p>                 probability of a pair of vertical "
+	 "rows\n"
+	 "                                  that empties the master, with -C "
+	 "0, 2 [0]\n"
+	 "  -o, --only <i[-j],...>          only the entries i (to j) of the "
+	 "list\n"
+	 "                                  of -S, from 1 [all]\n";
  process_args( argc , argv , process_specific_arg );
  require_solver_config();
 
@@ -2083,6 +2355,12 @@ int main( int argc , char ** argv )
   return( 1 );
   }
  indep = ( cmpmode != 1 );
+ if( ( pmean < 0 ) || ( pmean > 1 ) || ( pplant < 0 ) || ( pplant > 1 ) ||
+     ( ( pplant > 0 ) && ( ! indep ) ) ) {
+  cout << "error: -P must be 0 or 1, -y in [ 0 , 1 ] and only with -C 0 "
+       << "or 2" << endl;
+  return( 1 );
+  }
  if( ( cmpmode == 0 ) && ( cutoffs || dualmode * xref > 0 || aref > 0 ) ) {
   cout << "error: -i, -u, -r and -a compare with the first Solver: not "
        << "with -C 0" << endl;
@@ -2145,7 +2423,12 @@ int main( int argc , char ** argv )
  rg.seed( round_opts.seed );
  generate();
 
- for( auto * bsc : list->f_value ) {
+ for( int e = 0 ; e < int( list->f_value.size() ) ; ++e ) {
+  auto * bsc = list->f_value[ e ];
+  // with -o, only the entries asked for
+  if( ( ! only.empty() ) &&
+      ( std::find( only.begin() , only.end() , e ) == only.end() ) )
+   continue;
   if( ! dynamic_cast< BlockSolverConfig * >( bsc ) ) {
    cerr << "Error: an entry of " << sconf_file << " is not a "
 	<< "BlockSolverConfig" << endl;
@@ -2257,8 +2540,30 @@ int main( int argc , char ** argv )
    for( std::size_t i = 0 ; i < m.hist.size() ; ++i )
     if( m.hist[ i ] )
      cout << " " << i << ":" << m.hist[ i ];
-   cout << endl;
+   cout << ", empty " << m.nempty << " told " << m.ntold << " untold "
+	<< m.nuntold << endl;
    }
+
+ // with -C 0 and 2, the masters of the sequence of the tester, those empty
+ // by the level set of -I (which only the level stabilizations see) and by
+ // a pair of -y, and those whose trial step is zero
+ if( indep )
+  cout << "sequence: " << nseq << " masters, empty level set " << nelev
+       << ", empty pair " << neplant << ", zero trial step " << nztrial
+       << endl;
+
+ // with -C 0 and 2, the time of each Solver split, as a first
+ // approximation, into that of the routine of the library of the back-end
+ // that solves (MILPSolver::ePhaseSolve, or all of it if the Solver does
+ // not tell it, as BDMinQuadSolver), that of the interface, i.e., the rest
+ // of compute() and the reading of the solution (the Modification, the
+ // calls of the library that change its model and set it up, whose work
+ // may be real, e.g., a factorization), and that of the changes of its
+ // master problem by the tester
+ if( indep )
+  for( const auto & m : masters )
+   cout << m.name << " time: solver " << m.tlib << " interface "
+	<< m.secs - m.tlib << " changes " << m.tchg << " s" << endl;
 
  // clang-format off
  if( AllPassed )

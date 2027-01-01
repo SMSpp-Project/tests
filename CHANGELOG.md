@@ -17,9 +17,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `-G`; the variables added and removed in a round (`-k` 256 and 512,
   `-Y`), the flat cuts of `-L 2`, the boxes on a fraction of the variables
   and on one side (`-x 10 D + S`), the scales of the values and of the box
-  (`-z`, `-Z`); `batch-bdmq` in the CI, `MPBSolvers-paper.txt` with every
-  `Solver` on 1 thread, `MPBCfg-HiGHS-1.txt` and `QPCfg-HiGHS.txt`, which
-  `MPBCfg-HiGHS.txt` now includes
+  (`-z`, `-Z`); the pairs of vertical rows that empty the master, with the
+  recovery of the sequence from them (`-y`), the empty masters of `-I` and
+  `-y` checked in every `Solver` (the status, an exception as a failure),
+  the level above the model at the centre when the trial step is zero,
+  the periods of `-w` as mean ones (`-P 1`), the entries of the list of
+  `-S` to use (`-o`), the time of each `Solver` split into that of the
+  routine of the library that solves, that of the interface and that of
+  the changes of its master, and the seed 42 by default; `batch-bdmq` in
+  the CI, `MPBSolvers-paper.txt` with every `Solver` on 1 thread,
+  `MPBCfg-HiGHS-1.txt` and `QPCfg-HiGHS.txt`, which `MPBCfg-HiGHS.txt` now
+  includes
 
 - `MasterProblemBlock`: the long sequences of master problems of a bundle
   method, with the cuts added and removed in a round (`-A`, `-R`), the

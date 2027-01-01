@@ -91,8 +91,16 @@ The usage of the executable is the following:
                            in a round [1]
        -z, --vscale <s>    scale of the values [1]
        -Z, --bscale <s>    scale of the box [1]
+       -P, --pmean <0|1>   the periods c of -w are mean ones, each change
+                           with probability 1 / c in a round [0]
+       -y, --plant <p>     probability, in a round, of a pair of vertical
+                           rows that empties the master, with -C 0 or 2
+                           [0]
+       -o, --only <i[-j]>  only the entries i (to j) of the list of -S,
+                           counted from 1, comma-separated [all]
 
-besides the options -e, -k, -n, -m, -q and -w of the rounds of changes,
+besides the options -e (the seed, 42 by default), -k, -n, -m, -q and -w
+of the rounds of changes,
 the last giving pairs b:c by which the changes of the bits b of -k happen
 every c rounds instead of with probability q (e.g., `-w 4:5,72:3`, the
 serious step every 5 rounds, t and the level every 3). With -A larger than
@@ -105,11 +113,34 @@ form (the centre moves along a trial step of the tester, the level is put
 so that a point of the level set is known, the old cuts of `-W` are those
 not active at the trial point), and each master is certified by the dual
 value of the multipliers that the `Solver` writes in it, its gap and dual
-feasibility within `-G`; a line `<Solver> cert:` at the end gives the
-certified solves, the failures, the worst gap and feasibility and the solves
-per decade of accuracy. `MPBSolvers-paper.txt` is the list for that
-comparison, the `Solver` of `MPBSolvers.txt` on 1 thread with
-`BDMinQuadSolver` first.
+feasibility within `-G`. A master is empty by construction when `-I` has
+put its level below a lower bound of the model or when a pair of vertical
+rows of `-y` is in it (two rows whose sum is 0 <= - e, e > 0); since the
+removals of a bundle method would seldom break such a pair, the master
+would then stay empty, hence in each round after every vertical row is
+removed with probability 1/2 until the pair is broken. Every `Solver` must
+give the status of an empty master (`kInfeasible` in the primal form,
+`kUnbounded` in the dual one), or stop with no verdict, which is counted;
+a solution of it, or an exception, is a failure. If the trial step of the
+tester does not decrease the model (e.g., it is zero), the level is above
+the model at the centre, so that d = 0 is the solution. At the end, a line
+`<Solver> cert:` gives the certified solves, the failures, the worst gap
+and feasibility, the solves per decade of accuracy and the empty masters
+told and untold, a line `sequence:` the masters, the empty ones and those
+with a zero trial step, and a line `<Solver> time:` the time of the
+solves split, as a first approximation, into that of the routine of the
+library of the back-end that solves (the `ePhaseSolve` of
+`MILPSolver::get_phase_time()`, all of it for `BDMinQuadSolver`, which
+does not tell it), that of the interface (the rest of `compute()` and the
+reading of the solution: the `Modification` and the calls of the library
+that change and set up its model, which can do real work, e.g., a
+factorization) and that of the changes of the master by the tester. With
+`-P 1 -w 4:3,72:5,16:10` the centre moves with probability 1/3 in each
+round, t and the level change with 1/5 and the box with 1/10, so that the
+changes happen alone and together in all their combinations.
+`MPBSolvers-paper.txt` is the list for that comparison, the `Solver` of
+`MPBSolvers.txt` on 1 thread with `BDMinQuadSolver` first, which solves
+both forms at once, so that `-o 2-12` leaves it out of the dual form.
 
 `batch` sweeps all these axes, with short cuts (4 variables, 20 cuts) and
 long ones (100 variables, 5 cuts) and with one component or five, one seed
@@ -130,12 +161,15 @@ master problems with no stabilization, bounded by the box on all the
 variables, which `BDMinQuadSolver` needs with no quadratic term (64 cases
 more).
 `batch-bdmq`, also in the CI, runs `-C 0` on `MPBSolvers-ci.txt` as a
-bundle method would (the bundle growing, `-W 2`, the centre moved every 3
-rounds, t and the level every 5), on three small shapes, the four
-stabilizations on both forms and four profiles of the data (lower bounds,
-flat cuts, the boxes of `-x 22` and `-x 31`, linear part, vertical rows,
-global lower bound, empty level sets, variables added and removed), and no
-stabilization on a full box (102 cases).
+bundle method would (the bundle growing in every round, `-W 2`, and with
+`-P 1` the centre moved with probability 1/3, t and the level 1/5, the
+box, the bounds, the linear part and the variables 1/10), on three small
+shapes, the four stabilizations on both forms and four profiles of the
+data (lower bounds, flat cuts, the boxes of `-x 22`, `-x 31` and `-x 2`,
+linear part, few and many vertical rows with the pairs of `-y`, global
+lower bound, empty level sets, on the primal form only, variables added
+and removed), and no stabilization on a full box, with seeds from 42 (102
+cases).
 `batch-qp`, also in the CI, compares
 all the backends of `MPBSolvers.txt` on a smaller sweep: the four
 stabilizations on the primal and on the dual master problems of one
