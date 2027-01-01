@@ -24,7 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the periods of `-w` as mean ones (`-P 1`), the entries of the list of
   `-S` to use (`-o`), the time of each `Solver` split into that of the
   routine of the library that solves, that of the interface and that of
-  the changes of its master, and the seed 42 by default; `batch-bdmq` in
+  the changes of its master; `batch-bdmq` in
   the CI, `MPBSolvers-paper.txt` with every `Solver` on 1 thread,
   `MPBCfg-HiGHS-1.txt` and `QPCfg-HiGHS.txt`, which `MPBCfg-HiGHS.txt` now
   includes

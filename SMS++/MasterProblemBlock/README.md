@@ -99,7 +99,7 @@ The usage of the executable is the following:
        -o, --only <i[-j]>  only the entries i (to j) of the list of -S,
                            counted from 1, comma-separated [all]
 
-besides the options -e (the seed, 42 by default), -k, -n, -m, -q and -w
+besides the options -e (the seed, 0 by default), -k, -n, -m, -q and -w
 of the rounds of changes,
 the last giving pairs b:c by which the changes of the bits b of -k happen
 every c rounds instead of with probability q (e.g., `-w 4:5,72:3`, the
@@ -168,7 +168,7 @@ shapes, the four stabilizations on both forms and four profiles of the
 data (lower bounds, flat cuts, the boxes of `-x 22`, `-x 31` and `-x 2`,
 linear part, few and many vertical rows with the pairs of `-y`, global
 lower bound, empty level sets, on the primal form only, variables added
-and removed), and no stabilization on a full box, with seeds from 42 (102
+and removed), and no stabilization on a full box, with seeds from 0 (102
 cases).
 `batch-qp`, also in the CI, compares
 all the backends of `MPBSolvers.txt` on a smaller sweep: the four

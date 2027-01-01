@@ -24,7 +24,7 @@
 # stabilizations is empty in about 40% of the rounds, the latter on the
 # primal form only, since DAQPMILPSolver gives a point of the unbounded
 # dual master of an empty level set (while it tells the pairs of -y);
-# then no stabilization on a full box. The seeds are 42, 43, ... The variables
+# then no stabilization on a full box. The seeds are 0, 1, ... The variables
 # below can be set, e.g., shapes="1000:10:20".
 
 source "$(dirname "$0")/../../batch_common.sh"   # verbose_opt
@@ -79,7 +79,7 @@ for shape in $shapes; do
   for stab in $stabs; do
     for d in $forms; do
       for prof in "${profiles[@]}"; do
-        for (( seed = 42 ; seed < 42 + seeds ; seed++ )); do
+        for (( seed = 0 ; seed < seeds ; seed++ )); do
           p=$prof
           [ "$d" = 1 ] && p=${p/ -I 0.4/}
           run_case -e $seed -N $N -K $K -M $M $AR -s $stab -d $d $p
@@ -88,7 +88,7 @@ for shape in $shapes; do
     done
   done
   for d in $forms; do
-    for (( seed = 42 ; seed < 42 + seeds ; seed++ )); do
+    for (( seed = 0 ; seed < seeds ; seed++ )); do
       run_case -e $seed -N $N -K $K -M $M $AR -s 3 -d $d -L 1 -x 2 -b 1 \
         -V 0.3 -y 0.05 -k 1023 -Y 2
     done

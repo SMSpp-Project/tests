@@ -2194,7 +2194,7 @@ int main( int argc , char ** argv )
  override_short_opt( 'R' );
  // nor Block files, whose prefix -p would be: -p is the other form
  override_short_opt( 'p' );
- round_opts = { 42 , 255 , 20 , 3 , 0.5 };
+ round_opts = { 0 , 255 , 20 , 3 , 0.5 };
  add_round_options( "                                    1 cuts added, "
 		    "2 cuts removed,\n"
 		    "                                    4 serious step, "
