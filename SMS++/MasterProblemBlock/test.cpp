@@ -171,7 +171,8 @@
  * failures, the worst gap and feasibility and how many solves reached
  * each decade of accuracy and the empty masters, told and untold, a line
  * "sequence:" the masters, those empty by their level set and by a pair of
- * -y, and those with a zero trial step, and a line "<Solver> time:" the
+ * -y, and those with a zero trial step (with -f also the mean number of
+ * feasibility cuts in a master), and a line "<Solver> time:" the
  * time of its solves split, as a first approximation, into that of the
  * routine of the library of the back-end that solves (the ePhaseSolve of
  * MILPSolver::get_phase_time(), all of it for a Solver that does not tell
@@ -180,6 +181,31 @@
  * calls of the library that change and set up its model, which can do real
  * work, e.g., a factorization), and that of the changes of its master
  * problem by the tester. With -C 0, -i, -u, -r and -a are not allowed.
+ *
+ * With -f m the vertical rows are those that a bundle method gets on a
+ * function with a constraint part, e.g., the feasibility cuts of a Benders
+ * decomposition: each component k has a feasible region C_k = { x : A_k x
+ * <= beta_k } of m facets (the rows of A_k uniform in [ -1 , 1 ]^n, x_bar
+ * at a distance bscale Z from each facet), and a cut that -V makes
+ * vertical in a round with no serious step is the facet of C_k most
+ * violated at the trial point x_bar + s of the masters just solved (s the
+ * trial step of the tester, or the step of the first Solver with -C 1),
+ * i.e., the feasibility cut of an oracle there, which cuts the trial point
+ * off and holds at x_bar; if the trial point is in C_k, or if there is
+ * none (the first master, a serious step, whose trial point is the new
+ * centre), the cut is diagonal, the subgradient of an oracle at a feasible
+ * point. A serious step stays in every C_k, cut back to 0.5 times the
+ * largest move in them, as a bundle method moves only to a feasible point.
+ * Each facet is added to the MasterProblemBlock as BundleSolver adds the
+ * vertical linearization of a component [see MasterProblemBlock::add_cut()],
+ * with no v_k in its row, and, as BundleSolver keeps the vertical items
+ * out of base with the trust region and with no stabilization [see
+ * intVrtMng], the vertical rows are then not removed (save by the recovery
+ * of -y, or to make room when every slot is in use); a facet that has left
+ * the master comes back when it is violated again, as in a Benders
+ * decomposition, whose feasibility cuts are finitely many. Since each one
+ * cuts off the point toward which the masters move, they are active in
+ * the next masters, where the random ones of -V alone mostly are not.
  *
  * With -P 1 the periods c of -w are mean ones: in each round each change
  * with a period happens with probability 1 / c, drawn from the generator
@@ -303,6 +329,8 @@ static double bscale = 1;  ///< scale of the box (-Z)
 static int pmean = 0;      ///< 1: the periods of -w are mean ones (-P)
 static double pplant = 0;  ///< probability of an empty pair of vertical
 			   ///< rows in a round (-y)
+static int fcut = 0;       ///< facets of the feasible region of each
+			   ///< component, 0 for none (-f)
 static std::vector< int > only;  ///< the entries of -S used, all if empty
 				 ///< (-o)
 
@@ -313,6 +341,7 @@ static const double dtol = 1e-5;  ///< relative tolerance on d
 /// those empty by their level set and by a pair of -y, and those whose
 /// trial step is zero
 static int nseq = 0 , nelev = 0 , neplant = 0 , nztrial = 0;
+static long nfacrow = 0;  ///< with -f, the facets in the masters, summed
 
 static std::mt19937 rg;
 static std::uniform_real_distribution< double > U( -1 , 1 );
@@ -335,6 +364,8 @@ struct Cut
  int plant = -1;           ///< the pair of -y of the row, -1 if none
  bool neg = false;         ///< true if the row of the pair that cuts x_bar
 			   ///< off
+ int fac = -1;             ///< with -f, the facet of C_k of the row, -1
+			   ///< if none
  };
 
 static int bsize;                     ///< slots of each component
@@ -352,6 +383,10 @@ static double GLB = -Inf< double >();  ///< the global lower bound
 static std::vector< bool > fict;      ///< the fictitious bounds on
 static std::vector< double > trial;   ///< the trial step of the tester
 static std::vector< bool > born;      ///< the variables added by -k 256
+/// with -f, the feasible region C_k = { x : A_k x <= beta_k } of each
+/// component, of which the feasibility cuts are facets
+static std::vector< std::vector< std::vector< double > > > facA;
+static std::vector< std::vector< double > > facB;
 
 /*--------------------------------------------------------------------------*/
 // true if the master has no quadratic term: the trust region, and no
@@ -436,10 +471,35 @@ static void set_values( void )
  }
 
 /*--------------------------------------------------------------------------*/
-// a new cut of component k, with a nonnegative linearization error at x_bar
-// if diagonal, holding at x_bar if vertical
+// with -f, the facet of C_k most violated at x_bar + s, by more than 1e-9
+// times its scale, -1 if none: the feasibility cut of an oracle at that
+// trial point
 
-static Cut new_cut( int k )
+static int violated_facet( int k , const std::vector< double > & s )
+{
+ int best = -1;
+ double worst = 0;
+ for( std::size_t j = 0 ; j < facA[ k ].size() ; ++j ) {
+  const auto & a = facA[ k ][ j ];
+  const double v = dot( a , x_bar ) + dot( a , s ) - facB[ k ][ j ];
+  const double sc = std::max( 1.0 , std::abs( facB[ k ][ j ] ) );
+  if( v > std::max( worst , 1e-9 * sc ) ) {
+   worst = v;
+   best = int( j );
+   }
+  }
+ return( best );
+ }
+
+/*--------------------------------------------------------------------------*/
+// a new cut of component k, with a nonnegative linearization error at x_bar
+// if diagonal, holding at x_bar if vertical; with -f, a vertical row is the
+// facet a x <= beta of C_k most violated at the trial point x_bar + s of
+// the masters just solved, the feasibility cut of the oracle there, and
+// the cut is diagonal if there is no trial point (s == nullptr) or if it is
+// in C_k
+
+static Cut new_cut( int k , const std::vector< double > * s = nullptr )
 {
  Cut c;
  c.k = k;
@@ -451,6 +511,19 @@ static Cut new_cut( int k )
  c.vert = Z( rg ) < pvert;
  const double e = vscale * Z( rg );
  c.b = ( c.vert ? 0 : F[ k ] ) - dot( c.g , x_bar ) - e;
+ if( c.vert && fcut ) {
+  const int j = ( s && ( int( s->size() ) == nvar ) )
+		? violated_facet( k , *s ) : -1;
+  if( j >= 0 ) {
+   c.g = facA[ k ][ j ];
+   c.b = - facB[ k ][ j ];
+   c.fac = j;
+   }
+  else {
+   c.vert = false;
+   c.b = F[ k ] - dot( c.g , x_bar ) - e;
+   }
+  }
  return( c );
  }
 
@@ -652,6 +725,21 @@ static void generate( void )
  x_bar.resize( nvar );
  for( auto & xj : x_bar )
   xj = U( rg );
+ // with -f, the facets a x <= beta of each C_k, a uniform in [ -1 , 1 ]^n
+ // and x_bar at the distance bscale Z from each of them
+ if( fcut ) {
+  facA.assign( ncmp , std::vector< std::vector< double > >( fcut ) );
+  facB.assign( ncmp , std::vector< double >( fcut ) );
+  for( int k = 0 ; k < ncmp ; ++k )
+   for( int j = 0 ; j < fcut ; ++j ) {
+    auto & a = facA[ k ][ j ];
+    a.resize( nvar );
+    for( auto & aj : a )
+     aj = U( rg );
+    facB[ k ][ j ] = dot( a , x_bar ) +
+		     bscale * Z( rg ) * std::sqrt( dot( a , a ) );
+    }
+  }
  F.assign( ncmp , 0 );
  set_values();
  for( int k = 0 ; k < ncmp ; ++k )
@@ -911,6 +999,17 @@ static void add_variables( void )
   if( ( ! cuts[ i ].flat ) && ( ! cuts[ i ].neg ) )
    for( auto & aj : as[ i ] )
     aj = U( rg );
+ // with -f, the facets of each C_k get their coefficients too, and a row
+ // of the master that is a facet gets those of its facet
+ for( int k = 0 ; k < int( facA.size() ) ; ++k )
+  for( auto & a : facA[ k ] )
+   for( int j = 0 ; j < n ; ++j )
+    a.push_back( U( rg ) );
+ for( std::size_t i = 0 ; i < cuts.size() ; ++i )
+  if( cuts[ i ].fac >= 0 ) {
+   const auto & a = facA[ cuts[ i ].k ][ cuts[ i ].fac ];
+   std::copy( a.end() - n , a.end() , as[ i ].begin() );
+   }
  // the row of a pair of -y that cuts x_bar off is minus the other one,
  // whose sum stays 0 <= - e
  for( std::size_t i = 0 ; i < cuts.size() ; ++i )
@@ -983,6 +1082,9 @@ static void remove_variables( void )
  drop( trial );
  for( auto & c : cuts )
   drop( c.g );
+ for( auto & fk : facA )
+  for( auto & a : fk )
+   drop( a );
  nvar -= int( out.size() );
  }
 
@@ -1092,6 +1194,17 @@ static void change( Block::Index rnd )
  if( indep )
   count_inactive();
 
+ // the trial step of the masters just solved, at whose trial point the
+ // feasibility cuts of -f are built [see new_cut()]: that of the tester,
+ // or that of the first Solver; none after a serious step, since the trial
+ // point is then the new centre, which is feasible
+ std::vector< double > step = indep ? trial : std::vector< double >();
+ if( ( ! indep ) && ( ! masters[ 0 ].na ) &&
+     ( ( masters[ 0 ].status == Solver::kOK ) ||
+       ( masters[ 0 ].status == Solver::kLowPrecision ) ) )
+  step = masters[ 0 ].d;
+ bool serious = false;
+
  // the serious step first, since the cuts are built at the centre: to x_bar
  // + d of the first Solver, or with the sequence of the tester alone to a
  // fraction u in [ 0.25 , 1 ] of its trial step
@@ -1099,12 +1212,24 @@ static void change( Block::Index rnd )
      ( indep || ( ( ! masters[ 0 ].na ) &&
 		  ( ( masters[ 0 ].status == Solver::kOK ) ||
 		    ( masters[ 0 ].status == Solver::kLowPrecision ) ) ) ) ) {
-  const double u = indep ? 0.25 + 0.75 * Z( rg ) : 0;
+  serious = true;
+  double u = indep ? 0.25 + 0.75 * Z( rg ) : 1;
+  const auto & mv = indep ? trial : masters[ 0 ].d;
+  // with -f, the centre stays in every C_k, as a bundle method makes a
+  // serious step only to a feasible point: the move is cut back to 0.5
+  // times the largest one in them
+  if( fcut )
+   for( int k = 0 ; k < ncmp ; ++k )
+    for( int h = 0 ; h < fcut ; ++h ) {
+     const auto & a = facA[ k ][ h ];
+     const double am = dot( a , mv );
+     if( am > 0 )
+      u = std::min( u , 0.5 * std::max( 0.0 , facB[ k ][ h ] -
+						dot( a , x_bar ) ) / am );
+     }
   // in the box, which the step of the Solver keeps only to its tolerance
   for( int j = 0 ; j < nvar ; ++j )
-   x_bar[ j ] = std::clamp( x_bar[ j ] + ( indep ? u * trial[ j ]
-						   : masters[ 0 ].d[ j ] ) ,
-			    L[ j ] , Ub[ j ] );
+   x_bar[ j ] = std::clamp( x_bar[ j ] + u * mv[ j ] , L[ j ] , Ub[ j ] );
   set_values();
   on_all( [ & ]( MasterProblemBlock * m ) { m->set_reference( x_bar , F ); } );
   on_all( set_GLB );
@@ -1126,9 +1251,15 @@ static void change( Block::Index rnd )
    std::vector< int > diag( ncmp , 0 );
    for( const auto & o : cuts )
     diag[ o.k ] += ! o.vert;
+   // with -f 1, the vertical rows are kept, as BundleSolver keeps them
+   // out of base with the trust region and with no stabilization [see
+   // intVrtMng], unless the bundle is full
+   const bool keepv = fcut && ( ( stab == 3 ) || ( stab == 4 ) ) &&
+		      ( ! free_slot.empty() );
    auto removable = [ & ]( const Cut & o ) {
     return( ( ! o.flat ) &&
-	    ( o.vert || ( diag[ o.k ] > 1 ) || ( ncut == 0 ) ) );
+	    ( o.vert ? ( ! keepv ) : ( ( diag[ o.k ] > 1 ) ||
+				       ( ncut == 0 ) ) ) );
     };
    // with -W, an old cut, i.e., one with a zero multiplier in the last
    // wzero solves of the first Solver, with probability pold
@@ -1163,7 +1294,7 @@ static void change( Block::Index rnd )
        h < ( nadd < 0 ? r.n_change : Block::Index( nadd ) ) ; ++h ) {
    if( free_slot.empty() )
     break;
-   const Cut c = new_cut( kk( rg ) );
+   const Cut c = new_cut( kk( rg ) , serious ? nullptr : &step );
    on_all( [ & ]( MasterProblemBlock * m ) {
     m->add_cut( c.k , c.slot , std::vector< double >( c.g ) , c.b , c.vert );
     } );
@@ -1861,6 +1992,8 @@ static bool solve( int rnd )
   neplant += planted();
   nztrial += std::all_of( trial.begin() , trial.end() ,
 			  []( double x ) { return( x == 0 ); } );
+  nfacrow += std::count_if( cuts.begin() , cuts.end() ,
+			    []( const Cut & c ) { return( c.fac >= 0 ); } );
   }
 
  cout << what << ":";
@@ -2153,6 +2286,9 @@ static bool process_specific_arg( int opt )
   case( 'y' ):
    Str2Sthg( optarg , pplant );
    return( true );
+  case( 'f' ):
+   Str2Sthg( optarg , fcut );
+   return( true );
   case( 'o' ): {
    // i[-j][,i[-j]...], 1-based positions
    std::istringstream in( optarg );
@@ -2207,7 +2343,7 @@ int main( int argc , char ** argv )
 		    "removed\n" ,
 		    true );
  short_opts += "N:K:M:V:L:s:l:x:b:d:g:r:a:i:u:t:T:I:p:A:R:B:W:O:X:F:"
-	       "C:G:Y:z:Z:P:y:o:";
+	       "C:G:Y:z:Z:P:y:o:f:";
  const std::vector< option > my_opts = {
   { "nvar" , required_argument , nullptr , 'N' } ,
   { "ncmp" , required_argument , nullptr , 'K' } ,
@@ -2242,7 +2378,8 @@ int main( int argc , char ** argv )
   { "bscale" , required_argument , nullptr , 'Z' } ,
   { "pmean" , required_argument , nullptr , 'P' } ,
   { "plant" , required_argument , nullptr , 'y' } ,
-  { "only" , required_argument , nullptr , 'o' }
+  { "only" , required_argument , nullptr , 'o' } ,
+  { "fcut" , required_argument , nullptr , 'f' }
   };
  long_opts.insert( std::prev( long_opts.end() ) , my_opts.begin() ,
 		   my_opts.end() );
@@ -2331,7 +2468,11 @@ int main( int argc , char ** argv )
 	 "0, 2 [0]\n"
 	 "  -o, --only <i[-j],...>          only the entries i (to j) of the "
 	 "list\n"
-	 "                                  of -S, from 1 [all]\n";
+	 "                                  of -S, from 1 [all]\n"
+	 "  -f, --fcut <m>                  the vertical rows are the "
+	 "feasibility\n"
+	 "                                  cuts of a region of m facets "
+	 "[0, none]\n";
  process_args( argc , argv , process_specific_arg );
  require_solver_config();
 
@@ -2356,9 +2497,9 @@ int main( int argc , char ** argv )
   }
  indep = ( cmpmode != 1 );
  if( ( pmean < 0 ) || ( pmean > 1 ) || ( pplant < 0 ) || ( pplant > 1 ) ||
-     ( ( pplant > 0 ) && ( ! indep ) ) ) {
-  cout << "error: -P must be 0 or 1, -y in [ 0 , 1 ] and only with -C 0 "
-       << "or 2" << endl;
+     ( ( pplant > 0 ) && ( ! indep ) ) || ( fcut < 0 ) ) {
+  cout << "error: -P must be 0 or 1, -f nonnegative, -y in [ 0 , 1 ] and "
+       << "only with -C 0 or 2" << endl;
   return( 1 );
   }
  if( ( cmpmode == 0 ) && ( cutoffs || dualmode * xref > 0 || aref > 0 ) ) {
@@ -2550,7 +2691,9 @@ int main( int argc , char ** argv )
  if( indep )
   cout << "sequence: " << nseq << " masters, empty level set " << nelev
        << ", empty pair " << neplant << ", zero trial step " << nztrial
-       << endl;
+       << ( fcut ? ", feasibility cuts per master " +
+		   std::to_string( double( nfacrow ) / std::max( 1 , nseq ) )
+		 : std::string() ) << endl;
 
  // with -C 0 and 2, the time of each Solver split, as a first
  // approximation, into that of the routine of the library of the back-end

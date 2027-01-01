@@ -1,0 +1,152 @@
+#!/usr/bin/env bash
+#
+# usage: batch-grid < exe file > < par file > < log file >
+#        < exe file > = path of the executable file,
+#        default ./MasterProblemBlock_test
+#        < par file > = the list of BlockSolverConfig, default
+#        MPBSolvers-paper.txt
+#        < log file > = file where the output of each case is appended
+#
+# The grid of the comparison of the Solver of the master problem, with -C 0
+# (each Solver certified by itself on the sequence of the tester alone) and
+# no time limit: 200 rounds of the master problems of a bundle method that
+# starts from 2 cuts per component and grows (more cuts added than removed
+# in every round, the old ones of -W 3 removed first, up to 500 slots per
+# component with one component and 300 with more), with -P 1 the centre
+# moved with probability 1/3 in a round, t and the level 1/5 and the box
+# 1/10; the shapes N:K of $shapes, the stabilizations proximal, level,
+# doubly and trust region on the forms of $forms, the boxes none, many
+# variables on both sides (-x 22) and all on the lower side (-x 31), the
+# bounds none and those of the components with the global one (a level
+# method has the global one in both), the empty level sets of -I 0.4 with
+# the level, and the constraints none, few (-V 0.1) and many (-V 0.5),
+# i.e., the feasibility cuts of -f 20 with the pairs of -y 0.05 that empty
+# the master; then no stabilization on the box on all the variables on
+# both sides, which it needs. The default is the first phase, without
+# BDMinQuadSolver (-o 2-12 of MPBSolvers-paper.txt), i.e., 1170 cases per
+# form; e.g., shapes="1000:100 10000:1" only="" is the second one with it.
+# Each case writes <name>.out and <name>.rc in $outdir, if set, and a case
+# with its .rc there is skipped, so that the grid can be resumed; a case
+# stopped by $tl (timeout 124) is a failure. A case being run has the
+# directory <name>.lock in $outdir, so that copies of batch-grid on the
+# same $outdir (e.g., each on a core of its own) share the cases; those
+# of a stopped run, with no .rc, are to be removed before resuming.
+# With drop="-X r -F f", a Solver whose mean re-solve is more than f times
+# the least one after r rounds is dropped from the case, against a Solver
+# that would take days on the larger shapes. grid-summary.py makes the
+# tables of $outdir.
+
+source "$(dirname "$0")/../../batch_common.sh"   # verbose_opt
+
+DEFAULT_EXE=./MasterProblemBlock_test
+DEFAULT_PAR=MPBSolvers-paper.txt
+parse_batch_args "$@"
+
+SECONDS=0
+shapes=${shapes:-"10:1 100:1 100:10 1000:1 1000:10"}
+stabs=${stabs:-"0 1 2 4"}
+forms=${forms:-"0 1"}
+boxes=${boxes:-"0 22 31"}
+cons=${cons:-"0 0.1 0.5"}
+seeds=${seeds:-"0 1 2"}
+iter=${iter:-200}
+only=${only-"2-12"}
+facets=${facets:-20}
+drop=${drop:-}
+outdir=${outdir:-}
+tl=${tl:-0}
+[ -n "$outdir" ] && mkdir -p "$outdir"
+
+cases=0
+failures=0
+skipped=0
+
+run_case() {
+  local name=$1
+  shift
+  local args="-C 0 -n $iter -M 2 -W 3 -k 95 -P 1 -w 3:1,4:3,72:5,16:10 $*"
+  [ -n "$only" ] && args="$args -o $only"
+  [ -n "$drop" ] && args="$args $drop"
+  # a case done, or taken by another copy of batch-grid on the same outdir
+  if [ -n "$outdir" ] && { [ -e "$outdir/$name.rc" ] ||
+                           ! mkdir "$outdir/$name.lock" 2> /dev/null; }; then
+    return
+  fi
+  printf "[%s]: " "$args"
+  local out retVal
+  if [ "$tl" != 0 ]; then
+    out=$(timeout "$tl" "$exe" $(verbose_opt) $args -S "$par")
+  else
+    out=$("$exe" $(verbose_opt) $args -S "$par")
+  fi
+  retVal=$?
+  [ -n "$mlf" ] && printf '%s\n' "$out" >> "$mlf"
+  if [ -n "$outdir" ]; then
+    printf 'args: %s\n%s\n' "$args" "$out" > "$outdir/$name.out"
+    printf '%d\n' "$retVal" > "$outdir/$name.rc"
+  fi
+  if [ "${verbose:-0}" != 0 ]; then
+    printf '%s\n' "$out"
+  else
+    printf '%s\n' "$out" | tail -1
+  fi
+  cases=$(( cases + 1 ))
+  if [ $retVal -eq 77 ]; then
+    skipped=$(( skipped + 1 ))
+  elif [ $retVal -ne 0 ]; then
+    failures=$(( failures + 1 ))
+    printf "FAILED(exit=%d)\n" "$retVal"
+  fi
+}
+
+# the constraints: none, or the feasibility cuts of -f $facets with the pairs
+# of -y that empty the master
+con_opts() {
+  if [ "$1" = 0 ]; then echo "-V 0"; else echo "-V $1 -f $facets -y 0.05"; fi
+}
+
+for shape in $shapes; do
+  IFS=: read -r N K <<< "$shape"
+  # the bundle grows: more cuts added than removed in a round
+  if [ "$K" -eq 1 ]; then AR="-A 3 -R 1 -B 500"
+  else AR="-A $K -R $(( K / 2 )) -B 300"; fi
+  [ "$K" -ge 100 ] && AR="-A $(( 6 * K / 10 )) -R $(( 3 * K / 10 )) -B 300"
+  for d in $forms; do
+    for stab in $stabs; do
+      if [ "$stab" = 1 ] || [ "$stab" = 2 ]; then
+        bounds=("-g 1 -L 0 -I 0.4" "-g 1 -L 1 -I 0.4")
+      else
+        bounds=("-g 0 -L 0" "-g 1 -L 1")
+      fi
+      for box in $boxes; do
+        for (( ib = 0 ; ib < 2 ; ib++ )); do
+          for con in $cons; do
+            for seed in $seeds; do
+              run_case "N${N}K${K}s${stab}d${d}x${box}b${ib}V${con}e${seed}" \
+                -e $seed -N $N -K $K $AR -s $stab -d $d -x $box \
+                ${bounds[$ib]} $(con_opts $con)
+            done
+          done
+        done
+      done
+    done
+    for (( ib = 0 ; ib < 2 ; ib++ )); do
+      if [ $ib = 0 ]; then bnd="-g 0 -L 0"; else bnd="-g 1 -L 1"; fi
+      for con in $cons; do
+        for seed in $seeds; do
+          run_case "N${N}K${K}s3d${d}x33b${ib}V${con}e${seed}" \
+            -e $seed -N $N -K $K $AR -s 3 -d $d -x 33 $bnd $(con_opts $con)
+        done
+      done
+    done
+  done
+done
+
+printf "\nTotal elapsed time: %02d:%02d:%02d\n" \
+  $((SECONDS/3600)) $((SECONDS%3600/60)) $((SECONDS%60))
+printf "Completed cases: %d; failures: %d\n" "$cases" "$failures"
+
+if [ $cases -gt 0 ] && [ $skipped -eq $cases ]; then
+  exit 77
+fi
+exit $(( failures > 0 ))

@@ -98,6 +98,8 @@ The usage of the executable is the following:
                            [0]
        -o, --only <i[-j]>  only the entries i (to j) of the list of -S,
                            counted from 1, comma-separated [all]
+       -f, --fcut <m>      the vertical rows are the feasibility cuts of
+                           a region of m facets [0, none]
 
 besides the options -e (the seed, 0 by default), -k, -n, -m, -q and -w
 of the rounds of changes,
@@ -121,7 +123,19 @@ would then stay empty, hence in each round after every vertical row is
 removed with probability 1/2 until the pair is broken. Every `Solver` must
 give the status of an empty master (`kInfeasible` in the primal form,
 `kUnbounded` in the dual one), or stop with no verdict, which is counted;
-a solution of it, or an exception, is a failure. If the trial step of the
+a solution of it, or an exception, is a failure. With `-f m` the vertical
+rows are those of a bundle method on a function with a constraint part
+(e.g., the feasibility cuts of a Benders decomposition): each component
+has a feasible region of m facets that contains x_bar, a vertical cut of
+a round with no serious step is the facet most violated at the trial
+point of the masters just solved (a diagonal cut if that point is
+feasible), which it cuts off while holding at x_bar, added by
+`MasterProblemBlock::add_cut()` as a vertical row as `BundleSolver` adds
+it, a serious step stays in the region, and with the trust region or no
+stabilization the vertical rows are not removed, as `BundleSolver` keeps
+the vertical items out of base there (`intVrtMng`); being active where the
+masters go, they make them harder, while the random ones of `-V` alone
+seldom are. If the trial step of the
 tester does not decrease the model (e.g., it is zero), the level is above
 the model at the centre, so that d = 0 is the solution. At the end, a line
 `<Solver> cert:` gives the certified solves, the failures, the worst gap
@@ -166,10 +180,31 @@ bundle method would (the bundle growing in every round, `-W 2`, and with
 box, the bounds, the linear part and the variables 1/10), on three small
 shapes, the four stabilizations on both forms and four profiles of the
 data (lower bounds, flat cuts, the boxes of `-x 22`, `-x 31` and `-x 2`,
-linear part, few and many vertical rows with the pairs of `-y`, global
-lower bound, empty level sets, on the primal form only, variables added
-and removed), and no stabilization on a full box, with seeds from 0 (102
-cases).
+linear part, few and many vertical rows, the latter the feasibility cuts
+of `-f 20`, with the pairs of `-y`, global lower bound, empty level sets,
+on the primal form only, variables added and removed), and no
+stabilization on a full box, with seeds from 0 (102 cases).
+`batch-grid` runs the grid of the comparison of the `Solver` of
+`MPBSolvers-paper.txt` with `-C 0` and no time limit, 200 rounds of a
+bundle growing from 2 cuts per component: the shapes N:K of `shapes`
+(10:1, 100:1, 100:10, 1000:1, 1000:10 by default), the proximal, level,
+doubly stabilized and trust region masters on both forms, the boxes
+none, `-x 22` and `-x 31`, the bounds none and those of the components
+with the global one, the empty level sets of `-I 0.4` with the level, and
+the constraints none, few (`-V 0.1`) and many (`-V 0.5`), i.e., the
+feasibility cuts of `-f 20` with the pairs of `-y 0.05`, then no
+stabilization on the full box, over the seeds 0, 1 and 2; by default
+without `BDMinQuadSolver` (`-o 2-12`), i.e., 1170 cases per form. With
+`outdir` set, each case writes its output and exit code there, the
+grid can be resumed, and copies of `batch-grid` on the same `outdir`
+share its cases; `grid-summary.py <outdir> [<prefix>]` then gives,
+for each `Solver` and form, in each class of master problems (the
+stabilization, the box, the bounds and the constraints, also merged
+along each of them), the masters certified and failed, the empty ones
+told and untold, the time of the solver and of the interface, and the
+exponents a_N and a_K of the growth of the time, the least-squares fit of
+log T = c + a_N log N + a_K log K over the shapes, with T extrapolated to
+N = 10000 and K = 100 (also as CSV files with a prefix).
 `batch-qp`, also in the CI, compares
 all the backends of `MPBSolvers.txt` on a smaller sweep: the four
 stabilizations on the primal and on the dual master problems of one

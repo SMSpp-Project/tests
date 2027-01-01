@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `MasterProblemBlock`: `-f m` of the tester, by which the vertical rows
+  are the feasibility cuts of a region of m facets of each component at
+  the trial point of the masters just solved, which they cut off while
+  holding at the centre, as a bundle method on a function with a
+  constraint part gets them, with the serious steps in the region and the
+  rows kept with the trust region and no stabilization as `BundleSolver`
+  keeps them (`intVrtMng`);
+  `batch-grid`, the grid of the comparison of the `Solver` with `-C 0`
+  over the shapes, the stabilizations, the forms, the boxes, the bounds,
+  the empty level sets and the constraints (none, few and many
+  feasibility cuts), by default without `BDMinQuadSolver`, and
+  `grid-summary.py`, its tables per class of master problems with the
+  exponents of the growth of the time in N and K
+
 - `MasterProblemBlock`: `-C 0` and `-C 2` of the tester, by which each
   `Solver` is certified by itself, by the dual value of its multipliers,
   on a sequence of master problems that the tester alone determines, the

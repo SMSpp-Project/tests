@@ -14,18 +14,18 @@
 # probability 1/3, t and the level 1/5, the box, the lower bounds, the
 # linear part and the variables 1/10), on small shapes, the four
 # stabilizations on both forms and four profiles of the data: nothing,
-# lower bounds with a box on many variables on both sides, the linear
-# part and few vertical rows, the flat cuts of -L 2 with a box on all the
+# lower bounds with a box on many variables on both sides, the linear part
+# and few vertical rows, the flat cuts of -L 2 with a box on all the
 # variables on the lower side, the global lower bound and many vertical
-# rows, and the lower bounds with the full box, the linear part, the
-# global lower bound and the variables added and removed; the profiles
-# with vertical rows have the pairs of -y that empty the master, and the
-# last two the empty level sets of -I, so that the master of the level
-# stabilizations is empty in about 40% of the rounds, the latter on the
-# primal form only, since DAQPMILPSolver gives a point of the unbounded
-# dual master of an empty level set (while it tells the pairs of -y);
-# then no stabilization on a full box. The seeds are 0, 1, ... The variables
-# below can be set, e.g., shapes="1000:10:20".
+# rows, the feasibility cuts of -f 20, and the lower bounds with the full
+# box, the linear part, the global lower bound and the variables added and
+# removed; the profiles with vertical rows have the pairs of -y that empty
+# the master, and the last two the empty level sets of -I, so that the
+# master of the level stabilizations is empty in about 40% of the rounds,
+# the latter on the primal form only, since DAQPMILPSolver gives a point
+# of the unbounded dual master of an empty level set (while it tells the
+# pairs of -y); then no stabilization on a full box. The seeds are 0, 1,
+# ... The variables below can be set, e.g., shapes="1000:10:20".
 
 source "$(dirname "$0")/../../batch_common.sh"   # verbose_opt
 
@@ -42,7 +42,7 @@ seeds=${seeds:-1}
 profiles=(
   "-L 0 -x 0 -b 0 -g 0"
   "-L 1 -x 22 -b 1 -g 0 -V 0.1 -y 0.05"
-  "-L 2 -x 31 -b 0 -g 1 -V 0.5 -y 0.05 -I 0.4"
+  "-L 2 -x 31 -b 0 -g 1 -V 0.5 -f 20 -y 0.05 -I 0.4"
   "-L 1 -x 2 -b 1 -g 1 -V 0.3 -y 0.05 -I 0.4 -k 1023 -Y 2"
   )
 
