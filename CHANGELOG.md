@@ -1142,6 +1142,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `SMS++/MasterProblemBlock`: the tester compares the values of the master
+  problems with a tolerance relative also to the value of the `Objective`,
+  if finite, which is what the accuracy of a `Solver` refers to, rather
+  than only to the value in its own frame, which can be much smaller
+
 - the ComputeConfig of the `BundleSolver` of the suites are differential
   overrides of two files of `BundleSolver` that include no other file,
   since a path after `*` is relative to the directory of the tester:
