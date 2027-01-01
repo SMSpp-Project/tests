@@ -455,6 +455,15 @@ any other `Solver` at least one of the two when it returns `kOK`. An
 interval such as `[ -inf , inf ]`, which no comparison can contradict, then
 makes the verdict `KO`.
 
+A `Solver` that returns `kOK` is held to its tolerance on its value alone,
+the upper end for a minimization problem and the lower one for a
+maximization one, which has to be within it of the best opposite bound of
+the others and of the reference; the other end, and the interval of a
+relaxation, are held only to be valid, i.e., not to contradict the others
+nor each other, since the accuracy of a `kOK` is not always proven on the
+bounds (e.g., that of a `BundleSolver` after its ordinary stopping test,
+whose bound may be looser than it, or `-inf`).
+
 A field `r=k` of `-R` declares a relaxation that has to give the same bound
 as the `k`-th `Solver` (1-based, in the order in which the `Solver` are
 registered to the `Block`, as every position of `-R`), e.g., a Lagrangian

@@ -495,13 +495,13 @@ inline bool rel_close( double a , double b , double t )
  *
  *  Both bounds are valid by the base Solver contract, so they are compared
  *  against those of the other Solver at face value. eps is instead a claim
- *  about the quality of the answer, and it is what a heuristic returning
- *  ( -inf , ub ], or a relaxation returning [ lb , +inf ), is held to: how
- *  close its one bound has to come to the best opposite bound anybody
- *  proved, see cross_check(). eps = inf claims nothing about the quality,
- *  eps = NaN means "the tolerance the cross-check is called with". Neither
- *  excuses the absence of the bound itself: a Solver that has a solution
- *  owes a finite bound on the side it is read on [see cross_check()]. */
+ *  about the quality of the value of the answer, and it is what a heuristic
+ *  returning ( -inf , ub ] is held to: how close its value has to come to
+ *  the best opposite bound anybody proved, see cross_check(). eps = inf
+ *  claims nothing about the quality, eps = NaN means "the tolerance the
+ *  cross-check is called with". Neither excuses the absence of the bound
+ *  itself: a Solver that has a solution owes a finite bound on the side it
+ *  is read on [see cross_check()]. */
 
 struct SolverReading {
  /// which end of the interval is a bound on the optimum of THIS problem
@@ -519,6 +519,18 @@ struct SolverReading {
  double ub  =   std::numeric_limits< double >::infinity();  ///< z* <= ub
  double eps =   std::numeric_limits< double >::quiet_NaN(); ///< allowed gap
  Valid valid = kBoth;                            ///< which end bounds z*
+
+ /// the sense of the problem, i.e., the end of a Solver that is its value
+ /** A Solver of THIS problem claims the accuracy of a kOK on the value of
+  * the solution it gives, which is ub for a minimization problem and lb for
+  * a maximization one, the other end being a bound that is only valid,
+  * possibly further than the accuracy (e.g., that of a BundleSolver after
+  * its ordinary stopping test). #kUnknown, the default for a tester that
+  * does not set it, holds both ends to the accuracy [see cross_check()]. */
+
+ enum Sense { kUnknown = 0 , kMin = 1 , kMax = 2 };
+
+ Sense sense = kUnknown;                         ///< which end is the value
 
  /// an optimum @p v claimed up to @p e
  static SolverReading exact( double v ,
@@ -732,22 +744,27 @@ std::string reading_token( const SolverReading & r );
  *   ub_k \geq LB^* \;\; , \;\; lb_k \leq UB^*
  *  \f]
  *
- *  up to @p tol, which is the numerical noise floor. A Solver that returns
- *  kOK, i.e. that says it delivered what it was asked, also owes quality,
- *  each of its bounds being within its declared \f$\varepsilon_k\f$ of the
- *  best opposite one,
+ *  up to @p tol, which is the numerical noise floor, and a relaxation also
+ *  that its own interval is one, \f$ lb_k \leq ub_k \f$. A Solver of this
+ *  problem that returns kOK, i.e. that says it delivered what it was asked,
+ *  also owes quality, its value being within its declared
+ *  \f$\varepsilon_k\f$ of the best opposite bound,
  *
  *  \f[
- *   ub_k - LB^* \leq \varepsilon_k s \;\; , \;\;
- *   UB^* - lb_k \leq \varepsilon_k s \;\; , \;\;
+ *   ub_k - LB^* \leq \varepsilon_k s \;\; \mbox{(min)} \;\; , \;\;
+ *   UB^* - lb_k \leq \varepsilon_k s \;\; \mbox{(max)} \;\; , \;\;
  *   s = \max( 1 , | \cdot | )
  *  \f]
  *
- *  where \f$\varepsilon_k\f$ is never taken smaller than @p tol, below
- *  which the comparison would only measure the noise of the cross-check
- *  itself. This is what holds a heuristic to the quality, and a relaxation
- *  to the gap, that it claims: an exact Solver returns \f$[ v , v ]\f$ and
- *  both reduce to agreeing with everybody else on the optimum. A Solver that
+ *  (both if SolverReading::sense is unknown), where \f$\varepsilon_k\f$ is
+ *  never taken smaller than @p tol, below which the comparison would only
+ *  measure the noise of the cross-check itself. This is what holds a
+ *  heuristic to the quality that it claims: an exact Solver returns
+ *  \f$[ v , v ]\f$ and agrees with everybody else on the optimum. The
+ *  other end, as the interval of a relaxation, is held to validity alone:
+ *  a kOK claims the accuracy on the value, and a bound such as that of a
+ *  BundleSolver after its ordinary stopping test is valid but may be
+ *  further from it than the accuracy (- inf included). A Solver that
  *  returns kLowPrecision, or that stopped on any other condition, promised
  *  nothing and owes nothing beyond correctness, exactly as one whose
  *  \f$\varepsilon_k\f$ is infinite. Infinite bounds are not compared,

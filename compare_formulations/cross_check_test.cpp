@@ -13,7 +13,12 @@
  * ( -inf , ub ] or a relaxation returning [ lb , inf ) passes, and so do a
  * Solver that is not a relaxation and stopped on a limit having found
  * nothing, and a relaxation with no bound when all the others say that the
- * problem is infeasible.
+ * problem is infeasible. Then those of the accuracy of a kOK, which is
+ * claimed on the value alone: a relaxation whose interval is wider than
+ * its tolerance, or a Solver of a minimization problem whose lower bound is
+ * further than that from its value, passes, while a value further than that
+ * from the best opposite bound, or a relaxation whose two ends contradict
+ * each other, fails.
  *
  * \author Donato Meoli \n
  *         Dipartimento di Informatica \n
@@ -65,6 +70,16 @@ SolverReading relaxation( double lb , double ub , double eps = NaN )
 {
  SolverReading r{ lb , ub , eps };
  r.valid = SolverReading::kLower;
+ return( r );
+ }
+
+// a Solver of a problem of sense @p s
+
+SolverReading of_sense( double lb , double ub , SolverReading::Sense s ,
+                        double eps = NaN )
+{
+ SolverReading r{ lb , ub , eps };
+ r.sense = s;
  return( r );
  }
 
@@ -156,6 +171,29 @@ int main( void )
          { { SolverReading::lower_bound( -INF ) } } , NaN , "KO" );
  expect( "an upper bound of -inf" ,
          { exact , { SolverReading::upper_bound( -INF ) } } , z , "KO" );
+
+ // the accuracy of a kOK, on the value alone - - - - - - - - - - - - - - -
+ const auto kMin = SolverReading::kMin , kMax = SolverReading::kMax;
+ const double d = z * 1e-3;  // well beyond the tolerance of 1e-5
+ expect( "relaxation [ lb , ub ] wider than its eps" ,
+         { exact , { relaxation( z - d , z - d / 2 , 1e-6 ) } } , z ,
+         "OK(f)" );
+ expect( "relaxation [ lb , ub ] with lb > ub" ,
+         { exact , { relaxation( z - d / 2 , z - d , 1e-6 ) } } , z , "KO" );
+ expect( "minimization, lb further than eps from the value ub" ,
+         { exact , { of_sense( z - d , z , kMin , 1e-6 ) } } , z , "OK(f)" );
+ expect( "minimization, lb of -inf under the value ub" ,
+         { exact , { of_sense( -INF , z , kMin , 1e-6 ) } } , z , "OK(f)" );
+ expect( "minimization, the value ub further than eps from the optimum" ,
+         { exact , { of_sense( z - d , z + d , kMin , 1e-6 ) } } , z ,
+         "KO" );
+ expect( "maximization, ub further than eps from the value lb" ,
+         { exact , { of_sense( z , z + d , kMax , 1e-6 ) } } , z , "OK(f)" );
+ expect( "maximization, the value lb further than eps from the optimum" ,
+         { exact , { of_sense( z - d , z + d , kMax , 1e-6 ) } } , z ,
+         "KO" );
+ expect( "sense unknown, lb further than eps from ub" ,
+         { exact , { SolverReading{ z - d , z , 1e-6 } } } , z , "KO" );
 
  // the comparisons of a value with another - - - - - - - - - - - - - - - - -
  check( "rel_close( z , z ( 1 + 1e-7 ) , 1e-5 )" ,

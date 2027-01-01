@@ -1590,6 +1590,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- the cross-check of the testers [see `cross_check()` in `common_utils.h`]
+  holds a `Solver` that returns `kOK` to its tolerance on its value alone,
+  the upper end for a minimization problem and the lower one for a
+  maximization one, and the other end, as the interval of a relaxation,
+  only to be valid: the width of the interval of a relaxation was held to
+  its tolerance, and the `BundleSolver` of a Lagrangian dual that stops
+  with `kOK` and the bound kept from the previous call, valid but looser
+  than the accuracy, made the verdict `KO` (`GeneralizedAssignmentBlock`,
+  `batches/batch`, `a10100`). A relaxation whose lower end is above its
+  upper one is now `KO`; `cross_check_test` checks both
+
 - `PolyhedralFunctionBlock_test`: the `Variable` added with `-k` 128 enter
   the linear objective as well, if there is one (`-f` negative), where the
   tester changed the coefficients of all the `Variable` and stopped with an

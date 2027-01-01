@@ -1183,11 +1183,20 @@ bool cross_check( const std::vector< SolverReading > & rd ,
    ok = false;
   if( lb_is_ours && std::isfinite( lb ) && ( ! le( lb , best_ub , tol ) ) )
    ok = false;
+  // nor can those of a relaxation contradict each other, the other end
+  // being a bound of the relaxed problem on itself
+  if( ( rd[ k ].valid != SolverReading::kBoth ) && std::isfinite( lb ) &&
+      std::isfinite( ub ) && ( ! le( lb , ub , tol ) ) )
+   ok = false;
 
   // quality, which only the Solver that delivered what it was asked owes:
-  // each of its bounds has to be within its declared tolerance of the best
-  // opposite one. A Solver that returns kLowPrecision, or that stopped on
-  // any other condition, promised nothing and owes nothing here. The
+  // its value, the end of the sense of the problem (both ends if it is not
+  // known), has to be within its declared tolerance of the best opposite
+  // bound; the other end is a bound that a kOK only claims valid, as that
+  // of a BundleSolver after its ordinary stopping test, which may be
+  // further from the value than the accuracy. A Solver that returns
+  // kLowPrecision, or that stopped on any other condition, promised
+  // nothing and owes nothing here. The
   // tolerance is never taken below tol: under that the comparison would be
   // measuring the noise of the cross-check itself, and a Solver asked for
   // an accuracy that tight stops just outside it anyway, its own stopping
@@ -1195,21 +1204,20 @@ bool cross_check( const std::vector< SolverReading > & rd ,
   const double e = std::max( std::isnan( rd[ k ].eps ) ? tol : rd[ k ].eps ,
                              tol );
   if( ( status[ k ] == Solver::kOK ) && ( ! std::isinf( e ) ) ) {
+   // a relaxation is asked to solve exactly the problem it does solve, so
+   // its tolerance is about its own optimum, which nothing here knows: its
+   // value is compared only with that of its twin [see solver_twin], and
+   // against this problem it owes correctness alone, since the distance
+   // between the two optima is the gap of the relaxation and not an error
    if( rd[ k ].valid == SolverReading::kBoth ) {
-    if( std::isfinite( ub ) && std::isfinite( best_lb )
-        && ( ! le( ub , best_lb , e ) ) )
+    const auto sense = rd[ k ].sense;
+    if( ( sense != SolverReading::kMax ) && std::isfinite( ub )
+        && std::isfinite( best_lb ) && ( ! le( ub , best_lb , e ) ) )
      ok = false;
-    if( std::isfinite( lb ) && std::isfinite( best_ub )
-        && ( ! le( best_ub , lb , e ) ) )
+    if( ( sense != SolverReading::kMin ) && std::isfinite( lb )
+        && std::isfinite( best_ub ) && ( ! le( best_ub , lb , e ) ) )
      ok = false;
     }
-   else
-    // a relaxation is asked to solve exactly the problem it does solve, so
-    // what its tolerance is about is the width of its own interval; against
-    // this problem it owes correctness alone, since the distance between the
-    // two optima is the gap of the relaxation and not an error of its
-    if( std::isfinite( lb ) && std::isfinite( ub ) && ( ! le( ub , lb , e ) ) )
-     ok = false;
    }
 
   // the optimum is pinned by the first Solver that bounds it on both sides,
@@ -1401,9 +1409,11 @@ bool SolveAll( Block * block ,
     // is on, which the sense of the Objective decides (that of the Block,
     // which one without an Objective of its own, its objective being the
     // sum of these of its sub-Block, gives all the same)
+    const bool max = ( block->get_objective_sense() == Objective::eMax );
     if( is_relaxation( k ) )
-     rd[ k ].valid = ( block->get_objective_sense() == Objective::eMax )
-                     ? SolverReading::kUpper : SolverReading::kLower;
+     rd[ k ].valid = max ? SolverReading::kUpper : SolverReading::kLower;
+    // and it says which end is the value [see SolverReading::sense]
+    rd[ k ].sense = max ? SolverReading::kMax : SolverReading::kMin;
     tok[ k ] = reading_token( rd[ k ] );
     // a Solver that did not return kOK did not deliver what it was asked
     // and is therefore only held to correctness: say so in the line, since
