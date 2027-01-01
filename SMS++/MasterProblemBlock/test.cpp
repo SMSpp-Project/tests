@@ -472,14 +472,21 @@ static void set_values( void )
 
 /*--------------------------------------------------------------------------*/
 // with -f, the facet of C_k most violated at x_bar + s, by more than 1e-9
-// times its scale, -1 if none: the feasibility cut of an oracle at that
-// trial point
+// times its scale, among those not in the master, -1 if none: the
+// feasibility cut of an oracle at that trial point (which the step of a
+// Solver keeps in the master only to its tolerance)
 
 static int violated_facet( int k , const std::vector< double > & s )
 {
+ std::vector< bool > in( facA[ k ].size() , false );
+ for( const auto & c : cuts )
+  if( ( c.k == k ) && ( c.fac >= 0 ) )
+   in[ c.fac ] = true;
  int best = -1;
  double worst = 0;
  for( std::size_t j = 0 ; j < facA[ k ].size() ; ++j ) {
+  if( in[ j ] )
+   continue;
   const auto & a = facA[ k ][ j ];
   const double v = dot( a , x_bar ) + dot( a , s ) - facB[ k ][ j ];
   const double sc = std::max( 1.0 , std::abs( facB[ k ][ j ] ) );
@@ -1251,7 +1258,7 @@ static void change( Block::Index rnd )
    std::vector< int > diag( ncmp , 0 );
    for( const auto & o : cuts )
     diag[ o.k ] += ! o.vert;
-   // with -f 1, the vertical rows are kept, as BundleSolver keeps them
+   // with -f, the vertical rows are kept, as BundleSolver keeps them
    // out of base with the trust region and with no stabilization [see
    // intVrtMng], unless the bundle is full
    const bool keepv = fcut && ( ( stab == 3 ) || ( stab == 4 ) ) &&
