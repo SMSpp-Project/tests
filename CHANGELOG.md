@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `BendersBFunction_linearization_test` checks the cuts of a sub-`Block`
+  whose `ColVariable` are unitary, with no `OneVarConstraint`, so that the
+  reduced costs at the bounds of their type are written nowhere by the
+  `:MILPSolver`: the optimality cuts, with the constant from the bound and
+  from the dual values (`intLinComp` 7 and 6), have to be exact at their
+  point and below the value elsewhere (above in a maximization), the
+  feasibility cut has to cut its point off and no feasible one.
+
 - `UCBlock`: the 23rd to the 25th `Solver` of `BSCfg.txt`, the 8th and
   the 4th with incumbents and the 5th with the domination of the sweeps of
   different on nodes of `ThermalUnitDPSolver` (`intSweepDom` 1,

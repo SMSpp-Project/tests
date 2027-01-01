@@ -73,7 +73,8 @@ the `test` directory of the module itself.
   component on a "hand-made" `Block` for Capacitated Facility Location
   (CFL) problems, and `BendersBFunction_linearization_test`, which checks the
   linearizations the `BendersBFunction` produces on small linear programs
-  whose value is known.
+  whose value is known, also with Variable of the sub-`Block` whose bounds
+  are only those of their type, in a minimization and in a maximization.
 
 - [`PolyhedralFunction`](SMS++/PolyhedralFunction), a tester which
   provides very comprehensive tests for `PolyhedralFunction` and some tests

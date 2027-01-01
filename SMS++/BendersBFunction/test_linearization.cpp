@@ -36,6 +36,8 @@ import smspp;
 #include "OneVarConstraint.h"
 #endif
 
+#include <algorithm>
+#include <cmath>
 #include <iostream>
 #include <filesystem>
 #include <fstream>
@@ -1820,6 +1822,120 @@ void test_pool_after_removal( void )
  }
 
 /*--------------------------------------------------------------------------*/
+/* The bounds implied by the type of a ColVariable of the sub-Block, with no
+ * OneVarConstraint, whose reduced cost a :MILPSolver with
+ * intThrowReducedCostException 0 writes nowhere: the constant of the cut has
+ * to add it all the same [see compute_linearization_constant()]. The
+ * sub-Block is
+ *
+ *     f( y ) = min  - x1 + x2
+ *              s.t. x1 <= y ,  - x2 <= y ,  x1 , x2 in [ -1 , 1 ]
+ *
+ * with the bounds of x1 and x2 those of their type (unitary), whose value is
+ * f( y ) = - 2 min{ 1 , y } for y >= -1, the sub-Block being infeasible for
+ * y < -1. At y = 2 the rows are slack, x1 = 1 and x2 = -1 sit at a bound of
+ * their type and all of f( 2 ) = -2 is in the constant; at y = 0.5 the rows
+ * are tight; at y = -2 the cut is the feasibility one, which has to cut
+ * y = -2 off and no y >= -1. With max x1 - x2 the value is - f( y ) and
+ * the cuts are the opposite ones, the feasibility one included. Each cut is checked at the point it is
+ * computed in and at the other points, against the value there. With
+ * intLinComp 7 (the default) only the constant of the feasibility cut comes
+ * from the dual values, the one of the optimality cut coming from the bound,
+ * with 6 both do. */
+
+void test_type_bounds( bool max , int lin_comp )
+{
+ auto master = new OwnBlock;
+ auto y = new std::vector< ColVariable >( 1 );
+ master->add_static_variable( *y , "y" );
+ owned( master->get_static_variable_groups() , y );
+
+ auto inner_block = new OwnBlock;
+ auto x = new std::vector< ColVariable >( 2 );
+ for( auto & xi : *x )
+  xi.is_unitary( true );
+ inner_block->add_static_variable( *x , "x" );
+ owned( inner_block->get_static_variable_groups() , x );
+
+ auto obj = new FRealObjective( inner_block , new LinearFunction(
+  { { & (*x)[ 0 ] , max ? 1.0 : -1.0 } ,
+    { & (*x)[ 1 ] , max ? -1.0 : 1.0 } } ) );
+ obj->set_sense( max ? Objective::eMax : Objective::eMin , eNoMod );
+ inner_block->set_objective( obj );
+
+ // x1 <= y and - x2 <= y, whose right-hand sides the BendersBFunction sets
+ auto rows = new std::vector< FRowConstraint >( 2 );
+ for( Index i = 0 ; i < 2 ; ++i ) {
+  (*rows)[ i ].set_function( new LinearFunction(
+			   { { & (*x)[ i ] , i == 0 ? 1.0 : -1.0 } } ) );
+  (*rows)[ i ].set_lhs( -inf );
+  (*rows)[ i ].set_rhs( inf );
+  }
+ inner_block->add_static_constraint( *rows , "rows" );
+ owned( inner_block->get_static_constraint_groups() , rows );
+
+ auto inner_block_solver = build_inner_block_solver();
+ inner_block->register_Solver( inner_block_solver );
+
+ auto bf = new BendersBFunction();
+ bf->set_inner_block( inner_block );
+ bf->set_variables( std::vector< ColVariable * >( { & (*y)[ 0 ] } ) );
+ for( Index i = 0 ; i < 2 ; ++i )
+  bf->add_row( std::vector< double >( { 1.0 } ) , 0 , & (*rows)[ i ] ,
+	       BendersBFunction::eRHS );
+ master->set_objective( new FRealObjective( master , bf ) );
+ bf->set_par( BendersBFunction::intLinComp , lin_comp );
+
+ const double sgn = max ? -1 : 1;
+ const auto value = [ sgn ]( double v ) {
+  return( sgn * ( -2 * std::min( 1.0 , v ) ) ); };
+ const std::vector< double > feasible = { -1 , -0.5 , 0.5 , 2 };
+ constexpr double eps = 1e-9;
+
+ // the checks at one point, whose cut is printed if any of them fails
+ double alpha = 0 , g = 0;
+ const auto at = [ & ]( double v ) {
+  (*y)[ 0 ].set_value( v );
+  const auto st = bf->compute();
+  const bool feas = ( v >= -1 );
+  if( ! ( CHECK( st == ( feas ? Solver::kOK : Solver::kInfeasible ) ) &&
+	  CHECK( bf->has_linearization( feas ) ) ) )
+   return;
+
+  alpha = bf->get_linearization_constant();
+  bf->get_linearization_coefficients( & g );
+
+  if( feas ) {
+   // exact at v, and below (above for a max) the value everywhere else
+   CHECK( std::abs( alpha + g * v - value( v ) ) <= eps );
+   for( const double w : feasible )
+    CHECK( sgn * ( alpha + g * w - value( w ) ) <= eps );
+   }
+  else {
+   // cuts v off, and no feasible point (the opposite for a max, whose
+   // vertical linearization is alpha + g y >= 0 [see C05Function])
+   CHECK( sgn * ( alpha + g * v ) > eps );
+   for( const double w : feasible )
+    CHECK( sgn * ( alpha + g * w ) <= eps );
+   }
+  };
+
+ for( const double v : { 2.0 , 0.5 , -2.0 } ) {
+  const bool passed = AllPassed;
+  AllPassed = true;
+  at( v );
+  if( ! AllPassed )
+   std::cout << "  the cut of " << ( max ? "max" : "min" ) << ", intLinComp "
+	     << lin_comp << ", at y = " << v << ": " << alpha << " + " << g
+	     << " y" << std::endl;
+  AllPassed = AllPassed && passed;
+  }
+
+ delete( master );
+ delete( inner_block_solver );
+ }
+
+/*--------------------------------------------------------------------------*/
 
 void run( bool invert ) {
  test( invert );
@@ -1872,6 +1988,13 @@ int main( int argc , char ** argv )
 
  // the global pool does not depend on the order of the data mapping
  test_pool_after_removal();
+
+ // the bounds of the type of the Variable of the sub-Block, in a
+ // minimization and in a maximization
+ for( const int lin_comp : { 7 , 6 } ) {
+  test_type_bounds( false , lin_comp );
+  test_type_bounds( true , lin_comp );
+  }
 
  if( AllPassed )
   std::cout << GREEN( All tests passed!! ) << std::endl;
