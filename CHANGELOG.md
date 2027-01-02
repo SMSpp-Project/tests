@@ -17,6 +17,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   point and below the value elsewhere (above in a maximization), the
   feasibility cut has to cut its point off and no feasible one.
 
+- `UCBlock`: the 26th to the 28th `Solver` of `BSCfg.txt`, the 23rd, the
+  13th and the 16th with the domains of the sweeps of `ThermalUnitDPSolver`
+  cut at the sublevel set of their bound (`intEDSublevel` 1,
+  `TUDPCfg-sdom-sub.txt`, `TUDPCfg-tent-sub.txt`,
+  `TUDPCfg-nowctg-sub.txt`)
+
 - `UCBlock`: the 23rd to the 25th `Solver` of `BSCfg.txt`, the 8th and
   the 4th with incumbents and the 5th with the domination of the sweeps of
   different on nodes of `ThermalUnitDPSolver` (`intSweepDom` 1,

@@ -27,8 +27,10 @@
 # also with no W, and with the bound of the completion by the roles of the
 # instants (intCBRoles 1). The 23rd and the 24th are the 8th and the 4th
 # with incumbents with the domination of the sweeps of different on nodes
-# (intSweepDom 1), the 25th the 5th with the same domination: none of them
-# may change the value.
+# (intSweepDom 1), the 25th the 5th with the same domination. The 26th to
+# the 28th are the 23rd, the 13th and the 16th with the domains of the
+# sweeps cut at the sublevel set of their bound (intEDSublevel 1): none of
+# them may change the value.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -37,7 +39,7 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one
 
-25  # number of (the names of) Solver in this BlockSolverConfig
+28  # number of (the names of) Solver in this BlockSolverConfig
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 #CPXMILPSolver                  # name of 1st Solver
 GRBMILPSolver                   # name of 1st Solver
@@ -67,8 +69,11 @@ ThermalUnitExtDPSolver          # name of 22nd Solver
 ThermalUnitDPSolver             # name of 23rd Solver
 ThermalUnitDPSolver             # name of 24th Solver
 ThermalUnitDPSolver             # name of 25th Solver
+ThermalUnitDPSolver             # name of 26th Solver
+ThermalUnitDPSolver             # name of 27th Solver
+ThermalUnitDPSolver             # name of 28th Solver
 
-25  # number of ComputeConfig in this BlockSolverConfig
+28  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig
 # 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -656,7 +661,26 @@ intWCtgIntervals -1 # the fixed tent in W, at every horizon
 
 *TUDPCfg-sdom-noinc.txt
 
-# end of 25th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - -
+# 26th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of ThermalUnitDPSolver with incumbents, by
+# A* one node at a time, with the domination of the sweeps and their
+# domains cut
+
+*TUDPCfg-sdom-sub.txt
+
+# 27th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of ThermalUnitDPSolver with incumbents, by
+# the batch A*, with the fixed tent in W and the domains of the sweeps cut
+
+*TUDPCfg-tent-sub.txt
+
+# 28th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# this is the ComputeConfig of ThermalUnitDPSolver with incumbents, by
+# the batch A*, with no W and the domains of the sweeps cut
+
+*TUDPCfg-nowctg-sub.txt
+
+# end of 28th ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - -
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

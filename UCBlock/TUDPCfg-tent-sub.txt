@@ -1,0 +1,51 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - -  TUDPCfg-tent-sub.txt - - - - - - - - - - - - - -
+#
+# The ComputeConfig of TUDPCfg-reuse.txt with the fixed tent in W at every
+# horizon (intWCtgIntervals -1) and the domains of the sweeps cut at the
+# sublevel set of their bound (intEDSublevel 1).
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*TUDPCfg-reuse.txt +
+
+1  # f_diff == 1 ==> only the entries listed below are changed
+
+2  # number of integer parameters
+
+# now all the integer parameters
+intWCtgIntervals -1 # the fixed tent in W, at every horizon
+intEDSublevel    1 # the domains of the sweeps cut
+
+0  # number of double parameters
+
+# now all the double parameters
+# [none]
+
+0  # number of string parameters
+
+# now all the string parameters
+# [none]
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - -  END TUDPCfg-tent-sub.txt - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
