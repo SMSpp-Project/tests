@@ -3,10 +3,10 @@
 #
 # The BlockSolverConfig of the inner Solver of the 1st and the 3rd HQPSolver
 # of HQPBSCfg-cone.txt: MOSEK with the ComputeConfig of MOSEKCfg.txt and no
-# presolve, without which the interior point stalls on the last level of
-# the conic hierarchy of the tester, whose slacks fixed by the previous
-# levels leave almost no interior. A build without it leaves the HQPSolver
-# with no inner Solver, which the tester reports and leaves out.
+# presolve, without which the interior point stalls on the last level of the
+# conic hierarchy of the tester, whose slacks fixed by the previous levels
+# leave almost no interior. The tester reports and leaves out the HQPSolver
+# of a build without it.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

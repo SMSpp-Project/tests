@@ -3,11 +3,10 @@
 #
 # The BlockSolverConfig of the inner Solver of the 4th HQPSolver of
 # HQPBSCfg-trots-lazy.txt: MOSEK with the ComputeConfig of
-# MOSEKCfg-trots.txt, separating the cuts of the nonlinear hard rows and
-# the lazy linear ones after each solve and solving again until none is
-# violated [see intRelaxIntVars of MILPSolver]. A build without it leaves
-# the HQPSolver with no inner Solver, which the tester reports and leaves
-# out.
+# MOSEKCfg-trots.txt, separating the cuts of the nonlinear hard rows and the
+# lazy linear ones after each solve and solving again until none is violated
+# [see intRelaxIntVars of MILPSolver]. The tester reports and leaves out the
+# HQPSolver of a build without it.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

@@ -3,9 +3,8 @@
 #
 # The BlockSolverConfig of an inner Solver of an HQPSolver: DAQP, as in
 # InnerBSCfg-daqp.txt, with the equality rows eliminated in every solve
-# (DAQPCfg-eqred.txt).
-# A build without it leaves the HQPSolver with no inner Solver, which the
-# tester reports and leaves out.
+# (DAQPCfg-eqred.txt). The tester reports and leaves out the HQPSolver of a
+# build without it.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

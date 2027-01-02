@@ -144,12 +144,12 @@
  * on the value of a level leaves x free by about \f$ \sqrt{ 2 \delta /
  * \varepsilon } \f$.
  *
- * An HQPSolver whose inner Solver is not in the build is reported and left
- * out; if none of them has one, the tester exits with 77, the status of a
- * test that had nothing to do. An HQPSolver whose inner Solver does not
- * apply to a hierarchy, i.e., throws std::invalid_argument (e.g., one that
- * needs the stage structure, on a hierarchy that has none), is reported and
- * left out for that hierarchy.
+ * An HQPSolver that is not in the build, or whose inner Solver is not, is
+ * reported and left out [see drop_missing_Solvers()]; if none is left, the
+ * tester exits with 77, the status of a test that had nothing to do. An
+ * HQPSolver whose inner Solver does not apply to a hierarchy, i.e., throws
+ * std::invalid_argument (e.g., one that needs the stage structure, on a
+ * hierarchy that has none), is reported and left out for that hierarchy.
  *
  * \author Donato Meoli \n
  *         Dipartimento di Informatica \n
@@ -571,9 +571,10 @@ static Instance stage_instance( int couple = 1 )
  }
 
 /*--------------------------------------------------------------------------*/
-// the HQPSolver of the BlockSolverConfig that have an inner Solver; those
-// that have none are reported, once; their positions are counted from that
-// of the first HQPSolver of the kind of Block
+// the HQPSolver of the BlockSolverConfig that this build has, those that it
+// has not (or whose inner Solver it has not) having been left out by
+// attach(), which says so; their positions are counted from that of the
+// first HQPSolver of the kind of Block
 
 static std::size_t first_of( const HQPBlock & ) { return( 0 ); }
 
@@ -610,8 +611,7 @@ static std::vector< HQPSolver * > attach_to( HQPDistBlock & block )
  }
 
 static std::vector< HQPSolver * > working( const std::vector< HQPSolver * > &
-                                           sl , bool report ,
-                                           std::size_t first = 0 )
+                                           sl , std::size_t first = 0 )
 {
  std::vector< HQPSolver * > res;
  if( ! first )
@@ -630,19 +630,11 @@ static std::vector< HQPSolver * > working( const std::vector< HQPSolver * > &
   else
    own_x.erase( sl[ k ] );
   }
- // a class derived from HQPSolver (e.g., HQPDAQPSolver) has no inner
- // Solver of its own
- for( auto s : sl ) {
-  if( ! s )
-   continue;
-  if( s->get_inner_Solver() || ( s->classname() != "HQPSolver" ) )
+ // a Solver that this build does not have, or whose inner Solver it does
+ // not have, has been left out [see attach()]
+ for( auto s : sl )
+  if( s )
    res.push_back( s );
-  else
-   if( report )
-    std::cout << "[" << label( s ) << "]: no inner Solver of "
-              << s->get_str_par( HQPSolver::strInnerBSC )
-              << " in this build, skipped" << std::endl;
-  }
  usable = std::max( usable , int( res.size() ) );
  return( res );
  }
@@ -652,7 +644,7 @@ static std::vector< HQPSolver * > working( const std::vector< HQPSolver * > &
 // compares them with the reference, and returns the number of errors
 
 template< class B >
-static int solve_and_check( const Instance & in , bool report )
+static int solve_and_check( const Instance & in )
 {
  const RefSolution ref = reference( in ) , ref0 = reference( in , false );
  if( ! ( ref.ok && ref0.ok ) ) {
@@ -664,7 +656,7 @@ static int solve_and_check( const Instance & in , bool report )
  load( block , in );
  configure( block );
  int errors = 0;
- for( auto s : working( attach_to( block ) , report , first_of( block ) ) ) {
+ for( auto s : working( attach_to( block ) , first_of( block ) ) ) {
   int st = 0;
   if( ! run( s , in.name , st ) )
    continue;
@@ -716,7 +708,7 @@ static int mpc_step( void )
  B block;
  load( block , in );
  configure( block );
- const auto slvrs = working( attach_to( block ) , false ,
+ const auto slvrs = working( attach_to( block ) ,
                              first_of( block ) );
  int errors = 0;
  int st0 = 0;
@@ -763,7 +755,7 @@ static int mpc_step( void )
  B fresh;
  load( fresh , nw );
  configure( fresh );
- const auto fslvrs = working( attach_to( fresh ) , false ,
+ const auto fslvrs = working( attach_to( fresh ) ,
                               first_of( fresh ) );
 
  for( std::size_t i = 0 ; i < slvrs.size() ; ++i ) {
@@ -800,7 +792,7 @@ static int mpc_run( void )
  B block;
  load( block , in );
  configure( block );
- const auto slvrs = working( attach_to( block ) , false ,
+ const auto slvrs = working( attach_to( block ) ,
                              first_of( block ) );
  int st0 = 0;
  for( auto s : slvrs )
@@ -853,11 +845,8 @@ template< class B >
 static int generated_in( const std::vector< Instance > & cases )
 {
  int errors = 0;
- bool first = true;
- for( const auto & in : cases ) {
-  errors += solve_and_check< B >( in , first );
-  first = false;
-  }
+ for( const auto & in : cases )
+  errors += solve_and_check< B >( in );
 
  if( usable ) {
   errors += mpc_step< B >();
@@ -1306,7 +1295,7 @@ static int file_formulations( const std::string & nm , HQPBlock * block )
   b_config_Block( & bk , fv.configs[ k ] , fconf_file );
   bscs.push_back( solver_config_of( fv , k ) );
   const auto sl = attach( bk , bscs.back() , fconf_file );
-  for( auto s : working( sl , true , first ) )
+  for( auto s : working( sl , first ) )
    all.push_back( s );
   first += sl.size();
   }
@@ -1382,7 +1371,7 @@ static int from_file( void )
    std::cout << nm << ": no HQPReference, -P ignored" << std::endl;
   if( ! fconf_file.empty() )
    return( file_formulations( nm , block ) );
-  errors = check_peers( nm , working( attach( *block , sconf_file ) , true ) ,
+  errors = check_peers( nm , working( attach( *block , sconf_file ) ) ,
                         file_point( filename , *block ) );
   block->unregister_Solvers( true );
   delete block;
@@ -1405,7 +1394,7 @@ static int from_file( void )
   std::cout << nm << ": the null-space reference runs out of iterations, "
 	    << "the HQPSolver are compared with the file only" << std::endl;
 
- errors += check_file( nm , working( attach( *block , sconf_file ) , true ) ,
+ errors += check_file( nm , working( attach( *block , sconf_file ) ) ,
                        fsol , ref );
 
  // the same step reached by Modification of the HQPBlock of the previous
@@ -1416,7 +1405,7 @@ static int from_file( void )
    ++errors;
    }
   else {
-   const auto psl = working( attach( *prev , sconf_file ) , false );
+   const auto psl = working( attach( *prev , sconf_file ) );
    int st0 = 0;
    for( auto s : psl )
     run( s , previous , st0 );
@@ -1631,8 +1620,8 @@ static int generated_qcqp( void )
   HQPBlock block;
   load_qcqp( block );
   const int errors = check_peers( nm , working( attach( block ,
-                                                        sconf_file ) ,
-                                                true ) , none );
+                                                        sconf_file ) ) ,
+                        none );
   block.unregister_Solvers( true );
   return( errors );
   }
@@ -1649,7 +1638,7 @@ static int generated_qcqp( void )
   b_config_Block( & block , fv.configs[ k ] , fconf_file );
   bscs.push_back( solver_config_of( fv , k ) );
   const auto sl = attach( block , bscs.back() , fconf_file );
-  for( auto s : working( sl , true , first ) )
+  for( auto s : working( sl , first ) )
    all.push_back( s );
   first += sl.size();
   }

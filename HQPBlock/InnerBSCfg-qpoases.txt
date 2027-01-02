@@ -4,9 +4,8 @@
 # The BlockSolverConfig of the inner Solver of an HQPSolver: qpOASES, the
 # dense parametric active-set method for convex QPs, which re-optimizes from
 # the working set of the previous solve, with H declared positive definite
-# (QPOASESCfg.txt).
-# A build without it leaves the HQPSolver with no inner Solver, which the
-# tester reports and leaves out.
+# (QPOASESCfg.txt). The tester reports and leaves out the HQPSolver of a
+# build without it.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

@@ -399,13 +399,6 @@ int main( int argc , char ** argv )
   const int st = mms->compute();
   const std::chrono::duration< double > time =
    std::chrono::steady_clock::now() - start;
-  if( ( st == Solver::kError ) && ( ! mms->get_inner_Solver() ) ) {
-   std::cout << filename << " | Solver " << i << ": no inner Solver of "
-             << mms->get_str_par( MMCFMaxMinSolver::strInnerBSC )
-             << " in this build, skipped" << std::endl;
-   ++i;
-   continue;
-   }
 
   double err = 0;
   const auto & rate = mms->get_rates();

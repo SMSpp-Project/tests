@@ -147,10 +147,10 @@ The `HQPSolver` of each formulation follow those of the `HQPBlock`, and
 those of the previous formulation, in the positions of `-E`, `-X` and
 `-I`.
 
-An `HQPSolver` whose inner Solver is not in the build is reported and left
-out, and so is a Solver that the build does not have (keeping the positions
-of the others), and if none of them has one the tester has nothing to do and
-says so with the status 77; one whose inner Solver does not apply to a
+A Solver that the build does not have, or whose inner Solver (the first of
+`strInnerBSC` and of each file of `vstrInnerCfg`) it does not have, is
+reported and left out, keeping the positions of the others, and if none is
+left the tester has nothing to do and says so with the status 77; one whose inner Solver does not apply to a
 hierarchy (it throws `std::invalid_argument`, as `HQPStageSolver` does on a
 hierarchy with no stage structure) is reported and left out for that
 hierarchy.

@@ -3,14 +3,12 @@
 #
 # The BlockSolverConfig of the inner Solver of an HQPSolver on an HQPBlock
 # whose hard rows are cuts or lazy: Gurobi with the barrier, without
-# crossover and on the dual (PreDual), which factorises the matrix of the
-# few columns rather than that of the many rows, separating after each
-# solve and solving again until no row is violated [see intRelaxIntVars
-# of MILPSolver]. The dual simplex, which restarts from the basis, loses
-# it at each row added when the coefficients span 9 orders of magnitude,
-# as the doses of TROTS do.
-# A build without it leaves the HQPSolver with no inner Solver, which the
-# tester reports and leaves out.
+# crossover and on the dual (PreDual), which factorises the matrix of the few
+# columns rather than that of the many rows, separating after each solve and
+# solving again until no row is violated [see intRelaxIntVars of MILPSolver].
+# The dual simplex, which restarts from the basis, loses it at each row added
+# when the coefficients span 9 orders of magnitude, as the doses of TROTS do.
+# The tester reports and leaves out the HQPSolver of a build without it.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

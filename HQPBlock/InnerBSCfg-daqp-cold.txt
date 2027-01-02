@@ -1,11 +1,10 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - InnerBSCfg-daqp-cold.txt  - - - - - - - - - - - - -
 #
-# The BlockSolverConfig of the cold inner Solver of an HQPSolver: DAQP, as
-# in InnerBSCfg-daqp.txt, with each solve from the empty working set
-# (DAQPCfg-cold.txt).
-# A build without it leaves the HQPSolver with no inner Solver, which the
-# tester reports and leaves out.
+# The BlockSolverConfig of the cold inner Solver of an HQPSolver: DAQP, as in
+# InnerBSCfg-daqp.txt, with each solve from the empty working set
+# (DAQPCfg-cold.txt). The tester reports and leaves out the HQPSolver of a
+# build without it.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

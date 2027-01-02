@@ -2,11 +2,10 @@
 # - - - - - - - - - - - - InnerBSCfg-qpoases-cuts.txt - - - - - - - - - - - -
 #
 # The BlockSolverConfig of the inner Solver of an HQPSolver on an HQPBlock
-# whose nonlinear hard rows are cuts: qpOASES, as in
-# InnerBSCfg-qpoases.txt, separating the cuts after each solve and solving
-# again until none is violated [see intRelaxIntVars of MILPSolver].
-# A build without it leaves the HQPSolver with no inner Solver, which the
-# tester reports and leaves out.
+# whose nonlinear hard rows are cuts: qpOASES, as in InnerBSCfg-qpoases.txt,
+# separating the cuts after each solve and solving again until none is
+# violated [see intRelaxIntVars of MILPSolver]. The tester reports and leaves
+# out the HQPSolver of a build without it.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

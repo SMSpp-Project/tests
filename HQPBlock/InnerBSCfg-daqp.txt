@@ -3,9 +3,8 @@
 #
 # The BlockSolverConfig of the inner Solver of an HQPSolver: DAQP, the dense
 # dual active-set method for convex QPs, which keeps its working set from a
-# solve to the next one.
-# A build without it leaves the HQPSolver with no inner Solver, which the
-# tester reports and leaves out.
+# solve to the next one. The tester reports and leaves out the HQPSolver of a
+# build without it.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

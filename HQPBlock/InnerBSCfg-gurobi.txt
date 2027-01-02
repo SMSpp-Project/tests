@@ -1,11 +1,10 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - InnerBSCfg-gurobi.txt - - - - - - - - - - - - - -
 #
-# The BlockSolverConfig of the inner Solver of an HQPSolver: Gurobi, with
-# the ComputeConfig of GRBCfg.txt, for the large sparse levels of the
-# instances of TROTS [see HQPBSCfg-trots.txt]. A build without it leaves
-# the HQPSolver with no inner Solver, which the tester reports and leaves
-# out.
+# The BlockSolverConfig of the inner Solver of an HQPSolver: Gurobi, with the
+# ComputeConfig of GRBCfg.txt, for the large sparse levels of the instances
+# of TROTS [see HQPBSCfg-trots.txt]. The tester reports and leaves out the
+# HQPSolver of a build without it.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

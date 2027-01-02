@@ -1150,6 +1150,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `drop_missing_Solvers()` leaves out a `Solver` if this build has not the
+  first `Solver` of its `strInnerBSC` or `strFallbackBSC`, or of a file of
+  its `vstrInnerCfg`, as it does with the inner `Solver` of a
+  `LagrangianDualSolver`: `HQPSolver` and `MMCFMaxMinSolver` create that
+  one by `Solver::new_Solver()` and let its exception go through, where the
+  testers of `HQPBlock` and `MMCFBlock` skipped an `HQPSolver` or an
+  `MMCFMaxMinSolver` left with no inner `Solver` by its `kError`
+
 - `SMS++/MasterProblemBlock`: the tester compares the values of the master
   problems with a tolerance relative also to the value of the `Objective`,
   if finite, which is what the accuracy of a `Solver` refers to, rather

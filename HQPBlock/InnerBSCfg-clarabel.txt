@@ -2,10 +2,9 @@
 # - - - - - - - - - - - - InnerBSCfg-clarabel.txt - - - - - - - - - - - - - -
 #
 # The BlockSolverConfig of the inner Solver of an HQPSolver: Clarabel, the
-# sparse interior-point method for conic programs, convex QPs included,
-# with the ComputeConfig of ClarabelCfg.txt.
-# A build without it leaves the HQPSolver with no inner Solver, which the
-# tester reports and leaves out.
+# sparse interior-point method for conic programs, convex QPs included, with
+# the ComputeConfig of ClarabelCfg.txt. The tester reports and leaves out the
+# HQPSolver of a build without it.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
