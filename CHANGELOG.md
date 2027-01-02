@@ -1598,6 +1598,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `UCBlock_test --thermal` solves its units, whose cost is quadratic and
+  whose commitment is binary, by the first of `CPXMILPSolver`,
+  `GRBMILPSolver` and `SCIPMILPSolver` that the build can use, no longer
+  by `HiGHSMILPSolver`, which does not solve such a model: it was taken
+  when the Gurobi WLS license refused a session, and every change failed
+
 - `SMS++/MasterProblemBlock`: at a move of the centre (`-k` 4) the tester
   draws the values F_k( x_bar ) at the new centre with their sum above the
   global lower bound (`-g` 1), which it does not draw again, as f( x_bar )

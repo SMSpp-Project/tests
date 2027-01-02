@@ -36,7 +36,10 @@
  * and read from scratch. The initial up/down time is changed so that the unit
  * stays in the same state, which keeps the Variable; one that switches it off
  * would make Variable appear, and set_init_updown_time() must refuse it once
- * they have been generated.
+ * they have been generated. The units have a quadratic cost and binary
+ * commitment, which HiGHSMILPSolver does not solve: the :MILPSolver is the
+ * first of CPXMILPSolver, GRBMILPSolver and SCIPMILPSolver that the build
+ * has and can use, and the check is skipped if there is none.
  *
  * Called as UCBlock_test --pollutant, with no other argument, the tester
  * instead checks the pollutant budget constraints of UCBlock.
@@ -1572,6 +1575,13 @@ static int test( void )
 
 namespace thermal {
 
+/// the :MILPSolver to try, the first in the Solver factory being used; the
+/// cost of the units is quadratic and their commitment binary, which
+/// HiGHSMILPSolver does not solve
+
+static const std::vector< std::string > SolverNames =
+ { "CPXMILPSolver" , "GRBMILPSolver" , "SCIPMILPSolver" };
+
 /// the data of the two thermal units [see the file comment]
 
 struct Unit {
@@ -1712,7 +1722,7 @@ static std::vector< Change > changes( void )
 
 static int test( void )
 {
- pollutant::solver_name = first_Solver_of( pollutant::SolverNames ,
+ pollutant::solver_name = first_Solver_of( SolverNames ,
 				           "the checks of the thermal setters" );
  if( pollutant::solver_name.empty() )
   return( 0 );
