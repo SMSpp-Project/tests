@@ -1598,6 +1598,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `SMS++/MasterProblemBlock`: at a move of the centre (`-k` 4) the tester
+  draws the values F_k( x_bar ) at the new centre with their sum above the
+  global lower bound (`-g` 1), which it does not draw again, as f( x_bar )
+  >= f* in a bundle method: their sum could fall below it, and the master
+  then had a negative aggregated linearization error and v* > 0, which
+  the identities of the step scale of `-p` 1 reject (Delta* < 0)
+
 - the cross-check of the testers [see `cross_check()` in `common_utils.h`]
   holds a `Solver` that returns `kOK` to its tolerance on its value alone,
   the upper end for a minimization problem and the lower one for a
