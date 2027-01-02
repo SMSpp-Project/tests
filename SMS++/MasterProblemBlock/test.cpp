@@ -22,7 +22,9 @@
  * same: without it BDMinQuadSolver gives kError, which is then a failure.
  * The cuts are those that a bundle method would give: at the stability
  * centre x_bar each diagonal cut is below the value F_k( x_bar ), i.e., it
- * has a nonnegative linearization error, and each vertical row holds. With
+ * has a nonnegative linearization error, each vertical row holds, and each
+ * lower bound is below the value it bounds, F_k( x_bar ) or their sum, also
+ * after the centre has moved, as f( x_bar ) >= f* in a bundle method. With
  * -M 0 the components start with no cut, and removing cuts may make them
  * empty again; as a bundle method does, the tester then gives the
  * fictitious bound of MasterProblemBlock::set_fictitious_LB() to each
@@ -276,10 +278,13 @@ static double dot( const std::vector< double > & a ,
  }
 
 /*--------------------------------------------------------------------------*/
-// F_k( x_bar ): above all the diagonal cuts of k, and above its lower bound
+// F_k( x_bar ): above all the diagonal cuts of k, and above its lower bound;
+// their sum above the global lower bound, which a move of the centre does
+// not draw again
 
 static void set_values( void )
 {
+ double s = 0;
  for( int k = 0 ; k < ncmp ; ++k ) {
   double f = -Inf< double >();
   for( const auto & c : cuts )
@@ -291,7 +296,10 @@ static void set_values( void )
   if( ( LB.size() == std::size_t( ncmp ) ) && ( LB[ k ] > f ) )
    f = LB[ k ] + Z( rg );
   F[ k ] = f;
+  s += f;
   }
+ if( s < GLB )
+  F[ 0 ] += GLB - s + Z( rg );
  }
 
 /*--------------------------------------------------------------------------*/
